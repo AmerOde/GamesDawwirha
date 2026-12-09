@@ -1,0 +1,353 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:confetti/confetti.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import '../../core/sfx.dart';
+import '../../core/theme.dart';
+import '../../widgets/big_button.dart';
+import '../../widgets/night_background.dart';
+import '../host/host_lines.dart';
+import '../host/salloum.dart';
+import 'demo_data.dart';
+import 'home_screen.dart';
+import 'prototype_game.dart';
+
+/// Drum roll, then the winner: crown drop, confetti, fanfare, standings.
+class WinnerScreen extends StatefulWidget {
+  const WinnerScreen({super.key, required this.game});
+  final PrototypeGame game;
+
+  @override
+  State<WinnerScreen> createState() => _WinnerScreenState();
+}
+
+class _WinnerScreenState extends State<WinnerScreen> {
+  final _confettiL = ConfettiController(duration: const Duration(seconds: 3));
+  final _confettiR = ConfettiController(duration: const Duration(seconds: 3));
+  final _confettiC = ConfettiController(duration: const Duration(milliseconds: 600));
+  late final List<Player> _ranking = widget.game.ranking;
+  late final List<Player> _winners = _ranking.where((p) => p.score == _ranking.first.score).toList();
+  late final String _winnerName = _winners.map((p) => p.name).join(' و');
+
+  /// Everyone on zero: nobody gets the crown, سلّوم teases the whole majlis.
+  late final bool _nobody = _ranking.first.score == 0;
+  bool get _tie => _winners.length > 1;
+
+  bool _revealed = false;
+  Timer? _timer;
+  late String _line = HostLines.pick(HostLines.drumroll);
+
+  @override
+  void initState() {
+    super.initState();
+    Sfx.instance.play(Sound.drumroll);
+    _timer = Timer(const Duration(milliseconds: 2300), _reveal);
+  }
+
+  void _reveal() {
+    if (!mounted) return;
+    setState(() {
+      _revealed = true;
+      _line = _nobody
+          ? 'صفر للكل! الشاي الليلة عليكم كلكم ☕'
+          : _tie
+          ? 'تعادل! ما قدرت أفرّق بينكم 😅'
+          : HostLines.pick(HostLines.winner, _winnerName);
+    });
+    if (_nobody) {
+      Sfx.instance
+        ..play(Sound.wrong)
+        ..heavy();
+      return;
+    }
+    Sfx.instance
+      ..play(Sound.win)
+      ..heavy();
+    _confettiC.play();
+    _confettiL.play();
+    _confettiR.play();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    Sfx.instance.stop(Sound.drumroll);
+    _confettiL.dispose();
+    _confettiR.dispose();
+    _confettiC.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final top = _winners.first;
+    return Scaffold(
+      body: NightBackground(
+        glow: _revealed && !_nobody ? AppColors.gold : null,
+        child: Stack(
+          children: [
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 18),
+                    Text(
+                      !_revealed
+                          ? 'والفايز هو…'
+                          : _nobody
+                          ? 'ما أحد فاز!'
+                          : _tie
+                          ? 'تعادل!'
+                          : 'فايز السهرة',
+                      style: AppText.title,
+                    ).animate(key: ValueKey(_revealed)).fadeIn().scale(begin: const Offset(.8, .8)),
+                    const Spacer(),
+                    SizedBox(
+                      height: 280,
+                      child: _revealed
+                          ? _WinnerBadge(
+                              emoji: _nobody ? '☕' : _winners.map((p) => p.emoji).join(),
+                              color: _nobody ? AppColors.duneFar : top.color,
+                              name: _nobody ? 'صفر للكل' : _winnerName,
+                              crown: !_nobody,
+                            )
+                          : const _Suspense(),
+                    ),
+                    const Spacer(),
+                    if (_revealed) ...[
+                      for (final (i, p) in _ranking.indexed)
+                        _RankRow(
+                          // Equal scores share a rank.
+                          rank: 1 + _ranking.where((o) => o.score > p.score).length,
+                          player: p,
+                          isWinner: !_nobody && p.score == top.score,
+                        ).animate(delay: (600 + 150 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
+                    ],
+                    const Spacer(),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Salloum(
+                          mood: !_revealed
+                              ? HostMood.thinking
+                              : _nobody
+                              ? HostMood.sad
+                              : HostMood.celebrating,
+                          size: 104,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 300),
+                            child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    AnimatedOpacity(
+                      opacity: _revealed ? 1 : 0,
+                      duration: const Duration(milliseconds: 400),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: BigButton(
+                              label: 'سهرة جديدة',
+                              color: AppColors.orange,
+                              height: 60,
+                              onPressed: _revealed ? () => goTo(context, const HomeScreen()) : null,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: BigButton(
+                              label: 'شارك',
+                              icon: Icons.ios_share_rounded,
+                              color: AppColors.turquoise,
+                              textColor: AppColors.ink,
+                              height: 60,
+                              onPressed: _revealed
+                                  ? () => ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('بطاقة النتيجة للستوري جاية بالخطوة الجاية ✨', style: AppText.body)),
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
+                ),
+              ),
+            ),
+            // Confetti: two cannons from the top corners and a burst behind the winner.
+            Align(alignment: Alignment.topLeft, child: _cannon(_confettiL, pi / 3)),
+            Align(alignment: Alignment.topRight, child: _cannon(_confettiR, 2 * pi / 3)),
+            Align(
+              alignment: const Alignment(0, -.35),
+              child: ConfettiWidget(
+                confettiController: _confettiC,
+                blastDirectionality: BlastDirectionality.explosive,
+                numberOfParticles: 40,
+                maxBlastForce: 45,
+                minBlastForce: 15,
+                gravity: .2,
+                colors: _colors,
+                createParticlePath: _star,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const _colors = [AppColors.gold, AppColors.orange, AppColors.turquoise, AppColors.coral, AppColors.cream];
+
+  Widget _cannon(ConfettiController c, double dir) => ConfettiWidget(
+    confettiController: c,
+    blastDirection: dir,
+    emissionFrequency: .08,
+    numberOfParticles: 14,
+    maxBlastForce: 30,
+    minBlastForce: 12,
+    gravity: .25,
+    colors: _colors,
+  );
+
+  static Path _star(Size size) {
+    final p = Path();
+    final r = size.width / 2;
+    for (var i = 0; i < 10; i++) {
+      final a = i * pi / 5 - pi / 2;
+      final rr = i.isEven ? r : r * .45;
+      final pt = Offset(r + cos(a) * rr, r + sin(a) * rr);
+      i == 0 ? p.moveTo(pt.dx, pt.dy) : p.lineTo(pt.dx, pt.dy);
+    }
+    return p..close();
+  }
+}
+
+/// Before the reveal: a pulsing mystery circle.
+class _Suspense extends StatelessWidget {
+  const _Suspense();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 170,
+        height: 170,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: .08),
+          border: Border.all(color: AppColors.gold, width: 5),
+        ),
+        alignment: Alignment.center,
+        child: const Text(
+          '؟',
+          style: TextStyle(fontFamily: AppFonts.display, fontSize: 110, height: 1.4, color: AppColors.gold),
+        ),
+      ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .92, end: 1.06, duration: 260.ms).shake(hz: 4, rotation: .03),
+    );
+  }
+}
+
+class _WinnerBadge extends StatelessWidget {
+  const _WinnerBadge({required this.emoji, required this.color, required this.name, required this.crown});
+  final String emoji;
+  final Color color;
+  final String name;
+  final bool crown;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          height: 200,
+          child: Stack(
+            alignment: Alignment.bottomCenter,
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 160,
+                height: 160,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]),
+                  border: Border.all(color: crown ? AppColors.gold : AppColors.sand, width: 6),
+                  boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .7), blurRadius: 50)],
+                ),
+                alignment: Alignment.center,
+                child: FittedBox(
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Text(emoji, style: const TextStyle(fontSize: 84)),
+                  ),
+                ),
+              ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
+              // The crown drops in and lands with a bounce.
+              if (crown)
+                Positioned(
+                  top: -6,
+                  child: const Text('👑', style: TextStyle(fontSize: 70))
+                      .animate(delay: 350.ms)
+                      .moveY(begin: -260, end: 0, curve: Curves.bounceOut, duration: 800.ms)
+                      .fadeIn(duration: 100.ms)
+                      .then()
+                      .rotate(begin: 0, end: .03, duration: 200.ms)
+                      .then()
+                      .shimmer(duration: 1200.ms, color: Colors.white),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        FittedBox(
+          child: Text(name, style: AppText.logo.copyWith(fontSize: 58, color: AppColors.gold)),
+        ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.5, .5), curve: Curves.easeOutBack),
+      ],
+    );
+  }
+}
+
+class _RankRow extends StatelessWidget {
+  const _RankRow({required this.rank, required this.player, required this.isWinner});
+  final int rank;
+  final Player player;
+  final bool isWinner;
+
+  @override
+  Widget build(BuildContext context) {
+    final medal = switch (rank) {
+      1 => '🥇',
+      2 => '🥈',
+      3 => '🥉',
+      _ => '$rank',
+    };
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: isWinner ? .16 : .07),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: isWinner ? AppColors.gold : Colors.white12, width: 2),
+      ),
+      child: Row(
+        children: [
+          Text(medal, style: const TextStyle(fontSize: 26)),
+          const SizedBox(width: 10),
+          Text('${player.emoji}  ${player.name}', style: AppText.body.copyWith(fontSize: 21)),
+          const Spacer(),
+          Text('${player.score}', style: AppText.big.copyWith(color: isWinner ? AppColors.gold : AppColors.cream, fontSize: 26)),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,474 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import '../../core/theme.dart';
+
+/// The host's moods, as listed in GAME_DESIGN.md §5.
+enum HostMood { normal, happy, shocked, thinking, celebrating, sad }
+
+/// سلّوم, the game's host.
+///
+/// Placeholder art drawn in code so the prototype has a face with real
+/// expressions. It will be replaced by PNGs from the character sheet (v1)
+/// and later by a Rive rig, behind this same widget.
+class Salloum extends StatefulWidget {
+  const Salloum({super.key, this.mood = HostMood.normal, this.size = 160});
+
+  final HostMood mood;
+  final double size;
+
+  @override
+  State<Salloum> createState() => _SalloumState();
+}
+
+class _SalloumState extends State<Salloum> with SingleTickerProviderStateMixin {
+  late final _blink = AnimationController(vsync: this, duration: const Duration(milliseconds: 160));
+  Timer? _timer;
+  final _rnd = Random();
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleBlink();
+  }
+
+  void _scheduleBlink() {
+    _timer = Timer(Duration(milliseconds: 2200 + _rnd.nextInt(2600)), () async {
+      if (!mounted) return;
+      await _blink.forward();
+      if (!mounted) return;
+      await _blink.reverse();
+      _scheduleBlink();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _blink.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final face = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 260),
+      transitionBuilder: (child, a) => ScaleTransition(
+        scale: Tween(begin: .85, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.elasticOut)),
+        child: FadeTransition(opacity: a, child: child),
+      ),
+      child: AnimatedBuilder(
+        key: ValueKey(widget.mood),
+        animation: _blink,
+        builder: (_, _) => CustomPaint(size: Size.square(widget.size), painter: _SalloumPainter(widget.mood, _blink.value)),
+      ),
+    );
+
+    // Idle "breathing" bob; livelier when he is celebrating.
+    final lively = widget.mood == HostMood.celebrating || widget.mood == HostMood.happy;
+    return SizedBox.square(
+      dimension: widget.size,
+      child: face
+          .animate(key: ValueKey(lively), onPlay: (c) => c.repeat(reverse: true))
+          .moveY(begin: 0, end: lively ? -8 : -3, duration: lively ? 380.ms : 1400.ms, curve: Curves.easeInOut),
+    );
+  }
+}
+
+class _SalloumPainter extends CustomPainter {
+  _SalloumPainter(this.mood, this.blink);
+
+  final HostMood mood;
+  final double blink;
+
+  static const ink = Color(0xFF231A2E);
+  static const skin = Color(0xFFEDB98A);
+  static const skinShade = Color(0xFFD99A6C);
+  static const cloth = Color(0xFFFBF8F1);
+  static const clothShade = Color(0xFFE3DCCD);
+  static const agal = Color(0xFF1C1824);
+
+  Paint get _outline => Paint()
+    ..color = ink
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.8
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
+
+  void _fillStroke(Canvas c, Path p, Color fill) {
+    c.drawPath(p, Paint()..color = fill);
+    c.drawPath(p, _outline);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Draw in a 100x100 space.
+    canvas.save();
+    canvas.scale(size.width / 100, size.height / 100);
+
+    // Soft shadow under him.
+    canvas.drawOval(const Rect.fromLTWH(18, 94, 64, 8), Paint()..color = Colors.black.withValues(alpha: .25));
+
+    // Thobe (shoulders).
+    final thobe = Path()
+      ..moveTo(12, 100)
+      ..cubicTo(12, 84, 26, 77, 50, 77)
+      ..cubicTo(74, 77, 88, 84, 88, 100)
+      ..close();
+    _fillStroke(canvas, thobe, cloth);
+    canvas.drawLine(const Offset(50, 82), const Offset(50, 97), _outline..strokeWidth = 1.2);
+    canvas.drawCircle(const Offset(50, 86), 1.3, Paint()..color = ink);
+
+    // Ghutra side drapes, behind the face.
+    final drapeR = Path()
+      ..moveTo(26, 40)
+      ..cubicTo(20, 58, 16, 74, 18, 90)
+      ..lineTo(34, 86)
+      ..cubicTo(32, 74, 32, 60, 33, 50)
+      ..close();
+    final drapeL = Path()
+      ..moveTo(74, 40)
+      ..cubicTo(80, 58, 84, 74, 82, 90)
+      ..lineTo(66, 86)
+      ..cubicTo(68, 74, 68, 60, 67, 50)
+      ..close();
+    _fillStroke(canvas, drapeR, cloth);
+    _fillStroke(canvas, drapeL, cloth);
+    final fold = Paint()
+      ..color = clothShade
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(25, 60), const Offset(22, 84), fold);
+    canvas.drawLine(const Offset(75, 60), const Offset(78, 84), fold);
+
+    // Head cloth dome.
+    final dome = Path()..addOval(const Rect.fromLTWH(21, 13, 58, 40));
+    _fillStroke(canvas, dome, cloth);
+
+    // Face: round and a bit chubby.
+    final face = Path()..addOval(const Rect.fromLTWH(28, 31, 44, 44));
+    _fillStroke(canvas, face, skin);
+    // Ears peeking? No: the ghutra covers them. Chin shade instead.
+    canvas.drawArc(
+      const Rect.fromLTWH(34, 56, 32, 18),
+      .3,
+      pi - .6,
+      false,
+      Paint()
+        ..color = skinShade.withValues(alpha: .5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+
+    // Front edge of the ghutra framing the forehead.
+    final band = Path()
+      ..moveTo(25, 54)
+      ..cubicTo(21, 22, 79, 22, 75, 54)
+      ..lineTo(70, 52)
+      ..cubicTo(69, 35, 31, 35, 30, 52)
+      ..close();
+    _fillStroke(canvas, band, cloth);
+
+    // Agal: two dark cords around the head.
+    final agalPaint = Paint()
+      ..color = agal
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawPath(
+      Path()
+        ..moveTo(25, 29)
+        ..quadraticBezierTo(50, 17, 75, 29),
+      agalPaint,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, 34)
+        ..quadraticBezierTo(50, 22, 76, 34),
+      agalPaint,
+    );
+
+    // Cheeks.
+    final blush = Paint()..color = AppColors.coral.withValues(alpha: mood == HostMood.sad ? .15 : .32);
+    canvas.drawCircle(const Offset(36.5, 62), 4.6, blush);
+    canvas.drawCircle(const Offset(63.5, 62), 4.6, blush);
+
+    _brows(canvas);
+    _eyes(canvas);
+
+    // Nose.
+    canvas.drawPath(
+      Path()
+        ..moveTo(50, 56)
+        ..quadraticBezierTo(53.5, 60, 50, 61.5),
+      _outline..strokeWidth = 1.5,
+    );
+
+    // Mustache.
+    final stache = Path()
+      ..moveTo(42, 65.5)
+      ..quadraticBezierTo(46, 61.5, 50, 63.5)
+      ..quadraticBezierTo(54, 61.5, 58, 65.5)
+      ..quadraticBezierTo(54, 64.8, 50, 65.8)
+      ..quadraticBezierTo(46, 64.8, 42, 65.5)
+      ..close();
+    canvas.drawPath(stache, Paint()..color = ink);
+
+    _mouth(canvas);
+
+    if (mood == HostMood.celebrating) _sparkles(canvas);
+    if (mood == HostMood.sad) _sweat(canvas);
+    if (mood == HostMood.thinking) _thinkDots(canvas);
+    canvas.restore();
+  }
+
+  void _brows(Canvas c) {
+    final p = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+    switch (mood) {
+      case HostMood.shocked:
+        c.drawPath(
+          Path()
+            ..moveTo(36, 43)
+            ..quadraticBezierTo(41, 39, 46, 42),
+          p,
+        );
+        c.drawPath(
+          Path()
+            ..moveTo(54, 42)
+            ..quadraticBezierTo(59, 39, 64, 43),
+          p,
+        );
+      case HostMood.sad:
+        c.drawPath(
+          Path()
+            ..moveTo(36, 47.5)
+            ..quadraticBezierTo(41, 46, 46, 44.5),
+          p,
+        );
+        c.drawPath(
+          Path()
+            ..moveTo(54, 44.5)
+            ..quadraticBezierTo(59, 46, 64, 47.5),
+          p,
+        );
+      case HostMood.thinking:
+        c.drawPath(
+          Path()
+            ..moveTo(36, 46.5)
+            ..quadraticBezierTo(41, 46, 46, 47),
+          p,
+        );
+        c.drawPath(
+          Path()
+            ..moveTo(54, 44)
+            ..quadraticBezierTo(59, 40, 64, 43),
+          p,
+        );
+      default:
+        c.drawPath(
+          Path()
+            ..moveTo(36, 46)
+            ..quadraticBezierTo(41, 43, 46, 45),
+          p,
+        );
+        c.drawPath(
+          Path()
+            ..moveTo(54, 45)
+            ..quadraticBezierTo(59, 43, 64, 46),
+          p,
+        );
+    }
+  }
+
+  void _eyes(Canvas c) {
+    const l = Offset(41, 52.5);
+    const r = Offset(59, 52.5);
+    final dark = Paint()..color = ink;
+    final white = Paint()..color = Colors.white;
+    final arc = Paint()
+      ..color = ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+
+    switch (mood) {
+      case HostMood.happy:
+      case HostMood.celebrating:
+        // Smiling closed eyes: ^ ^
+        for (final e in [l, r]) {
+          c.drawPath(
+            Path()
+              ..moveTo(e.dx - 4, e.dy + 1.5)
+              ..quadraticBezierTo(e.dx, e.dy - 4, e.dx + 4, e.dy + 1.5),
+            arc,
+          );
+        }
+      case HostMood.shocked:
+        for (final e in [l, r]) {
+          final h = 5.4 * (1 - blink * .9);
+          c.drawOval(Rect.fromCenter(center: e, width: 10, height: h * 2), white);
+          c.drawOval(Rect.fromCenter(center: e, width: 10, height: h * 2), _outline);
+          c.drawCircle(e, 1.8 * (1 - blink), dark);
+        }
+      case HostMood.sad:
+        for (final e in [l, r]) {
+          c.drawOval(Rect.fromCenter(center: e + const Offset(0, 1), width: 5, height: 5.5 * (1 - blink * .9)), dark);
+        }
+      case HostMood.thinking:
+        for (final e in [l, r]) {
+          c.drawOval(Rect.fromCenter(center: e, width: 8, height: 9 * (1 - blink * .9)), white);
+          c.drawOval(Rect.fromCenter(center: e, width: 8, height: 9 * (1 - blink * .9)), _outline..strokeWidth = 1.4);
+          c.drawCircle(e + const Offset(-1.6, -1.8), 2.3 * (1 - blink), dark);
+        }
+      case HostMood.normal:
+        for (final e in [l, r]) {
+          c.drawOval(Rect.fromCenter(center: e, width: 5.6, height: 7.4 * (1 - blink * .9)), dark);
+          if (blink < .5) c.drawCircle(e + const Offset(1, -1.6), 1.2, white);
+        }
+    }
+  }
+
+  void _mouth(Canvas c) {
+    final mouthFill = Paint()..color = const Color(0xFF7A1F2B);
+    final tongue = Paint()..color = const Color(0xFFFF7E8A);
+    switch (mood) {
+      case HostMood.normal:
+        c.drawPath(
+          Path()
+            ..moveTo(43, 68.5)
+            ..quadraticBezierTo(50, 73.5, 57, 68.5),
+          _outline..strokeWidth = 2,
+        );
+      case HostMood.happy:
+      case HostMood.celebrating:
+        final w = mood == HostMood.celebrating ? 10.5 : 8.5;
+        final m = Path()
+          ..moveTo(50 - w, 67.5)
+          ..lineTo(50 + w, 67.5)
+          ..quadraticBezierTo(50 + w * .9, 78, 50, 78.5)
+          ..quadraticBezierTo(50 - w * .9, 78, 50 - w, 67.5)
+          ..close();
+        c.drawPath(m, mouthFill);
+        c.save();
+        c.clipPath(m);
+        c.drawOval(Rect.fromCenter(center: const Offset(50, 78), width: w * 1.2, height: 7), tongue);
+        c.drawRect(Rect.fromLTWH(50 - w, 67.5, w * 2, 2.6), Paint()..color = Colors.white);
+        c.restore();
+        c.drawPath(m, _outline..strokeWidth = 1.8);
+      case HostMood.shocked:
+        final o = Rect.fromCenter(center: const Offset(50, 71.5), width: 7.5, height: 9.5);
+        c.drawOval(o, mouthFill);
+        c.drawOval(o, _outline..strokeWidth = 1.8);
+      case HostMood.thinking:
+        c.drawPath(
+          Path()
+            ..moveTo(45, 70)
+            ..quadraticBezierTo(51, 68.5, 56, 70.5),
+          _outline..strokeWidth = 2,
+        );
+      case HostMood.sad:
+        c.drawPath(
+          Path()
+            ..moveTo(43.5, 72)
+            ..quadraticBezierTo(50, 66.5, 56.5, 72),
+          _outline..strokeWidth = 2,
+        );
+    }
+  }
+
+  void _sparkles(Canvas c) {
+    final p = Paint()..color = AppColors.gold;
+    for (final (o, s) in [
+      (const Offset(12, 22), 5.0),
+      (const Offset(88, 18), 6.0),
+      (const Offset(91, 52), 4.0),
+      (const Offset(8, 56), 3.5),
+    ]) {
+      final star = Path();
+      for (var i = 0; i < 8; i++) {
+        final a = i * pi / 4;
+        final rr = i.isEven ? s : s * .35;
+        final pt = o + Offset(cos(a) * rr, sin(a) * rr);
+        i == 0 ? star.moveTo(pt.dx, pt.dy) : star.lineTo(pt.dx, pt.dy);
+      }
+      c.drawPath(star..close(), p);
+    }
+  }
+
+  void _sweat(Canvas c) {
+    final drop = Path()
+      ..moveTo(70, 40)
+      ..quadraticBezierTo(74, 46, 72, 48.5)
+      ..quadraticBezierTo(68, 49, 68.2, 45.5)
+      ..close();
+    c.drawPath(drop, Paint()..color = const Color(0xFF8FD9FF));
+    c.drawPath(drop, _outline..strokeWidth = 1);
+  }
+
+  void _thinkDots(Canvas c) {
+    final p = Paint()..color = AppColors.sand;
+    c.drawCircle(const Offset(80, 22), 2, p);
+    c.drawCircle(const Offset(86, 14), 3, p);
+    c.drawCircle(const Offset(94, 5), 4, p);
+  }
+
+  @override
+  bool shouldRepaint(_SalloumPainter old) => old.mood != mood || old.blink != blink;
+}
+
+/// A speech bubble for سلّوم's lines. The tail points at him.
+class SpeechBubble extends StatelessWidget {
+  const SpeechBubble({super.key, required this.text, this.tailOnRight = true, this.maxWidth = 260});
+
+  final String text;
+  final bool tailOnRight;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: CustomPaint(
+        painter: _BubblePainter(tailOnRight),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+          child: Text(
+            text,
+            style: AppText.body.copyWith(color: AppColors.ink, fontSize: 19),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BubblePainter extends CustomPainter {
+  _BubblePainter(this.tailOnRight);
+  final bool tailOnRight;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final body = RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, size.width, size.height - 10), const Radius.circular(22));
+    final tx = tailOnRight ? size.width - 36 : 36.0;
+    final path = Path()
+      ..addRRect(body)
+      ..moveTo(tx - 9, size.height - 12)
+      ..lineTo(tx + (tailOnRight ? 10 : -10), size.height)
+      ..lineTo(tx + 9, size.height - 12)
+      ..close();
+    canvas.drawPath(path.shift(const Offset(0, 4)), Paint()..color = Colors.black.withValues(alpha: .25));
+    canvas.drawPath(path, Paint()..color = AppColors.cream);
+  }
+
+  @override
+  bool shouldRepaint(_BubblePainter old) => old.tailOnRight != tailOnRight;
+}
