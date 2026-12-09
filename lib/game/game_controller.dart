@@ -202,11 +202,12 @@ class GameController extends Notifier<GameState?> {
       for (final t in RoundType.values)
         if (t.plannable && _hasContent(t) && settings.rounds.contains(t)) t,
     ];
-    if (available.isEmpty)
+    if (available.isEmpty) {
       available = [
         for (final t in RoundType.values)
           if (t.plannable && _hasContent(t)) t,
       ];
+    }
     final plan = planRounds(settings.length.rounds, _rnd, available);
     final teamMap = settings.mode == GameMode.teams ? teams : <int, Team>{};
     state = GameState(
