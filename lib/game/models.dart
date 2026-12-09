@@ -106,19 +106,45 @@ enum RoundType {
 
 @immutable
 class GameSettings {
-  const GameSettings({this.mode = GameMode.solo, this.length = GameLength.normal, this.pack = ContentPack.base, this.familyMode = false});
+  const GameSettings({
+    this.mode = GameMode.solo,
+    this.length = GameLength.normal,
+    this.pack = ContentPack.base,
+    this.familyMode = false,
+    this.rounds = allRounds,
+    this.wheel = true,
+  });
+
+  /// Every round type the players can pick.
+  static const allRounds = {RoundType.whoAmongUs, RoundType.actIt, RoundType.proverb, RoundType.trivia};
 
   final GameMode mode;
   final GameLength length;
   final ContentPack pack;
   final bool familyMode;
 
-  GameSettings copyWith({GameMode? mode, GameLength? length, ContentPack? pack, bool? familyMode}) => GameSettings(
-    mode: mode ?? this.mode,
-    length: length ?? this.length,
-    pack: pack ?? this.pack,
-    familyMode: familyMode ?? this.familyMode,
-  );
+  /// The round types this سهرة plays (never empty).
+  final Set<RoundType> rounds;
+
+  /// Whether عجلة الحكم comes up between rounds.
+  final bool wheel;
+
+  GameSettings copyWith({GameMode? mode, GameLength? length, ContentPack? pack, bool? familyMode, Set<RoundType>? rounds, bool? wheel}) =>
+      GameSettings(
+        mode: mode ?? this.mode,
+        length: length ?? this.length,
+        pack: pack ?? this.pack,
+        familyMode: familyMode ?? this.familyMode,
+        rounds: rounds ?? this.rounds,
+        wheel: wheel ?? this.wheel,
+      );
+
+  /// Turns [t] on or off, keeping at least one round type.
+  GameSettings toggleRound(RoundType t) {
+    if (!rounds.contains(t)) return copyWith(rounds: {...rounds, t});
+    if (rounds.length == 1) return this;
+    return copyWith(rounds: {...rounds}..remove(t));
+  }
 }
 
 /// What each player did during the game. Feeds the funny titles on the

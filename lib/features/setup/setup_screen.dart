@@ -17,7 +17,7 @@ import '../game/game_screen.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 
-/// "إعداد السهرة": solo or teams, length, pack, family mode.
+/// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack, family mode.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
 
@@ -140,6 +140,36 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       ],
                     ),
                     const SizedBox(height: 22),
+                    const _SectionTitle('الفقرات'),
+                    _RoundPicker(
+                      selected: s.rounds,
+                      onTap: (t) {
+                        if (s.rounds.length == 1 && s.rounds.contains(t)) {
+                          Sfx.instance.play(Sound.wrong);
+                          _say('لازم فقرة وحدة على الأقل… وإلا وش نلعب؟ 😅');
+                          return;
+                        }
+                        settings.update((x) => x.toggleRound(t));
+                        final n = ref.read(settingsProvider).rounds.length;
+                        _say(switch (n) {
+                          1 => 'فقرة وحدة بس؟ تمام… بس لا تملّون 😏',
+                          4 => 'كل الفقرات! هذي السهرة الكاملة 🔥',
+                          _ => 'اختيار موفّق 👌',
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _SwitchRow(
+                      emoji: '🎡',
+                      title: 'عجلة الحكم',
+                      sub: 'أقل واحد نقاط يلفّ كل جولتين',
+                      value: s.wheel,
+                      onChanged: (v) {
+                        settings.update((x) => x.copyWith(wheel: v));
+                        _say(v ? 'العجلة رجعت… الله يستر 😈' : 'بلا عجلة؟ ارتحتوا منها هالمرة 😅');
+                      },
+                    ),
+                    const SizedBox(height: 22),
                     const _SectionTitle('الباقة'),
                     Wrap(
                       spacing: 10,
@@ -161,7 +191,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       ],
                     ),
                     const SizedBox(height: 22),
-                    _FamilySwitch(
+                    _SwitchRow(
+                      emoji: '👨‍👩‍👧',
+                      title: 'وضع العائلة',
+                      sub: 'محتوى يناسب الصغار والكبار',
                       value: s.familyMode,
                       onChanged: (v) {
                         settings.update((x) => x.copyWith(familyMode: v));
@@ -342,8 +375,75 @@ class _PackChip extends StatelessWidget {
   }
 }
 
-class _FamilySwitch extends StatelessWidget {
-  const _FamilySwitch({required this.value, required this.onChanged});
+/// The four round types as toggles, two per row. All on by default.
+class _RoundPicker extends StatelessWidget {
+  const _RoundPicker({required this.selected, required this.onTap});
+  final Set<RoundType> selected;
+  final ValueChanged<RoundType> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final types = GameSettings.allRounds.toList();
+    Widget tile(RoundType t) {
+      final on = selected.contains(t);
+      return Expanded(
+        child: GestureDetector(
+          onTap: () {
+            Sfx.instance
+              ..play(Sound.pop)
+              ..tap();
+            onTap(t);
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: 64,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: on ? AppColors.turquoise.withValues(alpha: .22) : Colors.white.withValues(alpha: .05),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: on ? AppColors.turquoise : Colors.white24, width: 2),
+            ),
+            child: Row(
+              children: [
+                Opacity(
+                  opacity: on ? 1 : .45,
+                  child: Text(t.emoji, style: const TextStyle(fontSize: 26)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      t.label,
+                      style: AppText.button.copyWith(fontSize: 18, color: on ? AppColors.cream : AppColors.cream.withValues(alpha: .5)),
+                    ),
+                  ),
+                ),
+                Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined, color: on ? AppColors.turquoise : Colors.white38, size: 24),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        for (var r = 0; r < types.length; r += 2) ...[
+          if (r > 0) const SizedBox(height: 10),
+          Row(children: [tile(types[r]), const SizedBox(width: 10), tile(types[r + 1])]),
+        ],
+      ],
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({required this.emoji, required this.title, required this.sub, required this.value, required this.onChanged});
+  final String emoji;
+  final String title;
+  final String sub;
   final bool value;
   final ValueChanged<bool> onChanged;
 
@@ -358,14 +458,14 @@ class _FamilySwitch extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Text('👨‍👩‍👧', style: TextStyle(fontSize: 28)),
+          Text(emoji, style: const TextStyle(fontSize: 28)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('وضع العائلة', style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
-                const Text('محتوى يناسب الصغار والكبار', style: AppText.small),
+                Text(title, style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
+                Text(sub, style: AppText.small),
               ],
             ),
           ),

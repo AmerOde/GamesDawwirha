@@ -213,6 +213,40 @@ void main() {
     });
   });
 
+  group('choosing rounds', () {
+    test('only the chosen round types are played, and the wheel can be off', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      const settings = GameSettings(length: GameLength.long, rounds: {RoundType.whoAmongUs, RoundType.trivia}, wheel: false);
+      c.read(gameProvider.notifier).start(roster: players(3), settings: settings, teams: const {}, bank: bank());
+      expect(c.read(gameProvider)!.plan.toSet(), {RoundType.whoAmongUs, RoundType.trivia});
+      var wheels = 0;
+      playThrough(c, onWheel: (_) => wheels++);
+      expect(wheels, 0);
+    });
+
+    test('a single round type fills the whole سهرة', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      c
+          .read(gameProvider.notifier)
+          .start(
+            roster: players(3),
+            settings: const GameSettings(rounds: {RoundType.proverb}),
+            teams: const {},
+            bank: bank(),
+          );
+      expect(c.read(gameProvider)!.plan, everyElement(RoundType.proverb));
+    });
+
+    test('the last round type cannot be turned off', () {
+      const one = GameSettings(rounds: {RoundType.actIt});
+      expect(one.toggleRound(RoundType.actIt).rounds, {RoundType.actIt});
+      expect(one.toggleRound(RoundType.trivia).rounds, {RoundType.actIt, RoundType.trivia});
+      expect(const GameSettings().toggleRound(RoundType.trivia).rounds, hasLength(3));
+    });
+  });
+
   group('never boring', () {
     test('content not seen on this phone comes first, and is remembered', () {
       final items = bank().who;

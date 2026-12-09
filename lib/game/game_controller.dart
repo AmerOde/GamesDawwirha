@@ -102,7 +102,7 @@ class GameState {
   Player playerById(int id) => roster.firstWhere((p) => p.id == id);
 
   /// Whether عجلة الحكم follows this round's scoreboard.
-  bool get wheelAfterThisRound => GameController.wheelDue(roundIndex, roundCount);
+  bool get wheelAfterThisRound => settings.wheel && GameController.wheelDue(roundIndex, roundCount);
 
   /// Sorted best first. Teams sum their members' points.
   List<Standing> get standings {
@@ -198,10 +198,15 @@ class GameController extends Notifier<GameState?> {
     _words = QuestionBank.deckFor(bank.words, settings, _rnd, seen);
     _proverbs = QuestionBank.deckFor(bank.proverbs, settings, _rnd, seen);
     _dares = QuestionBank.deckFor(bank.dares, settings, _rnd, seen);
-    final available = [
+    var available = [
       for (final t in RoundType.values)
-        if (t.plannable && _hasContent(t)) t,
+        if (t.plannable && _hasContent(t) && settings.rounds.contains(t)) t,
     ];
+    if (available.isEmpty)
+      available = [
+        for (final t in RoundType.values)
+          if (t.plannable && _hasContent(t)) t,
+      ];
     final plan = planRounds(settings.length.rounds, _rnd, available);
     final teamMap = settings.mode == GameMode.teams ? teams : <int, Team>{};
     state = GameState(
