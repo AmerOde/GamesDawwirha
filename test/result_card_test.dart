@@ -34,7 +34,15 @@ void main() {
       teams: const {},
       stats: {
         for (final p in r)
-          p.id: PlayerStats(score: p.id * 100, votesReceived: p.id, wordsGuessed: 11 - p.id, correct: 2, answered: 3, majorityVotes: 1, proverbsWon: p.id % 3),
+          p.id: PlayerStats(
+            score: p.id * 100,
+            votesReceived: p.id,
+            wordsGuessed: 11 - p.id,
+            correct: 2,
+            answered: 3,
+            majorityVotes: 1,
+            proverbsWon: p.id % 3,
+          ),
       },
       plan: const [RoundType.trivia],
       roundIndex: 0,
@@ -47,7 +55,10 @@ void main() {
       MaterialApp(
         home: Center(
           child: FittedBox(
-            child: RepaintBoundary(key: key, child: ResultCard(game: game, date: DateTime(2026, 12, 9))),
+            child: RepaintBoundary(
+              key: key,
+              child: ResultCard(game: game, date: DateTime(2026, 12, 9)),
+            ),
           ),
         ),
       ),

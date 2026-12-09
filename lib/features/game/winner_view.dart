@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../content/question_bank.dart';
+import '../../content/seen_store.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
@@ -87,7 +88,8 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
   Future<void> _rematch() async {
     final g = widget.game;
     final bank = await ref.read(questionBankProvider.future);
-    ref.read(gameProvider.notifier).start(roster: g.roster, settings: g.settings, teams: g.teams, bank: bank);
+    final seen = await ref.read(seenStoreProvider.future);
+    ref.read(gameProvider.notifier).start(roster: g.roster, settings: g.settings, teams: g.teams, bank: bank, seen: seen);
   }
 
   void _home() {

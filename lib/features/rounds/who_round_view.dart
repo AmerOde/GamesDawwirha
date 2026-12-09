@@ -294,9 +294,10 @@ class _AllInStage extends StatelessWidget {
     return Column(
       children: [
         const Spacer(),
-        const Text('🗳️', style: TextStyle(fontSize: 110))
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .moveY(begin: 0, end: -12, duration: 700.ms, curve: Curves.easeInOut),
+        const Text(
+          '🗳️',
+          style: TextStyle(fontSize: 110),
+        ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -12, duration: 700.ms, curve: Curves.easeInOut),
         const SizedBox(height: 8),
         Text('كل الأصوات وصلت!', style: AppText.logo.copyWith(fontSize: 46, color: AppColors.gold)).animate().fadeIn().scale(),
         const Text('حطّوا الجوال بالنص… وخلونا نشوف', style: AppText.body),
@@ -362,8 +363,19 @@ class _RevealStageState extends State<_RevealStage> {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Column(
                     children: [
-                      PlayerAvatar(emoji: p.emoji, color: p.color, size: chosen.length > 1 ? 92 : (compact ? 110 : 130), glow: true, ring: AppColors.gold),
-                      FittedBox(child: Text(p.name, style: AppText.logo.copyWith(fontSize: chosen.length > 1 ? 34 : 50, color: p.color))),
+                      PlayerAvatar(
+                        emoji: p.emoji,
+                        color: p.color,
+                        size: chosen.length > 1 ? 92 : (compact ? 110 : 130),
+                        glow: true,
+                        ring: AppColors.gold,
+                      ),
+                      FittedBox(
+                        child: Text(
+                          p.name,
+                          style: AppText.logo.copyWith(fontSize: chosen.length > 1 ? 34 : 50, color: p.color),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -390,7 +402,7 @@ class _RevealStageState extends State<_RevealStage> {
                   children: [
                     Text('🎯 فاهمين الجماعة', style: AppText.small.copyWith(color: AppColors.turquoise)),
                     Text(
-                      '+${GameController.whoPoints}',
+                      '+${GameController.whoPoints * widget.game.multiplier}',
                       textDirection: TextDirection.ltr,
                       style: AppText.small.copyWith(color: AppColors.gold),
                     ),
@@ -430,7 +442,10 @@ class _VoteBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          SizedBox(width: 92, child: Text('${player.emoji} ${player.name}', style: AppText.small, overflow: TextOverflow.ellipsis)),
+          SizedBox(
+            width: 92,
+            child: Text('${player.emoji} ${player.name}', style: AppText.small, overflow: TextOverflow.ellipsis),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: ClipRRect(

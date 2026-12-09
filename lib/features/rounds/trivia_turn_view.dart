@@ -39,9 +39,23 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   String? _picked;
   int _gained = 0;
   HostMood _mood = HostMood.normal;
-  late String _line = HostLines.pick(HostLines.tapToFlip);
+  late final bool _golden = widget.game.golden;
+  late String _line = _golden ? HostLines.pick(HostLines.golden, _player.name) : HostLines.pick(HostLines.tapToFlip);
+
+  @override
+  void initState() {
+    super.initState();
+    if (_golden) Sfx.instance.play(Sound.drumroll);
+  }
+
+  @override
+  void dispose() {
+    if (_golden) Sfx.instance.stop(Sound.drumroll);
+    super.dispose();
+  }
 
   void _onFlipped() {
+    if (_golden) Sfx.instance.stop(Sound.drumroll);
     setState(() {
       _phase = _Phase.answering;
       _mood = HostMood.thinking;
@@ -123,7 +137,14 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Text(g.round.title, style: AppText.big),
+                if (_golden)
+                  Text(
+                    '⭐ السؤال الذهبي • النقاط دبل',
+                    style: AppText.big.copyWith(color: AppColors.gold),
+                  ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1600.ms, color: AppColors.cream)
+                else
+                  Text(g.round.title, style: AppText.big),
+                if (g.multiplier > 1) Text('🔥 الجولة الأخيرة: النقاط دبل', style: AppText.small.copyWith(color: AppColors.orange)),
                 SizedBox(height: compact ? 8 : 24),
                 // The card, with the timer sitting on its top edge.
                 Stack(
@@ -132,10 +153,13 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: 40),
-                      child: FlipCard(
-                        height: compact ? 205 : 250,
-                        onFlipped: _onFlipped,
-                        front: _CardFront(question: _q),
+                      child: _GoldenGlow(
+                        on: _golden,
+                        child: FlipCard(
+                          height: compact ? 205 : 250,
+                          onFlipped: _onFlipped,
+                          front: _CardFront(question: _q, golden: _golden),
+                        ),
                       ),
                     ),
                     AnimatedOpacity(
@@ -230,9 +254,29 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   }
 }
 
+/// A pulsing gold halo around the golden question's card.
+class _GoldenGlow extends StatelessWidget {
+  const _GoldenGlow({required this.on, required this.child});
+  final bool on;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!on) return child;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .55), blurRadius: 34, spreadRadius: 4)],
+      ),
+      child: child,
+    ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.015, duration: 900.ms);
+  }
+}
+
 class _CardFront extends StatelessWidget {
-  const _CardFront({required this.question});
+  const _CardFront({required this.question, this.golden = false});
   final TriviaItem question;
+  final bool golden;
 
   @override
   Widget build(BuildContext context) {
@@ -240,10 +284,27 @@ class _CardFront extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(22, 52, 22, 22),
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .18), borderRadius: BorderRadius.circular(12)),
-            child: Text(question.categoryLabel, style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .18), borderRadius: BorderRadius.circular(12)),
+                child: Text(question.categoryLabel, style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
+              ),
+              if (golden) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(12)),
+                  child: Text(
+                    '⭐ ×2',
+                    textDirection: TextDirection.ltr,
+                    style: AppText.small.copyWith(color: AppColors.ink),
+                  ),
+                ),
+              ],
+            ],
           ),
           const Spacer(),
           Text(question.text, style: AppText.question, textAlign: TextAlign.center),

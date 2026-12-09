@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../game/models.dart';
+import 'seen_store.dart';
 
 /// Anything dealt from a deck: it belongs to a pack and may be family-safe.
 abstract class ContentItem {
@@ -56,6 +57,8 @@ class TriviaItem implements ContentItem {
     'food' => '🍽️ أكل',
     'football' => '⚽ كورة',
     'heritage' => '🏛️ تراث',
+    'science' => '🔬 علوم',
+    'animals' => '🐾 حيوانات',
     _ => '💡 معلومات عامة',
   };
 }
@@ -106,6 +109,7 @@ class ActWord implements ContentItem {
     'things' => '🧺 شي',
     'jobs' => '👷 مهنة',
     'sports' => '⚽ رياضة',
+    'animals' => '🐾 حيوان',
     _ => '✨ من الحياة',
   };
 }
@@ -200,23 +204,39 @@ class QuestionBank {
     );
   }
 
-  /// A shuffled deck for one game, honoring the pack and family mode.
-  static QuestionDeck<T> deckFor<T extends ContentItem>(List<T> items, GameSettings s, [Random? rnd]) => QuestionDeck(
-    items.where((q) => q.pack == s.pack || q.pack == ContentPack.base).where((q) => !s.familyMode || q.familySafe).toList(),
-    rnd,
-  );
+  /// A shuffled deck for one game, honoring the pack and family mode. With
+  /// [seen], items this phone has not played yet come first, and every item
+  /// dealt is remembered. When everything was seen, the cycle starts over.
+  static QuestionDeck<T> deckFor<T extends ContentItem>(List<T> items, GameSettings s, [Random? rnd, SeenStore? seen]) {
+    final pool = items.where((q) => q.pack == s.pack || q.pack == ContentPack.base).where((q) => !s.familyMode || q.familySafe).toList();
+    if (seen == null) return QuestionDeck(pool, rnd);
+    if (pool.isNotEmpty && pool.every((q) => seen.seen(q.id))) seen.forget(pool.map((q) => q.id));
+    return QuestionDeck(pool, rnd, isFresh: (q) => !seen.seen(q.id), onDraw: (q) => seen.mark(q.id));
+  }
 
   QuestionDeck<TriviaItem> triviaDeck(GameSettings s, [Random? rnd]) => deckFor(trivia, s, rnd);
 }
 
 /// Deals items without repeats until the deck runs out, then reshuffles.
 class QuestionDeck<T> {
-  QuestionDeck(List<T> items, [Random? rnd]) : _all = List.unmodifiable(items), _rnd = rnd ?? Random() {
+  /// [isFresh] marks items to deal before the rest on the first pass (the
+  /// ones not played before); [onDraw] hears about every item dealt.
+  QuestionDeck(List<T> items, Random? rnd, {bool Function(T)? isFresh, this.onDraw})
+    : _all = List.unmodifiable(items),
+      _rnd = rnd ?? Random() {
     _refill();
+    if (isFresh != null) {
+      // Draws come off the end: stale items go to the bottom of the pile.
+      final fresh = _pile.where(isFresh).toList();
+      _pile
+        ..removeWhere(isFresh)
+        ..addAll(fresh);
+    }
   }
 
   final List<T> _all;
   final Random _rnd;
+  final void Function(T)? onDraw;
   final _pile = <T>[];
 
   int get size => _all.length;
@@ -229,7 +249,9 @@ class QuestionDeck<T> {
   T draw() {
     if (_all.isEmpty) throw StateError('Empty deck');
     if (_pile.isEmpty) _refill();
-    return _pile.removeLast();
+    final item = _pile.removeLast();
+    onDraw?.call(item);
+    return item;
   }
 
   List<T> drawMany(int n) => [for (var i = 0; i < n; i++) draw()];

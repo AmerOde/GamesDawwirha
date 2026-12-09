@@ -57,9 +57,12 @@ class HandOffPanel extends StatelessWidget {
         const Spacer(flex: 2),
         Text(title, style: AppText.big).animate().fadeIn().slideY(begin: -.4),
         const SizedBox(height: 16),
-        PlayerAvatar(emoji: player.emoji, color: player.color, size: 140, glow: true)
-            .animate()
-            .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
+        PlayerAvatar(
+          emoji: player.emoji,
+          color: player.color,
+          size: 140,
+          glow: true,
+        ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
         const SizedBox(height: 8),
         FittedBox(
           child: Text(player.name, style: AppText.logo.copyWith(fontSize: 60, color: player.color)),
@@ -67,7 +70,11 @@ class HandOffPanel extends StatelessWidget {
         if (team != null) InfoChip(text: '${team!.emoji} ${team!.label}', color: team!.color),
         if (hint != null) ...[
           const SizedBox(height: 14),
-          Text(hint!, style: AppText.body.copyWith(color: AppColors.sand), textAlign: TextAlign.center).animate(delay: 400.ms).fadeIn(),
+          Text(
+            hint!,
+            style: AppText.body.copyWith(color: AppColors.sand),
+            textAlign: TextAlign.center,
+          ).animate(delay: 400.ms).fadeIn(),
         ],
         const Spacer(flex: 3),
         BigButton(label: 'أنا ${player.name}، جاهز!', color: AppColors.turquoise, textColor: AppColors.ink, onPressed: onReady),

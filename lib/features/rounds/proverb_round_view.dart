@@ -109,13 +109,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
                   ],
                 ),
                 SizedBox(height: compact ? 10 : 18),
-                _ProverbCard(
-                  key: ValueKey(_i),
-                  item: _p,
-                  revealed: _stage != _Stage.ask,
-                  showMeaning: _showMeaning,
-                  compact: compact,
-                ),
+                _ProverbCard(key: ValueKey(_i), item: _p, revealed: _stage != _Stage.ask, showMeaning: _showMeaning, compact: compact),
                 const SizedBox(height: 12),
                 Expanded(child: _actions(g)),
                 HostRow(mood: _mood, line: _line, size: compact ? 84 : 100),
@@ -134,9 +128,10 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
     switch (_stage) {
       case _Stage.ask:
         return Center(
-          child: Text('🗣️ أسرع واحد يكمّل!', style: AppText.big.copyWith(fontSize: 30))
-              .animate(onPlay: (c) => c.repeat(reverse: true))
-              .scaleXY(begin: 1, end: 1.06, duration: 600.ms),
+          child: Text(
+            '🗣️ أسرع واحد يكمّل!',
+            style: AppText.big.copyWith(fontSize: 30),
+          ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.06, duration: 600.ms),
         );
       case _Stage.revealed:
         return Column(
@@ -159,9 +154,13 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (_winner != null) ...[
-              PlayerAvatar(emoji: _winner!.emoji, color: _winner!.color, size: 84, glow: true, ring: AppColors.gold)
-                  .animate()
-                  .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
+              PlayerAvatar(
+                emoji: _winner!.emoji,
+                color: _winner!.color,
+                size: 84,
+                glow: true,
+                ring: AppColors.gold,
+              ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
               // Separate texts: a Latin name next to "+150" scrambles the bidi order.
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -169,7 +168,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
                   Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 36, color: _winner!.color)),
                   const SizedBox(width: 12),
                   Text(
-                    '+${GameController.proverbPoints}',
+                    '+${GameController.proverbPoints * widget.game.multiplier}',
                     textDirection: TextDirection.ltr,
                     style: AppText.logo.copyWith(fontSize: 36, color: AppColors.gold),
                   ),
@@ -245,17 +244,18 @@ class _ProverbCard extends StatelessWidget {
               child: Text(item.regionLabel, style: AppText.small.copyWith(color: const Color(0xFFA2501A))),
             ),
             const SizedBox(height: 10),
-            Text(item.start, style: AppText.question.copyWith(fontSize: compact ? 28 : 32), textAlign: TextAlign.center),
+            Text(
+              item.start,
+              style: AppText.question.copyWith(fontSize: compact ? 28 : 32),
+              textAlign: TextAlign.center,
+            ),
             if (revealed) ...[
               const SizedBox(height: 6),
               Text(
-                    item.end,
-                    style: AppText.logo.copyWith(fontSize: compact ? 38 : 44, color: const Color(0xFFD9822B), height: 1.4),
-                    textAlign: TextAlign.center,
-                  )
-                  .animate()
-                  .fadeIn(duration: 250.ms)
-                  .scale(begin: const Offset(.5, .5), curve: Curves.elasticOut, duration: 900.ms),
+                item.end,
+                style: AppText.logo.copyWith(fontSize: compact ? 38 : 44, color: const Color(0xFFD9822B), height: 1.4),
+                textAlign: TextAlign.center,
+              ).animate().fadeIn(duration: 250.ms).scale(begin: const Offset(.5, .5), curve: Curves.elasticOut, duration: 900.ms),
             ],
             if (showMeaning) ...[
               const Divider(height: 22, color: Color(0x33000000)),

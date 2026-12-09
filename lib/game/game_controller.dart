@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/question_bank.dart';
+import '../content/seen_store.dart';
 import 'models.dart';
 
 /// Where the سهرة is right now. The game screen shows one view per phase.
@@ -57,6 +58,8 @@ class GameState {
     required this.phase,
     this.trivia,
     this.wheelPlayer,
+    this.golden = false,
+    this.twist,
   });
 
   final GameSettings settings;
@@ -78,6 +81,15 @@ class GameState {
 
   /// Who spins عجلة الحكم (set when the wheel comes up).
   final Player? wheelPlayer;
+
+  /// The current trivia turn is the round's ⭐ golden question: double points.
+  final bool golden;
+
+  /// The current مثّلها turn's twist, if it has one.
+  final ActTwist? twist;
+
+  /// The last round counts double, so nobody is out of it until the end.
+  int get multiplier => isLastRound && plan.length > 1 ? 2 : 1;
 
   bool get isTeams => settings.mode == GameMode.teams;
   RoundType get round => plan[roundIndex];
@@ -122,6 +134,8 @@ class GameState {
     GamePhase? phase,
     TriviaItem? trivia,
     Player? wheelPlayer,
+    bool? golden,
+    Object? twist = _keep,
   }) => GameState(
     settings: settings,
     roster: roster,
@@ -134,7 +148,11 @@ class GameState {
     phase: phase ?? this.phase,
     trivia: trivia ?? this.trivia,
     wheelPlayer: wheelPlayer ?? this.wheelPlayer,
+    golden: golden ?? this.golden,
+    twist: identical(twist, _keep) ? this.twist : twist as ActTwist?,
   );
+
+  static const _keep = Object();
 }
 
 /// The round engine: plans rounds, orders turns, deals content, keeps score.
@@ -147,12 +165,17 @@ class GameController extends Notifier<GameState?> {
   QuestionDeck<ActWord>? _words;
   QuestionDeck<ProverbItem>? _proverbs;
   QuestionDeck<DareItem>? _dares;
+  int _goldenTurn = -1;
 
   // Scoring (GAME_DESIGN.md §4), all on the trivia scale of ~100 a hit.
   static const whoPoints = 100;
   static const actPoints = 100;
   static const proverbPoints = 150;
   static const skipDareCost = 100;
+
+  /// A word guessed under a مثّلها twist is worth this instead of [actPoints].
+  static const twistPoints = 150;
+  static const twistChance = .4;
 
   /// Questions per مين فينا round and proverbs per كمّل المثل round.
   static const whoQuestions = 3;
@@ -161,13 +184,20 @@ class GameController extends Notifier<GameState?> {
   @override
   GameState? build() => null;
 
-  void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank}) {
+  /// [seen] remembers played content across games, so fresh items come first.
+  void start({
+    required List<Player> roster,
+    required GameSettings settings,
+    required Map<int, Team> teams,
+    required QuestionBank bank,
+    SeenStore? seen,
+  }) {
     assert(roster.length >= minPlayers && roster.length <= maxPlayers);
-    _trivia = QuestionBank.deckFor(bank.trivia, settings, _rnd);
-    _who = QuestionBank.deckFor(bank.who, settings, _rnd);
-    _words = QuestionBank.deckFor(bank.words, settings, _rnd);
-    _proverbs = QuestionBank.deckFor(bank.proverbs, settings, _rnd);
-    _dares = QuestionBank.deckFor(bank.dares, settings, _rnd);
+    _trivia = QuestionBank.deckFor(bank.trivia, settings, _rnd, seen);
+    _who = QuestionBank.deckFor(bank.who, settings, _rnd, seen);
+    _words = QuestionBank.deckFor(bank.words, settings, _rnd, seen);
+    _proverbs = QuestionBank.deckFor(bank.proverbs, settings, _rnd, seen);
+    _dares = QuestionBank.deckFor(bank.dares, settings, _rnd, seen);
     final available = [
       for (final t in RoundType.values)
         if (t.plannable && _hasContent(t)) t,
@@ -209,13 +239,29 @@ class GameController extends Notifier<GameState?> {
   /// Round intro → the first hand-off, or the group round itself.
   void beginRound() {
     final s = state!;
+    // One player per trivia round gets the golden question.
+    _goldenTurn = s.round == RoundType.trivia ? _rnd.nextInt(s.turnOrder.length) : -1;
     state = s.copyWith(phase: s.round.perTurn ? GamePhase.passPhone : GamePhase.playing);
   }
 
-  /// The player has the phone: deal their question.
+  /// The player has the phone: deal their question, and maybe a surprise.
   void beginTurn() {
     final s = state!;
-    state = s.copyWith(phase: GamePhase.turn, trivia: s.round == RoundType.trivia ? _trivia!.draw() : null);
+    final trivia = s.round == RoundType.trivia;
+    final act = s.round == RoundType.actIt;
+    state = s.copyWith(
+      phase: GamePhase.turn,
+      trivia: trivia ? _trivia!.draw() : null,
+      golden: trivia && s.turnIndex == _goldenTurn,
+      twist: act ? _nextTwist(s.twist) : null,
+    );
+  }
+
+  /// A twist on about 40% of مثّلها turns, never the same one twice running.
+  ActTwist? _nextTwist(ActTwist? last) {
+    if (_rnd.nextDouble() >= twistChance) return null;
+    final options = ActTwist.values.where((t) => t != last).toList();
+    return options[_rnd.nextInt(options.length)];
   }
 
   /// After a turn: next player, or the round's scoreboard, or the end.
@@ -261,7 +307,8 @@ class GameController extends Notifier<GameState?> {
 
   /// Records a trivia answer. [secondsLeft] is null when time ran out.
   int recordTrivia({required bool correct, required int? secondsLeft, required int millis}) {
-    final points = correct ? triviaPoints(secondsLeft ?? 0) : 0;
+    final s = state!;
+    final points = correct ? triviaPoints(secondsLeft ?? 0) * s.multiplier * (s.golden ? 2 : 1) : 0;
     _update({state!.currentPlayer.id: (st) => st.add(points: points, correct: correct, millis: millis)});
     return points;
   }
@@ -269,10 +316,11 @@ class GameController extends Notifier<GameState?> {
   /// Records one مين فينا question. [votes] maps voter id → chosen id.
   VoteResult recordWho(Map<int, int> votes) {
     final r = tallyVotes(votes);
+    final points = whoPoints * state!.multiplier;
     _update({
       for (final p in state!.roster)
         p.id: (st) => st.copyWith(
-          score: st.score + (r.majorityVoters.contains(p.id) ? whoPoints : 0),
+          score: st.score + (r.majorityVoters.contains(p.id) ? points : 0),
           majorityVotes: st.majorityVotes + (r.majorityVoters.contains(p.id) ? 1 : 0),
           votesReceived: st.votesReceived + (r.counts[p.id] ?? 0),
         ),
@@ -282,15 +330,18 @@ class GameController extends Notifier<GameState?> {
 
   /// The current player guessed [guessed] words in their مثّلها turn.
   int recordAct(int guessed) {
-    final points = guessed * actPoints;
+    final s = state!;
+    final points = guessed * (s.twist == null ? actPoints : twistPoints) * s.multiplier;
     _update({state!.currentPlayer.id: (st) => st.copyWith(score: st.score + points, wordsGuessed: st.wordsGuessed + guessed)});
     return points;
   }
 
   /// [winner] shouted the proverb's end first (null: nobody got it).
-  void recordProverb(Player? winner) {
-    if (winner == null) return;
-    _update({winner.id: (st) => st.copyWith(score: st.score + proverbPoints, proverbsWon: st.proverbsWon + 1)});
+  int recordProverb(Player? winner) {
+    if (winner == null) return 0;
+    final points = proverbPoints * state!.multiplier;
+    _update({winner.id: (st) => st.copyWith(score: st.score + points, proverbsWon: st.proverbsWon + 1)});
+    return points;
   }
 
   /// The wheel's dare was done, or skipped with "أعفيني" for a cost.
@@ -317,11 +368,19 @@ class GameController extends Notifier<GameState?> {
       counts[c] = (counts[c] ?? 0) + 1;
     }
     final top = counts.values.fold(0, max);
-    final chosen = top < 2 ? <int>[] : [for (final e in counts.entries) if (e.value == top) e.key];
+    final chosen = top < 2
+        ? <int>[]
+        : [
+            for (final e in counts.entries)
+              if (e.value == top) e.key,
+          ];
     return VoteResult(
       counts: counts,
       chosen: chosen,
-      majorityVoters: {for (final e in votes.entries) if (chosen.contains(e.value)) e.key},
+      majorityVoters: {
+        for (final e in votes.entries)
+          if (chosen.contains(e.value)) e.key,
+      },
     );
   }
 
@@ -350,7 +409,10 @@ class GameController extends Notifier<GameState?> {
       var pick = bag.indexWhere((t) => plan.isEmpty || t != plan.last || types.length == 1);
       if (pick < 0) {
         // Only the last type is left in the bag: refill so it is not repeated.
-        bag = [...bag, ...([...types]..shuffle(rnd))];
+        bag = [
+          ...bag,
+          ...([...types]..shuffle(rnd)),
+        ];
         pick = bag.indexWhere((t) => t != plan.last);
       }
       plan.add(bag.removeAt(pick));

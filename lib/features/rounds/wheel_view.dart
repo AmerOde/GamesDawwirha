@@ -240,7 +240,10 @@ class _Wheel extends StatelessWidget {
             child: Text('🎲', style: TextStyle(fontSize: size * .08)),
           ),
           // Pointer at the top.
-          Positioned(top: 0, child: CustomPaint(size: const Size(34, 40), painter: _PointerPainter())),
+          Positioned(
+            top: 0,
+            child: CustomPaint(size: const Size(34, 40), painter: _PointerPainter()),
+          ),
         ],
       ),
     ).animate().scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 1000.ms);
@@ -268,7 +271,9 @@ class _WheelPainter extends CustomPainter {
         seg,
         true,
         Paint()
-          ..shader = RadialGradient(colors: [Color.lerp(color, Colors.white, .3)!, color]).createShader(Rect.fromCircle(center: c, radius: r)),
+          ..shader = RadialGradient(
+            colors: [Color.lerp(color, Colors.white, .3)!, color],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
       );
       canvas.drawArc(
         Rect.fromCircle(center: c, radius: r - 6),
@@ -283,7 +288,10 @@ class _WheelPainter extends CustomPainter {
       // The dare's emoji, upright along the segment's middle.
       final mid = start + seg / 2;
       final tp = TextPainter(
-        text: TextSpan(text: dares[i].emoji, style: TextStyle(fontSize: r * .22)),
+        text: TextSpan(
+          text: dares[i].emoji,
+          style: TextStyle(fontSize: r * .22),
+        ),
         textDirection: TextDirection.ltr,
       )..layout();
       canvas.save();

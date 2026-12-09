@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../content/question_bank.dart';
+import '../../content/seen_store.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
@@ -35,10 +36,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     setState(() => _starting = true);
     try {
       final bank = await ref.read(questionBankProvider.future);
+      final seen = await ref.read(seenStoreProvider.future);
       final settings = ref.read(settingsProvider);
       ref
           .read(gameProvider.notifier)
-          .start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank);
+          .start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, seen: seen);
       if (mounted) replaceScreen(context, const GameScreen());
     } finally {
       if (mounted) setState(() => _starting = false);

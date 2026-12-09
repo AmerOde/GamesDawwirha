@@ -83,7 +83,8 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
   TiltAction? _flash;
   Timer? _flashTimer;
   int _points = 0;
-  late final String _readyLine = HostLines.pick(HostLines.actReady);
+  late final ActTwist? _twist = widget.game.twist;
+  late final String _readyLine = HostLines.pick(_twist == null ? HostLines.actReady : HostLines.actTwist);
   String _doneLine = '';
 
   int get _guessed => _log.where((e) => e.$2).length;
@@ -209,18 +210,29 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
           ],
         ),
         const Spacer(),
-        const Text('🤳', style: TextStyle(fontSize: 100))
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .rotate(begin: -.04, end: .04, duration: 900.ms),
+        const Text(
+          '🤳',
+          style: TextStyle(fontSize: 100),
+        ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
         const SizedBox(height: 8),
-        Text('حط الجوال على جبينك', style: AppText.logo.copyWith(fontSize: 40, color: AppColors.gold), textAlign: TextAlign.center),
+        Text(
+          'حط الجوال على جبينك',
+          style: AppText.logo.copyWith(fontSize: 40, color: AppColors.gold),
+          textAlign: TextAlign.center,
+        ),
         const Text('والشاشة لجهة الربع، لا تطالع فيها!', style: AppText.body, textAlign: TextAlign.center),
         const SizedBox(height: 22),
-        const _TiltHint(),
+        if (_twist != null) _TwistBanner(twist: _twist) else const _TiltHint(),
         const Spacer(),
         HostRow(mood: HostMood.happy, line: _readyLine),
         const SizedBox(height: 12),
-        BigButton(label: 'جاهز! ابدأ', icon: Icons.play_arrow_rounded, color: AppColors.turquoise, textColor: AppColors.ink, onPressed: _startCountdown),
+        BigButton(
+          label: 'جاهز! ابدأ',
+          icon: Icons.play_arrow_rounded,
+          color: AppColors.turquoise,
+          textColor: AppColors.ink,
+          onPressed: _startCountdown,
+        ),
         const SizedBox(height: 18),
       ],
     );
@@ -239,6 +251,14 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
             InfoChip(text: '${_player.emoji} ${_player.name}', color: _player.color),
           ],
         ),
+        if (_twist != null) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(color: AppColors.coral, borderRadius: BorderRadius.circular(16)),
+            child: Text('${_twist.emoji} ${_twist.label}', style: AppText.button.copyWith(fontSize: 22, color: Colors.white)),
+          ),
+        ],
         const Spacer(),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -337,6 +357,35 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
   }
 }
 
+/// The turn's twist, big enough for the whole room to read.
+class _TwistBanner extends StatelessWidget {
+  const _TwistBanner({required this.twist});
+  final ActTwist twist;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.coral.withValues(alpha: .18),
+        border: Border.all(color: AppColors.coral, width: 2.5),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        children: [
+          Text('🎲 تحدّي هالدور', style: AppText.small.copyWith(color: AppColors.sand)),
+          const SizedBox(height: 2),
+          Text('${twist.emoji} ${twist.label}', style: AppText.logo.copyWith(fontSize: 34, color: AppColors.cream)),
+          Text(twist.rule, style: AppText.body, textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          Text('كل كلمة بـ${GameController.twistPoints}', style: AppText.small.copyWith(color: AppColors.gold)),
+        ],
+      ),
+    ).animate().scale(begin: const Offset(.6, .6), curve: Curves.elasticOut, duration: 900.ms).shake(delay: 900.ms, hz: 4, rotation: .03);
+  }
+}
+
 class _TiltHint extends StatelessWidget {
   const _TiltHint();
 
@@ -352,9 +401,10 @@ class _TiltHint extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 34))
-                .animate(onPlay: (ctl) => ctl.repeat(reverse: true))
-                .moveY(begin: 0, end: 8 * dir, duration: 600.ms, curve: Curves.easeInOut),
+            Text(
+              emoji,
+              style: const TextStyle(fontSize: 34),
+            ).animate(onPlay: (ctl) => ctl.repeat(reverse: true)).moveY(begin: 0, end: 8 * dir, duration: 600.ms, curve: Curves.easeInOut),
             Text(text, style: AppText.body.copyWith(fontSize: 18)),
           ],
         ),

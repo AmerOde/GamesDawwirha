@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/question_bank.dart';
+import 'package:majlis/content/seen_store.dart';
 import 'package:majlis/features/rounds/act_turn_view.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
@@ -164,12 +165,14 @@ void main() {
   group('content', () {
     test('every trivia item is well formed and sourced', () {
       final b = bank();
-      expect(b.trivia.length, greaterThanOrEqualTo(40));
+      expect(b.trivia.length, greaterThanOrEqualTo(200));
+      expect(b.trivia.map((q) => q.text).toSet(), hasLength(b.trivia.length), reason: 'questions are unique');
       expect(b.trivia.map((q) => q.id).toSet(), hasLength(b.trivia.length), reason: 'ids are unique');
       for (final q in b.trivia) {
         expect(q.wrong, hasLength(3), reason: q.id);
         expect(q.wrong, isNot(contains(q.answer)), reason: q.id);
         expect(q.source, startsWith('https://'), reason: q.id);
+        if (q.category != 'general') expect(q.categoryLabel, isNot(contains('عامة')), reason: 'category ${q.category} has a label');
       }
     });
 
@@ -182,10 +185,10 @@ void main() {
         expect(texts().every((t) => t.trim().isNotEmpty), isTrue, reason: name);
       }
 
-      check('who', b.who, 50, () => b.who.map((w) => w.text));
-      check('words', b.words, 60, () => b.words.map((w) => w.text));
-      check('proverbs', b.proverbs, 30, () => b.proverbs.map((p) => p.start));
-      check('dares', b.dares, 25, () => b.dares.map((d) => d.text));
+      check('who', b.who, 150, () => b.who.map((w) => w.text));
+      check('words', b.words, 200, () => b.words.map((w) => w.text));
+      check('proverbs', b.proverbs, 100, () => b.proverbs.map((p) => p.start));
+      check('dares', b.dares, 40, () => b.dares.map((d) => d.text));
       for (final p in b.proverbs) {
         expect(p.end.trim(), isNotEmpty, reason: p.id);
         expect(p.meaning.trim(), isNotEmpty, reason: p.id);
@@ -202,6 +205,90 @@ void main() {
       expect(first.toSet(), hasLength(10));
       expect(deck.draw(), isA<int>(), reason: 'reshuffles when empty');
     });
+
+    test('act words all have a category label', () {
+      for (final w in bank().words) {
+        if (w.category != 'life') expect(w.categoryLabel, isNot(contains('من الحياة')), reason: 'category ${w.category}');
+      }
+    });
+  });
+
+  group('never boring', () {
+    test('content not seen on this phone comes first, and is remembered', () {
+      final items = bank().who;
+      final seen = SeenStore.memory(items.take(140).map((w) => w.id));
+      final deck = QuestionBank.deckFor(items, const GameSettings(), Random(4), seen);
+      final first = deck.drawMany(10);
+      expect(first.every((w) => !items.take(140).contains(w)), isTrue, reason: 'the 10 unseen come first');
+      expect(items.every((w) => seen.seen(w.id)), isTrue);
+      // Everything seen: the next game starts a fresh cycle.
+      QuestionBank.deckFor(items, const GameSettings(), Random(4), seen);
+      expect(items.any((w) => seen.seen(w.id)), isFalse);
+    });
+
+    test('exactly one golden question per trivia round, worth double', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final game = c.read(gameProvider.notifier);
+      game.start(
+        roster: players(5),
+        settings: const GameSettings(length: GameLength.long),
+        teams: const {},
+        bank: bank(),
+      );
+      while (c.read(gameProvider)!.round != RoundType.trivia) {
+        game.nextRound();
+      }
+      expect(c.read(gameProvider)!.multiplier, 1);
+      game.beginRound();
+      var golden = 0;
+      for (var i = 0; i < 5; i++) {
+        game.beginTurn();
+        final s = c.read(gameProvider)!;
+        final points = game.recordTrivia(correct: true, secondsLeft: 5, millis: 1000);
+        if (s.golden) golden++;
+        expect(points, GameController.triviaPoints(5) * (s.golden ? 2 : 1));
+        game.endTurn();
+      }
+      expect(golden, 1);
+    });
+
+    test('the last round counts double; a مثّلها twist pays more', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final game = c.read(gameProvider.notifier);
+      game.start(
+        roster: players(3),
+        settings: const GameSettings(length: GameLength.long),
+        teams: const {},
+        bank: bank(),
+      );
+      while (!c.read(gameProvider)!.isLastRound) {
+        game.nextRound();
+      }
+      expect(c.read(gameProvider)!.multiplier, 2);
+      expect(game.recordProverb(players(3).first), GameController.proverbPoints * 2);
+
+      var twists = 0;
+      for (var round = 0; round < 40; round++) {
+        game.start(
+          roster: players(3),
+          settings: const GameSettings(length: GameLength.long),
+          teams: const {},
+          bank: bank(),
+        );
+        while (c.read(gameProvider)!.round != RoundType.actIt) {
+          game.nextRound();
+        }
+        game.beginRound();
+        game.beginTurn();
+        final s = c.read(gameProvider)!;
+        final per = s.twist == null ? GameController.actPoints : GameController.twistPoints;
+        expect(game.recordAct(2), 2 * per * s.multiplier);
+        if (s.twist != null) twists++;
+      }
+      expect(twists, inInclusiveRange(5, 30), reason: 'about 40% of turns');
+    });
   });
 
   group('a full سهرة', () {
@@ -209,7 +296,14 @@ void main() {
       final c = ProviderContainer();
       addTearDown(c.dispose);
       final r = players(3);
-      c.read(gameProvider.notifier).start(roster: r, settings: const GameSettings(length: GameLength.long), teams: const {}, bank: bank());
+      c
+          .read(gameProvider.notifier)
+          .start(
+            roster: r,
+            settings: const GameSettings(length: GameLength.long),
+            teams: const {},
+            bank: bank(),
+          );
       final plan = c.read(gameProvider)!.plan;
       expect(plan.toSet(), hasLength(4));
 
@@ -299,7 +393,12 @@ void main() {
 
     test('card date uses Gulf month names', () {
       expect(cardDate(DateTime(2026, 12, 9)), '9 ديسمبر 2026');
-      expect([for (final n in [1, 2, 5, 11]) count(n, 'كلمة', 'كلمتين', 'كلمات')], ['كلمة', 'كلمتين', '5 كلمات', '11 كلمة']);
+      expect(
+        [
+          for (final n in [1, 2, 5, 11]) count(n, 'كلمة', 'كلمتين', 'كلمات'),
+        ],
+        ['كلمة', 'كلمتين', '5 كلمات', '11 كلمة'],
+      );
     });
   });
 

@@ -51,7 +51,9 @@ class _ResultScreenState extends State<ResultScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما قدرنا نشارك البطاقة، جرّب مرة ثانية', style: AppText.body)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('ما قدرنا نشارك البطاقة، جرّب مرة ثانية', style: AppText.body)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -80,7 +82,9 @@ class _ResultScreenState extends State<ResultScreen> {
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.arrow_forward_rounded, color: AppColors.cream, size: 28),
                     ),
-                    const Expanded(child: Text('بطاقة السهرة', style: AppText.title, textAlign: TextAlign.center)),
+                    const Expanded(
+                      child: Text('بطاقة السهرة', style: AppText.title, textAlign: TextAlign.center),
+                    ),
                     const SizedBox(width: 48),
                   ],
                 ),

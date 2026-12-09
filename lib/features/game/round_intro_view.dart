@@ -21,13 +21,15 @@ class RoundIntroView extends ConsumerStatefulWidget {
 }
 
 class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
-  late final _line = HostLines.pick(switch (widget.game.round) {
-    RoundType.trivia => HostLines.triviaIntro,
-    RoundType.whoAmongUs => HostLines.whoIntro,
-    RoundType.actIt => HostLines.actIntro,
-    RoundType.proverb => HostLines.proverbIntro,
-    RoundType.wheel => HostLines.triviaIntro,
-  });
+  late final _line = widget.game.multiplier > 1
+      ? HostLines.pick(HostLines.lastRound)
+      : HostLines.pick(switch (widget.game.round) {
+          RoundType.trivia => HostLines.triviaIntro,
+          RoundType.whoAmongUs => HostLines.whoIntro,
+          RoundType.actIt => HostLines.actIntro,
+          RoundType.proverb => HostLines.proverbIntro,
+          RoundType.wheel => HostLines.triviaIntro,
+        });
 
   @override
   void initState() {
@@ -42,9 +44,23 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
   }
 
   static List<String> _rules(RoundType t) => switch (t) {
-    RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', '4 خيارات و15 ثانية', 'الصح الأسرع ياخذ نقاط أكثر'],
-    RoundType.whoAmongUs => const ['سؤال للكل، والجوال يلفّ للتصويت', 'كل واحد يصوّت سرّاً لواحد من القعدة', 'اللي يصوّت مع الأغلبية ياخذ 100'],
-    RoundType.actIt => const ['اللي معه الجوال يحطه على جبينه', 'الباقين يمثّلون الكلمة بدون ما يقولونها', 'ميّل لتحت = صح  •  لفوق = تخطّي', '60 ثانية، وكل كلمة بـ100'],
+    RoundType.trivia => const [
+      'كل واحد يجيه سؤال، والجوال يلفّ',
+      '4 خيارات و15 ثانية، والأسرع ياخذ أكثر',
+      '⭐ واحد منكم يجيه السؤال الذهبي: دبل',
+    ],
+    RoundType.whoAmongUs => const [
+      'سؤال للكل، والجوال يلفّ للتصويت',
+      'كل واحد يصوّت سرّاً لواحد من القعدة',
+      'اللي يصوّت مع الأغلبية ياخذ 100',
+    ],
+    RoundType.actIt => const [
+      'اللي معه الجوال يحطه على جبينه',
+      'الباقين يمثّلون الكلمة بدون ما يقولونها',
+      'ميّل لتحت = صح  •  لفوق = تخطّي',
+      '60 ثانية، وكل كلمة بـ100',
+      '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ150',
+    ],
     RoundType.proverb => const ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: 150 نقطة'],
     RoundType.wheel => const [],
   };
@@ -73,6 +89,17 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                 g.round.label,
                 style: AppText.logo.copyWith(fontSize: 60, color: AppColors.gold),
               ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
+              if (g.multiplier > 1)
+                Container(
+                      margin: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                      decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(18)),
+                      child: Text('🔥 الجولة الأخيرة: كل النقاط دبل', style: AppText.button.copyWith(fontSize: 20, color: Colors.white)),
+                    )
+                    .animate(delay: 500.ms)
+                    .scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 900.ms)
+                    .then()
+                    .shimmer(duration: 1200.ms, color: AppColors.gold),
               const SizedBox(height: 18),
               for (final (i, r) in _rules(g.round).indexed)
                 Padding(

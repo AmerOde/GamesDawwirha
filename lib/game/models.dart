@@ -158,8 +158,12 @@ class PlayerStats {
   final int daresDone;
   final int daresSkipped;
 
-  PlayerStats add({required int points, required bool correct, required int millis}) =>
-      copyWith(score: score + points, answered: answered + 1, correct: this.correct + (correct ? 1 : 0), answerMillis: answerMillis + millis);
+  PlayerStats add({required int points, required bool correct, required int millis}) => copyWith(
+    score: score + points,
+    answered: answered + 1,
+    correct: this.correct + (correct ? 1 : 0),
+    answerMillis: answerMillis + millis,
+  );
 
   PlayerStats copyWith({
     int? score,
@@ -184,4 +188,20 @@ class PlayerStats {
     daresDone: daresDone ?? this.daresDone,
     daresSkipped: daresSkipped ?? this.daresSkipped,
   );
+}
+
+/// A مثّلها twist: a rule for the whole turn that makes acting harder, and
+/// every word guessed under it worth more (GameController.twistPoints).
+enum ActTwist {
+  silent('🤐', 'بدون ولا صوت', 'تمثيل بالحركات بس، ممنوع أي صوت'),
+  talkOnly('🗣️', 'كلام بس', 'الأيادي ورا الظهر، وصف بالكلام بس'),
+  soundsOnly('🔊', 'أصوات بس', 'لا كلام ولا حركات: أصوات وبس'),
+  oneHand('✋', 'بإيد وحدة', 'تمثيل بإيد وحدة، الثانية بالجيب'),
+  slowMo('🐢', 'بالحركة البطيئة', 'كل التمثيل بالسلو موشن'),
+  oneWord('☝️', 'كلمة وحدة', 'كل واحد يقول كلمة وحدة بس كتلميح');
+
+  const ActTwist(this.emoji, this.label, this.rule);
+  final String emoji;
+  final String label;
+  final String rule;
 }
