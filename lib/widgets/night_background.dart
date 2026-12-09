@@ -88,9 +88,9 @@ class _NightPainter extends CustomPainter {
       canvas.drawCircle(Offset(x * size.width, y * size.height), r, star);
     }
 
-    // Crescent moon (top-left; the UI reads right-to-left so it stays out of the way).
-    final moonC = Offset(size.width * .16, size.height * .09);
-    final moonR = size.width * .07;
+    // Crescent moon on the left, below the top bar so it never sits behind chips.
+    final moonC = Offset(size.width * .13, size.height * .22);
+    final moonR = size.width * .055;
     final glowR = moonR * 3;
     canvas.drawCircle(
       moonC,
