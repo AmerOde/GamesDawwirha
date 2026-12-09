@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../content/question_bank.dart';
+import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
@@ -14,6 +15,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
+import '../result/result_screen.dart';
 
 /// Drum roll, then the winner: crown drop, confetti, fanfare, standings.
 class WinnerView extends ConsumerStatefulWidget {
@@ -196,11 +198,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                               color: AppColors.turquoise,
                               textColor: AppColors.ink,
                               height: 60,
-                              onPressed: _revealed
-                                  ? () => ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('بطاقة النتيجة للستوري جاية بالخطوة الجاية ✨', style: AppText.body)),
-                                    )
-                                  : null,
+                              onPressed: _revealed ? () => pushScreen(context, ResultScreen(game: widget.game)) : null,
                             ),
                           ),
                         ],

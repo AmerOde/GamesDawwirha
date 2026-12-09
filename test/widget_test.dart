@@ -9,6 +9,7 @@ import 'package:majlis/features/rounds/act_turn_view.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/game/setup_providers.dart';
+import 'package:majlis/game/titles.dart';
 
 List<Player> players(int n) => [
   for (var i = 0; i < n; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i]),
@@ -258,6 +259,47 @@ void main() {
       final after = c.read(gameProvider)!;
       expect(after.scoreOf(r[0]), GameController.proverbPoints - GameController.skipDareCost);
       expect(after.scoreOf(r[1]), 0);
+    });
+  });
+
+  group('result card titles', () {
+    GameState withStats(Map<int, PlayerStats> stats) {
+      final r = players(4);
+      return GameState(
+        settings: const GameSettings(),
+        roster: r,
+        teams: const {},
+        stats: stats,
+        plan: const [RoundType.trivia],
+        roundIndex: 0,
+        turnOrder: r,
+        turnIndex: 0,
+        phase: GamePhase.finished,
+      );
+    }
+
+    test('titles go to the right players, one each when possible', () {
+      final g = withStats({
+        1: const PlayerStats(votesReceived: 5, correct: 3, answered: 3, answerMillis: 6000),
+        2: const PlayerStats(votesReceived: 1, wordsGuessed: 4, answered: 3, correct: 1, answerMillis: 27000),
+        3: const PlayerStats(majorityVotes: 3, correct: 3, answered: 3, answerMillis: 9000),
+        4: const PlayerStats(),
+      });
+      final t = {for (final x in awardTitles(g, max: 10)) x.name: x.player.id};
+      expect(t['نجم الفضايح'], 1);
+      expect(t['نجم التمثيل'], 2);
+      expect(t['العقل المدبّر'], 3, reason: 'tie on 3 correct: the player without a title gets it');
+      expect(t['السلحفاة'], 2, reason: 'the only slow one may get a second title');
+    });
+
+    test('nothing to brag about: no titles', () {
+      final g = withStats({for (var i = 1; i <= 4; i++) i: const PlayerStats()});
+      expect(awardTitles(g), isEmpty);
+    });
+
+    test('card date uses Gulf month names', () {
+      expect(cardDate(DateTime(2026, 12, 9)), '9 ديسمبر 2026');
+      expect([for (final n in [1, 2, 5, 11]) count(n, 'كلمة', 'كلمتين', 'كلمات')], ['كلمة', 'كلمتين', '5 كلمات', '11 كلمة']);
     });
   });
 

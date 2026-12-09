@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import '../../content/question_bank.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
+import '../../game/titles.dart' show count;
 import '../../widgets/big_button.dart';
 import '../../widgets/countdown_ring.dart';
 import '../../widgets/night_background.dart';
@@ -292,7 +293,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
           textDirection: TextDirection.ltr,
           style: AppText.logo.copyWith(fontSize: 64, color: good ? AppColors.gold : AppColors.sand),
         ).animate().scale(begin: const Offset(.3, .3), curve: Curves.elasticOut, duration: 900.ms),
-        Text('${_player.name} حزّر $_guessed ${_guessed == 1 ? 'كلمة' : 'كلمات'}', style: AppText.body),
+        Text(_guessed == 0 ? 'ولا كلمة!' : '${_player.name} حزّر ${count(_guessed, 'كلمة', 'كلمتين', 'كلمات')}', style: AppText.body),
         const SizedBox(height: 12),
         Expanded(
           child: _log.isEmpty
