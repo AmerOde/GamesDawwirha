@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/sfx.dart';
 import 'core/theme.dart';
-import 'features/prototype/home_screen.dart';
+import 'features/home/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,7 +15,7 @@ Future<void> main() async {
   );
   // Load sounds in the background: the first frame never waits on audio.
   Sfx.instance.init().catchError((Object e) => debugPrint('Sound init failed, playing silently: $e'));
-  runApp(const DawwerhaApp());
+  runApp(const ProviderScope(child: DawwerhaApp()));
 }
 
 class DawwerhaApp extends StatelessWidget {

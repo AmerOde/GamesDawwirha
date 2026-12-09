@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/nav.dart';
+import '../../core/sfx.dart';
+import '../../core/theme.dart';
+import '../../game/game_controller.dart';
+import '../../game/models.dart';
+import '../host/host_lines.dart';
+import '../rounds/trivia_turn_view.dart';
+import 'pass_phone_view.dart';
+import 'round_intro_view.dart';
+import 'scoreboard_view.dart';
+import 'winner_view.dart';
+
+/// Hosts a whole سهرة: shows the view for the current [GamePhase] and asks
+/// before leaving mid-game.
+class GameScreen extends ConsumerWidget {
+  const GameScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final game = ref.watch(gameProvider);
+    if (game == null) return const Scaffold(backgroundColor: AppColors.nightTop);
+
+    // A new key per step makes AnimatedSwitcher play the transition.
+    final key = ValueKey('${game.phase}-${game.roundIndex}-${game.turnIndex}');
+    final Widget view = switch (game.phase) {
+      GamePhase.roundIntro => RoundIntroView(key: key, game: game),
+      GamePhase.passPhone => PassPhoneView(key: key, game: game),
+      GamePhase.turn => switch (game.round) {
+        RoundType.trivia => TriviaTurnView(key: key, game: game),
+        // Other rounds arrive in build step 3; the planner never picks them yet.
+        _ => throw UnimplementedError('${game.round} is not built yet'),
+      },
+      GamePhase.roundScores => ScoreboardView(key: key, game: game),
+      GamePhase.finished => WinnerView(key: key, game: game),
+    };
+
+    return PopScope(
+      canPop: game.phase == GamePhase.finished,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) {
+          ref.read(gameProvider.notifier).quit();
+          return;
+        }
+        if (await _confirmExit(context) && context.mounted) {
+          ref.read(gameProvider.notifier).quit();
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 420),
+          switchInCurve: Curves.easeOutCubic,
+          transitionBuilder: zoomFadeTransition,
+          child: view,
+        ),
+      ),
+    );
+  }
+
+  static Future<bool> _confirmExit(BuildContext context) async {
+    Sfx.instance.play(Sound.pop);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.nightMid,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+        title: const Text(HostLines.exitConfirm, style: AppText.big, textAlign: TextAlign.center),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('لا، نكمّل', style: AppText.button.copyWith(color: AppColors.turquoise)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('إيه، اطلع', style: AppText.button.copyWith(color: AppColors.coral)),
+          ),
+        ],
+      ),
+    );
+    return yes ?? false;
+  }
+}

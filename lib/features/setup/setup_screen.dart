@@ -1,0 +1,385 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../content/question_bank.dart';
+import '../../core/nav.dart';
+import '../../core/sfx.dart';
+import '../../core/theme.dart';
+import '../../game/game_controller.dart';
+import '../../game/models.dart';
+import '../../game/setup_providers.dart';
+import '../../widgets/big_button.dart';
+import '../../widgets/night_background.dart';
+import '../../widgets/player_avatar.dart';
+import '../game/game_screen.dart';
+import '../host/host_lines.dart';
+import '../host/salloum.dart';
+
+/// "إعداد السهرة": solo or teams, length, pack, family mode.
+class SetupScreen extends ConsumerStatefulWidget {
+  const SetupScreen({super.key});
+
+  @override
+  ConsumerState<SetupScreen> createState() => _SetupScreenState();
+}
+
+class _SetupScreenState extends ConsumerState<SetupScreen> {
+  late String _line = HostLines.pick(HostLines.setup);
+  bool _starting = false;
+
+  void _say(String line) => setState(() => _line = line);
+
+  Future<void> _start() async {
+    if (_starting) return;
+    setState(() => _starting = true);
+    try {
+      final bank = await ref.read(questionBankProvider.future);
+      final settings = ref.read(settingsProvider);
+      ref
+          .read(gameProvider.notifier)
+          .start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank);
+      if (mounted) replaceScreen(context, const GameScreen());
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(settingsProvider);
+    final settings = ref.read(settingsProvider.notifier);
+    final roster = ref.watch(rosterProvider);
+    final teams = ref.watch(teamsProvider);
+    final teamsValid = s.mode == GameMode.solo || Team.values.every((t) => roster.any((p) => teams[p.id] == t));
+
+    return Scaffold(
+      body: NightBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back_rounded, color: AppColors.cream, size: 30),
+                    ),
+                    const SizedBox(width: 4),
+                    const Text('إعداد السهرة', style: AppText.title),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Salloum(mood: HostMood.happy, size: 80),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 14),
+                  children: [
+                    const _SectionTitle('نوع السهرة'),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _ChoiceCard(
+                            emoji: '🙋',
+                            label: 'كل واحد لحاله',
+                            selected: s.mode == GameMode.solo,
+                            onTap: () => settings.update((x) => x.copyWith(mode: GameMode.solo)),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _ChoiceCard(
+                            emoji: '⚔️',
+                            label: 'فريقين',
+                            selected: s.mode == GameMode.teams,
+                            onTap: () {
+                              settings.update((x) => x.copyWith(mode: GameMode.teams));
+                              _say(HostLines.pick(HostLines.teams));
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (s.mode == GameMode.teams) ...[
+                      const SizedBox(height: 14),
+                      _TeamsEditor(roster: roster, teams: teams).animate().fadeIn().slideY(begin: -.1),
+                    ],
+                    const SizedBox(height: 22),
+                    const _SectionTitle('طول السهرة'),
+                    Row(
+                      children: [
+                        for (final (i, l) in GameLength.values.indexed) ...[
+                          if (i > 0) const SizedBox(width: 10),
+                          Expanded(
+                            child: _ChoiceCard(
+                              label: l.label,
+                              sub: '${l.rounds} جولات',
+                              selected: s.length == l,
+                              onTap: () => settings.update((x) => x.copyWith(length: l)),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    const _SectionTitle('الباقة'),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (final p in ContentPack.values)
+                          _PackChip(
+                            pack: p,
+                            selected: s.pack == p,
+                            onTap: () {
+                              if (p.available) {
+                                settings.update((x) => x.copyWith(pack: p));
+                              } else {
+                                Sfx.instance.play(Sound.wrong);
+                                _say('باقة ${p.label} ${p.emoji} جاية قريب… اصبروا علينا 😉');
+                              }
+                            },
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    _FamilySwitch(
+                      value: s.familyMode,
+                      onChanged: (v) {
+                        settings.update((x) => x.copyWith(familyMode: v));
+                        _say(v ? 'تمام، وضع العائلة شغّال… كل شي محترم 👨‍👩‍👧' : 'وضع العائلة طفى… بس خلّوها محترمة 😄');
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+                child: BigButton(
+                  label: _starting ? 'لحظة…' : 'يلا نبدأ',
+                  icon: Icons.local_fire_department_rounded,
+                  onPressed: teamsValid && !_starting ? _start : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(text, style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
+  );
+}
+
+class _ChoiceCard extends StatelessWidget {
+  const _ChoiceCard({required this.label, required this.selected, required this.onTap, this.emoji, this.sub});
+  final String label;
+  final String? emoji;
+  final String? sub;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        if (!selected) {
+          Sfx.instance
+            ..play(Sound.pop)
+            ..tap();
+        }
+        onTap();
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.orange : Colors.white.withValues(alpha: .07),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? AppColors.gold : Colors.white24, width: 2),
+          boxShadow: selected ? [BoxShadow(color: AppColors.orange.withValues(alpha: .45), blurRadius: 16)] : null,
+        ),
+        child: Column(
+          children: [
+            if (emoji != null) Text(emoji!, style: const TextStyle(fontSize: 30)),
+            Text(label, style: AppText.button.copyWith(fontSize: 19, color: selected ? Colors.white : AppColors.cream)),
+            if (sub != null) Text(sub!, style: AppText.small.copyWith(color: selected ? Colors.white : AppColors.sand)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TeamsEditor extends ConsumerWidget {
+  const _TeamsEditor({required this.roster, required this.teams});
+  final List<Player> roster;
+  final Map<int, Team> teams;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (i, t) in Team.values.indexed) ...[
+              if (i > 0) const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: t.color.withValues(alpha: .12),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: t.color, width: 2),
+                  ),
+                  child: Column(
+                    children: [
+                      Text('${t.emoji} ${t.label}', style: AppText.button.copyWith(fontSize: 18, color: t.color)),
+                      const SizedBox(height: 8),
+                      for (final p in roster.where((p) => teams[p.id] == t))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: GestureDetector(
+                            onTap: () {
+                              Sfx.instance
+                                ..play(Sound.pop)
+                                ..tap();
+                              ref.read(teamsProvider.notifier).toggle(p);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: .08),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                children: [
+                                  PlayerAvatar(emoji: p.emoji, color: p.color, size: 30),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(p.name, style: AppText.body.copyWith(fontSize: 16), overflow: TextOverflow.ellipsis),
+                                  ),
+                                  Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.cream.withValues(alpha: .6)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        TextButton.icon(
+          onPressed: () {
+            Sfx.instance.play(Sound.whoosh);
+            ref.read(teamsProvider.notifier).shuffle();
+          },
+          icon: const Icon(Icons.shuffle_rounded, color: AppColors.gold),
+          label: Text('خلط الفرق', style: AppText.button.copyWith(fontSize: 17, color: AppColors.gold)),
+        ),
+      ],
+    );
+  }
+}
+
+class _PackChip extends StatelessWidget {
+  const _PackChip({required this.pack, required this.selected, required this.onTap});
+  final ContentPack pack;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Opacity(
+        opacity: pack.available ? 1 : .55,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.turquoise : Colors.white.withValues(alpha: .07),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: selected ? AppColors.turquoise : Colors.white24, width: 2),
+          ),
+          child: Text(
+            '${pack.emoji} ${pack.label}${pack.available ? '' : ' 🔒'}',
+            style: AppText.body.copyWith(fontSize: 17, color: selected ? AppColors.ink : AppColors.cream),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FamilySwitch extends StatelessWidget {
+  const _FamilySwitch({required this.value, required this.onChanged});
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .07),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white24, width: 2),
+      ),
+      child: Row(
+        children: [
+          const Text('👨‍👩‍👧', style: TextStyle(fontSize: 28)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('وضع العائلة', style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
+                const Text('محتوى يناسب الصغار والكبار', style: AppText.small),
+              ],
+            ),
+          ),
+          Switch(
+            value: value,
+            activeThumbColor: AppColors.cream,
+            activeTrackColor: AppColors.turquoise,
+            onChanged: (v) {
+              Sfx.instance
+                ..play(Sound.pop)
+                ..tap();
+              onChanged(v);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
-import 'pass_phone_screen.dart';
-import 'prototype_game.dart';
+import '../players/players_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -28,16 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Column(
               children: [
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: .08),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Colors.white24),
-                  ),
-                  child: const Text('نموذج أولي • 0.1', style: AppText.small),
-                ),
+                const SizedBox(height: 24),
                 const Spacer(flex: 2),
                 const _Logo(),
                 const Spacer(flex: 2),
@@ -54,13 +45,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 BigButton(
                   label: 'ابدأ السهرة',
                   icon: Icons.local_fire_department_rounded,
-                  onPressed: () {
-                    final game = PrototypeGame();
-                    goTo(context, PassPhoneScreen(game: game));
-                  },
+                  onPressed: () => pushScreen(context, const PlayersScreen()),
                 ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.04, duration: 900.ms, curve: Curves.easeInOut),
                 const SizedBox(height: 14),
-                const Text('3 لاعبين تجريبيين • 6 أسئلة', style: AppText.small),
+                const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
                 const SizedBox(height: 20),
               ],
             ),

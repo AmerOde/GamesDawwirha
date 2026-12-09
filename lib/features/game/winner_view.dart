@@ -4,33 +4,33 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../content/question_bank.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
+import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
-import 'demo_data.dart';
-import 'home_screen.dart';
-import 'prototype_game.dart';
 
 /// Drum roll, then the winner: crown drop, confetti, fanfare, standings.
-class WinnerScreen extends StatefulWidget {
-  const WinnerScreen({super.key, required this.game});
-  final PrototypeGame game;
+class WinnerView extends ConsumerStatefulWidget {
+  const WinnerView({super.key, required this.game});
+  final GameState game;
 
   @override
-  State<WinnerScreen> createState() => _WinnerScreenState();
+  ConsumerState<WinnerView> createState() => _WinnerViewState();
 }
 
-class _WinnerScreenState extends State<WinnerScreen> {
+class _WinnerViewState extends ConsumerState<WinnerView> {
   final _confettiL = ConfettiController(duration: const Duration(seconds: 3));
   final _confettiR = ConfettiController(duration: const Duration(seconds: 3));
   final _confettiC = ConfettiController(duration: const Duration(milliseconds: 600));
-  late final List<Player> _ranking = widget.game.ranking;
-  late final List<Player> _winners = _ranking.where((p) => p.score == _ranking.first.score).toList();
-  late final String _winnerName = _winners.map((p) => p.name).join(' و');
+  late final List<Standing> _ranking = widget.game.standings;
+  late final List<Standing> _winners = _ranking.where((p) => p.score == _ranking.first.score).toList();
+  late final String _winnerName = _winners.map((p) => p.label).join(' و');
 
   /// Everyone on zero: nobody gets the crown, سلّوم teases the whole majlis.
   late final bool _nobody = _ranking.first.score == 0;
@@ -81,11 +81,24 @@ class _WinnerScreenState extends State<WinnerScreen> {
     super.dispose();
   }
 
+  /// Same players, same settings, fresh rounds.
+  Future<void> _rematch() async {
+    final g = widget.game;
+    final bank = await ref.read(questionBankProvider.future);
+    ref.read(gameProvider.notifier).start(roster: g.roster, settings: g.settings, teams: g.teams, bank: bank);
+  }
+
+  void _home() {
+    ref.read(gameProvider.notifier).quit();
+    Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
   @override
   Widget build(BuildContext context) {
     final top = _winners.first;
-    return Scaffold(
-      body: NightBackground(
+    return Material(
+      type: MaterialType.transparency,
+      child: NightBackground(
         glow: _revealed && !_nobody ? AppColors.gold : null,
         child: Stack(
           children: [
@@ -94,7 +107,15 @@ class _WinnerScreenState extends State<WinnerScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 26),
                 child: Column(
                   children: [
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: IconButton(
+                        onPressed: _revealed ? _home : null,
+                        tooltip: 'الرئيسية',
+                        icon: Icon(Icons.home_rounded, color: AppColors.cream.withValues(alpha: _revealed ? .8 : 0), size: 30),
+                      ),
+                    ),
                     Text(
                       !_revealed
                           ? 'والفايز هو…'
@@ -105,9 +126,8 @@ class _WinnerScreenState extends State<WinnerScreen> {
                           : 'فايز السهرة',
                       style: AppText.title,
                     ).animate(key: ValueKey(_revealed)).fadeIn().scale(begin: const Offset(.8, .8)),
-                    const Spacer(),
                     SizedBox(
-                      height: 280,
+                      height: 250,
                       child: _revealed
                           ? _WinnerBadge(
                               emoji: _nobody ? '☕' : _winners.map((p) => p.emoji).join(),
@@ -117,17 +137,23 @@ class _WinnerScreenState extends State<WinnerScreen> {
                             )
                           : const _Suspense(),
                     ),
-                    const Spacer(),
-                    if (_revealed) ...[
-                      for (final (i, p) in _ranking.indexed)
-                        _RankRow(
-                          // Equal scores share a rank.
-                          rank: 1 + _ranking.where((o) => o.score > p.score).length,
-                          player: p,
-                          isWinner: !_nobody && p.score == top.score,
-                        ).animate(delay: (600 + 150 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
-                    ],
-                    const Spacer(),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: !_revealed
+                          ? const SizedBox()
+                          : ListView(
+                              padding: EdgeInsets.zero,
+                              children: [
+                                for (final (i, p) in _ranking.indexed)
+                                  _RankRow(
+                                    // Equal scores share a rank.
+                                    rank: 1 + _ranking.where((o) => o.score > p.score).length,
+                                    row: p,
+                                    isWinner: !_nobody && p.score == top.score,
+                                  ).animate(delay: (600 + 150 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
+                              ],
+                            ),
+                    ),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -156,10 +182,10 @@ class _WinnerScreenState extends State<WinnerScreen> {
                         children: [
                           Expanded(
                             child: BigButton(
-                              label: 'سهرة جديدة',
+                              label: 'سهرة ثانية',
                               color: AppColors.orange,
                               height: 60,
-                              onPressed: _revealed ? () => goTo(context, const HomeScreen()) : null,
+                              onPressed: _revealed ? _rematch : null,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -318,9 +344,9 @@ class _WinnerBadge extends StatelessWidget {
 }
 
 class _RankRow extends StatelessWidget {
-  const _RankRow({required this.rank, required this.player, required this.isWinner});
+  const _RankRow({required this.rank, required this.row, required this.isWinner});
   final int rank;
-  final Player player;
+  final Standing row;
   final bool isWinner;
 
   @override
@@ -343,9 +369,9 @@ class _RankRow extends StatelessWidget {
         children: [
           Text(medal, style: const TextStyle(fontSize: 26)),
           const SizedBox(width: 10),
-          Text('${player.emoji}  ${player.name}', style: AppText.body.copyWith(fontSize: 21)),
+          Text('${row.emoji}  ${row.label}', style: AppText.body.copyWith(fontSize: 21)),
           const Spacer(),
-          Text('${player.score}', style: AppText.big.copyWith(color: isWinner ? AppColors.gold : AppColors.cream, fontSize: 26)),
+          Text('${row.score}', style: AppText.big.copyWith(color: isWinner ? AppColors.gold : AppColors.cream, fontSize: 26)),
         ],
       ),
     );

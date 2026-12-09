@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/sfx.dart';
+import '../../core/theme.dart';
+import '../../game/game_controller.dart';
+import '../../widgets/big_button.dart';
+import '../../widgets/night_background.dart';
+import '../../widgets/player_avatar.dart';
+import '../host/host_lines.dart';
+import '../host/salloum.dart';
+
+/// Standings between rounds, with سلّوم commenting on the leader, the last
+/// place or a tie.
+class ScoreboardView extends ConsumerStatefulWidget {
+  const ScoreboardView({super.key, required this.game});
+  final GameState game;
+
+  @override
+  ConsumerState<ScoreboardView> createState() => _ScoreboardViewState();
+}
+
+class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
+  late final List<Standing> _rows = widget.game.standings;
+  late final (String, HostMood) _comment = _pickComment();
+
+  (String, HostMood) _pickComment() {
+    final top = _rows.first;
+    if (_rows.length > 1 && _rows[1].score == top.score) return (HostLines.pick(HostLines.tie), HostMood.shocked);
+    // Alternate between teasing the leader and the last place.
+    if (widget.game.roundIndex.isEven || _rows.last.score == top.score) {
+      return (HostLines.pick(HostLines.leader, top.label), HostMood.happy);
+    }
+    return (HostLines.pick(HostLines.last, _rows.last.label), HostMood.thinking);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    Sfx.instance
+      ..play(Sound.correct)
+      ..light();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.game;
+    final best = _rows.first.score == 0 ? 1 : _rows.first.score;
+    return NightBackground(
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: Column(
+            children: [
+              const SizedBox(height: 18),
+              const Text('📊 النتائج', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
+              Text('بعد الجولة ${g.roundIndex + 1} من ${g.roundCount}', style: AppText.small),
+              const SizedBox(height: 18),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: _rows.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (_, i) {
+                    final r = _rows[i];
+                    final rank = 1 + _rows.where((o) => o.score > r.score).length;
+                    return _Bar(
+                      rank: rank,
+                      row: r,
+                      fraction: r.score / best,
+                      leader: r.score == _rows.first.score && r.score > 0,
+                      delay: 150 * i,
+                    ).animate(delay: (120 * i).ms).fadeIn().slideX(begin: -.2, curve: Curves.easeOutBack);
+                  },
+                ),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Salloum(mood: _comment.$2, size: 100),
+                  const SizedBox(width: 6),
+                  Expanded(child: SpeechBubble(text: _comment.$1, maxWidth: 400)),
+                ],
+              ).animate(delay: 600.ms).fadeIn(),
+              const SizedBox(height: 12),
+              BigButton(
+                label: 'الجولة الجاية',
+                icon: Icons.arrow_forward_rounded,
+                onPressed: () => ref.read(gameProvider.notifier).nextRound(),
+              ),
+              const SizedBox(height: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.rank, required this.row, required this.fraction, required this.leader, required this.delay});
+  final int rank;
+  final Standing row;
+  final double fraction;
+  final bool leader;
+  final int delay;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: leader ? .14 : .07),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: leader ? AppColors.gold : Colors.white12, width: 2),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 30,
+            child: Text('$rank', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.sand)),
+          ),
+          PlayerAvatar(emoji: row.emoji, color: row.color, size: 44),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(row.label, style: AppText.body.copyWith(fontSize: 19), overflow: TextOverflow.ellipsis),
+                    ),
+                    Text('${row.score}', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.cream)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                // The bar grows to its share of the leader's score.
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    height: 10,
+                    child: Stack(
+                      children: [
+                        Container(color: Colors.white12),
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: fraction.clamp(0, 1)),
+                          duration: Duration(milliseconds: 900 + delay),
+                          curve: Curves.easeOutCubic,
+                          builder: (_, v, _) => FractionallySizedBox(
+                            alignment: AlignmentDirectional.centerStart,
+                            widthFactor: v,
+                            child: Container(color: row.color),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

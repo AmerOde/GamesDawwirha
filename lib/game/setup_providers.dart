@@ -1,0 +1,72 @@
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'game_controller.dart';
+import 'models.dart';
+
+/// The players around the phone. Kept for the whole app session so
+/// "سهرة جديدة" can reuse the same group.
+class RosterController extends Notifier<List<Player>> {
+  int _nextId = 1;
+
+  @override
+  List<Player> build() => const [];
+
+  bool get isFull => state.length >= maxPlayers;
+
+  /// Adds a player with the first free emoji and color. Returns an error
+  /// message for the UI, or null when added.
+  String? add(String rawName) {
+    final name = rawName.trim();
+    if (name.isEmpty) return 'اكتب الاسم أول';
+    if (name.length > 14) return 'الاسم طويل شوي، اختصره';
+    if (isFull) return 'الحد $maxPlayers لاعبين';
+    if (state.any((p) => p.name == name)) return 'الاسم موجود، ميّزه بحرف';
+    final usedEmoji = state.map((p) => p.emoji).toSet();
+    final usedColor = state.map((p) => p.color).toSet();
+    state = [
+      ...state,
+      Player(
+        id: _nextId++,
+        name: name,
+        emoji: playerEmojis.firstWhere((e) => !usedEmoji.contains(e), orElse: () => playerEmojis.first),
+        color: playerColors.firstWhere((c) => !usedColor.contains(c), orElse: () => playerColors.first),
+      ),
+    ];
+    return null;
+  }
+
+  void remove(Player p) => state = state.where((x) => x != p).toList();
+
+  void setEmoji(Player p, String emoji) => state = [for (final x in state) x == p ? x.copyWith(emoji: emoji) : x];
+}
+
+final rosterProvider = NotifierProvider<RosterController, List<Player>>(RosterController.new);
+
+class SettingsController extends Notifier<GameSettings> {
+  @override
+  GameSettings build() => const GameSettings();
+
+  void update(GameSettings Function(GameSettings) f) => state = f(state);
+}
+
+final settingsProvider = NotifierProvider<SettingsController, GameSettings>(SettingsController.new);
+
+/// Team split for team mode. Re-split automatically when the roster changes;
+/// the players can then move people between teams by tapping.
+class TeamsController extends Notifier<Map<int, Team>> {
+  final _rnd = Random();
+
+  @override
+  Map<int, Team> build() {
+    final roster = ref.watch(rosterProvider);
+    return GameController.splitTeams(roster, _rnd);
+  }
+
+  void shuffle() => state = GameController.splitTeams(ref.read(rosterProvider), _rnd);
+
+  void toggle(Player p) => state = {...state, p.id: (state[p.id] ?? Team.coffee).other};
+}
+
+final teamsProvider = NotifierProvider<TeamsController, Map<int, Team>>(TeamsController.new);

@@ -1,36 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
+import '../../content/question_bank.dart';
+import '../../game/game_controller.dart';
+import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/countdown_ring.dart';
 import '../../widgets/flip_card.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
-import 'demo_data.dart';
-import 'pass_phone_screen.dart';
-import 'prototype_game.dart';
-import 'winner_screen.dart';
 
 enum _Phase { closed, answering, revealed }
 
 /// One trivia turn: flip the card, beat the clock, pick an answer.
-class QuestionScreen extends StatefulWidget {
-  const QuestionScreen({super.key, required this.game});
-  final PrototypeGame game;
+class TriviaTurnView extends ConsumerStatefulWidget {
+  const TriviaTurnView({super.key, required this.game});
+  final GameState game;
 
   static const seconds = 15;
 
   @override
-  State<QuestionScreen> createState() => _QuestionScreenState();
+  ConsumerState<TriviaTurnView> createState() => _TriviaTurnViewState();
 }
 
-class _QuestionScreenState extends State<QuestionScreen> {
+class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   final _timer = CountdownController();
+  final _clock = Stopwatch();
   late final Player _player = widget.game.currentPlayer;
-  late final TriviaQuestion _q = widget.game.currentQuestion;
+  late final TriviaItem _q = widget.game.trivia!;
   late final List<String> _options = [_q.answer, ..._q.wrong]..shuffle();
 
   _Phase _phase = _Phase.closed;
@@ -46,19 +48,22 @@ class _QuestionScreenState extends State<QuestionScreen> {
       _line = 'يلا يا ${_player.name}… الساعة تمشي ⏳';
     });
     _timer.start();
+    _clock.start();
   }
 
   void _answer(String option) {
     if (_phase != _Phase.answering) return;
     _timer.stop();
+    _clock.stop();
     final right = option == _q.answer;
-    final left = _timer.secondsLeft;
+    final points = ref
+        .read(gameProvider.notifier)
+        .recordTrivia(correct: right, secondsLeft: _timer.secondsLeft, millis: _clock.elapsedMilliseconds);
     setState(() {
       _phase = _Phase.revealed;
       _picked = option;
       if (right) {
-        _gained = PrototypeGame.pointsFor(left);
-        _player.score += _gained;
+        _gained = points;
         _mood = HostMood.happy;
         _line = HostLines.pick(HostLines.correct);
       } else {
@@ -79,6 +84,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
   void _timeUp() {
     if (_phase != _Phase.answering) return;
+    _clock.stop();
+    ref.read(gameProvider.notifier).recordTrivia(correct: false, secondsLeft: null, millis: _clock.elapsedMilliseconds);
     setState(() {
       _phase = _Phase.revealed;
       _mood = HostMood.sad;
@@ -86,14 +93,12 @@ class _QuestionScreenState extends State<QuestionScreen> {
     });
   }
 
-  void _next() {
+  void _next() => ref.read(gameProvider.notifier).endTurn();
+
+  String get _nextLabel {
     final g = widget.game;
-    if (g.isLast) {
-      goTo(context, WinnerScreen(game: g));
-    } else {
-      g.index++;
-      goTo(context, PassPhoneScreen(game: g));
-    }
+    if (!g.isLastTurn) return 'اللي بعده';
+    return g.isLastRound ? 'شوف الفايز 👑' : 'النتائج 📊';
   }
 
   @override
@@ -101,8 +106,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
     final g = widget.game;
     // Short screens (e.g. 800dp tall) get a smaller card and host.
     final compact = MediaQuery.sizeOf(context).height < 760;
-    return Scaffold(
-      body: NightBackground(
+    return Material(
+      type: MaterialType.transparency,
+      child: NightBackground(
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -111,13 +117,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    _Chip(text: '${_player.emoji} ${_player.name} • ${_player.score}', color: _player.color),
+                    InfoChip(text: '${_player.emoji} ${_player.name} • ${g.scoreOf(_player)}', color: _player.color),
                     const Spacer(),
-                    _Chip(text: 'سؤال ${g.index + 1} من ${g.questions.length}', color: Colors.white24),
+                    InfoChip(text: 'جولة ${g.roundIndex + 1}/${g.roundCount} • دور ${g.turnIndex + 1}/${g.turnOrder.length}'),
                   ],
                 ),
                 const SizedBox(height: 14),
-                const Text('🧠 تحدي المعلومات', style: AppText.big),
+                Text(g.round.title, style: AppText.big),
                 SizedBox(height: compact ? 8 : 24),
                 // The card, with the timer sitting on its top edge.
                 Stack(
@@ -135,7 +141,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                     AnimatedOpacity(
                       opacity: _phase == _Phase.closed ? 0 : 1,
                       duration: const Duration(milliseconds: 250),
-                      child: CountdownRing(controller: _timer, seconds: QuestionScreen.seconds, onTimeUp: _timeUp, size: 84),
+                      child: CountdownRing(controller: _timer, seconds: TriviaTurnView.seconds, onTimeUp: _timeUp, size: 84),
                     ),
                     if (_phase == _Phase.revealed && _gained > 0)
                       Positioned(
@@ -205,10 +211,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   height: 66,
                   child: _phase == _Phase.revealed
                       ? BigButton(
-                          label: g.isLast ? 'شوف الفايز 👑' : 'اللي بعده',
-                          icon: g.isLast ? null : Icons.arrow_forward_rounded,
-                          color: g.isLast ? AppColors.gold : AppColors.orange,
-                          textColor: g.isLast ? AppColors.ink : Colors.white,
+                          label: _nextLabel,
+                          icon: g.isLastTurn ? null : Icons.arrow_forward_rounded,
+                          color: g.isLastTurn ? AppColors.gold : AppColors.orange,
+                          textColor: g.isLastTurn ? AppColors.ink : Colors.white,
                           height: 60,
                           onPressed: _next,
                         ).animate().fadeIn(duration: 200.ms).slideY(begin: .6, curve: Curves.easeOutBack)
@@ -224,28 +230,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text, required this.color});
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color, width: 2),
-      ),
-      child: Text(text, style: AppText.small.copyWith(color: AppColors.cream, fontSize: 16)),
-    );
-  }
-}
-
 class _CardFront extends StatelessWidget {
   const _CardFront({required this.question});
-  final TriviaQuestion question;
+  final TriviaItem question;
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +243,7 @@ class _CardFront extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .18), borderRadius: BorderRadius.circular(12)),
-            child: Text(question.category, style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
+            child: Text(question.categoryLabel, style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
           ),
           const Spacer(),
           Text(question.text, style: AppText.question, textAlign: TextAlign.center),

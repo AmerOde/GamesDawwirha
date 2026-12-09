@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+
+import '../core/theme.dart';
+
+/// A player's emoji in a colored circle.
+class PlayerAvatar extends StatelessWidget {
+  const PlayerAvatar({super.key, required this.emoji, required this.color, this.size = 56, this.glow = false, this.ring});
+
+  final String emoji;
+  final Color color;
+  final double size;
+  final bool glow;
+
+  /// Optional outer ring color (e.g. gold for the winner, team color).
+  final Color? ring;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]),
+        border: Border.all(color: ring ?? AppColors.cream, width: size > 90 ? 5 : 3),
+        boxShadow: glow ? [BoxShadow(color: (ring ?? color).withValues(alpha: .6), blurRadius: size * .3)] : null,
+      ),
+      alignment: Alignment.center,
+      child: FittedBox(
+        child: Padding(
+          padding: EdgeInsets.all(size * .14),
+          child: Text(emoji, style: TextStyle(fontSize: size * .5)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Small rounded label used in top bars.
+class InfoChip extends StatelessWidget {
+  const InfoChip({super.key, required this.text, this.color = Colors.white24});
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: .08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color, width: 2),
+      ),
+      child: Text(text, style: AppText.small.copyWith(color: AppColors.cream, fontSize: 16)),
+    );
+  }
+}

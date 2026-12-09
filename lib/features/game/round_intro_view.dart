@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/sfx.dart';
+import '../../core/theme.dart';
+import '../../game/game_controller.dart';
+import '../../game/models.dart';
+import '../../widgets/big_button.dart';
+import '../../widgets/night_background.dart';
+import '../host/host_lines.dart';
+import '../host/salloum.dart';
+
+/// "الجولة 2 من 5": سلّوم presents the round and its rules.
+class RoundIntroView extends ConsumerStatefulWidget {
+  const RoundIntroView({super.key, required this.game});
+  final GameState game;
+
+  @override
+  ConsumerState<RoundIntroView> createState() => _RoundIntroViewState();
+}
+
+class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
+  late final _line = HostLines.pick(switch (widget.game.round) {
+    RoundType.trivia => HostLines.triviaIntro,
+    _ => HostLines.triviaIntro,
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    Sfx.instance.play(Sound.drumroll);
+  }
+
+  @override
+  void dispose() {
+    Sfx.instance.stop(Sound.drumroll);
+    super.dispose();
+  }
+
+  static List<String> _rules(RoundType t) => switch (t) {
+    RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', '4 خيارات و15 ثانية', 'الصح الأسرع ياخذ نقاط أكثر'],
+    _ => const [],
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final g = widget.game;
+    return NightBackground(
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26),
+          child: Column(
+            children: [
+              const SizedBox(height: 24),
+              Text(
+                'الجولة ${g.roundIndex + 1} من ${g.roundCount}',
+                style: AppText.big.copyWith(color: AppColors.sand),
+              ).animate().fadeIn().slideY(begin: -.5),
+              const Spacer(),
+              Text(g.round.emoji, style: const TextStyle(fontSize: 96))
+                  .animate()
+                  .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
+                  .then()
+                  .shake(hz: 3, rotation: .06, duration: 500.ms),
+              Text(
+                g.round.label,
+                style: AppText.logo.copyWith(fontSize: 60, color: AppColors.gold),
+              ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
+              const SizedBox(height: 18),
+              for (final (i, r) in _rules(g.round).indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text(r, style: AppText.body.copyWith(fontSize: 19))),
+                    ],
+                  ),
+                ).animate(delay: (500 + 120 * i).ms).fadeIn().slideX(begin: .2),
+              const Spacer(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  const Salloum(mood: HostMood.happy, size: 100),
+                  const SizedBox(width: 6),
+                  Expanded(child: SpeechBubble(text: _line, maxWidth: 400)),
+                ],
+              ).animate(delay: 700.ms).fadeIn().slideY(begin: .3),
+              const SizedBox(height: 14),
+              BigButton(label: 'يلا!', icon: Icons.play_arrow_rounded, onPressed: () => ref.read(gameProvider.notifier).beginRound()),
+              const SizedBox(height: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
