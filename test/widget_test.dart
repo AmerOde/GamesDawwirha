@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/question_bank.dart';
+import 'package:majlis/features/rounds/act_turn_view.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/game/setup_providers.dart';
@@ -13,9 +14,66 @@ List<Player> players(int n) => [
   for (var i = 0; i < n; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i]),
 ];
 
-QuestionBank bank() {
-  final raw = jsonDecode(File('assets/content/trivia_base.json').readAsStringSync()) as Map<String, dynamic>;
-  return QuestionBank([for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) TriviaItem.fromJson(j, ContentPack.base)]);
+List<T> load<T>(String file, T Function(Map<String, dynamic>, ContentPack) parse) {
+  final raw = jsonDecode(File('assets/content/$file').readAsStringSync()) as Map<String, dynamic>;
+  return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) parse(j, ContentPack.base)];
+}
+
+QuestionBank bank() => QuestionBank(
+  trivia: load('trivia_base.json', TriviaItem.fromJson),
+  who: load('who_base.json', WhoItem.fromJson),
+  words: load('act_base.json', ActWord.fromJson),
+  proverbs: load('proverbs_base.json', ProverbItem.fromJson),
+  dares: load('dares_base.json', DareItem.fromJson),
+);
+
+/// Plays a whole game with scripted moves; returns the turns played.
+int playThrough(ProviderContainer c, {void Function(GameState)? onWheel}) {
+  final game = c.read(gameProvider.notifier);
+  var turns = 0;
+  while (c.read(gameProvider)!.phase != GamePhase.finished) {
+    final s = c.read(gameProvider)!;
+    switch (s.phase) {
+      case GamePhase.roundIntro:
+        game.beginRound();
+      case GamePhase.passPhone:
+        game.beginTurn();
+      case GamePhase.turn:
+        if (s.round == RoundType.trivia) {
+          expect(s.trivia, isNotNull);
+          game.recordTrivia(correct: s.currentPlayer.id == 1, secondsLeft: 10, millis: 5000);
+        } else {
+          expect(s.round, RoundType.actIt);
+          game.drawWord();
+          game.recordAct(s.currentPlayer.id == 1 ? 2 : 0);
+        }
+        game.endTurn();
+        turns++;
+      case GamePhase.playing:
+        if (s.round == RoundType.whoAmongUs) {
+          for (final _ in game.drawWho()) {
+            // Everyone votes for player 2, who votes for player 1.
+            game.recordWho({for (final p in s.roster) p.id: p.id == 2 ? 1 : 2});
+          }
+        } else {
+          expect(s.round, RoundType.proverb);
+          for (final _ in game.drawProverbs()) {
+            game.recordProverb(s.roster.first);
+          }
+        }
+        game.finishRound();
+      case GamePhase.roundScores:
+        game.afterScores();
+      case GamePhase.wheel:
+        expect(s.wheelPlayer, isNotNull);
+        onWheel?.call(s);
+        game.recordDare(s.wheelPlayer!, skipped: true);
+        game.nextRound();
+      case GamePhase.finished:
+        break;
+    }
+  }
+  return turns;
 }
 
 void main() {
@@ -25,12 +83,22 @@ void main() {
       expect(GameController.triviaPoints(0), 100);
     });
 
-    test('rounds never repeat back to back when there is a choice', () {
-      final plan = GameController.planRounds(8, Random(1), [RoundType.trivia, RoundType.proverb, RoundType.whoAmongUs]);
-      expect(plan, hasLength(8));
-      for (var i = 1; i < plan.length; i++) {
-        expect(plan[i], isNot(plan[i - 1]));
+    test('rounds never repeat back to back, and every type shows up', () {
+      for (var seed = 0; seed < 30; seed++) {
+        final plan = GameController.planRounds(8, Random(seed));
+        expect(plan, hasLength(8));
+        expect(plan, isNot(contains(RoundType.wheel)), reason: 'the wheel is an interlude');
+        expect(plan.take(4).toSet(), hasLength(4), reason: 'all four rounds before any repeat');
+        for (var i = 1; i < plan.length; i++) {
+          expect(plan[i], isNot(plan[i - 1]), reason: 'seed $seed');
+        }
       }
+    });
+
+    test('the wheel comes after every second round, never after the last', () {
+      expect([for (var i = 0; i < 5; i++) GameController.wheelDue(i, 5)], [false, true, false, true, false]);
+      expect([for (var i = 0; i < 3; i++) GameController.wheelDue(i, 3)], [false, true, false]);
+      expect([for (var i = 0; i < 8; i++) GameController.wheelDue(i, 8)].where((x) => x), hasLength(3));
     });
 
     test('solo turn order rotates the starting player each round', () {
@@ -56,6 +124,42 @@ void main() {
     });
   });
 
+  group('مين فينا votes', () {
+    test('the majority is chosen and its voters score', () {
+      final r = GameController.tallyVotes({1: 2, 2: 3, 3: 2, 4: 2});
+      expect(r.chosen, [2]);
+      expect(r.counts, {2: 3, 3: 1});
+      expect(r.majorityVoters, {1, 3, 4});
+      expect(r.top, 3);
+      expect(r.total, 4);
+    });
+
+    test('a tie exposes both', () {
+      final r = GameController.tallyVotes({1: 2, 2: 1, 3: 2, 4: 1});
+      expect(r.chosen.toSet(), {1, 2});
+      expect(r.majorityVoters, {1, 2, 3, 4});
+    });
+
+    test('no agreement: nobody is chosen, nobody scores', () {
+      final r = GameController.tallyVotes({1: 2, 2: 3, 3: 1});
+      expect(r.chosen, isEmpty);
+      expect(r.majorityVoters, isEmpty);
+    });
+  });
+
+  group('مثّلها tilt', () {
+    test('needs to be upright before a gesture counts', () {
+      final t = TiltDetector();
+      expect(t.feed(9.8), isNull, reason: 'lying flat on the table');
+      expect(t.feed(-9.8), isNull);
+      expect(t.feed(0.5), isNull);
+      expect(t.feed(-8), TiltAction.correct);
+      expect(t.feed(-9), isNull, reason: 'still tilted: no double count');
+      expect(t.feed(1), isNull);
+      expect(t.feed(8), TiltAction.skip);
+    });
+  });
+
   group('content', () {
     test('every trivia item is well formed and sourced', () {
       final b = bank();
@@ -68,6 +172,29 @@ void main() {
       }
     });
 
+    test('every round has enough unique, non-empty content', () {
+      final b = bank();
+      void check(String name, List<ContentItem> items, int min, Iterable<String> Function() texts) {
+        expect(items.length, greaterThanOrEqualTo(min), reason: name);
+        expect(items.map((i) => i.id).toSet(), hasLength(items.length), reason: '$name ids are unique');
+        expect(texts().toSet(), hasLength(items.length), reason: '$name texts are unique');
+        expect(texts().every((t) => t.trim().isNotEmpty), isTrue, reason: name);
+      }
+
+      check('who', b.who, 50, () => b.who.map((w) => w.text));
+      check('words', b.words, 60, () => b.words.map((w) => w.text));
+      check('proverbs', b.proverbs, 30, () => b.proverbs.map((p) => p.start));
+      check('dares', b.dares, 25, () => b.dares.map((d) => d.text));
+      for (final p in b.proverbs) {
+        expect(p.end.trim(), isNotEmpty, reason: p.id);
+        expect(p.meaning.trim(), isNotEmpty, reason: p.id);
+        expect(['gulf', 'levant', 'common'], contains(p.region), reason: p.id);
+      }
+      for (final w in b.who) {
+        expect(w.text, endsWith('؟'), reason: w.id);
+      }
+    });
+
     test('a deck does not repeat until it runs out', () {
       final deck = QuestionDeck(List.generate(10, (i) => i), Random(2));
       final first = [for (var i = 0; i < 10; i++) deck.draw()];
@@ -77,44 +204,25 @@ void main() {
   });
 
   group('a full سهرة', () {
-    test('plays every turn of every round, keeps score, then finishes', () {
+    test('plays every round type and the wheel, then finishes', () {
       final c = ProviderContainer();
       addTearDown(c.dispose);
-      final game = c.read(gameProvider.notifier);
       final r = players(3);
-      game.start(
-        roster: r,
-        settings: const GameSettings(length: GameLength.short),
-        teams: const {},
-        bank: bank(),
-      );
+      c.read(gameProvider.notifier).start(roster: r, settings: const GameSettings(length: GameLength.long), teams: const {}, bank: bank());
+      final plan = c.read(gameProvider)!.plan;
+      expect(plan.toSet(), hasLength(4));
 
-      var turns = 0;
-      while (c.read(gameProvider)!.phase != GamePhase.finished) {
-        final s = c.read(gameProvider)!;
-        switch (s.phase) {
-          case GamePhase.roundIntro:
-            game.beginRound();
-          case GamePhase.passPhone:
-            game.beginTurn();
-          case GamePhase.turn:
-            expect(s.trivia, isNotNull);
-            // Player 1 always right with 10s left; the others always wrong.
-            game.recordTrivia(correct: s.currentPlayer.id == 1, secondsLeft: 10, millis: 5000);
-            game.endTurn();
-            turns++;
-          case GamePhase.roundScores:
-            game.nextRound();
-          case GamePhase.finished:
-            break;
-        }
-      }
+      var wheels = 0;
+      final turns = playThrough(c, onWheel: (_) => wheels++);
       final s = c.read(gameProvider)!;
-      expect(turns, 3 * 3);
-      expect(s.scoreOf(r[0]), 3 * 200);
-      expect(s.standings.first.label, r[0].name);
-      expect(s.stats[2]!.answered, 3);
-      expect(s.stats[2]!.correct, 0);
+      expect(wheels, 3);
+      expect(turns, 3 * plan.where((t) => t.perTurn).length);
+      expect(s.standings.first.label, r[0].name, reason: 'player 1 wins every scripted round');
+      final who = plan.where((t) => t == RoundType.whoAmongUs).length;
+      expect(s.stats[2]!.votesReceived, who * GameController.whoQuestions * 2);
+      expect(s.stats[3]!.majorityVotes, who * GameController.whoQuestions);
+      expect(s.stats.values.fold(0, (a, b) => a + b.daresSkipped), 3);
+      expect(s.stats.values.every((st) => st.score >= 0), isTrue);
     });
 
     test('team scores are the sum of their players', () {
@@ -129,12 +237,27 @@ void main() {
         teams: teams,
         bank: bank(),
       );
-      game.beginRound();
-      game.beginTurn();
-      game.recordTrivia(correct: true, secondsLeft: 0, millis: 1000);
+      game.recordProverb(r[2]);
       final s = c.read(gameProvider)!;
-      expect(s.standings.firstWhere((x) => x.label == Team.coffee.label).score, 100);
+      expect(s.standings.firstWhere((x) => x.label == Team.coffee.label).score, GameController.proverbPoints);
       expect(s.standings.firstWhere((x) => x.label == Team.tea.label).score, 0);
+    });
+
+    test('the lowest scorer spins the wheel; أعفيني costs points but never goes below zero', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final game = c.read(gameProvider.notifier);
+      final r = players(3);
+      game.start(roster: r, settings: const GameSettings(), teams: const {}, bank: bank());
+      game.recordProverb(r[0]);
+      game.recordProverb(r[2]);
+      final s = c.read(gameProvider)!;
+      expect(GameController.wheelSpinner(s, Random(1)), r[1]);
+      game.recordDare(r[0], skipped: true);
+      game.recordDare(r[1], skipped: true);
+      final after = c.read(gameProvider)!;
+      expect(after.scoreOf(r[0]), GameController.proverbPoints - GameController.skipDareCost);
+      expect(after.scoreOf(r[1]), 0);
     });
   });
 

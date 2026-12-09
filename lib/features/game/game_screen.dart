@@ -7,7 +7,11 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../host/host_lines.dart';
+import '../rounds/act_turn_view.dart';
+import '../rounds/proverb_round_view.dart';
 import '../rounds/trivia_turn_view.dart';
+import '../rounds/wheel_view.dart';
+import '../rounds/who_round_view.dart';
 import 'pass_phone_view.dart';
 import 'round_intro_view.dart';
 import 'scoreboard_view.dart';
@@ -30,10 +34,16 @@ class GameScreen extends ConsumerWidget {
       GamePhase.passPhone => PassPhoneView(key: key, game: game),
       GamePhase.turn => switch (game.round) {
         RoundType.trivia => TriviaTurnView(key: key, game: game),
-        // Other rounds arrive in build step 3; the planner never picks them yet.
-        _ => throw UnimplementedError('${game.round} is not built yet'),
+        RoundType.actIt => ActTurnView(key: key, game: game),
+        _ => throw StateError('${game.round} has no per-player turns'),
+      },
+      GamePhase.playing => switch (game.round) {
+        RoundType.whoAmongUs => WhoRoundView(key: key, game: game),
+        RoundType.proverb => ProverbRoundView(key: key, game: game),
+        _ => throw StateError('${game.round} is not a group round'),
       },
       GamePhase.roundScores => ScoreboardView(key: key, game: game),
+      GamePhase.wheel => WheelView(key: key, game: game),
       GamePhase.finished => WinnerView(key: key, game: game),
     };
 

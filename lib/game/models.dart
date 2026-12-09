@@ -84,19 +84,22 @@ enum Team {
   Team get other => this == coffee ? tea : coffee;
 }
 
-/// The game's segments (GAME_DESIGN.md §4). [implemented] gates which ones
-/// the round planner may pick while the rest are being built.
+/// The game's segments (GAME_DESIGN.md §4). [plannable] rounds fill the
+/// round plan; the wheel is an interlude between them, never a round.
+/// [perTurn] rounds hand the phone to each player in turn; the others are
+/// played by the whole group around one phone.
 enum RoundType {
-  whoAmongUs('مين فينا؟', '🫵'),
-  actIt('مثّلها', '🎭'),
+  whoAmongUs('مين فينا؟', '🤭'),
+  actIt('مثّلها', '🎭', perTurn: true),
   proverb('كمّل المثل', '📜'),
-  trivia('تحدي المعلومات', '🧠', implemented: true),
-  wheel('عجلة الحكم', '🎲');
+  trivia('تحدي المعلومات', '🧠', perTurn: true),
+  wheel('عجلة الحكم', '🎡', plannable: false);
 
-  const RoundType(this.label, this.emoji, {this.implemented = false});
+  const RoundType(this.label, this.emoji, {this.perTurn = false, this.plannable = true});
   final String label;
   final String emoji;
-  final bool implemented;
+  final bool perTurn;
+  final bool plannable;
 
   String get title => '$emoji $label';
 }
@@ -122,19 +125,63 @@ class GameSettings {
 /// result card later (GAME_DESIGN.md §6).
 @immutable
 class PlayerStats {
-  const PlayerStats({this.score = 0, this.answered = 0, this.correct = 0, this.answerMillis = 0});
+  const PlayerStats({
+    this.score = 0,
+    this.answered = 0,
+    this.correct = 0,
+    this.answerMillis = 0,
+    this.votesReceived = 0,
+    this.majorityVotes = 0,
+    this.wordsGuessed = 0,
+    this.proverbsWon = 0,
+    this.daresDone = 0,
+    this.daresSkipped = 0,
+  });
 
   final int score;
+
+  /// Trivia questions answered, and how many were right.
   final int answered;
   final int correct;
 
   /// Total time spent before answering, for "the slowest" title.
   final int answerMillis;
 
-  PlayerStats add({required int points, required bool correct, required int millis}) => PlayerStats(
-    score: score + points,
-    answered: answered + 1,
-    correct: this.correct + (correct ? 1 : 0),
-    answerMillis: answerMillis + millis,
+  /// مين فينا: votes this player got ("most exposed"), and how often they
+  /// voted with the majority ("knows the group").
+  final int votesReceived;
+  final int majorityVotes;
+
+  /// مثّلها words guessed while holding the phone.
+  final int wordsGuessed;
+  final int proverbsWon;
+  final int daresDone;
+  final int daresSkipped;
+
+  PlayerStats add({required int points, required bool correct, required int millis}) =>
+      copyWith(score: score + points, answered: answered + 1, correct: this.correct + (correct ? 1 : 0), answerMillis: answerMillis + millis);
+
+  PlayerStats copyWith({
+    int? score,
+    int? answered,
+    int? correct,
+    int? answerMillis,
+    int? votesReceived,
+    int? majorityVotes,
+    int? wordsGuessed,
+    int? proverbsWon,
+    int? daresDone,
+    int? daresSkipped,
+  }) => PlayerStats(
+    score: score ?? this.score,
+    answered: answered ?? this.answered,
+    correct: correct ?? this.correct,
+    answerMillis: answerMillis ?? this.answerMillis,
+    votesReceived: votesReceived ?? this.votesReceived,
+    majorityVotes: majorityVotes ?? this.majorityVotes,
+    wordsGuessed: wordsGuessed ?? this.wordsGuessed,
+    proverbsWon: proverbsWon ?? this.proverbsWon,
+    daresDone: daresDone ?? this.daresDone,
+    daresSkipped: daresSkipped ?? this.daresSkipped,
   );
 }

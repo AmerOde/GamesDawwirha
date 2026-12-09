@@ -23,7 +23,10 @@ class RoundIntroView extends ConsumerStatefulWidget {
 class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
   late final _line = HostLines.pick(switch (widget.game.round) {
     RoundType.trivia => HostLines.triviaIntro,
-    _ => HostLines.triviaIntro,
+    RoundType.whoAmongUs => HostLines.whoIntro,
+    RoundType.actIt => HostLines.actIntro,
+    RoundType.proverb => HostLines.proverbIntro,
+    RoundType.wheel => HostLines.triviaIntro,
   });
 
   @override
@@ -40,7 +43,10 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
 
   static List<String> _rules(RoundType t) => switch (t) {
     RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', '4 خيارات و15 ثانية', 'الصح الأسرع ياخذ نقاط أكثر'],
-    _ => const [],
+    RoundType.whoAmongUs => const ['سؤال للكل، والجوال يلفّ للتصويت', 'كل واحد يصوّت سرّاً لواحد من القعدة', 'اللي يصوّت مع الأغلبية ياخذ 100'],
+    RoundType.actIt => const ['اللي معه الجوال يحطه على جبينه', 'الباقين يمثّلون الكلمة بدون ما يقولونها', 'ميّل لتحت = صح  •  لفوق = تخطّي', '60 ثانية، وكل كلمة بـ100'],
+    RoundType.proverb => const ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: 150 نقطة'],
+    RoundType.wheel => const [],
   };
 
   @override

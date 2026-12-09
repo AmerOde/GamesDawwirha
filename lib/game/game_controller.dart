@@ -7,7 +7,11 @@ import '../content/question_bank.dart';
 import 'models.dart';
 
 /// Where the سهرة is right now. The game screen shows one view per phase.
-enum GamePhase { roundIntro, passPhone, turn, roundScores, finished }
+///
+/// Per-turn rounds (trivia, مثّلها) go passPhone → turn for every player.
+/// Group rounds (مين فينا، كمّل المثل) run their own flow in [playing].
+/// [wheel] is the عجلة الحكم interlude after every second round.
+enum GamePhase { roundIntro, passPhone, turn, playing, roundScores, wheel, finished }
 
 /// A row on a scoreboard: a player in solo mode, a team in team mode.
 @immutable
@@ -18,6 +22,25 @@ class Standing {
   final Color color;
   final int score;
   final List<Player> players;
+}
+
+/// The outcome of one مين فينا question.
+@immutable
+class VoteResult {
+  const VoteResult({required this.counts, required this.chosen, required this.majorityVoters});
+
+  /// Votes per player id, only for players who got any.
+  final Map<int, int> counts;
+
+  /// The player ids with the most votes (more than one on a tie). Empty when
+  /// nobody got two votes: the group did not agree on anyone.
+  final List<int> chosen;
+
+  /// Voters who picked one of [chosen]: they "know the group".
+  final Set<int> majorityVoters;
+
+  int get total => counts.values.fold(0, (a, b) => a + b);
+  int get top => chosen.isEmpty ? 0 : counts[chosen.first]!;
 }
 
 @immutable
@@ -33,6 +56,7 @@ class GameState {
     required this.turnIndex,
     required this.phase,
     this.trivia,
+    this.wheelPlayer,
   });
 
   final GameSettings settings;
@@ -52,6 +76,9 @@ class GameState {
   /// The question for the current trivia turn.
   final TriviaItem? trivia;
 
+  /// Who spins عجلة الحكم (set when the wheel comes up).
+  final Player? wheelPlayer;
+
   bool get isTeams => settings.mode == GameMode.teams;
   RoundType get round => plan[roundIndex];
   int get roundCount => plan.length;
@@ -60,6 +87,10 @@ class GameState {
   Player get currentPlayer => turnOrder[turnIndex];
   Team? teamOf(Player p) => teams[p.id];
   int scoreOf(Player p) => stats[p.id]?.score ?? 0;
+  Player playerById(int id) => roster.firstWhere((p) => p.id == id);
+
+  /// Whether عجلة الحكم follows this round's scoreboard.
+  bool get wheelAfterThisRound => GameController.wheelDue(roundIndex, roundCount);
 
   /// Sorted best first. Teams sum their members' points.
   List<Standing> get standings {
@@ -90,6 +121,7 @@ class GameState {
     int? turnIndex,
     GamePhase? phase,
     TriviaItem? trivia,
+    Player? wheelPlayer,
   }) => GameState(
     settings: settings,
     roster: roster,
@@ -101,23 +133,46 @@ class GameState {
     turnIndex: turnIndex ?? this.turnIndex,
     phase: phase ?? this.phase,
     trivia: trivia ?? this.trivia,
+    wheelPlayer: wheelPlayer ?? this.wheelPlayer,
   );
 }
 
-/// The round engine: plans rounds, orders turns, keeps score.
+/// The round engine: plans rounds, orders turns, deals content, keeps score.
 class GameController extends Notifier<GameState?> {
   GameController({Random? random}) : _rnd = random ?? Random();
 
   final Random _rnd;
-  QuestionDeck<TriviaItem>? _triviaDeck;
+  QuestionDeck<TriviaItem>? _trivia;
+  QuestionDeck<WhoItem>? _who;
+  QuestionDeck<ActWord>? _words;
+  QuestionDeck<ProverbItem>? _proverbs;
+  QuestionDeck<DareItem>? _dares;
+
+  // Scoring (GAME_DESIGN.md §4), all on the trivia scale of ~100 a hit.
+  static const whoPoints = 100;
+  static const actPoints = 100;
+  static const proverbPoints = 150;
+  static const skipDareCost = 100;
+
+  /// Questions per مين فينا round and proverbs per كمّل المثل round.
+  static const whoQuestions = 3;
+  static const proverbsPerRound = 5;
 
   @override
   GameState? build() => null;
 
   void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank}) {
     assert(roster.length >= minPlayers && roster.length <= maxPlayers);
-    _triviaDeck = bank.triviaDeck(settings, _rnd);
-    final plan = planRounds(settings.length.rounds, _rnd);
+    _trivia = QuestionBank.deckFor(bank.trivia, settings, _rnd);
+    _who = QuestionBank.deckFor(bank.who, settings, _rnd);
+    _words = QuestionBank.deckFor(bank.words, settings, _rnd);
+    _proverbs = QuestionBank.deckFor(bank.proverbs, settings, _rnd);
+    _dares = QuestionBank.deckFor(bank.dares, settings, _rnd);
+    final available = [
+      for (final t in RoundType.values)
+        if (t.plannable && _hasContent(t)) t,
+    ];
+    final plan = planRounds(settings.length.rounds, _rnd, available);
     final teamMap = settings.mode == GameMode.teams ? teams : <int, Team>{};
     state = GameState(
       settings: settings,
@@ -132,27 +187,35 @@ class GameController extends Notifier<GameState?> {
     );
   }
 
-  /// Round intro → hand the phone to the first player.
-  void beginRound() => state = state!.copyWith(phase: GamePhase.passPhone);
+  bool _hasContent(RoundType t) =>
+      switch (t) {
+        RoundType.trivia => _trivia!.size,
+        RoundType.whoAmongUs => _who!.size,
+        RoundType.actIt => _words!.size,
+        RoundType.proverb => _proverbs!.size,
+        RoundType.wheel => _dares!.size,
+      } >
+      0;
+
+  // Dealing -------------------------------------------------------------
+
+  List<WhoItem> drawWho([int n = whoQuestions]) => _who!.drawMany(n);
+  ActWord drawWord() => _words!.draw();
+  List<ProverbItem> drawProverbs([int n = proverbsPerRound]) => _proverbs!.drawMany(n);
+  List<DareItem> drawDares(int n) => _dares!.drawMany(min(n, _dares!.size));
+
+  // Flow ----------------------------------------------------------------
+
+  /// Round intro → the first hand-off, or the group round itself.
+  void beginRound() {
+    final s = state!;
+    state = s.copyWith(phase: s.round.perTurn ? GamePhase.passPhone : GamePhase.playing);
+  }
 
   /// The player has the phone: deal their question.
   void beginTurn() {
     final s = state!;
-    state = s.copyWith(phase: GamePhase.turn, trivia: s.round == RoundType.trivia ? _triviaDeck!.draw() : null);
-  }
-
-  /// Records a trivia answer. [secondsLeft] is null when time ran out.
-  int recordTrivia({required bool correct, required int? secondsLeft, required int millis}) {
-    final s = state!;
-    final points = correct ? triviaPoints(secondsLeft ?? 0) : 0;
-    final p = s.currentPlayer;
-    state = s.copyWith(
-      stats: {
-        ...s.stats,
-        p.id: s.stats[p.id]!.add(points: points, correct: correct, millis: millis),
-      },
-    );
-    return points;
+    state = s.copyWith(phase: GamePhase.turn, trivia: s.round == RoundType.trivia ? _trivia!.draw() : null);
   }
 
   /// After a turn: next player, or the round's scoreboard, or the end.
@@ -161,7 +224,23 @@ class GameController extends Notifier<GameState?> {
     if (!s.isLastTurn) {
       state = s.copyWith(turnIndex: s.turnIndex + 1, phase: GamePhase.passPhone);
     } else {
-      state = s.copyWith(phase: s.isLastRound ? GamePhase.finished : GamePhase.roundScores);
+      finishRound();
+    }
+  }
+
+  /// A round is over: show the scores, or the winner after the last one.
+  void finishRound() {
+    final s = state!;
+    state = s.copyWith(phase: s.isLastRound ? GamePhase.finished : GamePhase.roundScores);
+  }
+
+  /// From the scoreboard: spin the wheel if it is due, else the next round.
+  void afterScores() {
+    final s = state!;
+    if (s.wheelAfterThisRound) {
+      state = s.copyWith(phase: GamePhase.wheel, wheelPlayer: wheelSpinner(s, _rnd));
+    } else {
+      nextRound();
     }
   }
 
@@ -173,19 +252,108 @@ class GameController extends Notifier<GameState?> {
 
   void quit() => state = null;
 
+  // Scoring -------------------------------------------------------------
+
+  void _update(Map<int, PlayerStats Function(PlayerStats)> changes) {
+    final s = state!;
+    state = s.copyWith(stats: {...s.stats, for (final e in changes.entries) e.key: e.value(s.stats[e.key]!)});
+  }
+
+  /// Records a trivia answer. [secondsLeft] is null when time ran out.
+  int recordTrivia({required bool correct, required int? secondsLeft, required int millis}) {
+    final points = correct ? triviaPoints(secondsLeft ?? 0) : 0;
+    _update({state!.currentPlayer.id: (st) => st.add(points: points, correct: correct, millis: millis)});
+    return points;
+  }
+
+  /// Records one مين فينا question. [votes] maps voter id → chosen id.
+  VoteResult recordWho(Map<int, int> votes) {
+    final r = tallyVotes(votes);
+    _update({
+      for (final p in state!.roster)
+        p.id: (st) => st.copyWith(
+          score: st.score + (r.majorityVoters.contains(p.id) ? whoPoints : 0),
+          majorityVotes: st.majorityVotes + (r.majorityVoters.contains(p.id) ? 1 : 0),
+          votesReceived: st.votesReceived + (r.counts[p.id] ?? 0),
+        ),
+    });
+    return r;
+  }
+
+  /// The current player guessed [guessed] words in their مثّلها turn.
+  int recordAct(int guessed) {
+    final points = guessed * actPoints;
+    _update({state!.currentPlayer.id: (st) => st.copyWith(score: st.score + points, wordsGuessed: st.wordsGuessed + guessed)});
+    return points;
+  }
+
+  /// [winner] shouted the proverb's end first (null: nobody got it).
+  void recordProverb(Player? winner) {
+    if (winner == null) return;
+    _update({winner.id: (st) => st.copyWith(score: st.score + proverbPoints, proverbsWon: st.proverbsWon + 1)});
+  }
+
+  /// The wheel's dare was done, or skipped with "أعفيني" for a cost.
+  void recordDare(Player p, {required bool skipped}) {
+    _update({
+      p.id: (st) => skipped
+          ? st.copyWith(score: max(0, st.score - skipDareCost), daresSkipped: st.daresSkipped + 1)
+          : st.copyWith(daresDone: st.daresDone + 1),
+    });
+  }
+
   // Rules, exposed for tests -------------------------------------------
 
   /// Speed scoring (GAME_DESIGN.md §4): faster right answers earn more.
   static int triviaPoints(int secondsLeft) => 100 + secondsLeft * 10;
 
+  /// عجلة الحكم comes after every second round, but never after the last:
+  /// the winner reveal ends the night.
+  static bool wheelDue(int roundIndex, int roundCount) => roundIndex.isOdd && roundIndex < roundCount - 1;
+
+  static VoteResult tallyVotes(Map<int, int> votes) {
+    final counts = <int, int>{};
+    for (final c in votes.values) {
+      counts[c] = (counts[c] ?? 0) + 1;
+    }
+    final top = counts.values.fold(0, max);
+    final chosen = top < 2 ? <int>[] : [for (final e in counts.entries) if (e.value == top) e.key];
+    return VoteResult(
+      counts: counts,
+      chosen: chosen,
+      majorityVoters: {for (final e in votes.entries) if (chosen.contains(e.value)) e.key},
+    );
+  }
+
+  /// The lowest scorer spins the wheel. In team mode: the weakest member of
+  /// the trailing team. Ties are broken at random.
+  static Player wheelSpinner(GameState s, Random rnd) {
+    var pool = s.roster;
+    if (s.isTeams) {
+      final trailing = s.standings.last;
+      if (trailing.players.isNotEmpty && s.standings.first.score != trailing.score) pool = trailing.players;
+    }
+    final low = pool.map(s.scoreOf).reduce(min);
+    final lowest = pool.where((p) => s.scoreOf(p) == low).toList();
+    return lowest[rnd.nextInt(lowest.length)];
+  }
+
   /// Picks a round type per round, never the same type twice in a row when
-  /// there is more than one to choose from.
+  /// there is more than one to choose from. With enough rounds, every type
+  /// shows up before any repeats.
   static List<RoundType> planRounds(int count, Random rnd, [List<RoundType>? available]) {
-    final types = available ?? RoundType.values.where((t) => t.implemented).toList();
+    final types = available ?? RoundType.values.where((t) => t.plannable).toList();
     final plan = <RoundType>[];
+    var bag = <RoundType>[];
     for (var i = 0; i < count; i++) {
-      final options = types.length > 1 && plan.isNotEmpty ? types.where((t) => t != plan.last).toList() : types;
-      plan.add(options[rnd.nextInt(options.length)]);
+      if (bag.isEmpty) bag = [...types]..shuffle(rnd);
+      var pick = bag.indexWhere((t) => plan.isEmpty || t != plan.last || types.length == 1);
+      if (pick < 0) {
+        // Only the last type is left in the bag: refill so it is not repeated.
+        bag = [...bag, ...([...types]..shuffle(rnd))];
+        pick = bag.indexWhere((t) => t != plan.last);
+      }
+      plan.add(bag.removeAt(pick));
     }
     return plan;
   }

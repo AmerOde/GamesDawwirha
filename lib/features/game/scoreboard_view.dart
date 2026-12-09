@@ -83,11 +83,17 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
                 ],
               ).animate(delay: 600.ms).fadeIn(),
               const SizedBox(height: 12),
-              BigButton(
-                label: 'الجولة الجاية',
-                icon: Icons.arrow_forward_rounded,
-                onPressed: () => ref.read(gameProvider.notifier).nextRound(),
-              ),
+              g.wheelAfterThisRound
+                  ? BigButton(
+                      label: '🎡 عجلة الحكم!',
+                      color: AppColors.coral,
+                      onPressed: () => ref.read(gameProvider.notifier).afterScores(),
+                    )
+                  : BigButton(
+                      label: 'الجولة الجاية',
+                      icon: Icons.arrow_forward_rounded,
+                      onPressed: () => ref.read(gameProvider.notifier).afterScores(),
+                    ),
               const SizedBox(height: 18),
             ],
           ),
@@ -110,7 +116,8 @@ class _Bar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: leader ? .14 : .07),
+        // Opaque, so the moon never shows through the rows.
+        color: Color.alphaBlend(Colors.white.withValues(alpha: leader ? .14 : .07), AppColors.nightMid),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: leader ? AppColors.gold : Colors.white12, width: 2),
       ),
