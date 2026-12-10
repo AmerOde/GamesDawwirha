@@ -12,6 +12,7 @@ import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
 import '../widgets/player_avatar.dart';
 import '../widgets/big_button.dart';
+import '../widgets/game_icon.dart';
 import '../widgets/night_background.dart';
 import 'daily_puzzle.dart';
 
@@ -458,6 +459,10 @@ class _DoneViewState extends State<_DoneView> {
       padding: const EdgeInsets.only(bottom: 18),
       children: [
         const SizedBox(height: 6),
+        if (_won)
+          const Center(
+            child: GameIcon(emoji: '🏆', asset: GameArt.trophy, size: 64),
+          ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
         Center(
           child: Text(
             _won ? '🎉 حلّيته!' : '😅 غلبك اليوم',

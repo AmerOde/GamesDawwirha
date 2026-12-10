@@ -12,6 +12,7 @@ import '../../online/online_screen.dart';
 import '../../online/online_setup.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -116,6 +117,7 @@ class _DailyButton extends ConsumerWidget {
     final streak = stats?.streakOn(today) ?? 0;
     return _ModeCard(
       emoji: '🔍',
+      art: GameArt.daily,
       title: 'لغز اليوم',
       subtitle: done ? 'حلّيته ✅ تعال بكرة' : 'لحالك؟ حلّ لغز',
       color: AppColors.turquoise,
@@ -141,6 +143,7 @@ class _CasesButton extends ConsumerWidget {
     final solved = p?.stars.length ?? 0;
     return _ModeCard(
       emoji: '🕵️',
+      art: GameArt.mystery,
       title: 'قضايا سلّوم',
       subtitle: solved == 0 ? 'اكشف الكذّاب' : 'خلّصت $solved من $n',
       color: AppColors.coral,
@@ -157,6 +160,7 @@ class _CasesButton extends ConsumerWidget {
 class _ModeCard extends StatelessWidget {
   const _ModeCard({
     required this.emoji,
+    this.art,
     required this.title,
     required this.subtitle,
     required this.color,
@@ -165,6 +169,7 @@ class _ModeCard extends StatelessWidget {
     this.chip,
   });
   final String emoji;
+  final String? art;
   final String title;
   final String subtitle;
   final Color color;
@@ -188,7 +193,7 @@ class _ModeCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(emoji, style: const TextStyle(fontSize: 28)),
+                GameIcon(emoji: emoji, asset: art, size: 28),
                 const Spacer(),
                 ?chip,
                 if (chip == null && active)

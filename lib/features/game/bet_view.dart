@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -94,9 +95,10 @@ class _BetViewState extends ConsumerState<BetView> {
     return Column(
       children: [
         const Spacer(),
-        const Text(
-          '💰',
-          style: TextStyle(fontSize: 96),
+        const GameIcon(
+          emoji: '💰',
+          asset: GameArt.bet,
+          size: 96,
         ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
         Text('وقت الرهان!', style: AppText.logo.copyWith(fontSize: 56, color: AppColors.gold)).animate(delay: 200.ms).fadeIn(),
         const SizedBox(height: 14),

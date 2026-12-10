@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -136,7 +137,12 @@ class _DuelViewState extends ConsumerState<DuelView> {
       child: Column(
         children: [
           const SizedBox(height: 20),
-          Text('⚔️ الثأر!', style: AppText.logo.copyWith(fontSize: 64, color: AppColors.coral))
+          const GameIcon(
+            emoji: '⚔️',
+            asset: GameArt.duel,
+            size: 64,
+          ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
+          Text('الثأر!', style: AppText.logo.copyWith(fontSize: 64, color: AppColors.coral))
               .animate()
               .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
               .then()

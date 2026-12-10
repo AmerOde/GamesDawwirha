@@ -46,6 +46,7 @@ abstract final class GameArt {
   static const _awards = 'assets/images/awards';
   static const crown = '$_awards/award_crown.png';
   static const trophy = '$_awards/award_trophy.png';
+  static const star = '$_awards/award_star.png';
 
   /// Gold, silver and bronze medals for ranks 1–3; null for the rest.
   static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.png' : null;

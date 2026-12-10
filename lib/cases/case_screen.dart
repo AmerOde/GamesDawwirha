@@ -10,6 +10,7 @@ import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
 import '../game/setup_providers.dart';
 import '../widgets/big_button.dart';
+import '../widgets/game_icon.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'case_file.dart';
@@ -604,6 +605,9 @@ class CulpritCard extends StatelessWidget {
   }
 }
 
+/// Greyscale, for the stars not earned yet.
+const _grey = ColorFilter.matrix([.33, .33, .33, 0, 0, .33, .33, .33, 0, 0, .33, .33, .33, 0, 0, 0, 0, 0, 1, 0]);
+
 class _Stars extends StatelessWidget {
   const _Stars({required this.count, this.size = 22});
   final int count;
@@ -615,10 +619,12 @@ class _Stars extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < 3; i++)
-          Icon(
-            Icons.star_rounded,
-            size: size,
-            color: i < count ? AppColors.gold : Colors.white24,
+          Opacity(
+            opacity: i < count ? 1 : .35,
+            child: ColorFiltered(
+              colorFilter: i < count ? const ColorFilter.mode(Colors.transparent, BlendMode.dst) : _grey,
+              child: Image.asset(GameArt.star, width: size, height: size, cacheWidth: (size * 3).round()),
+            ),
           ).animate(delay: (400 + 150 * i).ms).scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 700.ms),
       ],
     );
