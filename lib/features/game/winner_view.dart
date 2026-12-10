@@ -13,6 +13,7 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -322,7 +323,7 @@ class _WinnerBadge extends StatelessWidget {
               if (crown)
                 Positioned(
                   top: -6,
-                  child: const Text('👑', style: TextStyle(fontSize: 70))
+                  child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 70)
                       .animate(delay: 350.ms)
                       .moveY(begin: -260, end: 0, curve: Curves.bounceOut, duration: 800.ms)
                       .fadeIn(duration: 100.ms)
@@ -351,12 +352,6 @@ class _RankRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final medal = switch (rank) {
-      1 => '🥇',
-      2 => '🥈',
-      3 => '🥉',
-      _ => '$rank',
-    };
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -367,7 +362,12 @@ class _RankRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(medal, style: const TextStyle(fontSize: 26)),
+          GameArt.medal(rank) == null
+              ? SizedBox(
+                  width: 32,
+                  child: Text('$rank', textAlign: TextAlign.center, style: AppText.big.copyWith(fontSize: 24)),
+                )
+              : GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: 27),
           const SizedBox(width: 10),
           Text('${row.emoji}  ${row.label}', style: AppText.body.copyWith(fontSize: 21)),
           const Spacer(),

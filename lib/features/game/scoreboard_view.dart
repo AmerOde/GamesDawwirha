@@ -6,6 +6,7 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -130,8 +131,10 @@ class _Bar extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 30,
-            child: Text('$rank', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.sand)),
+            width: 36,
+            child: GameArt.medal(rank) == null
+                ? Text('$rank', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.sand))
+                : GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: 28),
           ),
           PlayerAvatar(emoji: row.emoji, color: row.color, size: 44),
           const SizedBox(width: 10),

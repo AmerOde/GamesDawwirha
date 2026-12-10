@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/titles.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/game_icon.dart';
 import '../host/salloum.dart';
 
 /// The 9:16 story card (GAME_DESIGN.md §6). Laid out at 360×640 logical
@@ -206,7 +207,10 @@ class _WinnerBlock extends StatelessWidget {
               if (crown)
                 Positioned(
                   top: 0,
-                  child: Transform.rotate(angle: -.18, child: const Text('👑', style: TextStyle(fontSize: 34))),
+                  child: Transform.rotate(
+                    angle: -.18,
+                    child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 34),
+                  ),
                 ),
             ],
           ),

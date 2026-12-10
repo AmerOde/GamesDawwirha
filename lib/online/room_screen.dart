@@ -1106,7 +1106,12 @@ class _Standings extends StatelessWidget {
             ),
             child: Row(
               children: [
-                SizedBox(width: 34, child: Text(i == 0 ? '👑' : '${i + 1}', style: AppText.big.copyWith(fontSize: 22))),
+                SizedBox(
+                  width: 36,
+                  child: GameArt.medal(i + 1) == null
+                      ? Text('${i + 1}', style: AppText.big.copyWith(fontSize: 22))
+                      : GameIcon(emoji: '🏅', asset: GameArt.medal(i + 1), size: 26),
+                ),
                 PlayerAvatar(emoji: p.emoji, color: colorOf(p), size: 42),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1175,9 +1180,10 @@ class _FinishedView extends StatelessWidget {
             children: [
               const SizedBox(height: 10),
               Center(
-                child: const Text(
-                  '👑',
-                  style: TextStyle(fontSize: 64),
+                child: const GameIcon(
+                  emoji: '👑',
+                  asset: GameArt.crown,
+                  size: 64,
                 ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -8),
               ),
               Center(

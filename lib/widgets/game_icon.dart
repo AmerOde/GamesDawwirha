@@ -43,6 +43,13 @@ abstract final class GameArt {
   static const mystery = '$_rounds/round_case.png';
   static const daily = '$_rounds/round_daily.png';
 
+  static const _awards = 'assets/images/awards';
+  static const crown = '$_awards/award_crown.png';
+  static const trophy = '$_awards/award_trophy.png';
+
+  /// Gold, silver and bronze medals for ranks 1–3; null for the rest.
+  static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.png' : null;
+
   /// Until مين فينا؟ has its own icon: Salloum giggling behind his hand.
   static const who = 'assets/images/salloum/salloum_cheeky.png';
 }
