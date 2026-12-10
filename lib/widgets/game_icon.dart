@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+
+import '../game/models.dart';
+import '../online/room_state.dart';
+
+/// A round, award or feature icon: the artwork from `assets/images/` when
+/// there is one, otherwise the emoji it replaces. [size] matches the emoji's
+/// font size, so swapping one for the other keeps the layout.
+class GameIcon extends StatelessWidget {
+  const GameIcon({super.key, required this.emoji, this.asset, required this.size});
+
+  final String emoji;
+  final String? asset;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final fallback = Text(emoji, style: TextStyle(fontSize: size));
+    if (asset == null) return fallback;
+    final box = size * 1.2;
+    return Image.asset(
+      asset!,
+      width: box,
+      height: box,
+      fit: BoxFit.contain,
+      cacheWidth: (box * MediaQuery.devicePixelRatioOf(context)).round(),
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, _, _) => fallback,
+    );
+  }
+}
+
+/// Artwork paths, kept in one place so screens don't spell file names.
+abstract final class GameArt {
+  static const _rounds = 'assets/images/rounds';
+  static const act = '$_rounds/round_act.png';
+  static const proverb = '$_rounds/round_proverb.png';
+  static const trivia = '$_rounds/round_trivia.png';
+  static const fingers = '$_rounds/round_fingers.png';
+  static const wheel = '$_rounds/round_wheel.png';
+  static const duel = '$_rounds/round_duel.png';
+  static const bet = '$_rounds/round_bet.png';
+  static const mystery = '$_rounds/round_case.png';
+  static const daily = '$_rounds/round_daily.png';
+}
+
+extension RoundTypeArt on RoundType {
+  /// مين فينا؟ has no artwork yet and keeps its emoji.
+  String? get art => switch (this) {
+    RoundType.whoAmongUs => null,
+    RoundType.actIt => GameArt.act,
+    RoundType.proverb => GameArt.proverb,
+    RoundType.trivia => GameArt.trivia,
+    RoundType.fingers => GameArt.fingers,
+    RoundType.wheel => GameArt.wheel,
+  };
+}
+
+extension OnlineRoundArt on OnlineRound {
+  String? get art => switch (this) {
+    OnlineRound.trivia => GameArt.trivia,
+    OnlineRound.who => null,
+    OnlineRound.proverb => GameArt.proverb,
+    OnlineRound.act => GameArt.act,
+    OnlineRound.mystery => GameArt.mystery,
+  };
+}

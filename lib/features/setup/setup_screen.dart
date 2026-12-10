@@ -11,6 +11,7 @@ import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../game/game_screen.dart';
@@ -161,6 +162,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     const SizedBox(height: 12),
                     _SwitchRow(
                       emoji: '🎡',
+                      art: GameArt.wheel,
                       title: 'عجلة الحكم',
                       sub: 'أقل واحد نقاط يلفّ كل جولتين',
                       value: s.wheel,
@@ -172,6 +174,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     const SizedBox(height: 10),
                     _SwitchRow(
                       emoji: '⚔️',
+                      art: GameArt.duel,
                       title: 'الثأر',
                       sub: 'أقرب اثنين بالنقاط يتواجهون بسؤال',
                       value: s.duels,
@@ -183,6 +186,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     const SizedBox(height: 10),
                     _SwitchRow(
                       emoji: '💰',
+                      art: GameArt.bet,
                       title: 'رهان الجولة الأخيرة',
                       sub: 'كل واحد يراهن سرّاً على الفايز بآخر جولة',
                       value: s.bets,
@@ -429,7 +433,7 @@ class _RoundPicker extends StatelessWidget {
               children: [
                 Opacity(
                   opacity: on ? 1 : .45,
-                  child: Text(t.emoji, style: const TextStyle(fontSize: 26)),
+                  child: GameIcon(emoji: t.emoji, asset: t.art, size: 26),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -467,8 +471,9 @@ class _RoundPicker extends StatelessWidget {
 }
 
 class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({required this.emoji, required this.title, required this.sub, required this.value, required this.onChanged});
+  const _SwitchRow({required this.emoji, this.art, required this.title, required this.sub, required this.value, required this.onChanged});
   final String emoji;
+  final String? art;
   final String title;
   final String sub;
   final bool value;
@@ -485,7 +490,7 @@ class _SwitchRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 28)),
+          GameIcon(emoji: emoji, asset: art, size: 28),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

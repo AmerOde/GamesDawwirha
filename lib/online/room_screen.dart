@@ -13,6 +13,7 @@ import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
 import '../game/models.dart';
 import '../widgets/big_button.dart';
+import '../widgets/game_icon.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'room_backend.dart';
@@ -559,9 +560,10 @@ class _IntroView extends StatelessWidget {
       children: [
         const Spacer(),
         Text('الجولة ${s.round + 1} من ${s.plan.length}', style: AppText.big.copyWith(color: AppColors.sand, fontSize: 22)),
-        Text(
-          r.emoji,
-          style: const TextStyle(fontSize: 100),
+        GameIcon(
+          emoji: r.emoji,
+          asset: r.art,
+          size: 100,
         ).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 1.seconds),
         Text(r.label, style: AppText.logo.copyWith(fontSize: 52, color: AppColors.gold)),
         const SizedBox(height: 10),

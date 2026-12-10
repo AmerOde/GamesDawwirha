@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -92,7 +93,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                 style: AppText.big.copyWith(color: AppColors.sand),
               ).animate().fadeIn().slideY(begin: -.5),
               const Spacer(),
-              Text(g.round.emoji, style: const TextStyle(fontSize: 96))
+              GameIcon(emoji: g.round.emoji, asset: g.round.art, size: 96)
                   .animate()
                   .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
                   .then()
