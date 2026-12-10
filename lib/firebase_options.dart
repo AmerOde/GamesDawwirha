@@ -23,10 +23,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -56,6 +53,15 @@ class DefaultFirebaseOptions {
     projectId: 'dawwirha-game',
     authDomain: 'dawwirha-game.firebaseapp.com',
     storageBucket: 'dawwirha-game.firebasestorage.app',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyAvaoqXu8hVf3XcQ5pnqfSZK-IhgFFYguI',
+    appId: '1:595640155883:ios:8fb9e4409a444d403908ae',
+    messagingSenderId: '595640155883',
+    projectId: 'dawwirha-game',
+    storageBucket: 'dawwirha-game.firebasestorage.app',
+    iosBundleId: 'com.majlisgame.majlis',
   );
 
   static const FirebaseOptions android = FirebaseOptions(

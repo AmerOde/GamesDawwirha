@@ -13,7 +13,8 @@
           "projectId": "dawwirha-game",
           "configurations": {
             "android": "1:595640155883:android:32e17ee62032e66c3908ae",
-            "web": "1:595640155883:web:8c7e8cf6565af9363908ae"
+            "web": "1:595640155883:web:8c7e8cf6565af9363908ae",
+            "ios": "1:595640155883:ios:8fb9e4409a444d403908ae"
           }
         }
       }
