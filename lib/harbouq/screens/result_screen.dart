@@ -206,7 +206,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                                     const _Reward(text: '🏅 أفضل نتيجة', color: AppColors.orange),
                                   if (levelUp != null) _Reward(text: '⬆️ مستواك صار $levelUp', color: const Color(0xFFB57CFF)),
                                   for (final a in unlocked) _Reward(text: '🏅 ${a.emoji} ${a.title}', color: const Color(0xFFE8A93C)),
-                                  if (doubled != null) const _Reward(text: '📺 ×2', color: AppColors.turquoise),
+                                  if (doubled != null) const _Reward(text: '\u2066📺 ×2\u2069', color: AppColors.turquoise),
                                 ],
                               ),
                               // Offered only when an ad is loaded, so the button always works.
@@ -229,7 +229,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                                             ),
                                             icon: const Text('📺', style: TextStyle(fontSize: 18)),
                                             label: Text(
-                                              'شوف إعلان وضاعف الـXP (\u2066+${widget.reward.baseXp}\u2069)',
+                                              'شوف إعلان وضاعف خبرتك \u2066+${widget.reward.baseXp} XP\u2069',
                                               style: AppText.small.copyWith(color: AppColors.turquoise, fontWeight: FontWeight.w800),
                                             ),
                                           ),
