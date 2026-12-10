@@ -8,6 +8,8 @@ import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../daily/daily_puzzle.dart';
 import '../../daily/daily_screen.dart';
+import '../../online/online_screen.dart';
+import '../../online/room_session.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/night_background.dart';
@@ -70,6 +72,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.04, duration: 900.ms, curve: Curves.easeInOut),
                 const SizedBox(height: 8),
                 const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
+                // Online rooms stay in dev builds until they run on Firebase.
+                if (onlineDev)
+                  TextButton(
+                    onPressed: () => pushScreen(context, const OnlineScreen()),
+                    child: Text(
+                      '🌐 أصحابك بعيدين؟ العبوا عن بعد',
+                      style: AppText.button.copyWith(fontSize: 18, color: AppColors.turquoise),
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 // For playing alone: the daily puzzle and the case files.
                 IntrinsicHeight(

@@ -14,7 +14,7 @@ import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'case_file.dart';
 
-const _suspectColors = [AppColors.orange, AppColors.turquoise, AppColors.gold, AppColors.coral];
+const suspectColors = [AppColors.orange, AppColors.turquoise, AppColors.gold, AppColors.coral];
 
 enum _Stage { intro, investigate, accuse, groupSetup, pass, pick, reveal, done }
 
@@ -46,7 +46,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
   final List<String> _picks = [];
   bool _revealed = false;
 
-  Color _colorOf(Suspect s) => _suspectColors[_lineup.indexOf(s) % _suspectColors.length];
+  Color _colorOf(Suspect s) => suspectColors[_lineup.indexOf(s) % suspectColors.length];
 
   void _go(_Stage s) => setState(() => _stage = s);
 
@@ -185,11 +185,11 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
             padding: EdgeInsets.zero,
             children: [
               _SectionTitle('📌 الأدلة'),
-              for (final (i, e) in _c.evidence.indexed) _EvidenceCard(evidence: e).animate(delay: (80 * i).ms).fadeIn().slideX(begin: .15),
+              for (final (i, e) in _c.evidence.indexed) EvidenceCard(evidence: e).animate(delay: (80 * i).ms).fadeIn().slideX(begin: .15),
               const SizedBox(height: 8),
               _SectionTitle('🗣 وش قالوا'),
               for (final (i, s) in _lineup.indexed)
-                _StatementCard(
+                StatementCard(
                   suspect: s,
                   color: _colorOf(s),
                   cleared: _a.wrong.contains(s.id),
@@ -237,7 +237,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
         if (_a.wrong.isNotEmpty) Text('بقت لك محاولة وحدة ☝️', style: AppText.small.copyWith(color: AppColors.coral)),
         const SizedBox(height: 10),
         Expanded(
-          child: _SuspectGrid(
+          child: SuspectGrid(
             suspects: _lineup,
             colorOf: _colorOf,
             cleared: _a.wrong,
@@ -271,7 +271,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
         Text('مين سواها؟ اختار بسرّية 🤫', style: AppText.body),
         const SizedBox(height: 10),
         Expanded(
-          child: _SuspectGrid(suspects: _lineup, colorOf: _colorOf, cleared: const {}, onTap: _pick),
+          child: SuspectGrid(suspects: _lineup, colorOf: _colorOf, cleared: const {}, onTap: _pick),
         ),
         const SizedBox(height: 14),
       ],
@@ -294,7 +294,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
             ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .9, end: 1.15, duration: 250.ms),
           )
         else ...[
-          _CulpritCard(suspect: culprit, color: _colorOf(culprit), solution: _c.solution),
+          CulpritCard(suspect: culprit, color: _colorOf(culprit), solution: _c.solution),
           const SizedBox(height: 12),
           Center(
             child: Text(
@@ -331,7 +331,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
         ),
         if (solved) Center(child: _Stars(count: _a.stars, size: 44)),
         const SizedBox(height: 10),
-        _CulpritCard(suspect: culprit, color: _colorOf(culprit), solution: _c.solution),
+        CulpritCard(suspect: culprit, color: _colorOf(culprit), solution: _c.solution),
         const SizedBox(height: 12),
         HostRow(mood: _mood, line: _line, size: 76),
         const SizedBox(height: 12),
@@ -426,8 +426,8 @@ class _SectionTitle extends StatelessWidget {
   );
 }
 
-class _EvidenceCard extends StatelessWidget {
-  const _EvidenceCard({required this.evidence});
+class EvidenceCard extends StatelessWidget {
+  const EvidenceCard({super.key, required this.evidence});
   final Evidence evidence;
 
   @override
@@ -453,8 +453,8 @@ class _EvidenceCard extends StatelessWidget {
   }
 }
 
-class _StatementCard extends StatelessWidget {
-  const _StatementCard({required this.suspect, required this.color, required this.cleared});
+class StatementCard extends StatelessWidget {
+  const StatementCard({super.key, required this.suspect, required this.color, required this.cleared});
   final Suspect suspect;
   final Color color;
   final bool cleared;
@@ -509,8 +509,8 @@ class _StatementCard extends StatelessWidget {
 }
 
 /// The four suspects as big tiles, two by two.
-class _SuspectGrid extends StatelessWidget {
-  const _SuspectGrid({required this.suspects, required this.colorOf, required this.cleared, required this.onTap});
+class SuspectGrid extends StatelessWidget {
+  const SuspectGrid({super.key, required this.suspects, required this.colorOf, required this.cleared, required this.onTap});
   final List<Suspect> suspects;
   final Color Function(Suspect) colorOf;
   final Set<String> cleared;
@@ -567,8 +567,8 @@ class _SuspectGrid extends StatelessWidget {
   }
 }
 
-class _CulpritCard extends StatelessWidget {
-  const _CulpritCard({required this.suspect, required this.color, required this.solution});
+class CulpritCard extends StatelessWidget {
+  const CulpritCard({super.key, required this.suspect, required this.color, required this.solution});
   final Suspect suspect;
   final Color color;
   final String solution;
