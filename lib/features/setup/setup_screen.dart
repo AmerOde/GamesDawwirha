@@ -12,6 +12,7 @@ import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../game/game_screen.dart';
@@ -58,7 +59,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
     return Scaffold(
       body: NightBackground(
-        scene: GameArt.bgCourtyard,
+        scene: GameScene.courtyard,
+        veil: SceneVeil.strong,
         child: SafeArea(
           child: Column(
             children: [
@@ -92,153 +94,240 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 ),
               ),
               Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 14),
-                  children: [
-                    const _SectionTitle('نوع السهرة'),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _ChoiceCard(
-                            emoji: '🙋',
-                            label: 'كل واحد لحاله',
-                            selected: s.mode == GameMode.solo,
-                            onTap: () => settings.update((x) => x.copyWith(mode: GameMode.solo)),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _ChoiceCard(
-                            emoji: '⚔️',
-                            label: 'فريقين',
-                            selected: s.mode == GameMode.teams,
-                            onTap: () {
-                              settings.update((x) => x.copyWith(mode: GameMode.teams));
-                              _say(HostLines.pick(HostLines.teams));
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (s.mode == GameMode.teams) ...[
-                      const SizedBox(height: 14),
-                      _TeamsEditor(roster: roster, teams: teams).animate().fadeIn().slideY(begin: -.1),
-                    ],
-                    const SizedBox(height: 22),
-                    const _SectionTitle('طول السهرة'),
-                    Row(
-                      children: [
-                        for (final (i, l) in GameLength.values.indexed) ...[
-                          if (i > 0) const SizedBox(width: 10),
+                // The list fades out above the start button instead of being
+                // cut under it.
+                child: ShaderMask(
+                  shaderCallback: (r) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+                    stops: [0, .03, .93, 1],
+                  ).createShader(r),
+                  blendMode: BlendMode.dstIn,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(22, 14, 22, 36),
+                    children: [
+                      const _SectionTitle('نوع السهرة'),
+                      Row(
+                        children: [
                           Expanded(
                             child: _ChoiceCard(
-                              label: l.label,
-                              sub: '${l.rounds} جولات',
-                              selected: s.length == l,
-                              onTap: () => settings.update((x) => x.copyWith(length: l)),
+                              emoji: '🙋',
+                              label: 'كل واحد لحاله',
+                              selected: s.mode == GameMode.solo,
+                              onTap: () => settings.update((x) => x.copyWith(mode: GameMode.solo)),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _ChoiceCard(
+                              emoji: '⚔️',
+                              label: 'فريقين',
+                              selected: s.mode == GameMode.teams,
+                              onTap: () {
+                                settings.update((x) => x.copyWith(mode: GameMode.teams));
+                                _say(HostLines.pick(HostLines.teams));
+                              },
                             ),
                           ),
                         ],
+                      ),
+                      if (s.mode == GameMode.teams) ...[
+                        const SizedBox(height: 14),
+                        _TeamsEditor(roster: roster, teams: teams).animate().fadeIn().slideY(begin: -.1),
                       ],
-                    ),
-                    const SizedBox(height: 22),
-                    const _SectionTitle('الفقرات'),
-                    _RoundPicker(
-                      selected: s.rounds,
-                      onTap: (t) {
-                        if (s.rounds.length == 1 && s.rounds.contains(t)) {
-                          Sfx.instance.play(Sound.wrong);
-                          _say('لازم فقرة وحدة على الأقل… وإلا وش نلعب؟ 😅');
-                          return;
-                        }
-                        settings.update((x) => x.toggleRound(t));
-                        final n = ref.read(settingsProvider).rounds.length;
-                        _say(switch (n) {
-                          1 => 'فقرة وحدة بس؟ تمام… بس لا تملّون 😏',
-                          5 => 'كل الفقرات! هذي السهرة الكاملة 🔥',
-                          _ => 'اختيار موفّق 👌',
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    _SwitchRow(
-                      emoji: '🎡',
-                      art: GameArt.wheel,
-                      title: 'عجلة الحكم',
-                      sub: 'أقل واحد نقاط يلفّ كل جولتين',
-                      value: s.wheel,
-                      onChanged: (v) {
-                        settings.update((x) => x.copyWith(wheel: v));
-                        _say(v ? 'العجلة رجعت… الله يستر 😈' : 'بلا عجلة؟ ارتحتوا منها هالمرة 😅');
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    _SwitchRow(
-                      emoji: '⚔️',
-                      art: GameArt.duel,
-                      title: 'الثأر',
-                      sub: 'أقرب اثنين بالنقاط يتواجهون بسؤال',
-                      value: s.duels,
-                      onChanged: (v) {
-                        settings.update((x) => x.copyWith(duels: v));
-                        _say(v ? 'الثأر شغّال… اللي متقاربين يجهّزون نفسهم ⚔️' : 'بلا ثأر؟ سلام ومحبة 🤝');
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    _SwitchRow(
-                      emoji: '💰',
-                      art: GameArt.bet,
-                      title: 'رهان الجولة الأخيرة',
-                      sub: 'كل واحد يراهن سرّاً على الفايز بآخر جولة',
-                      value: s.bets,
-                      onChanged: (v) {
-                        settings.update((x) => x.copyWith(bets: v));
-                        _say(v ? 'الرهان رجع… اللي ورا عنده أمل 💰' : 'بلا رهان؟ النتيجة على حالها 😌');
-                      },
-                    ),
-                    const SizedBox(height: 22),
-                    const _SectionTitle('الباقة'),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        for (final p in ContentPack.values)
-                          _PackChip(
-                            pack: p,
-                            selected: s.pack == p,
-                            onTap: () {
-                              if (p.available) {
-                                settings.update((x) => x.copyWith(pack: p));
-                              } else {
-                                Sfx.instance.play(Sound.wrong);
-                                _say('باقة ${p.label} ${p.emoji} جاية قريب… اصبروا علينا 😉');
-                              }
-                            },
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 22),
-                    _SwitchRow(
-                      emoji: '👨‍👩‍👧',
-                      title: 'وضع العائلة',
-                      sub: 'محتوى يناسب الصغار والكبار',
-                      value: s.familyMode,
-                      onChanged: (v) {
-                        settings.update((x) => x.copyWith(familyMode: v));
-                        _say(v ? 'تمام، وضع العائلة شغّال… كل شي محترم 👨‍👩‍👧' : 'وضع العائلة طفى… بس خلّوها محترمة 😄');
-                      },
-                    ),
-                  ],
+                      const SizedBox(height: 22),
+                      const _SectionTitle('طول السهرة'),
+                      Row(
+                        children: [
+                          for (final (i, l) in GameLength.values.indexed) ...[
+                            if (i > 0) const SizedBox(width: 10),
+                            Expanded(
+                              child: _ChoiceCard(
+                                label: l.label,
+                                sub: '${l.rounds} جولات',
+                                selected: s.length == l,
+                                onTap: () => settings.update((x) => x.copyWith(length: l)),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            Text('الفقرات', style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
+                            const SizedBox(width: 8),
+                            Text(
+                              '(${s.rounds.length} من ${GameSettings.allRounds.length})',
+                              style: AppText.small.copyWith(color: AppColors.turquoise),
+                            ),
+                            const Spacer(),
+                            _MiniToggle(
+                              label: 'الكل',
+                              icon: Icons.done_all_rounded,
+                              active: s.rounds.length == GameSettings.allRounds.length,
+                              onTap: () {
+                                settings.update((x) => x.copyWith(rounds: GameSettings.allRounds));
+                                _say('كل الفقرات! هذي السهرة الكاملة 🔥');
+                              },
+                            ),
+                            const SizedBox(width: 8),
+                            _MiniToggle(
+                              label: 'إلغاء',
+                              icon: Icons.remove_done_rounded,
+                              active: s.rounds.length == 1,
+                              onTap: () {
+                                // At least one round must stay, so the first one does.
+                                settings.update((x) => x.copyWith(rounds: {GameSettings.allRounds.first}));
+                                _say('خلّيت لكم فقرة وحدة… اختاروا اللي تبونه 👇');
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      _RoundPicker(
+                        selected: s.rounds,
+                        onTap: (t) {
+                          if (s.rounds.length == 1 && s.rounds.contains(t)) {
+                            Sfx.instance.play(Sound.wrong);
+                            _say('لازم فقرة وحدة على الأقل… وإلا وش نلعب؟ 😅');
+                            return;
+                          }
+                          settings.update((x) => x.toggleRound(t));
+                          final n = ref.read(settingsProvider).rounds.length;
+                          _say(switch (n) {
+                            1 => 'فقرة وحدة بس؟ تمام… بس لا تملّون 😏',
+                            5 => 'كل الفقرات! هذي السهرة الكاملة 🔥',
+                            _ => 'اختيار موفّق 👌',
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      _SwitchRow(
+                        emoji: '🎡',
+                        art: GameArt.wheel,
+                        title: 'عجلة الحكم',
+                        sub: 'أقل واحد نقاط يلفّ كل جولتين',
+                        value: s.wheel,
+                        onChanged: (v) {
+                          settings.update((x) => x.copyWith(wheel: v));
+                          _say(v ? 'العجلة رجعت… الله يستر 😈' : 'بلا عجلة؟ ارتحتوا منها هالمرة 😅');
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _SwitchRow(
+                        emoji: '⚔️',
+                        art: GameArt.duel,
+                        title: 'الثأر',
+                        sub: 'أقرب اثنين بالنقاط يتواجهون بسؤال',
+                        value: s.duels,
+                        onChanged: (v) {
+                          settings.update((x) => x.copyWith(duels: v));
+                          _say(v ? 'الثأر شغّال… اللي متقاربين يجهّزون نفسهم ⚔️' : 'بلا ثأر؟ سلام ومحبة 🤝');
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      _SwitchRow(
+                        emoji: '💰',
+                        art: GameArt.bet,
+                        title: 'رهان الجولة الأخيرة',
+                        sub: 'كل واحد يراهن سرّاً على الفايز بآخر جولة',
+                        value: s.bets,
+                        onChanged: (v) {
+                          settings.update((x) => x.copyWith(bets: v));
+                          _say(v ? 'الرهان رجع… اللي ورا عنده أمل 💰' : 'بلا رهان؟ النتيجة على حالها 😌');
+                        },
+                      ),
+                      const SizedBox(height: 22),
+                      const _SectionTitle('الباقة'),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          for (final p in ContentPack.values)
+                            _PackChip(
+                              pack: p,
+                              selected: s.pack == p,
+                              onTap: () {
+                                if (p.available) {
+                                  settings.update((x) => x.copyWith(pack: p));
+                                } else {
+                                  Sfx.instance.play(Sound.wrong);
+                                  _say('باقة ${p.label} ${p.emoji} جاية قريب… اصبروا علينا 😉');
+                                }
+                              },
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      _SwitchRow(
+                        emoji: '👨‍👩‍👧',
+                        title: 'وضع العائلة',
+                        sub: 'محتوى يناسب الصغار والكبار',
+                        value: s.familyMode,
+                        onChanged: (v) {
+                          settings.update((x) => x.copyWith(familyMode: v));
+                          _say(v ? 'تمام، وضع العائلة شغّال… كل شي محترم 👨‍👩‍👧' : 'وضع العائلة طفى… بس خلّوها محترمة 😄');
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+                padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
                 child: BigButton(
                   label: _starting ? 'لحظة…' : 'يلا نبدأ',
                   icon: Icons.local_fire_department_rounded,
                   onPressed: teamsValid && !_starting ? _start : null,
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small pill button next to a section title (select all / clear).
+class _MiniToggle extends StatelessWidget {
+  const _MiniToggle({required this.label, required this.icon, required this.active, required this.onTap});
+  final String label;
+  final IconData icon;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: active
+          ? null
+          : () {
+              Sfx.instance
+                ..play(Sound.pop)
+                ..tap();
+              onTap();
+            },
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: active ? .45 : 1,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: .07),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.turquoise.withValues(alpha: .8), width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: AppColors.turquoise),
+              const SizedBox(width: 4),
+              Text(label, style: AppText.small.copyWith(fontSize: 14, color: AppColors.cream)),
             ],
           ),
         ),
