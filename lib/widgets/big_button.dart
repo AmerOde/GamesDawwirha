@@ -73,15 +73,37 @@ class _BigButtonState extends State<BigButton> {
                       end: Alignment.bottomCenter,
                       colors: [Color.lerp(widget.color, Colors.white, .18)!, widget.color],
                     ),
+                    border: Border.all(color: Color.lerp(widget.color, Colors.white, .35)!, width: 1.5),
                   ),
-                  child: Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(widget.label, style: AppText.button.copyWith(color: widget.textColor)),
-                        if (widget.icon != null) ...[const SizedBox(width: 10), Icon(widget.icon, color: widget.textColor, size: 26)],
-                      ],
-                    ),
+                  child: Stack(
+                    children: [
+                      // Glossy highlight across the top, like a candy button.
+                      Positioned(
+                        left: 10,
+                        right: 10,
+                        top: 4,
+                        height: widget.height * .42,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.white.withValues(alpha: .3), Colors.white.withValues(alpha: 0)],
+                            ),
+                          ),
+                        ),
+                      ),
+                      Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(widget.label, style: AppText.button.copyWith(color: widget.textColor)),
+                            if (widget.icon != null) ...[const SizedBox(width: 10), Icon(widget.icon, color: widget.textColor, size: 26)],
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

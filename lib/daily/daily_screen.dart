@@ -16,6 +16,7 @@ import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
 import '../widgets/night_background.dart';
 import 'daily_puzzle.dart';
+import '../widgets/game_icon_button.dart';
 
 /// 🔍 لغز اليوم: read سلّوم's clues, spell the answer from the tiles. The
 /// fewer clues, the better; a wrong guess costs a clue.
@@ -207,10 +208,7 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_forward_rounded, color: AppColors.cream, size: 30),
-        ),
+        GameIconButton.back(context),
         Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,

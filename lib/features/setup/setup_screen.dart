@@ -19,6 +19,7 @@ import '../../widgets/player_avatar.dart';
 import '../game/game_screen.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
+import '../../widgets/game_icon_button.dart';
 
 /// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack, family mode.
 class SetupScreen extends ConsumerStatefulWidget {
@@ -69,10 +70,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
                 child: Row(
                   children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back_rounded, color: AppColors.cream, size: 30),
-                    ),
+                    GameIconButton.back(context),
                     const SizedBox(width: 4),
                     const Text('إعداد السهرة', style: AppText.title),
                   ],

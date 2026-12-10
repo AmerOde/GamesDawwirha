@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/gold_panel.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
@@ -62,7 +63,12 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
               const Text('📊 النتائج', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
               const SizedBox(height: 6),
               RoundProgress(current: g.roundIndex, total: g.roundCount, allDone: true),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
+              // Small phones skip the stat cards so the standings fit.
+              if (MediaQuery.sizeOf(context).height >= 700) ...[
+                _Stats(rows: _rows).animate(delay: 200.ms).fadeIn().slideY(begin: -.2),
+                const SizedBox(height: 14),
+              ],
               Expanded(
                 child: FadeEdges(
                   child: ListView.separated(
@@ -114,6 +120,37 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Stats extends StatelessWidget {
+  const _Stats({required this.rows});
+  final List<Standing> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = rows.first;
+    final tie = rows.length > 1 && rows[1].score == top.score;
+    return Row(
+      children: [
+        Expanded(
+          child: StatTile(
+            icon: '👑',
+            label: tie ? 'تعادل' : 'المتصدر',
+            value: tie ? '🤝' : null,
+            content: tie ? null : PlayerAvatar(emoji: top.emoji, avatar: top.avatar, color: top.color, size: 34),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: StatTile(icon: '🏆', label: 'أعلى نقاط', value: '${top.score}'),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: StatTile(icon: '👥', label: rows.any((r) => r.players.length > 1) ? 'الفرق' : 'اللاعبين', value: '${rows.length}'),
+        ),
+      ],
     );
   }
 }

@@ -13,6 +13,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import 'result_card.dart';
+import '../../widgets/game_icon_button.dart';
 
 /// Shows the story card and shares it as a 1080×1920 PNG.
 class ResultScreen extends StatefulWidget {
@@ -80,10 +81,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.arrow_forward_rounded, color: AppColors.cream, size: 28),
-                    ),
+                    GameIconButton.back(context),
                     const Expanded(
                       child: Text('بطاقة السهرة', style: AppText.title, textAlign: TextAlign.center),
                     ),

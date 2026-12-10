@@ -52,6 +52,10 @@ abstract final class GameArt {
   static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.png' : null;
 
   static const who = '$_rounds/round_who.png';
+
+  static const _ui = 'assets/images/ui';
+  static const lanternFrame = '$_ui/frame_lantern.webp';
+  static const confettiBurst = '$_ui/confetti_burst.webp';
 }
 
 extension RoundTypeArt on RoundType {

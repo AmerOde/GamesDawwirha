@@ -9,6 +9,7 @@ import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'case_file.dart';
 import 'case_screen.dart';
+import '../widgets/game_icon_button.dart';
 
 /// 🕵️ قضايا سلّوم: the case files. Two are open at the start; each one
 /// finished opens the next.
@@ -47,10 +48,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
           const SizedBox(height: 6),
           Row(
             children: [
-              IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_forward_rounded, color: AppColors.cream, size: 30),
-              ),
+              GameIconButton.back(context),
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,

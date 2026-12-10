@@ -20,6 +20,7 @@ import '../widgets/player_avatar.dart';
 import 'room_backend.dart';
 import 'room_session.dart';
 import 'room_state.dart';
+import '../widgets/game_icon_button.dart';
 
 Color colorOf(RoomPlayer p) => playerColors[p.color % playerColors.length];
 
@@ -183,10 +184,7 @@ class _RoomScreenState extends State<RoomScreen> {
     final s = _s;
     return Row(
       children: [
-        IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_forward_rounded, color: AppColors.cream, size: 30),
-        ),
+        GameIconButton.back(context),
         Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -198,11 +196,7 @@ class _RoomScreenState extends State<RoomScreen> {
           ),
         ),
         if (s != null && _isHost && (s.phase == RoomPhase.question || s.phase == RoomPhase.act))
-          IconButton(
-            tooltip: 'خلّص الحين',
-            onPressed: () => widget.host!.next(),
-            icon: const Icon(Icons.skip_next_rounded, color: AppColors.sand, size: 30),
-          ),
+          GameIconButton(icon: Icons.skip_next_rounded, tooltip: 'خلّص الحين', onPressed: () => widget.host!.next()),
         if (s != null) InfoChip(text: '🔑 ${s.code}'),
       ],
     );

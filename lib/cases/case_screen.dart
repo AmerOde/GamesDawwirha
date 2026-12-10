@@ -15,6 +15,7 @@ import '../widgets/background_theme.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'case_file.dart';
+import '../widgets/game_icon_button.dart';
 
 const suspectColors = [AppColors.orange, AppColors.turquoise, AppColors.gold, AppColors.coral];
 
@@ -354,10 +355,7 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        IconButton(
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_forward_rounded, color: AppColors.cream, size: 30),
-        ),
+        GameIconButton.back(context),
         Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,

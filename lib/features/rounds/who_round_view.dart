@@ -434,7 +434,15 @@ class _RevealStageState extends State<_RevealStage> {
                           textDirection: TextDirection.ltr,
                           style: AppText.small.copyWith(color: AppColors.gold),
                         ),
-                        for (final p in winners) Text('${p.emoji} ${p.name}', style: AppText.small.copyWith(color: AppColors.cream)),
+                        for (final p in winners)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 24),
+                              const SizedBox(width: 4),
+                              Text(p.name, style: AppText.small.copyWith(color: AppColors.cream)),
+                            ],
+                          ),
                       ],
                     ).animate(delay: 1100.ms).fadeIn().slideY(begin: .4),
                   ],

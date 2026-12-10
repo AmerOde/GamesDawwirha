@@ -73,6 +73,7 @@ flutter:
     - assets/images/awards/
     - assets/images/backgrounds/
     - assets/images/avatars/
+    - assets/images/ui/
 
   fonts:
     # Display font for titles, the logo and big numbers (OFL).

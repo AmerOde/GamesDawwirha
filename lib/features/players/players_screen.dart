@@ -15,6 +15,7 @@ import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../setup/setup_screen.dart';
+import '../../widgets/game_icon_button.dart';
 
 /// "مين معنا؟": add 3–10 players, each with an emoji and a color.
 class PlayersScreen extends ConsumerStatefulWidget {
@@ -155,10 +156,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back_rounded, color: AppColors.cream, size: 30),
-                    ),
+                    GameIconButton.back(context),
                     const SizedBox(width: 4),
                     const Text('مين معنا؟', style: AppText.title),
                     const Spacer(),

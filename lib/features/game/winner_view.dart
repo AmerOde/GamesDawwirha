@@ -14,6 +14,8 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/game_icon_button.dart';
+import '../../widgets/gold_panel.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
@@ -98,6 +100,12 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
   /// Three or more on the board and someone scored: show the podium.
   bool get _podium => _ranking.length >= 3 && !_nobody;
 
+  /// A party popper beside the title; [flip] mirrors it for the other side.
+  Widget _burst({bool flip = false}) => Transform.flip(
+    flipX: flip,
+    child: Image.asset(GameArt.confettiBurst, width: 46, height: 46),
+  ).animate(delay: 300.ms).fadeIn().scale(begin: const Offset(.3, .3), curve: Curves.easeOutBack);
+
   void _home() {
     ref.read(gameProvider.notifier).quit();
     Navigator.of(context).popUntil((r) => r.isFirst);
@@ -121,25 +129,34 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                     const SizedBox(height: 8),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: IconButton(
-                        onPressed: _revealed ? _home : null,
-                        tooltip: 'الرئيسية',
-                        icon: Icon(Icons.home_rounded, color: AppColors.cream.withValues(alpha: _revealed ? .8 : 0), size: 30),
+                      child: AnimatedOpacity(
+                        opacity: _revealed ? 1 : 0,
+                        duration: const Duration(milliseconds: 400),
+                        child: GameIconButton(icon: Icons.home_rounded, tooltip: 'الرئيسية', onPressed: _revealed ? _home : null),
                       ),
                     ),
-                    Text(
-                      !_revealed
-                          ? 'والفايز هو…'
-                          : _nobody
-                          ? 'ما أحد فاز!'
-                          : _tie
-                          ? 'تعادل!'
-                          : 'فايز السهرة',
-                      style: AppText.title,
-                    ).animate(key: ValueKey(_revealed)).fadeIn().scale(begin: const Offset(.8, .8)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (_revealed && !_nobody) _burst(flip: true),
+                        Flexible(
+                          child: Text(
+                            !_revealed
+                                ? 'والفايز هو…'
+                                : _nobody
+                                ? 'ما أحد فاز!'
+                                : _tie
+                                ? 'تعادل!'
+                                : 'فايز السهرة',
+                            style: AppText.title,
+                          ).animate(key: ValueKey(_revealed)).fadeIn().scale(begin: const Offset(.8, .8)),
+                        ),
+                        if (_revealed && !_nobody) _burst(),
+                      ],
+                    ),
                     SizedBox(
                       // Small phones scale the badge down so the podium shows.
-                      height: MediaQuery.sizeOf(context).height < 700 ? 150 : 250,
+                      height: MediaQuery.sizeOf(context).height < 700 ? 165 : 250,
                       child: _revealed
                           ? FittedBox(
                               child: _WinnerBadge(
@@ -390,9 +407,9 @@ class _WinnerBadge extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        FittedBox(
-          child: Text(name, style: AppText.logo.copyWith(fontSize: 58, color: AppColors.gold)),
+        LanternFrame(
+          width: 340,
+          child: Text(name, style: AppText.logo.copyWith(fontSize: 58, color: AppColors.gold, height: 1.2)),
         ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.5, .5), curve: Curves.easeOutBack),
       ],
     );
