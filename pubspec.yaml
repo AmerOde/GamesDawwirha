@@ -57,6 +57,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -89,3 +90,15 @@ flutter:
           weight: 700
         - asset: assets/fonts/Tajawal-ExtraBold.ttf
           weight: 800
+
+# App icon: run `dart run flutter_launcher_icons` after changing assets/icon/app_icon.png.
+flutter_launcher_icons:
+  image_path: assets/icon/app_icon.png
+  android: launcher_icon
+  ios: true
+  remove_alpha_ios: true
+  # Android 8+ masks icons to the launcher's shape; the inset keeps the logo and frame whole.
+  adaptive_icon_background: "#2A1050"
+  adaptive_icon_foreground: assets/icon/app_icon.png
+  adaptive_icon_foreground_inset: 18
+  min_sdk_android: 21
