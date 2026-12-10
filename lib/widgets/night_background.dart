@@ -67,6 +67,18 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
               ),
             ),
           ),
+          // The same colored glow the drawn night has (whose turn, who won).
+          if (widget.glow != null)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 400),
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0, -.24),
+                  radius: .9,
+                  colors: [widget.glow!.withValues(alpha: .35), widget.glow!.withValues(alpha: 0)],
+                ),
+              ),
+            ),
           widget.child,
         ],
       );

@@ -104,6 +104,7 @@ class _DuelViewState extends ConsumerState<DuelView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
+        scene: GameArt.bgCamp,
         glow: _winner?.color,
         child: SafeArea(
           child: switch (_stage) {

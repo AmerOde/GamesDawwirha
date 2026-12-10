@@ -13,6 +13,7 @@ import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../game/titles.dart' show count;
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/countdown_ring.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
@@ -165,6 +166,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
       child: Stack(
         children: [
           NightBackground(
+            scene: GameArt.bgCamp,
             glow: _player.color,
             child: SafeArea(
               child: Padding(

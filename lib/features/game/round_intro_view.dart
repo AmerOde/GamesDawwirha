@@ -82,6 +82,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
   Widget build(BuildContext context) {
     final g = widget.game;
     return NightBackground(
+      scene: GameArt.bgCamp,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),

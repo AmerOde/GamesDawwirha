@@ -66,6 +66,7 @@ class _BetViewState extends ConsumerState<BetView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
+        scene: GameArt.bgCamp,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -286,6 +287,7 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
   Widget build(BuildContext context) {
     final gains = GameController.lastRoundGains(g);
     return NightBackground(
+      scene: GameArt.bgCamp,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
