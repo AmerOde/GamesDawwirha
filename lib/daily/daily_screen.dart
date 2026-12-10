@@ -17,6 +17,7 @@ import '../widgets/background_theme.dart';
 import '../widgets/night_background.dart';
 import 'daily_puzzle.dart';
 import '../widgets/game_icon_button.dart';
+import '../core/share_origin.dart';
 
 /// 🔍 لغز اليوم: read سلّوم's clues, spell the answer from the tiles. The
 /// fewer clues, the better; a wrong guess costs a clue.
@@ -519,7 +520,8 @@ class _DoneViewState extends State<_DoneView> {
           icon: Icons.ios_share_rounded,
           color: AppColors.turquoise,
           textColor: AppColors.ink,
-          onPressed: () => SharePlus.instance.share(ShareParams(text: shareText(a, widget.day, streak))),
+          onPressed: () =>
+              SharePlus.instance.share(ShareParams(text: shareText(a, widget.day, streak), sharePositionOrigin: shareOrigin(context))),
         ),
       ],
     );
