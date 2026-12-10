@@ -16,6 +16,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../result/result_screen.dart';
@@ -94,6 +95,9 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     ref.read(gameProvider.notifier).start(roster: g.roster, settings: g.settings, teams: g.teams, bank: bank, seen: seen);
   }
 
+  /// Three or more on the board and someone scored: show the podium.
+  bool get _podium => _ranking.length >= 3 && !_nobody;
+
   void _home() {
     ref.read(gameProvider.notifier).quit();
     Navigator.of(context).popUntil((r) => r.isFirst);
@@ -152,7 +156,11 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                           : ListView(
                               padding: EdgeInsets.zero,
                               children: [
-                                for (final (i, p) in _ranking.indexed)
+                                if (_podium) ...[
+                                  _Podium(ranking: _ranking).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack),
+                                  const SizedBox(height: 12),
+                                ],
+                                for (final (i, p) in _ranking.indexed.skip(_podium ? 3 : 0))
                                   _RankRow(
                                     // Equal scores share a rank.
                                     rank: 1 + _ranking.where((o) => o.score > p.score).length,
@@ -358,6 +366,74 @@ class _WinnerBadge extends StatelessWidget {
   }
 }
 
+/// 1-2-3 on pedestals, the winner in the middle, painted left to right.
+class _Podium extends StatelessWidget {
+  const _Podium({required this.ranking});
+  final List<Standing> ranking;
+
+  @override
+  Widget build(BuildContext context) {
+    int rankOf(Standing s) => 1 + ranking.where((o) => o.score > s.score).length;
+    Widget step(Standing s, double height, Color color) {
+      final rank = rankOf(s);
+      return Expanded(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            PlayerAvatar(
+              emoji: s.emoji,
+              avatar: s.avatar,
+              color: s.color,
+              size: rank == 1 ? 72 : 58,
+              ring: rank == 1 ? AppColors.gold : null,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              s.label,
+              style: AppText.small.copyWith(color: AppColors.cream),
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Container(
+              height: height,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color.lerp(color, Colors.white, .25)!, color],
+                ),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                border: Border.all(color: AppColors.cream.withValues(alpha: .5), width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: rank == 1 ? 30 : 24),
+                  Text('${s.score}', style: AppText.big.copyWith(fontSize: 20, color: AppColors.ink)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          step(ranking[1], 70, const Color(0xFFB9B4D6)),
+          step(ranking[0], 96, AppColors.gold),
+          step(ranking[2], 56, AppColors.orange),
+        ],
+      ),
+    );
+  }
+}
+
 class _RankRow extends StatelessWidget {
   const _RankRow({required this.rank, required this.row, required this.isWinner});
   final int rank;
@@ -383,7 +459,9 @@ class _RankRow extends StatelessWidget {
                 )
               : GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: 27),
           const SizedBox(width: 10),
-          Text('${row.emoji}  ${row.label}', style: AppText.body.copyWith(fontSize: 21)),
+          PlayerAvatar(emoji: row.emoji, avatar: row.avatar, color: row.color, size: 36),
+          const SizedBox(width: 8),
+          Text(row.label, style: AppText.body.copyWith(fontSize: 21)),
           const Spacer(),
           Text('${row.score}', style: AppText.big.copyWith(color: isWinner ? AppColors.gold : AppColors.cream, fontSize: 26)),
         ],
