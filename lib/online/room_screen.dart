@@ -153,6 +153,7 @@ class _RoomScreenState extends State<RoomScreen> {
       },
       child: Scaffold(
         body: NightBackground(
+          scene: GameArt.bgCity,
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),

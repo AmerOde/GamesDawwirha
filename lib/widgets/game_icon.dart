@@ -46,6 +46,7 @@ abstract final class GameArt {
   static const bgMajlis = 'assets/images/backgrounds/bg_majlis.webp';
   static const bgCourtyard = 'assets/images/backgrounds/bg_courtyard.webp';
   static const bgCamp = 'assets/images/backgrounds/bg_camp.webp';
+  static const bgCity = 'assets/images/backgrounds/bg_city.webp';
 
   static const _awards = 'assets/images/awards';
   static const crown = '$_awards/award_crown.png';
