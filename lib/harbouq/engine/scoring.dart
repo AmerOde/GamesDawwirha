@@ -34,6 +34,12 @@ class ChallengeOutcome {
 @immutable
 class LevelResult {
   const LevelResult(this.outcomes);
+
+  /// A level that ended early (out of lives): the challenges never reached
+  /// count as wrong, so stars still reflect the whole level.
+  factory LevelResult.cutShort(List<ChallengeOutcome> played, int total, int limitMs) =>
+      LevelResult([...played, for (var i = played.length; i < total; i++) ChallengeOutcome(correct: false, ms: 0, limitMs: limitMs)]);
+
   final List<ChallengeOutcome> outcomes;
 
   int get score => outcomes.fold(0, (a, o) => a + o.score);

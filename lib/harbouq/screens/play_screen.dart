@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +43,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
   final _outcomes = <ChallengeOutcome>[];
   final _timer = TimePillController();
   int _hintsShown = 0;
+  int _hintsUsed = 0;
   bool _lastCorrect = false;
   late HarbouqEvent _event = HarbouqEvent.levelStart;
   late String _line = HarbouqLines.line(_event);
@@ -86,18 +89,31 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
     _react(e);
   }
 
-  void _hint(HarbouqChallenge c) {
-    if (_hintsShown >= c.hints.length) return;
+  /// Hints still on offer for [c]: its own, capped by the level's budget.
+  int _hintsLeft(HarbouqChallenge c, HarbouqLevel level) {
+    final own = c.hints.length - _hintsShown;
+    final budget = level.hintBudget;
+    return budget == null ? own : min(own, budget - _hintsUsed);
+  }
+
+  int _wrongs() => _outcomes.where((o) => !o.correct).length;
+
+  /// The hearts are gone: the level ends after this feedback.
+  bool _outOfLives(HarbouqLevel level) => level.lives > 0 && _wrongs() >= level.lives;
+
+  void _hint(HarbouqChallenge c, HarbouqLevel level) {
+    if (_hintsLeft(c, level) <= 0) return;
     Sfx.instance.play(Sound.pop);
     setState(() {
       _event = HarbouqEvent.hint;
       _line = c.hints[_hintsShown];
       _hintsShown++;
+      _hintsUsed++;
     });
   }
 
-  Future<void> _next(int count) async {
-    if (_index + 1 < count) {
+  Future<void> _next(HarbouqLevel level, int count) async {
+    if (_index + 1 < count && !_outOfLives(level)) {
       setState(() {
         _index++;
         _phase = _Phase.playing;
@@ -109,7 +125,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
     }
     if (_saving) return;
     _saving = true;
-    final result = LevelResult(List.of(_outcomes));
+    final result = LevelResult.cutShort(List.of(_outcomes), count, level.seconds * 1000);
     final store = await ref.read(harbouqStoreProvider.future);
     final reward = await store.finish(widget.game, widget.level, result);
     ref.invalidate(harbouqStoreProvider);
@@ -168,7 +184,11 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
                 ),
             ],
           ),
-          if (_phase != _Phase.intro) ...[const SizedBox(height: 10), _Dots(total: challenges.length, done: _outcomes, current: _index)],
+          if (_phase != _Phase.intro) ...[
+            const SizedBox(height: 10),
+            _Dots(total: challenges.length, done: _outcomes, current: _index),
+            if (level.lives > 0) ...[const SizedBox(height: 6), _Hearts(lives: level.lives, lost: _wrongs())],
+          ],
           const SizedBox(height: 10),
           Expanded(
             child: _phase == _Phase.intro
@@ -220,11 +240,11 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
       _Phase.playing => Column(
         children: [
           host,
-          if (c.hints.isNotEmpty) ...[
+          if (c.hints.isNotEmpty && (level.hintBudget ?? 1) > 0) ...[
             const SizedBox(height: 8),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: _HintButton(left: c.hints.length - _hintsShown, onTap: () => _hint(c)),
+              child: _HintButton(left: _hintsLeft(c, level), onTap: () => _hint(c, level)),
             ),
           ],
         ],
@@ -242,6 +262,10 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(c.explanation, style: AppText.body.copyWith(fontSize: 16, height: 1.5)),
+                if (_outOfLives(level)) ...[
+                  const SizedBox(height: 6),
+                  Text('💔 خلصت القلوب', style: AppText.button.copyWith(fontSize: 16, color: AppColors.coral)),
+                ],
               ],
             ),
           ).animate().fadeIn().slideY(begin: .3),
@@ -251,10 +275,10 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
             children: [
               Expanded(
                 child: BigButton(
-                  label: _index + 1 < count ? 'اللي بعده' : 'النتيجة',
+                  label: _index + 1 < count && !_outOfLives(level) ? 'اللي بعده' : 'النتيجة',
                   icon: Icons.arrow_forward_rounded,
                   height: 60,
-                  onPressed: () => _next(count),
+                  onPressed: () => _next(level, count),
                 ),
               ),
               const SizedBox(width: 8),
@@ -354,6 +378,29 @@ class _Dots extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// The hearts of a level with lives: full ones left, broken ones lost.
+class _Hearts extends StatelessWidget {
+  const _Hearts({required this.lives, required this.lost});
+  final int lives;
+  final int lost;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < lives; i++)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 4),
+            child: Text(
+              i < lives - lost ? '❤️' : '🖤',
+              style: const TextStyle(fontSize: 22),
+            ).animate(key: ValueKey('h$i${i < lives - lost}')).scale(begin: const Offset(1.5, 1.5), duration: 300.ms),
+          ),
       ],
     );
   }

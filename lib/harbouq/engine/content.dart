@@ -10,12 +10,14 @@ import '../harbouq_game.dart';
 /// Each game parses its own [items]; this layer only knows levels and time.
 @immutable
 class HarbouqLevel {
-  const HarbouqLevel({required this.title, required this.seconds, required this.items});
+  const HarbouqLevel({required this.title, required this.seconds, required this.items, this.lives = 0, this.hintBudget});
 
   factory HarbouqLevel.fromJson(Map<String, dynamic> j) => HarbouqLevel(
     title: j['title'] as String,
     seconds: j['seconds'] as int? ?? 0,
     items: (j['items'] as List).cast<Map<String, dynamic>>(),
+    lives: j['lives'] as int? ?? 0,
+    hintBudget: j['hintBudget'] as int?,
   );
 
   final String title;
@@ -23,6 +25,12 @@ class HarbouqLevel {
   /// Time for each challenge in seconds; 0 means untimed.
   final int seconds;
   final List<Map<String, dynamic>> items;
+
+  /// Wrong answers allowed before the level ends; 0 means no limit.
+  final int lives;
+
+  /// Hints for the whole level; null means each challenge's own hints.
+  final int? hintBudget;
 }
 
 /// Reads a game's levels from its JSON file.

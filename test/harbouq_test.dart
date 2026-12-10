@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/harbouq/engine/content.dart';
 import 'package:majlis/harbouq/engine/progress.dart';
 import 'package:majlis/harbouq/engine/scoring.dart';
+import 'package:majlis/harbouq/games/genius.dart';
 import 'package:majlis/harbouq/games/liar.dart';
+import 'package:majlis/harbouq/games/trick.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
 import 'package:majlis/harbouq/host/harbouq_lines.dart';
 
@@ -119,6 +121,79 @@ void main() {
       final p = LiarPuzzle.fromJson(levels.first.items.first);
       final seats = {for (var seed = 0; seed < 40; seed++) p.shuffled(Random(seed)).indexWhere((s) => s.who == p.liar)};
       expect(seats, hasLength(p.statements.length));
+    });
+  });
+
+  test('a level cut short by lost hearts counts the rest as wrong', () {
+    final r = LevelResult.cutShort([right(), wrong, wrong, wrong], 6, 60000);
+    expect(r.outcomes, hasLength(6));
+    expect(r.correct, 1);
+    expect(r.stars, 0);
+    expect(r.ms, 10000 + 3 * 60000, reason: 'unplayed challenges add no time');
+  });
+
+  List<HarbouqLevel> levelsOf(String game) {
+    final raw = jsonDecode(File('assets/content/harbouq/$game.json').readAsStringSync()) as Map<String, dynamic>;
+    return [for (final l in (raw['levels'] as List).cast<Map<String, dynamic>>()) HarbouqLevel.fromJson(l)];
+  }
+
+  void checkChoice(ChoiceQuestion q) {
+    expect(q.options.length, inInclusiveRange(2, 4), reason: q.id);
+    expect(q.options.toSet().length, q.options.length, reason: '${q.id}: an option twice');
+    expect(q.options, contains(q.answer), reason: '${q.id}: answer not among options');
+    expect(q.explanation, isNotEmpty);
+    expect(q.hints, isNotEmpty, reason: q.id);
+  }
+
+  group('خدعة حربوق content', () {
+    test('every question has its answer among 2–4 distinct options', () {
+      final levels = levelsOf('trick');
+      expect(levels, hasLength(greaterThanOrEqualTo(3)));
+      final ids = <String>{};
+      for (final l in levels) {
+        expect(l.seconds, greaterThan(0));
+        for (final j in l.items) {
+          final q = ChoiceQuestion.fromJson(j);
+          expect(ids.add(q.id), isTrue, reason: 'duplicate id ${q.id}');
+          checkChoice(q);
+        }
+      }
+    });
+
+    test('the right option moves around between plays', () {
+      final q = ChoiceQuestion.fromJson(levelsOf('trick').first.items.first);
+      final seats = {for (var seed = 0; seed < 40; seed++) q.shuffled(Random(seed)).indexOf(q.answer)};
+      expect(seats, hasLength(q.options.length));
+    });
+  });
+
+  group('تحدي الداهية content', () {
+    test('every level has hearts and a hint budget, and every item parses as its game', () {
+      final levels = levelsOf('genius');
+      expect(levels, isNotEmpty);
+      final ids = <String>{};
+      for (final l in levels) {
+        expect(l.lives, greaterThan(0));
+        expect(l.hintBudget, isNotNull);
+        expect(l.items.length, greaterThan(l.lives), reason: 'more challenges than hearts');
+        final types = <String>{};
+        for (final j in l.items) {
+          final item = const GeniusSpec().parse(j);
+          expect(ids.add(item.id), isTrue, reason: 'duplicate id ${item.id}');
+          types.add(j['type'] as String);
+          switch (item.inner) {
+            case final ChoiceQuestion q:
+              checkChoice(q);
+            case final LiarPuzzle p:
+              expect(p.statements.map((s) => s.who), contains(p.liar), reason: p.id);
+          }
+        }
+        expect(types.length, greaterThan(1), reason: 'a genius level mixes games');
+      }
+    });
+
+    test('an unknown item type is refused, not silently skipped', () {
+      expect(() => const GeniusSpec().parse({'type': 'nope', 'id': 'x'}), throwsFormatException);
     });
   });
 
