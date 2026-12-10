@@ -68,6 +68,9 @@ flutter:
   assets:
     - assets/sfx/
     - assets/content/
+    - assets/images/salloum/
+    - assets/images/rounds/
+    - assets/images/awards/
 
   fonts:
     # Display font for titles, the logo and big numbers (OFL).

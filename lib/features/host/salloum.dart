@@ -6,14 +6,44 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme.dart';
 
-/// The host's moods, as listed in GAME_DESIGN.md §5.
-enum HostMood { normal, happy, shocked, thinking, celebrating, sad }
+/// The host's moods, as listed in GAME_DESIGN.md §5, plus the extra
+/// expressions from the character sheet.
+enum HostMood {
+  normal('normal'),
+  happy('laugh'),
+  shocked('shocked'),
+  thinking('doubt'),
+  celebrating('win'),
+  sad('lose'),
+  puzzled('puzzled'),
+  angry('angry'),
+  sarcastic('sarcastic'),
+  pointing('point'),
+  announcing('megaphone'),
+  cheeky('cheeky');
+
+  const HostMood(this.art);
+
+  /// File name part of `assets/images/salloum/salloum_<art>.png`.
+  final String art;
+
+  String get asset => 'assets/images/salloum/salloum_$art.png';
+
+  /// The closest of the six moods the drawn fallback knows.
+  HostMood get drawn => switch (this) {
+    puzzled || cheeky => thinking,
+    angry => shocked,
+    sarcastic || pointing => normal,
+    announcing => happy,
+    _ => this,
+  };
+}
 
 /// سلّوم, the game's host.
 ///
-/// Placeholder art drawn in code so the prototype has a face with real
-/// expressions. It will be replaced by PNGs from the character sheet (v1)
-/// and later by a Rive rig, behind this same widget.
+/// Shown from the character-sheet PNGs in `assets/images/salloum/`. The face
+/// drawn in code stays as the fallback if an image is missing, and a Rive rig
+/// can later replace both behind this same widget.
 class Salloum extends StatefulWidget {
   const Salloum({super.key, this.mood = HostMood.normal, this.size = 160});
 
@@ -54,21 +84,35 @@ class _SalloumState extends State<Salloum> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final drawn = AnimatedBuilder(
+      animation: _blink,
+      builder: (_, _) => CustomPaint(size: Size.square(widget.size), painter: _SalloumPainter(widget.mood.drawn, _blink.value)),
+    );
+    // Decode at the size shown, not the file's size, to keep memory low.
+    final px = (widget.size * MediaQuery.devicePixelRatioOf(context)).round();
     final face = AnimatedSwitcher(
       duration: const Duration(milliseconds: 260),
       transitionBuilder: (child, a) => ScaleTransition(
         scale: Tween(begin: .85, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.elasticOut)),
         child: FadeTransition(opacity: a, child: child),
       ),
-      child: AnimatedBuilder(
+      child: Image.asset(
+        widget.mood.asset,
         key: ValueKey(widget.mood),
-        animation: _blink,
-        builder: (_, _) => CustomPaint(size: Size.square(widget.size), painter: _SalloumPainter(widget.mood, _blink.value)),
+        width: widget.size,
+        height: widget.size,
+        fit: BoxFit.contain,
+        alignment: Alignment.bottomCenter,
+        cacheHeight: px,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, _, _) => drawn,
       ),
     );
 
     // Idle "breathing" bob; livelier when he is celebrating.
-    final lively = widget.mood == HostMood.celebrating || widget.mood == HostMood.happy;
+    const livelyMoods = {HostMood.celebrating, HostMood.happy, HostMood.announcing, HostMood.angry};
+    final lively = livelyMoods.contains(widget.mood);
     return SizedBox.square(
       dimension: widget.size,
       child: face
@@ -328,7 +372,13 @@ class _SalloumPainter extends CustomPainter {
           c.drawOval(Rect.fromCenter(center: e, width: 8, height: 9 * (1 - blink * .9)), _outline..strokeWidth = 1.4);
           c.drawCircle(e + const Offset(-1.6, -1.8), 2.3 * (1 - blink), dark);
         }
-      case HostMood.normal:
+      case HostMood.normal ||
+          HostMood.puzzled ||
+          HostMood.angry ||
+          HostMood.sarcastic ||
+          HostMood.pointing ||
+          HostMood.announcing ||
+          HostMood.cheeky:
         for (final e in [l, r]) {
           c.drawOval(Rect.fromCenter(center: e, width: 5.6, height: 7.4 * (1 - blink * .9)), dark);
           if (blink < .5) c.drawCircle(e + const Offset(1, -1.6), 1.2, white);
@@ -340,7 +390,13 @@ class _SalloumPainter extends CustomPainter {
     final mouthFill = Paint()..color = const Color(0xFF7A1F2B);
     final tongue = Paint()..color = const Color(0xFFFF7E8A);
     switch (mood) {
-      case HostMood.normal:
+      case HostMood.normal ||
+          HostMood.puzzled ||
+          HostMood.angry ||
+          HostMood.sarcastic ||
+          HostMood.pointing ||
+          HostMood.announcing ||
+          HostMood.cheeky:
         c.drawPath(
           Path()
             ..moveTo(43, 68.5)
