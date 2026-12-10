@@ -71,7 +71,7 @@ enum GameLength {
 /// packs are listed so the setup screen can show them as "coming soon".
 enum ContentPack {
   base('الأساسية', '🎉', available: true),
-  ramadan('رمضان', '🌙'),
+  ramadan('رمضان', '🌙', available: true),
   family('العيلة', '👨‍👩‍👧'),
   youth('الشباب', '🔥'),
   football('الكورة', '⚽'),

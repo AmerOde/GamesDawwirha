@@ -189,29 +189,48 @@ class QuestionBank {
   final List<ProverbItem> proverbs;
   final List<DareItem> dares;
 
+  /// The packs whose files ship inside the app, besides [ContentPack.base].
+  /// A pack's file for one kind is `assets/content/<kind>_<pack>.json`; a
+  /// pack may skip a kind (the base items fill in).
+  static const bundledPacks = [ContentPack.ramadan];
+
   static Future<QuestionBank> loadBundled(AssetBundle bundle) async {
-    Future<List<T>> load<T>(String file, T Function(Map<String, dynamic>, ContentPack) parse) async {
-      final raw = jsonDecode(await bundle.loadString('assets/content/$file')) as Map<String, dynamic>;
-      return (raw['items'] as List).cast<Map<String, dynamic>>().map((j) => parse(j, ContentPack.base)).toList();
+    Future<List<T>> load<T>(String kind, T Function(Map<String, dynamic>, ContentPack) parse) async {
+      final out = <T>[];
+      for (final pack in [ContentPack.base, ...bundledPacks]) {
+        final String text;
+        try {
+          text = await bundle.loadString('assets/content/${kind}_${pack.name}.json');
+        } catch (_) {
+          if (pack == ContentPack.base) rethrow;
+          continue;
+        }
+        final raw = jsonDecode(text) as Map<String, dynamic>;
+        out.addAll((raw['items'] as List).cast<Map<String, dynamic>>().map((j) => parse(j, pack)));
+      }
+      return out;
     }
 
     return QuestionBank(
-      trivia: await load('trivia_base.json', TriviaItem.fromJson),
-      who: await load('who_base.json', WhoItem.fromJson),
-      words: await load('act_base.json', ActWord.fromJson),
-      proverbs: await load('proverbs_base.json', ProverbItem.fromJson),
-      dares: await load('dares_base.json', DareItem.fromJson),
+      trivia: await load('trivia', TriviaItem.fromJson),
+      who: await load('who', WhoItem.fromJson),
+      words: await load('act', ActWord.fromJson),
+      proverbs: await load('proverbs', ProverbItem.fromJson),
+      dares: await load('dares', DareItem.fromJson),
     );
   }
 
-  /// A shuffled deck for one game, honoring the pack and family mode. With
-  /// [seen], items this phone has not played yet come first, and every item
-  /// dealt is remembered. When everything was seen, the cycle starts over.
+  /// A shuffled deck for one game, honoring the pack and family mode. The
+  /// chosen pack's own items are dealt before the base ones that fill in.
+  /// With [seen], items this phone has not played yet come first, and every
+  /// item dealt is remembered. When everything was seen, the cycle starts over.
   static QuestionDeck<T> deckFor<T extends ContentItem>(List<T> items, GameSettings s, [Random? rnd, SeenStore? seen]) {
     final pool = items.where((q) => q.pack == s.pack || q.pack == ContentPack.base).where((q) => !s.familyMode || q.familySafe).toList();
-    if (seen == null) return QuestionDeck(pool, rnd);
+    final themed = s.pack != ContentPack.base;
+    int packRank(T q) => themed && q.pack == s.pack ? 1 : 0;
+    if (seen == null) return QuestionDeck(pool, rnd, rank: themed ? packRank : null);
     if (pool.isNotEmpty && pool.every((q) => seen.seen(q.id))) seen.forget(pool.map((q) => q.id));
-    return QuestionDeck(pool, rnd, isFresh: (q) => !seen.seen(q.id), onDraw: (q) => seen.mark(q.id));
+    return QuestionDeck(pool, rnd, rank: (q) => (seen.seen(q.id) ? 0 : 2) + packRank(q), onDraw: (q) => seen.mark(q.id));
   }
 
   QuestionDeck<TriviaItem> triviaDeck(GameSettings s, [Random? rnd]) => deckFor(trivia, s, rnd);
@@ -219,32 +238,35 @@ class QuestionBank {
 
 /// Deals items without repeats until the deck runs out, then reshuffles.
 class QuestionDeck<T> {
-  /// [isFresh] marks items to deal before the rest on the first pass (the
-  /// ones not played before); [onDraw] hears about every item dealt.
-  QuestionDeck(List<T> items, Random? rnd, {bool Function(T)? isFresh, this.onDraw})
-    : _all = List.unmodifiable(items),
-      _rnd = rnd ?? Random() {
+  /// [rank] orders each shuffle: higher ranks are dealt first (items not
+  /// played before, the chosen pack's own); [onDraw] hears about every item dealt.
+  QuestionDeck(List<T> items, Random? rnd, {this.rank, this.onDraw}) : _all = List.unmodifiable(items), _rnd = rnd ?? Random() {
     _refill();
-    if (isFresh != null) {
-      // Draws come off the end: stale items go to the bottom of the pile.
-      final fresh = _pile.where(isFresh).toList();
-      _pile
-        ..removeWhere(isFresh)
-        ..addAll(fresh);
-    }
   }
 
   final List<T> _all;
   final Random _rnd;
+  final int Function(T)? rank;
   final void Function(T)? onDraw;
   final _pile = <T>[];
 
   int get size => _all.length;
 
-  void _refill() => _pile
-    ..clear()
-    ..addAll(_all)
-    ..shuffle(_rnd);
+  void _refill() {
+    final shuffled = [..._all]..shuffle(_rnd);
+    _pile.clear();
+    final r = rank;
+    if (r == null) {
+      _pile.addAll(shuffled);
+      return;
+    }
+    // Draws come off the end: lower ranks go to the bottom, and each rank
+    // keeps its shuffled order.
+    final ranks = {for (final q in shuffled) r(q)}.toList()..sort();
+    for (final k in ranks) {
+      _pile.addAll(shuffled.where((q) => r(q) == k));
+    }
+  }
 
   T draw() {
     if (_all.isEmpty) throw StateError('Empty deck');

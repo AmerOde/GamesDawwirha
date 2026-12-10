@@ -16,9 +16,17 @@ List<Player> players(int n) => [
   for (var i = 0; i < n; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i]),
 ];
 
+/// Every bundled pack's items of one kind, like QuestionBank.loadBundled.
 List<T> load<T>(String file, T Function(Map<String, dynamic>, ContentPack) parse) {
-  final raw = jsonDecode(File('assets/content/$file').readAsStringSync()) as Map<String, dynamic>;
-  return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) parse(j, ContentPack.base)];
+  final kind = file.replaceAll('_base.json', '');
+  return [
+    for (final pack in [ContentPack.base, ...QuestionBank.bundledPacks])
+      if (File('assets/content/${kind}_${pack.name}.json').existsSync())
+        for (final j
+            in ((jsonDecode(File('assets/content/${kind}_${pack.name}.json').readAsStringSync()) as Map<String, dynamic>)['items'] as List)
+                .cast<Map<String, dynamic>>())
+          parse(j, pack),
+  ];
 }
 
 QuestionBank bank() => QuestionBank(
@@ -202,6 +210,21 @@ void main() {
       }
     });
 
+    test('a chosen pack deals its own items before the base ones', () {
+      final b = bank();
+      final ramadan = b.trivia.where((q) => q.pack == ContentPack.ramadan).length;
+      expect(ramadan, greaterThanOrEqualTo(30));
+      for (final kind in ['who', 'act', 'dares']) {
+        expect(File('assets/content/${kind}_ramadan.json').existsSync(), isTrue, reason: kind);
+      }
+      final deck = QuestionBank.deckFor(b.trivia, const GameSettings(pack: ContentPack.ramadan), Random(3));
+      final first = deck.drawMany(ramadan);
+      expect(first.every((q) => q.pack == ContentPack.ramadan), isTrue);
+      expect(deck.draw().pack, ContentPack.base);
+      final plain = QuestionBank.deckFor(b.trivia, const GameSettings(), Random(3));
+      expect(plain.size, b.trivia.length - ramadan, reason: 'the base game never deals pack items');
+    });
+
     test('every round has enough unique, non-empty content', () {
       final b = bank();
       void check(String name, List<ContentItem> items, int min, Iterable<String> Function() texts) {
@@ -275,7 +298,7 @@ void main() {
 
   group('never boring', () {
     test('content not seen on this phone comes first, and is remembered', () {
-      final items = bank().who;
+      final items = bank().who.where((w) => w.pack == ContentPack.base).toList();
       final seen = SeenStore.memory(items.take(140).map((w) => w.id));
       final deck = QuestionBank.deckFor(items, const GameSettings(), Random(4), seen);
       final first = deck.drawMany(10);

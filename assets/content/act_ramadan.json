@@ -1,0 +1,326 @@
+{
+  "pack": "ramadan",
+  "type": "actIt",
+  "version": 1,
+  "_note": "باقة رمضان: food, things and moments of the month; no acting out worship.",
+  "items": [
+    {
+      "id": "rma01",
+      "category": "food",
+      "text": "مهلبية",
+      "family": true
+    },
+    {
+      "id": "rma02",
+      "category": "food",
+      "text": "قطايف",
+      "family": true
+    },
+    {
+      "id": "rma03",
+      "category": "food",
+      "text": "شوربة حب",
+      "family": true
+    },
+    {
+      "id": "rma04",
+      "category": "food",
+      "text": "ثريد",
+      "family": true
+    },
+    {
+      "id": "rma05",
+      "category": "food",
+      "text": "عصيدة",
+      "family": true
+    },
+    {
+      "id": "rma06",
+      "category": "food",
+      "text": "شوربة عدس",
+      "family": true
+    },
+    {
+      "id": "rma07",
+      "category": "food",
+      "text": "فيمتو",
+      "family": true
+    },
+    {
+      "id": "rma08",
+      "category": "food",
+      "text": "قمر الدين",
+      "family": true
+    },
+    {
+      "id": "rma09",
+      "category": "food",
+      "text": "تمر وحليب",
+      "family": true
+    },
+    {
+      "id": "rma10",
+      "category": "food",
+      "text": "خبز رقاق",
+      "family": true
+    },
+    {
+      "id": "rma11",
+      "category": "activities",
+      "text": "عزومة فطور",
+      "family": true
+    },
+    {
+      "id": "rma12",
+      "category": "activities",
+      "text": "ليلة العيد",
+      "family": true
+    },
+    {
+      "id": "rma13",
+      "category": "food",
+      "text": "جلاب",
+      "family": true
+    },
+    {
+      "id": "rma14",
+      "category": "food",
+      "text": "تمر هندي",
+      "family": true
+    },
+    {
+      "id": "rma15",
+      "category": "food",
+      "text": "ساقو",
+      "family": true
+    },
+    {
+      "id": "rma16",
+      "category": "food",
+      "text": "شاي بعد الفطور",
+      "family": true
+    },
+    {
+      "id": "rma17",
+      "category": "things",
+      "text": "بخور العيد",
+      "family": true
+    },
+    {
+      "id": "rma18",
+      "category": "things",
+      "text": "مدفع رمضان",
+      "family": true
+    },
+    {
+      "id": "rma19",
+      "category": "things",
+      "text": "هلال",
+      "family": true
+    },
+    {
+      "id": "rma20",
+      "category": "things",
+      "text": "طبل المسحراتي",
+      "family": true
+    },
+    {
+      "id": "rma21",
+      "category": "things",
+      "text": "كيس القرقيعان",
+      "family": true
+    },
+    {
+      "id": "rma22",
+      "category": "activities",
+      "text": "طابور الفوّال",
+      "family": true
+    },
+    {
+      "id": "rma23",
+      "category": "things",
+      "text": "لبس العيد",
+      "family": true
+    },
+    {
+      "id": "rma24",
+      "category": "things",
+      "text": "سفرة الفطور",
+      "family": true
+    },
+    {
+      "id": "rma25",
+      "category": "things",
+      "text": "منبّه السحور",
+      "family": true
+    },
+    {
+      "id": "rma26",
+      "category": "things",
+      "text": "دلّة القهوة",
+      "family": true
+    },
+    {
+      "id": "rma27",
+      "category": "things",
+      "text": "صحن تمر",
+      "family": true
+    },
+    {
+      "id": "rma28",
+      "category": "things",
+      "text": "زينة رمضان",
+      "family": true
+    },
+    {
+      "id": "rma29",
+      "category": "activities",
+      "text": "السحور",
+      "family": true
+    },
+    {
+      "id": "rma30",
+      "category": "activities",
+      "text": "الفطور",
+      "family": true
+    },
+    {
+      "id": "rma31",
+      "category": "activities",
+      "text": "الغبقة",
+      "family": true
+    },
+    {
+      "id": "rma32",
+      "category": "activities",
+      "text": "القرقيعان",
+      "family": true
+    },
+    {
+      "id": "rma33",
+      "category": "activities",
+      "text": "توزيع فطور صايم",
+      "family": true
+    },
+    {
+      "id": "rma34",
+      "category": "activities",
+      "text": "زحمة قبل الفطور",
+      "family": true
+    },
+    {
+      "id": "rma35",
+      "category": "activities",
+      "text": "تمشية بعد الفطور",
+      "family": true
+    },
+    {
+      "id": "rma36",
+      "category": "activities",
+      "text": "صباح العيد",
+      "family": true
+    },
+    {
+      "id": "rma37",
+      "category": "activities",
+      "text": "زيارة العيد",
+      "family": true
+    },
+    {
+      "id": "rma38",
+      "category": "activities",
+      "text": "تصوير سفرة الفطور",
+      "family": true
+    },
+    {
+      "id": "rma39",
+      "category": "activities",
+      "text": "تحضير الفطور",
+      "family": true
+    },
+    {
+      "id": "rma40",
+      "category": "activities",
+      "text": "غسيل الصحون بعد الفطور",
+      "family": true
+    },
+    {
+      "id": "rma41",
+      "category": "activities",
+      "text": "شراء أغراض رمضان",
+      "family": true
+    },
+    {
+      "id": "rma42",
+      "category": "activities",
+      "text": "دوّارة القرقيعان",
+      "family": true
+    },
+    {
+      "id": "rma43",
+      "category": "jobs",
+      "text": "المسحراتي",
+      "family": true
+    },
+    {
+      "id": "rma44",
+      "category": "jobs",
+      "text": "بيّاع القطايف",
+      "family": true
+    },
+    {
+      "id": "rma45",
+      "category": "jobs",
+      "text": "طبّاخ الفطور",
+      "family": true
+    },
+    {
+      "id": "rma46",
+      "category": "places",
+      "text": "الخيمة الرمضانية",
+      "family": true
+    },
+    {
+      "id": "rma47",
+      "category": "places",
+      "text": "سوق رمضان",
+      "family": true
+    },
+    {
+      "id": "rma48",
+      "category": "places",
+      "text": "مجلس الغبقة",
+      "family": true
+    },
+    {
+      "id": "rma49",
+      "category": "life",
+      "text": "نايم بعد السحور",
+      "family": true
+    },
+    {
+      "id": "rma50",
+      "category": "life",
+      "text": "صايم وعطشان",
+      "family": true
+    },
+    {
+      "id": "rma51",
+      "category": "life",
+      "text": "يستنى الأذان",
+      "family": true
+    },
+    {
+      "id": "rma52",
+      "category": "life",
+      "text": "يتابع مسلسل رمضاني",
+      "family": true
+    },
+    {
+      "id": "rma53",
+      "category": "life",
+      "text": "أكل كثير وما يقدر يتحرك",
+      "family": true
+    }
+  ]
+}

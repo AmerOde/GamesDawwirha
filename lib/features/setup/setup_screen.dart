@@ -246,6 +246,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               onTap: () {
                                 if (p.available) {
                                   settings.update((x) => x.copyWith(pack: p));
+                                  _say(switch (p) {
+                                    ContentPack.ramadan => 'باقة رمضان 🌙 شغّالة… سحور وفطور وقرقيعان، وأسئلة على الريحة!',
+                                    _ => 'الباقة الأساسية… من كل شي شوي 🎉',
+                                  });
                                 } else {
                                   Sfx.instance.play(Sound.wrong);
                                   _say('باقة ${p.label} ${p.emoji} جاية قريب… اصبروا علينا 😉');
