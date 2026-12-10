@@ -78,6 +78,7 @@ class ResultCard extends StatelessWidget {
                       _WinnerBlock(
                         compact: ranking.length > 4,
                         emoji: nobody ? '☕' : winners.map((w) => w.emoji).join(),
+                        avatar: nobody || winners.length > 1 ? null : winners.single.avatar,
                         color: nobody ? AppColors.duneFar : top.color,
                         name: nobody ? 'صفر للكل!' : winners.map((w) => w.label).join(' و'),
                         label: nobody
@@ -160,6 +161,7 @@ class ResultCard extends StatelessWidget {
 class _WinnerBlock extends StatelessWidget {
   const _WinnerBlock({
     required this.emoji,
+    this.avatar,
     required this.color,
     required this.name,
     required this.label,
@@ -169,6 +171,7 @@ class _WinnerBlock extends StatelessWidget {
   });
   final bool compact;
   final String emoji;
+  final String? avatar;
   final Color color;
   final String name;
   final String label;
@@ -202,7 +205,13 @@ class _WinnerBlock extends StatelessWidget {
               ),
               Positioned(
                 bottom: 4,
-                child: PlayerAvatar(emoji: emoji, color: color, size: compact ? 68 : 84, ring: crown ? AppColors.gold : null),
+                child: PlayerAvatar(
+                  emoji: emoji,
+                  avatar: avatar,
+                  color: color,
+                  size: compact ? 68 : 84,
+                  ring: crown ? AppColors.gold : null,
+                ),
               ),
               if (crown)
                 Positioned(

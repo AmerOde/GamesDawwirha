@@ -342,7 +342,7 @@ class _TeamsEditor extends ConsumerWidget {
                               ),
                               child: Row(
                                 children: [
-                                  PlayerAvatar(emoji: p.emoji, color: p.color, size: 30),
+                                  PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 30),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(p.name, style: AppText.body.copyWith(fontSize: 16), overflow: TextOverflow.ellipsis),

@@ -61,42 +61,79 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   }
 
   Future<void> _pickEmoji(Player p) async {
-    final taken = ref.read(rosterProvider).where((x) => x != p).map((x) => x.emoji).toSet();
+    final others = ref.read(rosterProvider).where((x) => x != p);
+    final taken = others.map((x) => x.emoji).toSet();
+    final takenArt = others.map((x) => x.avatar).toSet();
+    // A picked portrait comes back prefixed, so it can't be mistaken for an emoji.
+    const art = 'art:';
     final picked = await showModalBottomSheet<String>(
+      isScrollControlled: true,
       context: context,
       backgroundColor: AppColors.nightMid,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('اختار رمز لـ${p.name}', style: AppText.big),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final e in playerEmojis)
-                    GestureDetector(
-                      onTap: taken.contains(e) ? null : () => Navigator.pop(context, e),
-                      child: Opacity(
-                        opacity: taken.contains(e) ? .25 : 1,
-                        child: PlayerAvatar(emoji: e, color: p.color, size: 58, ring: e == p.emoji ? AppColors.gold : null),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('اختار صورة لـ${p.name}', style: AppText.big),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final a in playerAvatars)
+                      GestureDetector(
+                        onTap: takenArt.contains(a) ? null : () => Navigator.pop(context, '$art$a'),
+                        child: Opacity(
+                          opacity: takenArt.contains(a) ? .25 : 1,
+                          child: PlayerAvatar(
+                            emoji: p.emoji,
+                            avatar: a,
+                            color: p.color,
+                            size: 64,
+                            ring: a == p.avatar ? AppColors.gold : null,
+                          ),
+                        ),
                       ),
-                    ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Text('أو رمز', style: AppText.small),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final e in playerEmojis)
+                      GestureDetector(
+                        onTap: taken.contains(e) ? null : () => Navigator.pop(context, e),
+                        child: Opacity(
+                          opacity: taken.contains(e) ? .25 : 1,
+                          child: PlayerAvatar(
+                            emoji: e,
+                            color: p.color,
+                            size: 50,
+                            ring: p.avatar == null && e == p.emoji ? AppColors.gold : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
     if (picked != null) {
       Sfx.instance.play(Sound.pop);
-      ref.read(rosterProvider.notifier).setEmoji(p, picked);
+      final roster = ref.read(rosterProvider.notifier);
+      picked.startsWith(art) ? roster.setAvatar(p, picked.substring(art.length)) : roster.setEmoji(p, picked);
     }
   }
 
@@ -257,7 +294,7 @@ class _PlayerTile extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                PlayerAvatar(emoji: player.emoji, color: player.color, size: 52),
+                PlayerAvatar(emoji: player.emoji, avatar: player.avatar, color: player.color, size: 52),
                 const Positioned(
                   bottom: -4,
                   left: -4,

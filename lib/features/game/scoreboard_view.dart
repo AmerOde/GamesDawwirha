@@ -137,7 +137,7 @@ class _Bar extends StatelessWidget {
                 ? Text('$rank', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.sand))
                 : GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: 28),
           ),
-          PlayerAvatar(emoji: row.emoji, color: row.color, size: 44),
+          PlayerAvatar(emoji: row.emoji, avatar: row.avatar, color: row.color, size: 44),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

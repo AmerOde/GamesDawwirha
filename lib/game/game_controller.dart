@@ -19,9 +19,10 @@ enum GamePhase { roundIntro, passPhone, turn, playing, roundScores, wheel, duel,
 /// A row on a scoreboard: a player in solo mode, a team in team mode.
 @immutable
 class Standing {
-  const Standing({required this.label, required this.emoji, required this.color, required this.score, required this.players});
+  const Standing({required this.label, required this.emoji, required this.color, required this.score, required this.players, this.avatar});
   final String label;
   final String emoji;
+  final String? avatar;
   final Color color;
   final int score;
   final List<Player> players;
@@ -138,7 +139,7 @@ class GameState {
       ];
     } else {
       rows = [
-        for (final p in roster) Standing(label: p.name, emoji: p.emoji, color: p.color, score: scoreOf(p), players: [p]),
+        for (final p in roster) Standing(label: p.name, emoji: p.emoji, avatar: p.avatar, color: p.color, score: scoreOf(p), players: [p]),
       ];
     }
     return rows..sort((a, b) => b.score.compareTo(a.score));

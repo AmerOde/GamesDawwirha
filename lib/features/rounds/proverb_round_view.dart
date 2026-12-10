@@ -158,6 +158,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
             if (_winner != null) ...[
               PlayerAvatar(
                 emoji: _winner!.emoji,
+                avatar: _winner!.avatar,
                 color: _winner!.color,
                 size: 84,
                 glow: true,

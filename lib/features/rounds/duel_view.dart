@@ -123,7 +123,7 @@ class _DuelViewState extends ConsumerState<DuelView> {
     Widget side(Player p) => Expanded(
       child: Column(
         children: [
-          PlayerAvatar(emoji: p.emoji, color: p.color, size: 96, glow: true),
+          PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 96, glow: true),
           const SizedBox(height: 6),
           FittedBox(
             child: Text(p.name, style: AppText.logo.copyWith(fontSize: 34, color: p.color)),
@@ -224,7 +224,7 @@ class _DuelViewState extends ConsumerState<DuelView> {
         children: [
           Row(
             children: [
-              PlayerAvatar(emoji: p.emoji, color: p.color, size: 34),
+              PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 34),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -313,6 +313,7 @@ class _DuelViewState extends ConsumerState<DuelView> {
           if (_winner != null) ...[
             PlayerAvatar(
               emoji: _winner!.emoji,
+              avatar: _winner!.avatar,
               color: _winner!.color,
               size: 130,
               glow: true,
@@ -335,7 +336,7 @@ class _DuelViewState extends ConsumerState<DuelView> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                PlayerAvatar(emoji: loser!.emoji, color: loser.color, size: 40),
+                PlayerAvatar(emoji: loser!.emoji, avatar: loser.avatar, color: loser.color, size: 40),
                 const SizedBox(width: 8),
                 Text(loser.name, style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
                 const SizedBox(width: 8),

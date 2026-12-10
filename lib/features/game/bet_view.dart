@@ -368,7 +368,7 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
       ),
       child: Row(
         children: [
-          PlayerAvatar(emoji: p.emoji, color: p.color, size: 42),
+          PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 42),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

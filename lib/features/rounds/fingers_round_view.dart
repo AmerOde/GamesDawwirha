@@ -156,6 +156,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
             if (_winner != null) ...[
               PlayerAvatar(
                 emoji: _winner!.emoji,
+                avatar: _winner!.avatar,
                 color: _winner!.color,
                 size: 110,
                 glow: true,

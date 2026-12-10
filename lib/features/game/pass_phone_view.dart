@@ -41,7 +41,7 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
               const Spacer(flex: 2),
               const Text('سلّم الجوال لـ', style: AppText.big).animate().fadeIn().slideY(begin: -.4),
               const SizedBox(height: 18),
-              PlayerAvatar(emoji: _player.emoji, color: _player.color, size: 150, glow: true)
+              PlayerAvatar(emoji: _player.emoji, avatar: _player.avatar, color: _player.color, size: 150, glow: true)
                   .animate()
                   .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms)
                   .then()

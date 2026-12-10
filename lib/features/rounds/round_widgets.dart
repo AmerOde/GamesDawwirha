@@ -59,6 +59,7 @@ class HandOffPanel extends StatelessWidget {
         const SizedBox(height: 16),
         PlayerAvatar(
           emoji: player.emoji,
+          avatar: player.avatar,
           color: player.color,
           size: 140,
           glow: true,
@@ -174,7 +175,13 @@ class PlayerPick extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PlayerAvatar(emoji: player.emoji, color: player.color, size: size, ring: selected ? AppColors.gold : null),
+              PlayerAvatar(
+                emoji: player.emoji,
+                avatar: player.avatar,
+                color: player.color,
+                size: size,
+                ring: selected ? AppColors.gold : null,
+              ),
               const SizedBox(height: 6),
               FittedBox(
                 fit: BoxFit.scaleDown,

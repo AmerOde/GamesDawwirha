@@ -367,6 +367,7 @@ class _RevealStageState extends State<_RevealStage> {
                     children: [
                       PlayerAvatar(
                         emoji: p.emoji,
+                        avatar: p.avatar,
                         color: p.color,
                         size: chosen.length > 1 ? 92 : (compact ? 110 : 130),
                         glow: true,

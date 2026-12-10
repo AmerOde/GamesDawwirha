@@ -137,6 +137,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                       child: _revealed
                           ? _WinnerBadge(
                               emoji: _nobody ? '☕' : _winners.map((p) => p.emoji).join(),
+                              avatar: _nobody || _winners.length > 1 ? null : _winners.single.avatar,
                               color: _nobody ? AppColors.duneFar : top.color,
                               name: _nobody ? 'صفر للكل' : _winnerName,
                               crown: !_nobody,
@@ -287,8 +288,9 @@ class _Suspense extends StatelessWidget {
 }
 
 class _WinnerBadge extends StatelessWidget {
-  const _WinnerBadge({required this.emoji, required this.color, required this.name, required this.crown});
+  const _WinnerBadge({required this.emoji, required this.color, required this.name, required this.crown, this.avatar});
   final String emoji;
+  final String? avatar;
   final Color color;
   final String name;
   final bool crown;
@@ -313,12 +315,14 @@ class _WinnerBadge extends StatelessWidget {
                   boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .7), blurRadius: 50)],
                 ),
                 alignment: Alignment.center,
-                child: FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Text(emoji, style: const TextStyle(fontSize: 84)),
-                  ),
-                ),
+                child: avatar != null
+                    ? ClipOval(child: Image.asset(avatar!, width: 148, height: 148, fit: BoxFit.cover))
+                    : FittedBox(
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Text(emoji, style: const TextStyle(fontSize: 84)),
+                        ),
+                      ),
               ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
               // The crown drops in and lands with a bounce.
               if (crown)

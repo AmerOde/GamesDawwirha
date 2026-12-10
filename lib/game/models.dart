@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 
 /// Emojis a player can pick to stand out on the shared phone.
+/// The painted player portraits, one per file in assets/images/avatars/.
+final playerAvatars = [for (var i = 1; i <= 12; i++) 'assets/images/avatars/avatar_${i.toString().padLeft(2, '0')}.webp'];
+
 const playerEmojis = ['😎', '🌸', '🦅', '🐪', '☕', '⚽', '🌙', '🔥', '👑', '🐎', '🦁', '🌴', '🎯', '🍉', '🎮', '⭐'];
 
 /// Player colors: distinct enough to tell apart at a glance on a dark night sky.
@@ -26,15 +29,24 @@ const maxPlayers = 10;
 /// same roster can be reused for a new سهرة.
 @immutable
 class Player {
-  const Player({required this.id, required this.name, required this.emoji, required this.color});
+  const Player({required this.id, required this.name, required this.emoji, required this.color, this.avatar});
 
   final int id;
   final String name;
   final String emoji;
   final Color color;
 
-  Player copyWith({String? name, String? emoji, Color? color}) =>
-      Player(id: id, name: name ?? this.name, emoji: emoji ?? this.emoji, color: color ?? this.color);
+  /// A painted portrait. Null means the player shows their emoji. The
+  /// emoji is kept either way, for inline text such as "😎 سعود".
+  final String? avatar;
+
+  Player copyWith({String? name, String? emoji, Color? color, String? avatar, bool clearAvatar = false}) => Player(
+    id: id,
+    name: name ?? this.name,
+    emoji: emoji ?? this.emoji,
+    color: color ?? this.color,
+    avatar: clearAvatar ? null : avatar ?? this.avatar,
+  );
 
   @override
   bool operator ==(Object other) => other is Player && other.id == id;
