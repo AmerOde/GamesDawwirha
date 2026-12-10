@@ -13,6 +13,7 @@ import '../features/rounds/round_widgets.dart';
 import '../widgets/player_avatar.dart';
 import '../widgets/big_button.dart';
 import '../widgets/game_icon.dart';
+import '../widgets/background_theme.dart';
 import '../widgets/night_background.dart';
 import 'daily_puzzle.dart';
 
@@ -30,7 +31,8 @@ class DailyScreen extends ConsumerWidget {
     final store = ref.watch(dailyStoreProvider);
     return Scaffold(
       body: NightBackground(
-        scene: GameArt.bgCity,
+        scene: GameScene.city,
+        veil: SceneVeil.strong,
         child: SafeArea(
           child: switch ((puzzles, store)) {
             (AsyncData(value: final p), AsyncData(value: final s)) => DailyBoard(puzzles: p, store: s, now: now ?? DateTime.now()),

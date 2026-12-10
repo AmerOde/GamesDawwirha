@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/nav.dart';
 import '../core/theme.dart';
+import '../widgets/background_theme.dart';
 import '../widgets/night_background.dart';
-import '../widgets/game_icon.dart';
 import '../widgets/player_avatar.dart';
 import 'case_file.dart';
 import 'case_screen.dart';
@@ -26,7 +26,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
     final store = ref.watch(caseStoreProvider);
     return Scaffold(
       body: NightBackground(
-        scene: GameArt.bgCity,
+        scene: GameScene.courtyard,
         child: SafeArea(
           child: switch ((cases, store)) {
             (AsyncData(value: final c), AsyncData(value: final s)) => _list(c, s),

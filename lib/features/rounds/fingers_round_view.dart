@@ -10,7 +10,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
-import '../../widgets/game_icon.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -94,7 +94,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameArt.bgCamp,
+        scene: GameScene.camp,
         glow: _winner?.color,
         child: SafeArea(
           child: Padding(

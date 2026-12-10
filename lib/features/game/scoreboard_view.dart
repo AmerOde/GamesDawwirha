@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/round_progress.dart';
@@ -50,7 +51,7 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
     final g = widget.game;
     final best = _rows.first.score == 0 ? 1 : _rows.first.score;
     return NightBackground(
-      scene: GameArt.bgCourtyard,
+      scene: GameScene.courtyard,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22),

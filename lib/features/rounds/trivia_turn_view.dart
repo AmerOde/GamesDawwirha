@@ -8,9 +8,9 @@ import '../../content/question_bank.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
-import '../../widgets/game_icon.dart';
 import '../../widgets/countdown_ring.dart';
 import '../../widgets/flip_card.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -124,7 +124,8 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameArt.bgCamp,
+        scene: GameScene.majlis,
+        veil: SceneVeil.strong,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),

@@ -13,6 +13,7 @@ import '../../online/online_setup.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -32,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: NightBackground(
-        scene: GameArt.bgMajlis,
+        scene: GameScene.majlis,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 28),

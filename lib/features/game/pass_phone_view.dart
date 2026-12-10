@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
-import '../../widgets/game_icon.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/round_progress.dart';
@@ -30,7 +30,7 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
     final g = widget.game;
     final team = g.teamOf(_player);
     return NightBackground(
-      scene: GameArt.bgCamp,
+      scene: g.round.scene,
       glow: _player.color,
       child: SafeArea(
         child: Padding(

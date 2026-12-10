@@ -14,6 +14,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -104,7 +105,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameArt.bgCity,
+        scene: GameScene.majlis,
         glow: _revealed && !_nobody ? AppColors.gold : null,
         child: Stack(
           children: [

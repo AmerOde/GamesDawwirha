@@ -11,6 +11,7 @@ import '../features/rounds/round_widgets.dart';
 import '../game/setup_providers.dart';
 import '../widgets/big_button.dart';
 import '../widgets/game_icon.dart';
+import '../widgets/background_theme.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'case_file.dart';
@@ -142,7 +143,8 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
       },
       child: Scaffold(
         body: NightBackground(
-          scene: GameArt.bgCity,
+          scene: GameScene.courtyard,
+          veil: SceneVeil.strong,
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),

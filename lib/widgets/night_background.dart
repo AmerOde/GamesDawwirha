@@ -3,20 +3,24 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'background_theme.dart';
 
 /// The game's backdrop: a desert night with twinkling stars, a crescent moon
 /// and two layers of dunes. Every screen sits on top of it.
 class NightBackground extends StatefulWidget {
-  const NightBackground({super.key, required this.child, this.glow, this.scene});
+  const NightBackground({super.key, required this.child, this.glow, this.scene, this.veil = SceneVeil.normal});
 
   final Widget child;
 
   /// Optional colored glow behind the content (e.g. gold on the win screen).
   final Color? glow;
 
-  /// Optional painted scene from `assets/images/backgrounds/` shown instead
-  /// of the drawn night, under a dark veil so text stays readable.
-  final String? scene;
+  /// Optional painted scene shown instead of the drawn night, under a
+  /// purple veil so text stays readable. See [BackgroundTheme].
+  final GameScene? scene;
+
+  /// How strong that veil is.
+  final SceneVeil veil;
 
   @override
   State<NightBackground> createState() => _NightBackgroundState();
@@ -42,31 +46,21 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
       return Stack(
         fit: StackFit.expand,
         children: [
-          ColoredBox(color: AppColors.nightTop),
+          const ColoredBox(color: BackgroundTheme.overlay),
+          // Cover never stretches: it scales evenly and crops around the
+          // scene's focus, whatever the screen's shape.
           Image.asset(
-            scene,
+            scene.asset,
             fit: BoxFit.cover,
+            alignment: scene.focus,
+            gaplessPlayback: true,
             cacheWidth: (size.width * dpr).round(),
             filterQuality: FilterQuality.medium,
             errorBuilder: (_, _, _) => CustomPaint(painter: _NightPainter(0, widget.glow)),
           ),
           // The veil: darker at the top and bottom, where the logo and the
           // buttons sit, lighter in the middle so the scene shows.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  AppColors.nightTop.withValues(alpha: .72),
-                  AppColors.nightTop.withValues(alpha: .38),
-                  AppColors.nightTop.withValues(alpha: .45),
-                  AppColors.nightTop.withValues(alpha: .82),
-                ],
-                stops: const [0, .35, .62, 1],
-              ),
-            ),
-          ),
+          DecoratedBox(decoration: BoxDecoration(gradient: BackgroundTheme.veil(widget.veil))),
           // The same colored glow the drawn night has (whose turn, who won).
           if (widget.glow != null)
             AnimatedContainer(

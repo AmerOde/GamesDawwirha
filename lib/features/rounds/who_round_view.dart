@@ -10,7 +10,7 @@ import '../../content/question_bank.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
-import '../../widgets/game_icon.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/round_progress.dart';
@@ -121,7 +121,7 @@ class _WhoRoundViewState extends ConsumerState<WhoRoundView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameArt.bgCamp,
+        scene: GameScene.camp,
         glow: glow,
         child: SafeArea(
           child: Padding(

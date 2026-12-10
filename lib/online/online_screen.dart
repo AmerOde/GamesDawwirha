@@ -11,7 +11,7 @@ import '../features/rounds/round_widgets.dart';
 import '../game/models.dart';
 import '../game/setup_providers.dart';
 import '../widgets/big_button.dart';
-import '../widgets/game_icon.dart';
+import '../widgets/background_theme.dart';
 import '../widgets/night_background.dart';
 import 'online_setup.dart';
 import 'room_engine.dart';
@@ -96,7 +96,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: NightBackground(
-        scene: GameArt.bgCity,
+        scene: GameScene.city,
         child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20),
