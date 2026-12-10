@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/nav.dart';
 import '../../core/theme.dart';
+import '../../daily/daily_puzzle.dart';
+import '../../daily/daily_screen.dart';
+import '../../widgets/player_avatar.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
@@ -47,12 +51,65 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.local_fire_department_rounded,
                   onPressed: () => pushScreen(context, const PlayersScreen()),
                 ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.04, duration: 900.ms, curve: Curves.easeInOut),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
                 const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+                const _DailyButton().animate(delay: 700.ms).fadeIn().slideY(begin: .4),
+                const SizedBox(height: 16),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 🔍 لغز اليوم, for playing alone: shows the streak, and whether today's
+/// puzzle is still waiting.
+class _DailyButton extends ConsumerWidget {
+  const _DailyButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(dailyStoreProvider).value?.stats;
+    final today = dayNumber(DateTime.now());
+    final done = stats != null && stats.day == today && stats.outcome != DailyOutcome.playing;
+    final streak = stats?.streakOn(today) ?? 0;
+    return GestureDetector(
+      onTap: () async {
+        await pushScreen(context, const DailyScreen());
+        // Back from the puzzle: refresh the streak and the "done" mark.
+        ref.invalidate(dailyStoreProvider);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .08),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: done ? Colors.white24 : AppColors.turquoise, width: 2.5),
+        ),
+        child: Row(
+          children: [
+            const Text('🔍', style: TextStyle(fontSize: 30)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('لغز اليوم', style: AppText.button.copyWith(fontSize: 21, color: AppColors.cream)),
+                  Text(done ? 'حلّيته اليوم ✅ تعال بكرة' : 'لحالك؟ سلّوم عنده لغز لك', style: AppText.small),
+                ],
+              ),
+            ),
+            if (streak > 0) InfoChip(text: '🔥 $streak', color: AppColors.orange),
+            if (!done)
+              const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: AppColors.turquoise,
+                size: 22,
+              ).animate(onPlay: (c) => c.repeat(reverse: true)).moveX(begin: 0, end: -6, duration: 600.ms),
+          ],
         ),
       ),
     );
