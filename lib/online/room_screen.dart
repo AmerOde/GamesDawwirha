@@ -565,7 +565,7 @@ class _IntroView extends StatelessWidget {
         ).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 1.seconds),
         Text(r.label, style: AppText.logo.copyWith(fontSize: 52, color: AppColors.gold)),
         const SizedBox(height: 10),
-        HostRow(mood: HostMood.happy, line: r.rule, size: 84),
+        HostRow(mood: HostMood.announcing, line: r.rule, size: 84),
         const Spacer(),
         if (isHost) BigButton(label: 'يلا!', icon: Icons.play_arrow_rounded, onPressed: onNext) else _HostWait(s: s),
         const SizedBox(height: 14),

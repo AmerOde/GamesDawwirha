@@ -129,7 +129,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Salloum(mood: HostMood.happy, size: 100),
+                  const Salloum(mood: HostMood.announcing, size: 100),
                   const SizedBox(width: 6),
                   Expanded(child: SpeechBubble(text: _line, maxWidth: 400)),
                 ],

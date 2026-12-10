@@ -92,7 +92,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
     setState(() {
       _stage = _Stage.dare;
       _line = 'سوّها… ولا تبي تتعفّى؟ 😏';
-      _mood = HostMood.thinking;
+      _mood = HostMood.sarcastic;
     });
   }
 

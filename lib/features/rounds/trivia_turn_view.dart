@@ -81,7 +81,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
         _mood = HostMood.happy;
         _line = HostLines.pick(HostLines.correct);
       } else {
-        _mood = HostMood.shocked;
+        _mood = HostMood.sarcastic;
         _line = HostLines.pick(HostLines.wrong);
       }
     });
@@ -102,7 +102,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     ref.read(gameProvider.notifier).recordTrivia(correct: false, secondsLeft: null, millis: _clock.elapsedMilliseconds);
     setState(() {
       _phase = _Phase.revealed;
-      _mood = HostMood.sad;
+      _mood = HostMood.angry;
       _line = HostLines.pick(HostLines.timeUp);
     });
   }

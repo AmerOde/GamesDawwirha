@@ -32,7 +32,7 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
     if (widget.game.roundIndex.isEven || _rows.last.score == top.score) {
       return (HostLines.pick(HostLines.leader, top.label), HostMood.happy);
     }
-    return (HostLines.pick(HostLines.last, _rows.last.label), HostMood.thinking);
+    return (HostLines.pick(HostLines.last, _rows.last.label), HostMood.sarcastic);
   }
 
   @override

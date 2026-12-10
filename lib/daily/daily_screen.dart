@@ -106,7 +106,7 @@ class _DailyBoardState extends State<DailyBoard> {
           _slots[i] = null;
         }
         _line = _a.done ? '' : HostLines.pick(HostLines.dailyWrong);
-        _mood = HostMood.shocked;
+        _mood = HostMood.puzzled;
       }
     });
     _save();

@@ -53,7 +53,7 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Salloum(mood: HostMood.thinking, size: 104),
+                  const Salloum(mood: HostMood.pointing, size: 104),
                   const SizedBox(width: 8),
                   Expanded(child: SpeechBubble(text: _line)),
                 ],

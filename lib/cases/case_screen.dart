@@ -86,7 +86,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
       } else {
         _shake++;
         _line = HostLines.pick(HostLines.caseWrong);
-        _mood = HostMood.shocked;
+        _mood = HostMood.puzzled;
       }
     });
     if (_a.done) widget.store.record(_c.id, _a.stars);

@@ -166,7 +166,7 @@ class _DuelViewState extends ConsumerState<DuelView> {
               ),
             ).animate(delay: (700 + 120 * i).ms).fadeIn().slideX(begin: .2),
           const Spacer(),
-          HostRow(mood: HostMood.shocked, line: _line),
+          HostRow(mood: HostMood.angry, line: _line),
           const SizedBox(height: 12),
           BigButton(
             label: 'جاهزين ⚔️',

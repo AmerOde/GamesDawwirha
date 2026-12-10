@@ -192,7 +192,7 @@ class _QuestionStage extends StatelessWidget {
         const SizedBox(height: 14),
         _QuestionCard(text: question.text).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
         const Spacer(),
-        HostRow(mood: HostMood.thinking, line: line),
+        HostRow(mood: HostMood.cheeky, line: line),
         const SizedBox(height: 12),
         BigButton(label: 'يلا نصوّت 🗳️', onPressed: onStart),
         const SizedBox(height: 18),
