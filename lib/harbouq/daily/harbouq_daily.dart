@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../engine/content.dart';
+import '../engine/progress.dart';
+import '../engine/scoring.dart';
 import '../harbouq_game.dart';
 
 /// A day as yyyymmdd, the key of the daily challenge.
@@ -59,4 +61,15 @@ String dailyShareText({required int day, required String marks, required int sco
     '🏆 $score نقطة${streak > 1 ? ' • 🔥 $streak أيام ورا بعض' : ''}',
     'تقدر تغلبني؟ العبها في دوّرها ← عالم حربوق',
   ].join('\n');
+}
+
+/// A daily challenge started and never finished (the app was closed half
+/// way) counts as played with nothing answered, so it can't be replayed to
+/// see the questions first. Returns whether anything changed.
+Future<bool> settleOpenDaily(HarbouqStore store) async {
+  final p = store.progress;
+  if (!p.dailyLeftOpen) return false;
+  final day = p.dailyStarted;
+  await store.finishDaily(day, yesterdayOf(day), LevelResult.cutShort(const [], dailyCount, dailySeconds * 1000));
+  return true;
 }

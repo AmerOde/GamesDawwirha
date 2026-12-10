@@ -92,6 +92,7 @@ class HarbouqProgress {
     this.dailyStreak = 0,
     this.dailyScore = 0,
     this.dailyMarks = '',
+    this.dailyStarted = 0,
     this.friends = const {},
     this.seenCodes = const {},
   });
@@ -115,6 +116,7 @@ class HarbouqProgress {
     dailyStreak: j['dStreak'] as int? ?? 0,
     dailyScore: j['dScore'] as int? ?? 0,
     dailyMarks: j['dMarks'] as String? ?? '',
+    dailyStarted: j['dStart'] as int? ?? 0,
     friends: {
       for (final MapEntry(:key, :value) in (j['friends'] as Map<String, dynamic>? ?? {}).entries)
         key: FriendRecord.fromJson(value as Map<String, dynamic>),
@@ -148,6 +150,10 @@ class HarbouqProgress {
   final int dailyScore;
   final String dailyMarks;
 
+  /// The last day the daily challenge was started. Ahead of [dailyDay], the
+  /// player left it unfinished: it still counts, so it can't be replayed.
+  final int dailyStarted;
+
   /// Friend id → record.
   final Map<String, FriendRecord> friends;
 
@@ -167,6 +173,7 @@ class HarbouqProgress {
     'name': ?name,
     'pid': ?playerId,
     if (dailyDay > 0) ...{'dDay': dailyDay, 'dStreak': dailyStreak, 'dScore': dailyScore, 'dMarks': dailyMarks},
+    if (dailyStarted > 0) 'dStart': dailyStarted,
     if (friends.isNotEmpty) 'friends': {for (final MapEntry(:key, :value) in friends.entries) key: value.toJson()},
     if (seenCodes.isNotEmpty) 'seen': [...seenCodes],
   };
@@ -184,6 +191,7 @@ class HarbouqProgress {
     int? dailyStreak,
     int? dailyScore,
     String? dailyMarks,
+    int? dailyStarted,
     Map<String, FriendRecord>? friends,
     Set<String>? seenCodes,
   }) => HarbouqProgress(
@@ -199,6 +207,7 @@ class HarbouqProgress {
     dailyStreak: dailyStreak ?? this.dailyStreak,
     dailyScore: dailyScore ?? this.dailyScore,
     dailyMarks: dailyMarks ?? this.dailyMarks,
+    dailyStarted: dailyStarted ?? this.dailyStarted,
     friends: friends ?? this.friends,
     seenCodes: seenCodes ?? this.seenCodes,
   );
@@ -365,6 +374,13 @@ class HarbouqProgress {
     );
   }
 
+  /// Marks the daily challenge of [day] as begun: from here on, leaving it
+  /// counts as playing it.
+  HarbouqProgress startDaily(int day) => dailyDoneOn(day) ? this : copyWith(dailyStarted: day);
+
+  /// A daily challenge was started and never finished (the app was closed).
+  bool get dailyLeftOpen => dailyStarted > dailyDay;
+
   /// The player's name and id for challenges, set once.
   HarbouqProgress named(String newName, String newId) => copyWith(name: newName, playerId: playerId ?? newId);
 
@@ -474,6 +490,8 @@ class HarbouqStore {
   Future<LevelReward> solveCase({required int oldStars, required int stars}) => _save(progress.solveCase(oldStars: oldStars, stars: stars));
 
   Future<LevelReward> finishDaily(int day, int yesterday, LevelResult result) => _save(progress.finishDaily(day, yesterday, result));
+
+  Future<void> startDaily(int day) => update((p) => p.startDaily(day));
 
   Future<LevelReward> duel({
     required String code,

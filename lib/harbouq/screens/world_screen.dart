@@ -48,7 +48,8 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
     final harbouq = await ref.read(harbouqStoreProvider.future);
     final solved = cases.progress.stars.values.where((s) => s > 0).length;
     final r = await harbouq.syncCases(solved);
-    if (r.xp > 0 || r.achievements.isNotEmpty) ref.invalidate(harbouqStoreProvider);
+    final settled = await settleOpenDaily(harbouq);
+    if (settled || r.xp > 0 || r.achievements.isNotEmpty) ref.invalidate(harbouqStoreProvider);
   }
 
   Future<void> _open(HarbouqGame g) async {
@@ -367,29 +368,48 @@ class _GameCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(game.asset, fit: BoxFit.cover, alignment: Alignment.topCenter, cacheWidth: px),
-              if (!playable) Container(color: const Color(0xFF1E1440).withValues(alpha: .55)),
-              // The name on a cream plate, like the reference cards.
-              Positioned(
-                left: 8,
-                right: 8,
-                bottom: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.cream,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.gold, width: 2),
+              // The picture sits in its own padded frame and the name plate
+              // below it, so neither the art's edges nor its bottom get hidden.
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF4A2C7A), Color(0xFF2A1850)],
                   ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(game.title, style: AppText.button.copyWith(fontSize: 18, color: AppColors.ink)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(7),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.asset(game.asset, fit: BoxFit.cover, width: double.infinity, cacheWidth: px),
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.cream,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.gold, width: 2),
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(game.title, style: AppText.button.copyWith(fontSize: 18, color: AppColors.ink)),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
+              if (!playable) Container(color: const Color(0xFF1E1440).withValues(alpha: .55)),
               Positioned(
-                top: 6,
-                left: 6,
+                top: 12,
+                left: 12,
                 child: playable ? (stars > 0 ? _Badge(text: '⭐ $stars') : const SizedBox()) : const _Badge(text: '🔒 قريباً'),
               ),
             ],

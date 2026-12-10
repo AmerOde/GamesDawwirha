@@ -70,6 +70,8 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
   });
 
   void _start() {
+    final day = widget.daily;
+    if (day != null) ref.read(harbouqStoreProvider.future).then((s) => s.startDaily(day));
     Sfx.instance.play(Sound.whoosh);
     setState(() {
       _phase = _Phase.playing;
@@ -123,6 +125,20 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
       _hintsShown++;
       _hintsUsed++;
     });
+  }
+
+  /// Leaving the daily challenge half way: asks first, then counts what was
+  /// answered, the rest as wrong. Today's one play is used up either way.
+  Future<void> _leaveDaily(int count, int seconds) async {
+    final leave = await showDialog<bool>(context: context, builder: (_) => const _LeaveDailyDialog());
+    if (leave != true || _saving || !mounted) return;
+    _saving = true;
+    _timer.stop();
+    final day = widget.daily!;
+    final store = await ref.read(harbouqStoreProvider.future);
+    await store.finishDaily(day, yesterdayOf(day), LevelResult.cutShort(List.of(_outcomes), count, seconds * 1000));
+    ref.invalidate(harbouqStoreProvider);
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _next(HarbouqLevel level, int count) async {
@@ -179,15 +195,23 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
     final level = widget.daily != null
         ? ref.watch(harbouqDailyProvider(widget.daily!))
         : ref.watch(harbouqLevelsProvider(widget.game)).whenData((all) => all[widget.level]);
-    return Scaffold(
-      body: NightBackground(
-        scene: GameScene.investigation,
-        veil: SceneVeil.strong,
-        child: SafeArea(
-          child: level.when(
-            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
-            error: (e, _) => Center(child: Text('ما قدرنا نحمّل المرحلة', style: AppText.body)),
-            data: _body,
+    final dailyLevel = level.value;
+    final guard = widget.daily != null && _phase != _Phase.intro && !_saving && dailyLevel != null;
+    return PopScope(
+      canPop: !guard,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && guard) _leaveDaily(dailyLevel.items.length, dailyLevel.seconds);
+      },
+      child: Scaffold(
+        body: NightBackground(
+          scene: GameScene.investigation,
+          veil: SceneVeil.strong,
+          child: SafeArea(
+            child: level.when(
+              loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+              error: (e, _) => Center(child: Text('ما قدرنا نحمّل المرحلة', style: AppText.body)),
+              data: _body,
+            ),
           ),
         ),
       ),
@@ -498,6 +522,36 @@ class _HintButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _LeaveDailyDialog extends StatelessWidget {
+  const _LeaveDailyDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: const Color(0xFF2E1846),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppColors.gold, width: 2),
+      ),
+      title: Text('بتطلع؟', style: AppText.big.copyWith(color: AppColors.gold)),
+      content: Text(
+        'تحدي اليوم مرة وحدة بس. إذا طلعت، تنحسب نتيجتك لين هنا والباقي غلط.',
+        style: AppText.body.copyWith(color: AppColors.cream),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text('اطلع', style: AppText.button.copyWith(fontSize: 16, color: Colors.white60)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text('أكمل', style: AppText.button.copyWith(fontSize: 18, color: AppColors.turquoise)),
+        ),
+      ],
     );
   }
 }

@@ -464,4 +464,20 @@ void main() {
       }
     }
   });
+
+  test('a daily started and left unfinished still counts', () async {
+    final store = HarbouqStore.memory();
+    await store.startDaily(20261210);
+    expect(store.progress.dailyLeftOpen, isTrue);
+    expect(store.progress.dailyDoneOn(20261210), isFalse);
+    expect(await settleOpenDaily(store), isTrue);
+    final p = store.progress;
+    expect(p.dailyDoneOn(20261210), isTrue);
+    expect(p.dailyLeftOpen, isFalse);
+    expect(p.dailyScore, 0);
+    expect(p.dailyMarks, '❌' * dailyCount);
+    expect(await settleOpenDaily(store), isFalse);
+    // Starting again the same day changes nothing.
+    expect(p.startDaily(20261210), same(p));
+  });
 }
