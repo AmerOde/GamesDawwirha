@@ -25,6 +25,16 @@
   </style>
 </head>
 <body>
+  <script>
+    // Phones like the iPhone draw at 3x. Flutter on the web paints every pixel
+    // itself, so cap it at 2x: far less work per frame, and the difference is
+    // hard to see on a phone screen.
+    (function () {
+      if ((window.devicePixelRatio || 1) > 2) {
+        Object.defineProperty(window, 'devicePixelRatio', { get: function () { return 2; } });
+      }
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
