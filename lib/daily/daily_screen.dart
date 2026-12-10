@@ -30,6 +30,7 @@ class DailyScreen extends ConsumerWidget {
     final store = ref.watch(dailyStoreProvider);
     return Scaffold(
       body: NightBackground(
+        scene: GameArt.bgCity,
         child: SafeArea(
           child: switch ((puzzles, store)) {
             (AsyncData(value: final p), AsyncData(value: final s)) => DailyBoard(puzzles: p, store: s, now: now ?? DateTime.now()),

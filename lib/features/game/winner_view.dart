@@ -104,6 +104,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
+        scene: GameArt.bgCity,
         glow: _revealed && !_nobody ? AppColors.gold : null,
         child: Stack(
           children: [

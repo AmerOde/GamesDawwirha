@@ -142,6 +142,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
       },
       child: Scaffold(
         body: NightBackground(
+          scene: GameArt.bgCity,
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),

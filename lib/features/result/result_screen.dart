@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/game_icon.dart';
 import 'result_card.dart';
 
 /// Shows the story card and shares it as a 1080×1920 PNG.
@@ -70,6 +71,7 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: NightBackground(
+        scene: GameArt.bgCity,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
