@@ -42,12 +42,14 @@ abstract final class GameArt {
   static const bet = '$_rounds/round_bet.png';
   static const mystery = '$_rounds/round_case.png';
   static const daily = '$_rounds/round_daily.png';
+
+  /// Until مين فينا؟ has its own icon: Salloum giggling behind his hand.
+  static const who = 'assets/images/salloum/salloum_cheeky.png';
 }
 
 extension RoundTypeArt on RoundType {
-  /// مين فينا؟ has no artwork yet and keeps its emoji.
   String? get art => switch (this) {
-    RoundType.whoAmongUs => null,
+    RoundType.whoAmongUs => GameArt.who,
     RoundType.actIt => GameArt.act,
     RoundType.proverb => GameArt.proverb,
     RoundType.trivia => GameArt.trivia,
@@ -59,7 +61,7 @@ extension RoundTypeArt on RoundType {
 extension OnlineRoundArt on OnlineRound {
   String? get art => switch (this) {
     OnlineRound.trivia => GameArt.trivia,
-    OnlineRound.who => null,
+    OnlineRound.who => GameArt.who,
     OnlineRound.proverb => GameArt.proverb,
     OnlineRound.act => GameArt.act,
     OnlineRound.mystery => GameArt.mystery,
