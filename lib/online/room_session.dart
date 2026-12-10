@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../cases/case_file.dart';
 import 'room_backend.dart';
 import 'room_engine.dart';
@@ -143,6 +141,3 @@ class RoomBot {
 
 /// Bots and "view as" in the room screen. Off in store builds.
 const onlineDev = bool.fromEnvironment('ONLINE_DEV');
-
-/// For now rooms live inside the app; Firestore comes later.
-final roomBackendProvider = Provider<RoomBackend>((ref) => MemoryRoomBackend());

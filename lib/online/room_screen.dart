@@ -26,10 +26,13 @@ Player asPlayer(RoomPlayer p, int i) => Player(id: i, name: p.name, emoji: p.emo
 
 /// One phone in an online room. The host's phone also runs the game.
 class RoomScreen extends StatefulWidget {
-  const RoomScreen({super.key, required this.client, required this.cases, this.host});
+  const RoomScreen({super.key, required this.client, required this.cases, this.host, this.bots = false});
   final RoomClient client;
   final RoomHost? host;
   final List<CaseFile> cases;
+
+  /// Rooms inside this app (dev builds): bots can join and be watched.
+  final bool bots;
 
   @override
   State<RoomScreen> createState() => _RoomScreenState();
@@ -156,7 +159,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 children: [
                   const SizedBox(height: 4),
                   _topBar(),
-                  if (onlineDev && widget.host != null && _s != null && _bots.isNotEmpty) _viewBar(),
+                  if (widget.bots && widget.host != null && _s != null && _bots.isNotEmpty) _viewBar(),
                   Expanded(
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 350),
@@ -241,7 +244,7 @@ class _RoomScreenState extends State<RoomScreen> {
         s: s,
         isHost: _isHost,
         onStart: (plan) => widget.host!.start(plan),
-        onBot: onlineDev && widget.host != null && s.players.length < 10 ? () => setState(_addBot) : null,
+        onBot: widget.bots && widget.host != null && s.players.length < 10 ? () => setState(_addBot) : null,
       ),
       RoomPhase.intro => _IntroView(s: s, isHost: _isHost, onNext: widget.host?.next),
       RoomPhase.question => _question(s),

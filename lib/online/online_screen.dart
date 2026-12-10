@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +12,7 @@ import '../game/models.dart';
 import '../game/setup_providers.dart';
 import '../widgets/big_button.dart';
 import '../widgets/night_background.dart';
+import 'online_setup.dart';
 import 'room_engine.dart';
 import 'room_screen.dart';
 import 'room_session.dart';
@@ -35,9 +34,6 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   String? _error;
   bool _busy = false;
 
-  /// One id for this phone while the app is open.
-  static final myId = 'u${Random().nextInt(1 << 30)}';
-
   String _firstRosterName() {
     final r = ref.read(rosterProvider);
     return r.isEmpty ? '' : r.first.name;
@@ -57,36 +53,43 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
     return error == null;
   }
 
-  Future<void> _open() async {
+  /// Runs [f] with the busy flag up; a network failure becomes a message.
+  Future<void> _busyWith(Future<void> Function() f) async {
     if (!_checkName() || _busy) return;
     setState(() => _busy = true);
     try {
-      final bank = await ref.read(questionBankProvider.future);
-      final cases = await ref.read(casesProvider.future);
-      final backend = ref.read(roomBackendProvider);
-      final me = RoomPlayer(id: myId, name: _name.text.trim(), emoji: _emoji);
-      final host = await RoomHost.open(backend, me, RoomContent(bank: bank, cases: cases, settings: ref.read(settingsProvider)));
-      if (!mounted) return;
-      replaceScreen(context, RoomScreen(client: RoomClient(backend, host.code, myId), host: host, cases: cases));
+      await f().timeout(const Duration(seconds: 15));
+    } catch (e) {
+      debugPrint('Online: $e');
+      if (mounted) setState(() => _error = 'ما قدرنا نتصل 📶 تأكد من النت وجرّب مرة ثانية');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _join() async {
-    if (!_checkName() || _busy) return;
+  Future<void> _open() => _busyWith(() async {
+    final bank = await ref.read(questionBankProvider.future);
+    final cases = await ref.read(casesProvider.future);
+    final conn = await ref.read(onlineProvider.future);
+    final me = RoomPlayer(id: conn.uid, name: _name.text.trim(), emoji: _emoji);
+    final host = await RoomHost.open(conn.backend, me, RoomContent(bank: bank, cases: cases, settings: ref.read(settingsProvider)));
+    if (!mounted) return;
+    replaceScreen(context, RoomScreen(client: RoomClient(conn.backend, host.code, conn.uid), host: host, cases: cases, bots: conn.local));
+  });
+
+  Future<void> _join() => _busyWith(() async {
     final code = _code.text.trim();
-    final backend = ref.read(roomBackendProvider);
-    if (code.length != 4 || !await backend.exists(code)) {
-      setState(() => _error = 'ما لقينا غرفة بهالكود 🤔 تأكد منه');
+    final conn = await ref.read(onlineProvider.future);
+    if (code.length != 4 || !await conn.backend.exists(code)) {
+      if (mounted) setState(() => _error = 'ما لقينا غرفة بهالكود 🤔 تأكد منه');
       return;
     }
     final cases = await ref.read(casesProvider.future);
-    final client = RoomClient(backend, code, myId);
+    final client = RoomClient(conn.backend, code, conn.uid);
     await client.join(_name.text.trim(), _emoji);
     if (!mounted) return;
     replaceScreen(context, RoomScreen(client: client, cases: cases));
-  }
+  });
 
   @override
   Widget build(BuildContext context) {

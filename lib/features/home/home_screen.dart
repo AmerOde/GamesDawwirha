@@ -9,7 +9,7 @@ import '../../core/theme.dart';
 import '../../daily/daily_puzzle.dart';
 import '../../daily/daily_screen.dart';
 import '../../online/online_screen.dart';
-import '../../online/room_session.dart';
+import '../../online/online_setup.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/night_background.dart';
@@ -72,8 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.04, duration: 900.ms, curve: Curves.easeInOut),
                 const SizedBox(height: 8),
                 const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
-                // Online rooms stay in dev builds until they run on Firebase.
-                if (onlineDev)
+                // Online rooms need Firebase (or a dev build with rooms in memory).
+                if (onlineAvailable)
                   TextButton(
                     onPressed: () => pushScreen(context, const OnlineScreen()),
                     child: Text(
