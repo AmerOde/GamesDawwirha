@@ -198,15 +198,18 @@ class QuestionBank {
     Future<List<T>> load<T>(String kind, T Function(Map<String, dynamic>, ContentPack) parse) async {
       final out = <T>[];
       for (final pack in [ContentPack.base, ...bundledPacks]) {
-        final String text;
+        // A pack may not have every kind yet: skip a missing or unreadable file
+        // (on the web a missing file can come back as an HTML page).
+        final List<T> items;
         try {
-          text = await bundle.loadString('assets/content/${kind}_${pack.name}.json');
+          final text = await bundle.loadString('assets/content/${kind}_${pack.name}.json');
+          final raw = jsonDecode(text) as Map<String, dynamic>;
+          items = (raw['items'] as List).cast<Map<String, dynamic>>().map((j) => parse(j, pack)).toList();
         } catch (_) {
           if (pack == ContentPack.base) rethrow;
           continue;
         }
-        final raw = jsonDecode(text) as Map<String, dynamic>;
-        out.addAll((raw['items'] as List).cast<Map<String, dynamic>>().map((j) => parse(j, pack)));
+        out.addAll(items);
       }
       return out;
     }

@@ -28,7 +28,6 @@
   "hosting": {
     "public": "build/web",
     "ignore": ["firebase.json", "**/.*"],
-    "rewrites": [{ "source": "**", "destination": "/index.html" }],
     "headers": [
       {
         "source": "**/*.@(js|wasm|png|jpg|webp|ttf|otf|json|mp3|ogg|wav)",
