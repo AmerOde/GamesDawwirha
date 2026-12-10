@@ -71,6 +71,7 @@ flutter:
     - assets/images/salloum/
     - assets/images/rounds/
     - assets/images/awards/
+    - assets/images/backgrounds/
 
   fonts:
     # Display font for titles, the logo and big numbers (OFL).

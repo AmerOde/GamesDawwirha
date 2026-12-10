@@ -43,6 +43,8 @@ abstract final class GameArt {
   static const mystery = '$_rounds/round_case.png';
   static const daily = '$_rounds/round_daily.png';
 
+  static const bgMajlis = 'assets/images/backgrounds/bg_majlis.webp';
+
   static const _awards = 'assets/images/awards';
   static const crown = '$_awards/award_crown.png';
   static const trophy = '$_awards/award_trophy.png';
