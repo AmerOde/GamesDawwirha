@@ -49,6 +49,7 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
     final g = widget.game;
     final best = _rows.first.score == 0 ? 1 : _rows.first.score;
     return NightBackground(
+      scene: GameArt.bgCourtyard,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22),

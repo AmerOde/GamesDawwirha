@@ -58,6 +58,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
     return Scaffold(
       body: NightBackground(
+        scene: GameArt.bgCourtyard,
         child: SafeArea(
           child: Column(
             children: [

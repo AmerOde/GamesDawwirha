@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -107,6 +108,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: NightBackground(
+        scene: GameArt.bgCourtyard,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
