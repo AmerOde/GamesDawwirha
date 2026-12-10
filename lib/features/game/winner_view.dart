@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../ads/ads.dart';
 import '../../content/question_bank.dart';
 import '../../content/seen_store.dart';
 import '../../core/nav.dart';
@@ -52,6 +53,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
   void initState() {
     super.initState();
     Sfx.instance.play(Sound.drumroll);
+    Ads.instance.partyFinished();
     _timer = Timer(const Duration(milliseconds: 2300), _reveal);
   }
 
@@ -91,6 +93,9 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
 
   /// Same players, same settings, fresh rounds.
   Future<void> _rematch() async {
+    // Between سهرات: the only place a party ever shows an ad.
+    await Ads.instance.betweenGames();
+    if (!mounted) return;
     final g = widget.game;
     final bank = await ref.read(questionBankProvider.future);
     final seen = await ref.read(seenStoreProvider.future);
@@ -106,7 +111,9 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     child: Image.asset(GameArt.confettiBurst, width: 46, height: 46),
   ).animate(delay: 300.ms).fadeIn().scale(begin: const Offset(.3, .3), curve: Curves.easeOutBack);
 
-  void _home() {
+  Future<void> _home() async {
+    await Ads.instance.betweenGames();
+    if (!mounted) return;
     ref.read(gameProvider.notifier).quit();
     Navigator.of(context).popUntil((r) => r.isFirst);
   }

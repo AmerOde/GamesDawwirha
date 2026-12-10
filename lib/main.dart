@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'ads/ads.dart';
 import 'core/sfx.dart';
 import 'core/theme.dart';
 import 'features/home/home_screen.dart';
@@ -27,6 +30,8 @@ Future<void> main() async {
     debugPrint('Firebase init failed, online rooms off: $e');
   }
   runApp(const ProviderScope(child: DawwerhaApp()));
+  // Ads load after the first frame and never hold the game up.
+  unawaited(Ads.instance.init());
 }
 
 class DawwerhaApp extends StatelessWidget {

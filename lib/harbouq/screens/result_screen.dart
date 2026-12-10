@@ -18,6 +18,7 @@ import '../harbouq_game.dart';
 import '../host/harbouq.dart';
 import '../host/harbouq_lines.dart';
 import 'play_screen.dart';
+import '../../ads/ads.dart';
 import '../daily/harbouq_daily.dart';
 import '../friends/challenge_code.dart';
 import '../friends/share_challenge.dart';
@@ -60,12 +61,35 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
   };
   late final _line = HarbouqLines.line(_event);
 
+  /// What the rewarded ad added, once watched (null before).
+  LevelReward? _doubled;
+
+  bool get _plain => widget.daily == null && widget.challenge == null;
+
   @override
   void initState() {
     super.initState();
     Sfx.instance
       ..play(widget.result.passed ? Sound.win : Sound.wrong)
       ..heavy();
+    if (_plain) Ads.instance.levelFinished();
+  }
+
+  /// Leaving for the next screen: an ad may show first (see AdPolicy).
+  Future<void> _leave(VoidCallback go) async {
+    await Ads.instance.betweenGames();
+    if (mounted) go();
+  }
+
+  /// The player chose to watch an ad to double this level's XP.
+  Future<void> _double() async {
+    if (!await Ads.instance.rewarded() || !mounted) return;
+    final store = await ref.read(harbouqStoreProvider.future);
+    final got = await store.bonus(widget.reward.baseXp);
+    ref.invalidate(harbouqStoreProvider);
+    if (!mounted) return;
+    Sfx.instance.play(Sound.win);
+    setState(() => _doubled = got);
   }
 
   Future<void> _shareDaily(int day) async {
@@ -93,9 +117,10 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
     final plain = daily == null && challenge == null;
     final hasNext = plain && levels != null && widget.level + 1 < levels.length;
     final duel = widget.duel;
-    final xp = widget.reward.xp + (duel?.xp ?? 0);
-    final levelUp = duel?.levelUp ?? widget.reward.levelUp;
-    final unlocked = [...widget.reward.achievements, ...?duel?.achievements];
+    final doubled = _doubled;
+    final xp = widget.reward.xp + (duel?.xp ?? 0) + (doubled?.xp ?? 0);
+    final levelUp = doubled?.levelUp ?? duel?.levelUp ?? widget.reward.levelUp;
+    final unlocked = [...widget.reward.achievements, ...?duel?.achievements, ...?doubled?.achievements];
     return Scaffold(
       body: NightBackground(
         scene: GameScene.harbouq,
@@ -108,7 +133,11 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    GameIconButton(icon: Icons.home_rounded, tooltip: 'عالم حربوق', onPressed: () => Navigator.of(context).pop()),
+                    GameIconButton(
+                      icon: Icons.home_rounded,
+                      tooltip: 'عالم حربوق',
+                      onPressed: () => _leave(() => Navigator.of(context).pop()),
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -177,8 +206,35 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                                     const _Reward(text: '🏅 أفضل نتيجة', color: AppColors.orange),
                                   if (levelUp != null) _Reward(text: '⬆️ مستواك صار $levelUp', color: const Color(0xFFB57CFF)),
                                   for (final a in unlocked) _Reward(text: '🏅 ${a.emoji} ${a.title}', color: const Color(0xFFE8A93C)),
+                                  if (doubled != null) const _Reward(text: '📺 ×2', color: AppColors.turquoise),
                                 ],
                               ),
+                              // Offered only when an ad is loaded, so the button always works.
+                              if (plain && doubled == null && widget.reward.baseXp > 0)
+                                ValueListenableBuilder<bool>(
+                                  valueListenable: Ads.instance.rewardedReady,
+                                  builder: (context, ready, _) => !ready
+                                      ? const SizedBox()
+                                      : Padding(
+                                          padding: const EdgeInsets.only(top: 10),
+                                          child: TextButton.icon(
+                                            onPressed: _double,
+                                            style: TextButton.styleFrom(
+                                              backgroundColor: AppColors.turquoise.withValues(alpha: .18),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(14),
+                                                side: const BorderSide(color: AppColors.turquoise, width: 1.5),
+                                              ),
+                                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                            ),
+                                            icon: const Text('📺', style: TextStyle(fontSize: 18)),
+                                            label: Text(
+                                              'شوف إعلان وضاعف الـXP (\u2066+${widget.reward.baseXp}\u2069)',
+                                              style: AppText.small.copyWith(color: AppColors.turquoise, fontWeight: FontWeight.w800),
+                                            ),
+                                          ),
+                                        ),
+                                ),
                             ],
                           ),
                         ).animate(delay: 900.ms).fadeIn().slideY(begin: .2),
@@ -221,7 +277,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                     label: 'المرحلة الجاية',
                     icon: Icons.fast_forward_rounded,
                     color: const Color(0xFF3FBF6B),
-                    onPressed: () => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level + 1)),
+                    onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level + 1))),
                   ),
                 const SizedBox(height: 8),
                 if (plain)
@@ -233,7 +289,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                           icon: Icons.replay_rounded,
                           color: r.passed && hasNext ? const Color(0xFF5A3274) : AppColors.orange,
                           height: 56,
-                          onPressed: () => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level)),
+                          onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level))),
                         ),
                       ),
                       if (r.score > 0) ...[

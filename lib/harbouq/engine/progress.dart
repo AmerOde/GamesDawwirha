@@ -381,6 +381,9 @@ class HarbouqProgress {
   /// A daily challenge was started and never finished (the app was closed).
   bool get dailyLeftOpen => dailyStarted > dailyDay;
 
+  /// Extra XP the player earned by choice (a rewarded ad doubling a level's).
+  (HarbouqProgress, LevelReward) bonus(int gain) => _reward(copyWith(xp: xp + max(0, gain)));
+
   /// The player's name and id for challenges, set once.
   HarbouqProgress named(String newName, String newId) => copyWith(name: newName, playerId: playerId ?? newId);
 
@@ -490,6 +493,8 @@ class HarbouqStore {
   Future<LevelReward> solveCase({required int oldStars, required int stars}) => _save(progress.solveCase(oldStars: oldStars, stars: stars));
 
   Future<LevelReward> finishDaily(int day, int yesterday, LevelResult result) => _save(progress.finishDaily(day, yesterday, result));
+
+  Future<LevelReward> bonus(int gain) => _save(progress.bonus(gain));
 
   Future<void> startDaily(int day) => update((p) => p.startDaily(day));
 
