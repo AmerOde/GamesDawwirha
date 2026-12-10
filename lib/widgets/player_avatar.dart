@@ -36,14 +36,23 @@ class PlayerAvatar extends StatelessWidget {
                 child: Text(emoji, style: TextStyle(fontSize: size * .5)),
               ),
             )
+          // The cut-out character sits on the player's color, feet cut by
+          // the circle and room above the head.
           : ClipOval(
-              child: Image.asset(
-                avatar!,
-                width: size,
-                height: size,
-                fit: BoxFit.cover,
-                cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
-                errorBuilder: (_, _, _) => Text(emoji, style: TextStyle(fontSize: size * .5)),
+              child: SizedBox.square(
+                dimension: size,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(size * .08, size * .1, size * .08, 0),
+                  child: Image.asset(
+                    avatar!,
+                    width: size,
+                    height: size,
+                    fit: BoxFit.contain,
+                    alignment: Alignment.bottomCenter,
+                    cacheHeight: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+                    errorBuilder: (_, _, _) => Text(emoji, style: TextStyle(fontSize: size * .5)),
+                  ),
+                ),
               ),
             ),
     );

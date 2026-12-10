@@ -316,7 +316,15 @@ class _WinnerBadge extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: avatar != null
-                    ? ClipOval(child: Image.asset(avatar!, width: 148, height: 148, fit: BoxFit.cover))
+                    ? ClipOval(
+                        child: SizedBox.square(
+                          dimension: 160,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+                            child: Image.asset(avatar!, width: 160, height: 160, fit: BoxFit.contain, alignment: Alignment.bottomCenter),
+                          ),
+                        ),
+                      )
                     : FittedBox(
                         child: Padding(
                           padding: const EdgeInsets.all(18),
