@@ -1,0 +1,272 @@
+{
+  "pack": "jordan",
+  "type": "actIt",
+  "version": 1,
+  "_note": "باقة الأردن: places, history, food and life in Jordan. Trivia sourced.",
+  "items": [
+    {
+      "id": "joa01",
+      "category": "food",
+      "text": "رز المنسف عالشراك",
+      "family": true
+    },
+    {
+      "id": "joa02",
+      "category": "food",
+      "text": "مسخّن",
+      "family": true
+    },
+    {
+      "id": "joa03",
+      "category": "food",
+      "text": "قلب المقلوبة",
+      "family": true
+    },
+    {
+      "id": "joa04",
+      "category": "food",
+      "text": "كنافة نابلسية",
+      "family": true
+    },
+    {
+      "id": "joa05",
+      "category": "food",
+      "text": "ساندويش فلافل",
+      "family": true
+    },
+    {
+      "id": "joa06",
+      "category": "food",
+      "text": "حمّص",
+      "family": true
+    },
+    {
+      "id": "joa07",
+      "category": "food",
+      "text": "شاي بالميرمية",
+      "family": true
+    },
+    {
+      "id": "joa08",
+      "category": "food",
+      "text": "زرب",
+      "family": true
+    },
+    {
+      "id": "joa09",
+      "category": "food",
+      "text": "مجدّرة",
+      "family": true
+    },
+    {
+      "id": "joa10",
+      "category": "food",
+      "text": "كعك بسمسم",
+      "family": true
+    },
+    {
+      "id": "joa11",
+      "category": "food",
+      "text": "قهوة سادة",
+      "family": true
+    },
+    {
+      "id": "joa12",
+      "category": "food",
+      "text": "جميد",
+      "family": true
+    },
+    {
+      "id": "joa13",
+      "category": "places",
+      "text": "البتراء",
+      "family": true
+    },
+    {
+      "id": "joa14",
+      "category": "places",
+      "text": "البحر الميت",
+      "family": true
+    },
+    {
+      "id": "joa15",
+      "category": "places",
+      "text": "وادي رم",
+      "family": true
+    },
+    {
+      "id": "joa16",
+      "category": "places",
+      "text": "العقبة",
+      "family": true
+    },
+    {
+      "id": "joa17",
+      "category": "places",
+      "text": "جرش",
+      "family": true
+    },
+    {
+      "id": "joa18",
+      "category": "places",
+      "text": "وسط البلد",
+      "family": true
+    },
+    {
+      "id": "joa19",
+      "category": "places",
+      "text": "المدرج الروماني",
+      "family": true
+    },
+    {
+      "id": "joa20",
+      "category": "places",
+      "text": "قلعة عجلون",
+      "family": true
+    },
+    {
+      "id": "joa21",
+      "category": "places",
+      "text": "الدوّار السابع",
+      "family": true
+    },
+    {
+      "id": "joa22",
+      "category": "places",
+      "text": "شارع الرينبو",
+      "family": true
+    },
+    {
+      "id": "joa23",
+      "category": "places",
+      "text": "جبل نيبو",
+      "family": true
+    },
+    {
+      "id": "joa24",
+      "category": "activities",
+      "text": "طوشة عالدور بالمخبز",
+      "family": true
+    },
+    {
+      "id": "joa25",
+      "category": "activities",
+      "text": "سهرة عالسطح",
+      "family": true
+    },
+    {
+      "id": "joa26",
+      "category": "activities",
+      "text": "عرس أردني",
+      "family": true
+    },
+    {
+      "id": "joa27",
+      "category": "activities",
+      "text": "دبكة عالعرس",
+      "family": true
+    },
+    {
+      "id": "joa28",
+      "category": "activities",
+      "text": "الثلجة",
+      "family": true
+    },
+    {
+      "id": "joa29",
+      "category": "activities",
+      "text": "رحلة عالبحر الميت",
+      "family": true
+    },
+    {
+      "id": "joa30",
+      "category": "activities",
+      "text": "أزمة سير",
+      "family": true
+    },
+    {
+      "id": "joa31",
+      "category": "activities",
+      "text": "تحضير المنسف",
+      "family": true
+    },
+    {
+      "id": "joa32",
+      "category": "activities",
+      "text": "الفاردة",
+      "family": true
+    },
+    {
+      "id": "joa33",
+      "category": "activities",
+      "text": "تكسير الجوز",
+      "family": true
+    },
+    {
+      "id": "joa34",
+      "category": "things",
+      "text": "شماغ أحمر",
+      "family": true
+    },
+    {
+      "id": "joa35",
+      "category": "things",
+      "text": "دلّة القهوة السادة",
+      "family": true
+    },
+    {
+      "id": "joa36",
+      "category": "things",
+      "text": "فنجان قهوة",
+      "family": true
+    },
+    {
+      "id": "joa37",
+      "category": "things",
+      "text": "علم الأردن",
+      "family": true
+    },
+    {
+      "id": "joa38",
+      "category": "things",
+      "text": "باص الكوستر",
+      "family": true
+    },
+    {
+      "id": "joa39",
+      "category": "things",
+      "text": "تكسي أصفر",
+      "family": true
+    },
+    {
+      "id": "joa40",
+      "category": "things",
+      "text": "صاج الشراك",
+      "family": true
+    },
+    {
+      "id": "joa41",
+      "category": "jobs",
+      "text": "سوّاق تكسي",
+      "family": true
+    },
+    {
+      "id": "joa42",
+      "category": "jobs",
+      "text": "بيّاع الكعك",
+      "family": true
+    },
+    {
+      "id": "joa43",
+      "category": "jobs",
+      "text": "بيّاع الفلافل",
+      "family": true
+    },
+    {
+      "id": "joa44",
+      "category": "jobs",
+      "text": "شرطي سير",
+      "family": true
+    }
+  ]
+}

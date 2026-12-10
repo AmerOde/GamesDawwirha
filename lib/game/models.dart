@@ -73,9 +73,15 @@ enum ContentPack {
   base('الأساسية', '🎉', available: true),
   ramadan('رمضان', '🌙', available: true),
   family('العيلة', '👨‍👩‍👧', available: true),
-  youth('الشباب', '🔥'),
-  football('الكورة', '⚽'),
-  jordan('الأردن', '🇯🇴');
+  youth('الشباب', '🔥', available: true),
+  football('الكورة', '⚽', available: true),
+  jordan('الأردن', '🇯🇴', available: true),
+
+  // Coming soon: shown locked on the setup screen.
+  nostalgia('الطيبين', '📼'),
+  travel('السفر', '✈️'),
+  food('الأكل', '🍽️'),
+  wedding('العرس', '💍');
 
   const ContentPack(this.label, this.emoji, {this.available = false});
   final String label;

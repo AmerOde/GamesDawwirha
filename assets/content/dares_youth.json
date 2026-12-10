@@ -1,0 +1,98 @@
+{
+  "pack": "youth",
+  "type": "wheel",
+  "version": 1,
+  "_note": "باقة الشباب: phones, games, uni and friends. Respectful fun; trivia sourced.",
+  "items": [
+    {
+      "id": "ytd01",
+      "emoji": "📱",
+      "text": "افتح آخر صورة بجوالك وورّها للقعدة (لو تقدر 😅)",
+      "family": true
+    },
+    {
+      "id": "ytd02",
+      "emoji": "🎤",
+      "text": "سوّ إعلان كأنك مؤثّر مشهور عن شي قدامك",
+      "family": true
+    },
+    {
+      "id": "ytd03",
+      "emoji": "🕺",
+      "text": "سوّ رقصة ترند والقعدة تقيّمك",
+      "family": true
+    },
+    {
+      "id": "ytd04",
+      "emoji": "🎮",
+      "text": "قلّد صوت معلّق ألعاب وأنت تشرح جولة وهمية",
+      "family": true
+    },
+    {
+      "id": "ytd05",
+      "emoji": "😂",
+      "text": "اعرض أغرب ميم تعرفه بالكلام بس",
+      "family": true
+    },
+    {
+      "id": "ytd06",
+      "emoji": "🗣️",
+      "text": "احكِ بلغة «القيمرز» دقيقة كاملة",
+      "family": true
+    },
+    {
+      "id": "ytd07",
+      "emoji": "📸",
+      "text": "سوّ ستوري وهمي تمثيلي عن القعدة",
+      "family": true
+    },
+    {
+      "id": "ytd08",
+      "emoji": "🎧",
+      "text": "غنّ آخر أغنية سمعتها",
+      "family": true
+    },
+    {
+      "id": "ytd09",
+      "emoji": "💬",
+      "text": "اقرأ آخر رسالة أرسلتها (إذا مو سرية)",
+      "family": true
+    },
+    {
+      "id": "ytd10",
+      "emoji": "🧠",
+      "text": "اشرح لعبة تحبها لأكبر واحد بالقعدة بدقيقة",
+      "family": true
+    },
+    {
+      "id": "ytd11",
+      "emoji": "🤳",
+      "text": "خذ سيلفي جماعي بأغرب وجه",
+      "family": true
+    },
+    {
+      "id": "ytd12",
+      "emoji": "☕",
+      "text": "اطلب «قهوتك المفضلة» من القعدة كأنك بكافيه فخم",
+      "family": true
+    },
+    {
+      "id": "ytd13",
+      "emoji": "🏋️",
+      "text": "سوّ ١٠ سكوات والقعدة تعدّ",
+      "family": true
+    },
+    {
+      "id": "ytd14",
+      "emoji": "🎬",
+      "text": "مثّل مشهد من فلم مشهور والقعدة تخمّن",
+      "family": true
+    },
+    {
+      "id": "ytd15",
+      "emoji": "🎯",
+      "text": "قول ٣ أشياء نفسك تسويها هالسنة",
+      "family": true
+    }
+  ]
+}

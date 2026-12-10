@@ -1,0 +1,268 @@
+{
+  "pack": "jordan",
+  "type": "trivia",
+  "version": 1,
+  "_note": "باقة الأردن: places, history, food and life in Jordan. Trivia sourced.",
+  "items": [
+    {
+      "id": "jot01",
+      "category": "geo",
+      "text": "أعلى جبل بالأردن؟",
+      "answer": "جبل أم الدامي",
+      "wrong": [
+        "جبل نيبو",
+        "جبل عجلون",
+        "جبل القلعة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/جبل_أم_الدامي"
+    },
+    {
+      "id": "jot02",
+      "category": "geo",
+      "text": "جبل أم الدامي موجود داخل أي منطقة؟",
+      "answer": "وادي رم",
+      "wrong": [
+        "البتراء",
+        "عجلون",
+        "البحر الميت"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/جبل_أم_الدامي"
+    },
+    {
+      "id": "jot03",
+      "category": "geo",
+      "text": "ليش الواحد ما يغرق بالبحر الميت؟",
+      "answer": "ملوحته العالية",
+      "wrong": [
+        "مايّه بارد",
+        "عمقه قليل",
+        "فيه رمل كثير"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/البحر_الميت"
+    },
+    {
+      "id": "jot04",
+      "category": "heritage",
+      "text": "البتراء يلقّبونها المدينة…؟",
+      "answer": "الوردية",
+      "wrong": [
+        "البيضاء",
+        "الزرقاء",
+        "الذهبية"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/البتراء"
+    },
+    {
+      "id": "jot05",
+      "category": "heritage",
+      "text": "مين اللي نحتوا مدينة البتراء؟",
+      "answer": "الأنباط",
+      "wrong": [
+        "الرومان",
+        "الفراعنة",
+        "العثمانيين"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/أنباط"
+    },
+    {
+      "id": "jot06",
+      "category": "geo",
+      "text": "إربد يلقّبونها…؟",
+      "answer": "عروس الشمال",
+      "wrong": [
+        "عروس البحر",
+        "مدينة التلال",
+        "بوابة الجنوب"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/إربد"
+    },
+    {
+      "id": "jot07",
+      "category": "heritage",
+      "text": "المدرج الروماني الكبير وين موجود؟",
+      "answer": "وسط البلد بعمّان",
+      "wrong": [
+        "العقبة",
+        "الكرك",
+        "معان"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/المدرج_الروماني_(عمان)"
+    },
+    {
+      "id": "jot08",
+      "category": "geo",
+      "text": "جبل نيبو قريب من أي مدينة؟",
+      "answer": "مادبا",
+      "wrong": [
+        "إربد",
+        "المفرق",
+        "العقبة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/جبل_نيبو"
+    },
+    {
+      "id": "jot09",
+      "category": "heritage",
+      "text": "قلعة الكرك كان اسمها تاريخياً…؟",
+      "answer": "قلعة مؤاب",
+      "wrong": [
+        "قلعة الربض",
+        "قلعة الأزرق",
+        "قلعة الحصن"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/قلعة_الكرك"
+    },
+    {
+      "id": "jot10",
+      "category": "heritage",
+      "text": "النجمة اللي بالعلم الأردني كم رأس لها؟",
+      "answer": "٧",
+      "wrong": [
+        "٥",
+        "٦",
+        "٨"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/علم_الأردن"
+    },
+    {
+      "id": "jot11",
+      "category": "food",
+      "text": "الجميد اللي بالمنسف، وش هو؟",
+      "answer": "لبن مجفّف",
+      "wrong": [
+        "جبن أبيض",
+        "زبدة",
+        "طحين"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/جميد"
+    },
+    {
+      "id": "jot12",
+      "category": "food",
+      "text": "المقلوبة ليش سمّوها مقلوبة؟",
+      "answer": "تنقلب بالصينية وقت التقديم",
+      "wrong": [
+        "تنطبخ بالمقلوب",
+        "أكلها بالليل",
+        "حاطّين الرز فوق"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/مقلوبة"
+    },
+    {
+      "id": "jot13",
+      "category": "geo",
+      "text": "أم قيس الأثرية بأي محافظة؟",
+      "answer": "إربد",
+      "wrong": [
+        "البلقاء",
+        "معان",
+        "الطفيلة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/أم_قيس"
+    },
+    {
+      "id": "jot14",
+      "category": "heritage",
+      "text": "عمّان من أسمائها القديمة…؟",
+      "answer": "فيلادلفيا",
+      "wrong": [
+        "جراسا",
+        "أيلة",
+        "بترا"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/عمان_(مدينة)"
+    },
+    {
+      "id": "jot15",
+      "category": "heritage",
+      "text": "عمّان يلقّبونها مدينة…؟",
+      "answer": "التلال السبع",
+      "wrong": [
+        "الأبواب السبعة",
+        "البحرين",
+        "الجسور"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/عمان_(مدينة)"
+    },
+    {
+      "id": "jot16",
+      "category": "heritage",
+      "text": "جرش اسمها القديم…؟",
+      "answer": "جراسا",
+      "wrong": [
+        "فيلادلفيا",
+        "أيلة",
+        "ربّة عمّون"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/جرش"
+    },
+    {
+      "id": "jot17",
+      "category": "heritage",
+      "text": "العقبة اسمها القديم أيام الخلافة…؟",
+      "answer": "أيلة",
+      "wrong": [
+        "جراسا",
+        "فيلادلفيا",
+        "مؤاب"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/العقبة"
+    },
+    {
+      "id": "jot18",
+      "category": "football",
+      "text": "الأردن تأهّل لكأس العالم أول مرة بأي نسخة؟",
+      "answer": "٢٠٢٦",
+      "wrong": [
+        "٢٠٢٢",
+        "٢٠١٨",
+        "٢٠١٤"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/منتخب_الأردن_لكرة_القدم"
+    },
+    {
+      "id": "jot19",
+      "category": "geo",
+      "text": "البحر الميت يطلّ على الأردن ومين كمان؟",
+      "answer": "فلسطين",
+      "wrong": [
+        "السعودية",
+        "مصر",
+        "العراق"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/البحر_الميت"
+    },
+    {
+      "id": "jot20",
+      "category": "heritage",
+      "text": "الأنباط كانت عاصمتهم…؟",
+      "answer": "البتراء",
+      "wrong": [
+        "جرش",
+        "عمّان",
+        "العقبة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/أنباط"
+    }
+  ]
+}

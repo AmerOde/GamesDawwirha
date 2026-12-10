@@ -1,0 +1,281 @@
+{
+  "pack": "youth",
+  "type": "trivia",
+  "version": 1,
+  "_note": "باقة الشباب: phones, games, uni and friends. Respectful fun; trivia sourced.",
+  "items": [
+    {
+      "id": "ytt01",
+      "category": "science",
+      "text": "أول آيفون نزل سنة كم؟",
+      "answer": "٢٠٠٧",
+      "wrong": [
+        "٢٠٠٤",
+        "٢٠١٠",
+        "٢٠٠٠"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/آيفون"
+    },
+    {
+      "id": "ytt02",
+      "category": "science",
+      "text": "يوتيوب انطلق سنة كم؟",
+      "answer": "٢٠٠٥",
+      "wrong": [
+        "٢٠٠٠",
+        "٢٠٠٩",
+        "٢٠١٢"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/يوتيوب"
+    },
+    {
+      "id": "ytt03",
+      "category": "science",
+      "text": "يوتيوب اليوم تملكه أي شركة؟",
+      "answer": "قوقل",
+      "wrong": [
+        "مايكروسوفت",
+        "أبل",
+        "أمازون"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/يوتيوب"
+    },
+    {
+      "id": "ytt04",
+      "category": "science",
+      "text": "كلمة «إيموجي» أصلها من أي لغة؟",
+      "answer": "اليابانية",
+      "wrong": [
+        "الإنجليزية",
+        "الصينية",
+        "الكورية"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/إيموجي"
+    },
+    {
+      "id": "ytt05",
+      "category": "science",
+      "text": "ماينكرافت لعبة تبني فيها بـ…؟",
+      "answer": "مكعبات",
+      "wrong": [
+        "كرات",
+        "مثلثات",
+        "رمل"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/ماينكرافت"
+    },
+    {
+      "id": "ytt06",
+      "category": "science",
+      "text": "بلايستيشن من صنع أي شركة؟",
+      "answer": "سوني",
+      "wrong": [
+        "مايكروسوفت",
+        "نينتندو",
+        "سامسونج"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/بلاي_ستيشن"
+    },
+    {
+      "id": "ytt07",
+      "category": "science",
+      "text": "شركة نينتندو من أي دولة؟",
+      "answer": "اليابان",
+      "wrong": [
+        "كوريا",
+        "أمريكا",
+        "الصين"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/نينتندو"
+    },
+    {
+      "id": "ytt08",
+      "category": "science",
+      "text": "البايت الواحد كم بت؟",
+      "answer": "٨",
+      "wrong": [
+        "٢",
+        "٤",
+        "١٦"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/بايت"
+    },
+    {
+      "id": "ytt09",
+      "category": "science",
+      "text": "مين مؤسس فيسبوك؟",
+      "answer": "مارك زوكربيرغ",
+      "wrong": [
+        "إيلون ماسك",
+        "بيل غيتس",
+        "ستيف جوبز"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/مارك_زوكربيرغ"
+    },
+    {
+      "id": "ytt10",
+      "category": "science",
+      "text": "بيل غيتس أسس أي شركة؟",
+      "answer": "مايكروسوفت",
+      "wrong": [
+        "أبل",
+        "قوقل",
+        "أمازون"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/بيل_غيتس"
+    },
+    {
+      "id": "ytt11",
+      "category": "science",
+      "text": "ستيف جوبز أسس أبل مع مين؟",
+      "answer": "ستيف وزنياك",
+      "wrong": [
+        "بيل غيتس",
+        "لاري بيج",
+        "مارك زوكربيرغ"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/ستيف_وزنياك"
+    },
+    {
+      "id": "ytt12",
+      "category": "science",
+      "text": "سناب شات مشهور إن الرسائل فيه…؟",
+      "answer": "تختفي",
+      "wrong": [
+        "تنطبع",
+        "تنترجم",
+        "تتأخر يوم"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/سناب_شات"
+    },
+    {
+      "id": "ytt13",
+      "category": "science",
+      "text": "تيك توك تملكه أي شركة؟",
+      "answer": "بايت دانس",
+      "wrong": [
+        "ميتا",
+        "قوقل",
+        "تينسنت"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/تيك_توك"
+    },
+    {
+      "id": "ytt14",
+      "category": "science",
+      "text": "«بلوتوث» مسمّى على اسم…؟",
+      "answer": "ملك دنماركي قديم",
+      "wrong": [
+        "عالم أمريكي",
+        "نوع سمك",
+        "لعبة فيديو"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/بلوتوث"
+    },
+    {
+      "id": "ytt15",
+      "category": "science",
+      "text": "ماريو بطل نينتندو، وش مهنته؟",
+      "answer": "سبّاك",
+      "wrong": [
+        "طبّاخ",
+        "نجّار",
+        "شرطي"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/ماريو"
+    },
+    {
+      "id": "ytt16",
+      "category": "science",
+      "text": "فورتنايت أشهر طور فيها اسمه…؟",
+      "answer": "باتل رويال",
+      "wrong": [
+        "سباق",
+        "ألغاز",
+        "مزرعة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/فورتنايت"
+    },
+    {
+      "id": "ytt17",
+      "category": "science",
+      "text": "بيكاتشو من أي سلسلة؟",
+      "answer": "بوكيمون",
+      "wrong": [
+        "ديجيمون",
+        "سوبر ماريو",
+        "زيلدا"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/بيكاتشو"
+    },
+    {
+      "id": "ytt18",
+      "category": "science",
+      "text": "سونيك القنفذ وش لونه؟",
+      "answer": "أزرق",
+      "wrong": [
+        "أحمر",
+        "أخضر",
+        "أصفر"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/سونيك_القنفذ"
+    },
+    {
+      "id": "ytt19",
+      "category": "science",
+      "text": "إنستغرام اليوم تملكه أي شركة؟",
+      "answer": "ميتا",
+      "wrong": [
+        "قوقل",
+        "أبل",
+        "مايكروسوفت"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/إنستغرام"
+    },
+    {
+      "id": "ytt20",
+      "category": "science",
+      "text": "واتساب اشترته فيسبوك سنة كم؟",
+      "answer": "٢٠١٤",
+      "wrong": [
+        "٢٠٠٩",
+        "٢٠١٨",
+        "٢٠٢٠"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/واتساب"
+    },
+    {
+      "id": "ytt21",
+      "category": "science",
+      "text": "رمز QR اختصار لـ…؟",
+      "answer": "استجابة سريعة",
+      "wrong": [
+        "رسالة مشفّرة",
+        "رقم سري",
+        "رمز قديم"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/رمز_الاستجابة_السريعة"
+    }
+  ]
+}

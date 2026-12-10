@@ -1,0 +1,80 @@
+{
+  "pack": "jordan",
+  "type": "wheel",
+  "version": 1,
+  "_note": "باقة الأردن: places, history, food and life in Jordan. Trivia sourced.",
+  "items": [
+    {
+      "id": "jod01",
+      "emoji": "🗣️",
+      "text": "احكِ جملة كاملة باللهجة الأردنية الأصلية",
+      "family": true
+    },
+    {
+      "id": "jod02",
+      "emoji": "🎶",
+      "text": "غنّ مقطع من أغنية أردنية تراثية",
+      "family": true
+    },
+    {
+      "id": "jod03",
+      "emoji": "🕺",
+      "text": "علّم القعدة خطوة دبكة",
+      "family": true
+    },
+    {
+      "id": "jod04",
+      "emoji": "🍲",
+      "text": "اشرح كيف ينآكل المنسف باليد",
+      "family": true
+    },
+    {
+      "id": "jod05",
+      "emoji": "🚕",
+      "text": "مثّل سوّاق تكسي عمّاني بيحكي عن السياسة",
+      "family": true
+    },
+    {
+      "id": "jod06",
+      "emoji": "☕",
+      "text": "صبّ قهوة سادة وهزّ الفنجان صح",
+      "family": true
+    },
+    {
+      "id": "jod07",
+      "emoji": "❄️",
+      "text": "مثّل كيف الأردنيين بيستقبلوا الثلجة",
+      "family": true
+    },
+    {
+      "id": "jod08",
+      "emoji": "📢",
+      "text": "نادِ مثل بيّاع الكعك بوسط البلد",
+      "family": true
+    },
+    {
+      "id": "jod09",
+      "emoji": "🎤",
+      "text": "قلّد معلّق مباراة للنشامى بهدف الفوز",
+      "family": true
+    },
+    {
+      "id": "jod10",
+      "emoji": "🤝",
+      "text": "ارحّب بالقعدة مثل الأردنيين بالعزيمة: «يا هلا، تفضّلوا»",
+      "family": true
+    },
+    {
+      "id": "jod11",
+      "emoji": "😂",
+      "text": "احكِ نكتة أردنية",
+      "family": true
+    },
+    {
+      "id": "jod12",
+      "emoji": "🏔️",
+      "text": "اوصف وادي رم لواحد عمره ما شافه",
+      "family": true
+    }
+  ]
+}

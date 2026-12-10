@@ -192,7 +192,7 @@ class QuestionBank {
   /// The packs whose files ship inside the app, besides [ContentPack.base].
   /// A pack's file for one kind is `assets/content/<kind>_<pack>.json`; a
   /// pack may skip a kind (the base items fill in).
-  static const bundledPacks = [ContentPack.ramadan, ContentPack.family];
+  static const bundledPacks = [ContentPack.ramadan, ContentPack.family, ContentPack.jordan, ContentPack.youth, ContentPack.football];
 
   static Future<QuestionBank> loadBundled(AssetBundle bundle) async {
     Future<List<T>> load<T>(String kind, T Function(Map<String, dynamic>, ContentPack) parse) async {

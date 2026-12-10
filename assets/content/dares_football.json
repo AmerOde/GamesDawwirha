@@ -1,0 +1,80 @@
+{
+  "pack": "football",
+  "type": "wheel",
+  "version": 1,
+  "_note": "باقة الكورة: world, Gulf and Arab football. Trivia sourced.",
+  "items": [
+    {
+      "id": "fbd01",
+      "emoji": "🎙️",
+      "text": "علّق على آخر ٣٠ ثانية من مباراة وهمية بحماس",
+      "family": true
+    },
+    {
+      "id": "fbd02",
+      "emoji": "⚽",
+      "text": "قلّد احتفال لاعب مشهور والقعدة تخمّن مين",
+      "family": true
+    },
+    {
+      "id": "fbd03",
+      "emoji": "🟨",
+      "text": "اعطِ «بطاقة صفراء» لواحد بالقعدة واشرح السبب",
+      "family": true
+    },
+    {
+      "id": "fbd04",
+      "emoji": "🧤",
+      "text": "مثّل حارس يصدّ ضربة جزاء بالسلو موشن",
+      "family": true
+    },
+    {
+      "id": "fbd05",
+      "emoji": "📣",
+      "text": "ألّف هتاف لفريق القعدة",
+      "family": true
+    },
+    {
+      "id": "fbd06",
+      "emoji": "🤕",
+      "text": "مثّل لاعب يمثّل إصابة وياخذ بطاقة",
+      "family": true
+    },
+    {
+      "id": "fbd07",
+      "emoji": "🏆",
+      "text": "ألقِ كلمة الفوز بالبطولة",
+      "family": true
+    },
+    {
+      "id": "fbd08",
+      "emoji": "📋",
+      "text": "رتّب القعدة كتشكيلة فريق واشرح ليش",
+      "family": true
+    },
+    {
+      "id": "fbd09",
+      "emoji": "🗣️",
+      "text": "قلّد مدرّب معصّب بين الشوطين",
+      "family": true
+    },
+    {
+      "id": "fbd10",
+      "emoji": "🎶",
+      "text": "غنّ أنشودة المنتخب أو هتاف مشهور",
+      "family": true
+    },
+    {
+      "id": "fbd11",
+      "emoji": "🔄",
+      "text": "سوّ «تبديل» بين اثنين بالقعدة بأماكنهم",
+      "family": true
+    },
+    {
+      "id": "fbd12",
+      "emoji": "📺",
+      "text": "قدّم الأستوديو التحليلي لمباراة القعدة",
+      "family": true
+    }
+  ]
+}

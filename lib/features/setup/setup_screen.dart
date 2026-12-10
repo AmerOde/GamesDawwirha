@@ -249,6 +249,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                   _say(switch (p) {
                                     ContentPack.ramadan => 'باقة رمضان 🌙 شغّالة… سحور وفطور وقرقيعان، وأسئلة على الريحة!',
                                     ContentPack.family => 'باقة العيلة 👨‍👩‍👧… الكبير والصغير يلعبون، والجدّة حكَم!',
+                                    ContentPack.jordan => 'باقة الأردن 🇯🇴… يا هلا بالنشامى! منسف وبترا وأزمة الدوّار السابع',
+                                    ContentPack.youth => 'باقة الشباب 🔥… جوالات وقيمز وترندات، شدّوا حيلكم!',
+                                    ContentPack.football => 'باقة الكورة ⚽… المعلّقين جاهزين، والحكم أنا!',
                                     _ => 'الباقة الأساسية… من كل شي شوي 🎉',
                                   });
                                 } else {

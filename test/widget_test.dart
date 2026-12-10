@@ -227,6 +227,16 @@ void main() {
       final proverbs = QuestionBank.deckFor(b.proverbs, const GameSettings(pack: ContentPack.family), Random(5));
       expect(proverbs.drawMany(family).every((p) => p.pack == ContentPack.family), isTrue);
       expect(b.trivia.where((q) => q.pack == ContentPack.family).length, greaterThanOrEqualTo(25));
+      for (final pack in [ContentPack.jordan, ContentPack.youth, ContentPack.football]) {
+        final own = b.trivia.where((q) => q.pack == pack).length;
+        expect(own, greaterThanOrEqualTo(20), reason: pack.name);
+        expect(b.who.where((w) => w.pack == pack).length, greaterThanOrEqualTo(30), reason: pack.name);
+        expect(b.words.where((w) => w.pack == pack).length, greaterThanOrEqualTo(40), reason: pack.name);
+        expect(b.dares.where((d) => d.pack == pack).length, greaterThanOrEqualTo(12), reason: pack.name);
+        final d = QuestionBank.deckFor(b.trivia, GameSettings(pack: pack), Random(7));
+        expect(d.drawMany(own).every((q) => q.pack == pack), isTrue, reason: pack.name);
+      }
+      expect(ContentPack.values.where((p) => !p.available), hasLength(4), reason: 'four packs stay locked for later');
       final plain = QuestionBank.deckFor(b.trivia, const GameSettings(), Random(3));
       expect(plain.size, b.trivia.where((q) => q.pack == ContentPack.base).length, reason: 'the base game never deals pack items');
     });

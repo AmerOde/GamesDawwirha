@@ -1,0 +1,248 @@
+{
+  "pack": "youth",
+  "type": "actIt",
+  "version": 1,
+  "_note": "باقة الشباب: phones, games, uni and friends. Respectful fun; trivia sourced.",
+  "items": [
+    {
+      "id": "yta01",
+      "category": "things",
+      "text": "شاحن الجوال",
+      "family": true
+    },
+    {
+      "id": "yta02",
+      "category": "things",
+      "text": "سماعات لاسلكية",
+      "family": true
+    },
+    {
+      "id": "yta03",
+      "category": "things",
+      "text": "يد بلايستيشن",
+      "family": true
+    },
+    {
+      "id": "yta04",
+      "category": "things",
+      "text": "لابتوب",
+      "family": true
+    },
+    {
+      "id": "yta05",
+      "category": "things",
+      "text": "سيلفي ستيك",
+      "family": true
+    },
+    {
+      "id": "yta06",
+      "category": "things",
+      "text": "باوربنك",
+      "family": true
+    },
+    {
+      "id": "yta07",
+      "category": "things",
+      "text": "نظارة واقع افتراضي",
+      "family": true
+    },
+    {
+      "id": "yta08",
+      "category": "things",
+      "text": "كوب قهوة مختصة",
+      "family": true
+    },
+    {
+      "id": "yta09",
+      "category": "activities",
+      "text": "بث مباشر",
+      "family": true
+    },
+    {
+      "id": "yta10",
+      "category": "activities",
+      "text": "تصوير تيك توك",
+      "family": true
+    },
+    {
+      "id": "yta11",
+      "category": "activities",
+      "text": "سهرة ألعاب",
+      "family": true
+    },
+    {
+      "id": "yta12",
+      "category": "activities",
+      "text": "مذاكرة ليلة الاختبار",
+      "family": true
+    },
+    {
+      "id": "yta13",
+      "category": "activities",
+      "text": "رمي قبعة التخرّج",
+      "family": true
+    },
+    {
+      "id": "yta14",
+      "category": "activities",
+      "text": "مقابلة شغل",
+      "family": true
+    },
+    {
+      "id": "yta15",
+      "category": "activities",
+      "text": "نادي رياضي",
+      "family": true
+    },
+    {
+      "id": "yta16",
+      "category": "activities",
+      "text": "طلب توصيل",
+      "family": true
+    },
+    {
+      "id": "yta17",
+      "category": "activities",
+      "text": "تحدي ترند",
+      "family": true
+    },
+    {
+      "id": "yta18",
+      "category": "activities",
+      "text": "سفرة شباب",
+      "family": true
+    },
+    {
+      "id": "yta19",
+      "category": "activities",
+      "text": "تصوير ستوري",
+      "family": true
+    },
+    {
+      "id": "yta20",
+      "category": "activities",
+      "text": "انتظار رد الرسالة",
+      "family": true
+    },
+    {
+      "id": "yta21",
+      "category": "activities",
+      "text": "تحميل لعبة جديدة",
+      "family": true
+    },
+    {
+      "id": "yta22",
+      "category": "activities",
+      "text": "رمي الزهر بلودو",
+      "family": true
+    },
+    {
+      "id": "yta23",
+      "category": "places",
+      "text": "الكافيه",
+      "family": true
+    },
+    {
+      "id": "yta24",
+      "category": "places",
+      "text": "قاعة المحاضرات",
+      "family": true
+    },
+    {
+      "id": "yta25",
+      "category": "places",
+      "text": "مكتبة الجامعة",
+      "family": true
+    },
+    {
+      "id": "yta26",
+      "category": "places",
+      "text": "صالة الألعاب",
+      "family": true
+    },
+    {
+      "id": "yta27",
+      "category": "places",
+      "text": "سكن الطلاب",
+      "family": true
+    },
+    {
+      "id": "yta28",
+      "category": "jobs",
+      "text": "صانع محتوى",
+      "family": true
+    },
+    {
+      "id": "yta29",
+      "category": "jobs",
+      "text": "مبرمج",
+      "family": true
+    },
+    {
+      "id": "yta30",
+      "category": "jobs",
+      "text": "مصمم جرافيك",
+      "family": true
+    },
+    {
+      "id": "yta31",
+      "category": "jobs",
+      "text": "مصوّر فيديو",
+      "family": true
+    },
+    {
+      "id": "yta32",
+      "category": "jobs",
+      "text": "باريستا",
+      "family": true
+    },
+    {
+      "id": "yta33",
+      "category": "jobs",
+      "text": "مؤثّر",
+      "family": true
+    },
+    {
+      "id": "yta34",
+      "category": "jobs",
+      "text": "لاعب محترف",
+      "family": true
+    },
+    {
+      "id": "yta35",
+      "category": "life",
+      "text": "جواله فاصل شحن",
+      "family": true
+    },
+    {
+      "id": "yta36",
+      "category": "life",
+      "text": "نسى كلمة السر",
+      "family": true
+    },
+    {
+      "id": "yta37",
+      "category": "life",
+      "text": "النت فصل بنص اللعبة",
+      "family": true
+    },
+    {
+      "id": "yta38",
+      "category": "life",
+      "text": "صحى متأخر للاختبار",
+      "family": true
+    },
+    {
+      "id": "yta39",
+      "category": "life",
+      "text": "رسالة بالغلط للقروب",
+      "family": true
+    },
+    {
+      "id": "yta40",
+      "category": "life",
+      "text": "زحمة الجامعة",
+      "family": true
+    }
+  ]
+}

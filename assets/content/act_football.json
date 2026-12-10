@@ -1,0 +1,260 @@
+{
+  "pack": "football",
+  "type": "actIt",
+  "version": 1,
+  "_note": "باقة الكورة: world, Gulf and Arab football. Trivia sourced.",
+  "items": [
+    {
+      "id": "fba01",
+      "category": "sports",
+      "text": "حارس يطير للكورة",
+      "family": true
+    },
+    {
+      "id": "fba02",
+      "category": "sports",
+      "text": "ضربة حرة",
+      "family": true
+    },
+    {
+      "id": "fba03",
+      "category": "sports",
+      "text": "ركلة مقصية",
+      "family": true
+    },
+    {
+      "id": "fba04",
+      "category": "sports",
+      "text": "ضربة رأس",
+      "family": true
+    },
+    {
+      "id": "fba05",
+      "category": "sports",
+      "text": "تمريرة طويلة",
+      "family": true
+    },
+    {
+      "id": "fba06",
+      "category": "sports",
+      "text": "بطاقة صفراء",
+      "family": true
+    },
+    {
+      "id": "fba07",
+      "category": "sports",
+      "text": "احتفال هدف",
+      "family": true
+    },
+    {
+      "id": "fba08",
+      "category": "sports",
+      "text": "حكم يصفّر",
+      "family": true
+    },
+    {
+      "id": "fba09",
+      "category": "sports",
+      "text": "تبديل لاعب",
+      "family": true
+    },
+    {
+      "id": "fba10",
+      "category": "sports",
+      "text": "ركلات الترجيح",
+      "family": true
+    },
+    {
+      "id": "fba11",
+      "category": "sports",
+      "text": "هدف عكسي",
+      "family": true
+    },
+    {
+      "id": "fba12",
+      "category": "sports",
+      "text": "لاعب يمثّل إصابة",
+      "family": true
+    },
+    {
+      "id": "fba13",
+      "category": "sports",
+      "text": "كأس البطولة",
+      "family": true
+    },
+    {
+      "id": "fba14",
+      "category": "sports",
+      "text": "الجدار بالضربة الحرة",
+      "family": true
+    },
+    {
+      "id": "fba15",
+      "category": "sports",
+      "text": "رمية تماس",
+      "family": true
+    },
+    {
+      "id": "fba16",
+      "category": "sports",
+      "text": "الموجة بالمدرجات",
+      "family": true
+    },
+    {
+      "id": "fba17",
+      "category": "jobs",
+      "text": "معلّق يصرخ قوول",
+      "family": true
+    },
+    {
+      "id": "fba18",
+      "category": "jobs",
+      "text": "مدرّب",
+      "family": true
+    },
+    {
+      "id": "fba19",
+      "category": "jobs",
+      "text": "حكم مساعد",
+      "family": true
+    },
+    {
+      "id": "fba20",
+      "category": "jobs",
+      "text": "محلّل رياضي",
+      "family": true
+    },
+    {
+      "id": "fba21",
+      "category": "jobs",
+      "text": "مصوّر الملعب",
+      "family": true
+    },
+    {
+      "id": "fba22",
+      "category": "jobs",
+      "text": "طبيب الفريق",
+      "family": true
+    },
+    {
+      "id": "fba23",
+      "category": "activities",
+      "text": "مباراة حارة",
+      "family": true
+    },
+    {
+      "id": "fba24",
+      "category": "activities",
+      "text": "بلايستيشن فيفا",
+      "family": true
+    },
+    {
+      "id": "fba25",
+      "category": "activities",
+      "text": "مشاهدة النهائي بالكافيه",
+      "family": true
+    },
+    {
+      "id": "fba26",
+      "category": "activities",
+      "text": "تشجيع بالمدرجات",
+      "family": true
+    },
+    {
+      "id": "fba27",
+      "category": "activities",
+      "text": "احتفال بالبطولة بالشارع",
+      "family": true
+    },
+    {
+      "id": "fba28",
+      "category": "activities",
+      "text": "قرعة البطولة",
+      "family": true
+    },
+    {
+      "id": "fba29",
+      "category": "activities",
+      "text": "مؤتمر صحفي",
+      "family": true
+    },
+    {
+      "id": "fba30",
+      "category": "activities",
+      "text": "إحماء قبل المباراة",
+      "family": true
+    },
+    {
+      "id": "fba31",
+      "category": "things",
+      "text": "صافرة",
+      "family": true
+    },
+    {
+      "id": "fba32",
+      "category": "things",
+      "text": "شبكة المرمى",
+      "family": true
+    },
+    {
+      "id": "fba33",
+      "category": "things",
+      "text": "قفّاز الحارس",
+      "family": true
+    },
+    {
+      "id": "fba34",
+      "category": "things",
+      "text": "شارة القائد",
+      "family": true
+    },
+    {
+      "id": "fba35",
+      "category": "things",
+      "text": "قميص المنتخب",
+      "family": true
+    },
+    {
+      "id": "fba36",
+      "category": "things",
+      "text": "الكرة الذهبية",
+      "family": true
+    },
+    {
+      "id": "fba37",
+      "category": "things",
+      "text": "بوق المشجّعين",
+      "family": true
+    },
+    {
+      "id": "fba38",
+      "category": "things",
+      "text": "وشاح النادي",
+      "family": true
+    },
+    {
+      "id": "fba39",
+      "category": "places",
+      "text": "غرفة الملابس",
+      "family": true
+    },
+    {
+      "id": "fba40",
+      "category": "places",
+      "text": "دكّة البدلاء",
+      "family": true
+    },
+    {
+      "id": "fba41",
+      "category": "places",
+      "text": "المدرّجات",
+      "family": true
+    },
+    {
+      "id": "fba42",
+      "category": "places",
+      "text": "منطقة الجزاء",
+      "family": true
+    }
+  ]
+}
