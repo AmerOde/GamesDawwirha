@@ -30,12 +30,16 @@
     "ignore": ["firebase.json", "**/.*"],
     "headers": [
       {
-        "source": "**/*.@(js|wasm|png|jpg|webp|ttf|otf|json|mp3|ogg|wav)",
-        "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+        "source": "**/*.@(html|js|mjs|wasm|json)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {
-        "source": "/index.html",
+        "source": "/",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "**/*.@(png|jpg|webp|ttf|otf|mp3|ogg|wav)",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
       }
     ]
   }
