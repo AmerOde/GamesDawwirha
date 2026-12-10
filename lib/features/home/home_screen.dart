@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../cases/case_file.dart';
-import '../../cases/cases_screen.dart';
 import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../daily/daily_puzzle.dart';
 import '../../daily/daily_screen.dart';
+import '../../harbouq/engine/progress.dart';
+import '../../harbouq/host/harbouq.dart';
+import '../../harbouq/screens/world_screen.dart';
 import '../../online/online_screen.dart';
 import '../../online/online_setup.dart';
 import '../../widgets/player_avatar.dart';
@@ -85,14 +86,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 const SizedBox(height: 12),
-                // For playing alone: the daily puzzle and the case files.
+                // For playing alone: سلّوم's daily puzzle and حربوق's world.
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(child: const _DailyButton().animate(delay: 700.ms).fadeIn().slideY(begin: .4)),
                       const SizedBox(width: 10),
-                      Expanded(child: const _CasesButton().animate(delay: 850.ms).fadeIn().slideY(begin: .4)),
+                      Expanded(child: const _HarbouqButton().animate(delay: 850.ms).fadeIn().slideY(begin: .4)),
                     ],
                   ),
                 ),
@@ -134,26 +135,23 @@ class _DailyButton extends ConsumerWidget {
   }
 }
 
-/// 🕵️ قضايا سلّوم: short mysteries, alone or with the group.
-class _CasesButton extends ConsumerWidget {
-  const _CasesButton();
+/// 🔍 عالم حربوق: eight brain games for playing alone, with levels, stars and XP.
+class _HarbouqButton extends ConsumerWidget {
+  const _HarbouqButton();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final p = ref.watch(caseStoreProvider).value?.progress;
-    final n = ref.watch(casesProvider).value?.length ?? 0;
-    final solved = p?.stars.length ?? 0;
+    final p = ref.watch(harbouqStoreProvider).value?.progress;
     return _ModeCard(
       emoji: '🕵️',
-      art: GameArt.mystery,
-      title: 'قضايا سلّوم',
-      subtitle: solved == 0 ? 'اكشف الكذّاب' : 'خلّصت $solved من $n',
-      color: AppColors.coral,
-      active: n == 0 || solved < n,
-      chip: (p?.total ?? 0) > 0 ? InfoChip(text: '⭐ ${p!.total}', color: AppColors.gold) : null,
+      art: HarbouqMood.investigate.asset,
+      title: 'عالم حربوق',
+      subtitle: p == null || p.xp == 0 ? 'تحديات ذكاء لحالك' : 'مستواك ${p.playerLevel} • ⭐ ${p.totalStars}',
+      color: AppColors.gold,
+      active: true,
       onTap: () async {
-        await pushScreen(context, const CasesScreen());
-        ref.invalidate(caseStoreProvider);
+        await pushScreen(context, const HarbouqWorldScreen());
+        ref.invalidate(harbouqStoreProvider);
       },
     );
   }

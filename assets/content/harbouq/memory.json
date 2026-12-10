@@ -1,0 +1,154 @@
+{
+  "game": "memory",
+  "version": 1,
+  "_note": "ذاكرتك حديد؟ Each board holds two of every picture. misses = wrong flips allowed before the board is lost. Emoji for now; real item art comes later.",
+  "levels": [
+    {
+      "title": "تحمية",
+      "seconds": 60,
+      "items": [
+        {
+          "id": "memory_1_1",
+          "pictures": [
+            "🐪",
+            "☕",
+            "🌴",
+            "🌙",
+            "🏕️",
+            "🦅"
+          ],
+          "misses": 8,
+          "explanation": "كلها من البر والكشتة 🏜️"
+        },
+        {
+          "id": "memory_1_2",
+          "pictures": [
+            "🍉",
+            "🍇",
+            "🍊",
+            "🍋",
+            "🍓",
+            "🥭"
+          ],
+          "misses": 8,
+          "explanation": "فواكه الصيف كلها طابقتها 🍉"
+        },
+        {
+          "id": "memory_1_3",
+          "pictures": [
+            "⚽",
+            "🏀",
+            "🎾",
+            "🏐",
+            "🏈",
+            "🎱"
+          ],
+          "misses": 8,
+          "explanation": "كورة ورا كورة، وما فاتك شي ⚽"
+        }
+      ]
+    },
+    {
+      "title": "ركّز زين",
+      "seconds": 80,
+      "items": [
+        {
+          "id": "memory_2_1",
+          "pictures": [
+            "🚗",
+            "🚕",
+            "🚌",
+            "🚑",
+            "🚒",
+            "🚓",
+            "🚜",
+            "🏍️"
+          ],
+          "misses": 10,
+          "explanation": "الشارع كله صار بمكانه 🚦"
+        },
+        {
+          "id": "memory_2_2",
+          "pictures": [
+            "🐱",
+            "🐶",
+            "🐭",
+            "🐰",
+            "🦊",
+            "🐻",
+            "🐼",
+            "🐯"
+          ],
+          "misses": 10,
+          "explanation": "حديقة الحيوانات كاملة 🐾"
+        },
+        {
+          "id": "memory_2_3",
+          "pictures": [
+            "🍔",
+            "🍕",
+            "🌭",
+            "🌮",
+            "🍟",
+            "🥙",
+            "🍩",
+            "🍪"
+          ],
+          "misses": 10,
+          "explanation": "جوعتني والله 🍔"
+        }
+      ]
+    },
+    {
+      "title": "ذاكرة حديد",
+      "seconds": 90,
+      "items": [
+        {
+          "id": "memory_3_1",
+          "pictures": [
+            "🌑",
+            "🌒",
+            "🌓",
+            "🌔",
+            "🌕",
+            "🌖",
+            "🌗",
+            "🌘"
+          ],
+          "misses": 8,
+          "explanation": "منازل القمر كلها، وهذي ما يطابقها إلا داهية 🌕"
+        },
+        {
+          "id": "memory_3_2",
+          "pictures": [
+            "🕐",
+            "🕑",
+            "🕒",
+            "🕓",
+            "🕔",
+            "🕕",
+            "🕖",
+            "🕗"
+          ],
+          "misses": 8,
+          "explanation": "الساعات متشابهة، بس عينك ما فاتها شي 🕰️"
+        },
+        {
+          "id": "memory_3_3",
+          "pictures": [
+            "😀",
+            "😃",
+            "😄",
+            "😁",
+            "😆",
+            "😅",
+            "😂",
+            "🙂"
+          ],
+          "misses": 8,
+          "explanation": "كل الضحكات شبه بعض، وطابقتها! 😂"
+        }
+      ]
+    }
+  ]
+}
