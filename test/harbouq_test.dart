@@ -7,6 +7,7 @@ import 'package:majlis/harbouq/engine/content.dart';
 import 'package:majlis/harbouq/engine/progress.dart';
 import 'package:majlis/harbouq/engine/scoring.dart';
 import 'package:majlis/harbouq/games/connect.dart';
+import 'package:majlis/harbouq/games/eagle_eye.dart';
 import 'package:majlis/harbouq/games/genius.dart';
 import 'package:majlis/harbouq/games/liar.dart';
 import 'package:majlis/harbouq/games/memory.dart';
@@ -257,6 +258,45 @@ void main() {
         expect(List.generate(bs.length, (i) => bs[i] == b.pairs[i].b).every((x) => x), isFalse, reason: 'never straight across');
       }
     });
+  });
+
+  test('عين الصقر: differences are clear, apart, and inside the picture', () {
+    final levels = levelsOf('eagle_eye');
+    expect(levels, hasLength(greaterThanOrEqualTo(3)));
+    final ids = <String>{};
+    for (final l in levels) {
+      for (final j in l.items) {
+        final s = EyeScene.fromJson(j);
+        expect(ids.add(s.id), isTrue, reason: 'duplicate id ${s.id}');
+        expect(File('assets/images/backgrounds/${s.background}.webp').existsSync(), isTrue, reason: s.id);
+        for (final t in s.things) {
+          expect(t.x, inInclusiveRange(.05, .95), reason: '${s.id} ${t.look}');
+          expect(t.y, inInclusiveRange(.08, .92), reason: '${s.id} ${t.look}');
+          if (t.look.endsWith('.webp')) expect(File('assets/images/harbouq/eye/${t.look}').existsSync(), isTrue);
+        }
+        expect(s.diffs.length, inInclusiveRange(3, 6), reason: s.id);
+        expect(s.diffs.map((d) => d.thing).toSet().length, s.diffs.length, reason: '${s.id}: one thing changed twice');
+        for (final d in s.diffs) {
+          expect(d.thing, inInclusiveRange(0, s.things.length - 1), reason: s.id);
+          if (d.kind == DiffKind.swap) {
+            expect(d.to, isNotNull, reason: s.id);
+            expect(d.to, isNot(s.things[d.thing].look), reason: s.id);
+          }
+          // A tap on the difference finds it, and finds only it.
+          final t = s.things[d.thing];
+          expect(s.diffAt(t.x, t.y), s.diffs.indexOf(d), reason: '${s.id}: ${t.look}');
+          // No other thing sits inside its tap circle, so taps are never ambiguous.
+          for (final (k, o) in s.things.indexed) {
+            if (k == d.thing) continue;
+            final dx = o.x - t.x, dy = (o.y - t.y) / EyeScene.aspect;
+            expect(sqrt(dx * dx + dy * dy), greaterThan(s.reach(d)), reason: '${s.id}: ${o.look} too close to ${t.look}');
+          }
+        }
+        expect(s.diffAt(-1, -1), isNull);
+        expect(s.explanation, isNotEmpty);
+        expect(s.hints, isNotEmpty);
+      }
+    }
   });
 
   test('حربوق never repeats a line twice in a row', () {

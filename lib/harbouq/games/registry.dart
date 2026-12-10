@@ -1,6 +1,7 @@
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
 import 'connect.dart';
+import 'eagle_eye.dart';
 import 'genius.dart';
 import 'liar.dart';
 import 'memory.dart';
@@ -15,6 +16,7 @@ const Map<HarbouqGame, GameSpec> gameSpecs = {
   HarbouqGame.memory: MemorySpec(),
   HarbouqGame.missing: MissingSpec(),
   HarbouqGame.connect: ConnectSpec(),
+  HarbouqGame.eagleEye: EagleEyeSpec(),
   HarbouqGame.genius: GeniusSpec(),
 };
 

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
 import 'connect.dart';
+import 'eagle_eye.dart';
 import 'liar.dart';
 import 'memory.dart';
 import 'missing.dart';
@@ -16,6 +17,7 @@ const Map<String, GameSpec> _borrowed = {
   'memory': MemorySpec(),
   'missing': MissingSpec(),
   'connect': ConnectSpec(),
+  'eagle_eye': EagleEyeSpec(),
 };
 
 /// A challenge from another game, kept with the game that draws it.
