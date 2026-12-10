@@ -1,0 +1,26 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "dawwirha-game",
+          "appId": "1:595640155883:android:32e17ee62032e66c3908ae",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "dawwirha-game",
+          "configurations": {
+            "android": "1:595640155883:android:32e17ee62032e66c3908ae"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "database": "(default)",
+    "location": "me-central2"
+  }
+}
