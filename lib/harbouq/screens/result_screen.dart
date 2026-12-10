@@ -129,7 +129,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
-                                  _Reward(text: '+${widget.reward.xp} XP', color: AppColors.turquoise),
+                                  _Reward(text: '\u2066+${widget.reward.xp} XP\u2069', color: AppColors.turquoise),
                                   if (widget.reward.newStars > 0) _Reward(text: '+${widget.reward.newStars} ⭐', color: AppColors.gold),
                                   if (widget.reward.newBest && widget.reward.firstClear == false && r.passed)
                                     const _Reward(text: '🏅 أفضل نتيجة', color: AppColors.orange),

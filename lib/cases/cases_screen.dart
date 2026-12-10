@@ -11,7 +11,7 @@ import 'case_file.dart';
 import 'case_screen.dart';
 import '../widgets/game_icon_button.dart';
 
-/// 🕵️ قضايا سلّوم: the case files. Two are open at the start; each one
+/// 🕵️ القضية الغامضة (once قضايا سلّوم), in عالم حربوق: the case files. Two are open at the start; each one
 /// finished opens the next.
 class CasesScreen extends ConsumerStatefulWidget {
   const CasesScreen({super.key});
@@ -27,7 +27,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
     final store = ref.watch(caseStoreProvider);
     return Scaffold(
       body: NightBackground(
-        scene: GameScene.courtyard,
+        scene: GameScene.harbouq,
         child: SafeArea(
           child: switch ((cases, store)) {
             (AsyncData(value: final c), AsyncData(value: final s)) => _list(c, s),
@@ -53,7 +53,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text('🕵️ قضايا سلّوم', style: AppText.title.copyWith(fontSize: 30)),
+                  child: Text('🕵️ القضية الغامضة', style: AppText.title.copyWith(fontSize: 30)),
                 ),
               ),
               InfoChip(text: '⭐ ${p.total}/${cases.length * 3}', color: AppColors.gold),

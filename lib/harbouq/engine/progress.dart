@@ -122,6 +122,27 @@ class HarbouqProgress {
   }
 }
 
+/// XP for a case of القضية الغامضة, whose stars live in the case files'
+/// own save: same rule as the games, paid only for stars not had before.
+extension CaseXp on HarbouqProgress {
+  (HarbouqProgress, LevelReward) solveCase({required int oldStars, required int stars}) {
+    final gained = max(0, stars - oldStars);
+    final firstClear = oldStars == 0 && stars > 0;
+    final xpGain = (stars > 0 ? 2 : 0) + 15 * gained + (firstClear ? 25 : 0);
+    final next = HarbouqProgress(xp: xp + xpGain, levels: levels, lastGame: lastGame, lastLevel: lastLevel);
+    return (
+      next,
+      LevelReward(
+        xp: xpGain,
+        newStars: gained,
+        firstClear: firstClear,
+        newBest: false,
+        levelUp: next.playerLevel > playerLevel ? next.playerLevel : null,
+      ),
+    );
+  }
+}
+
 /// Saves [HarbouqProgress] in shared preferences.
 class HarbouqStore {
   HarbouqStore(this._prefs);
@@ -147,8 +168,12 @@ class HarbouqStore {
     }
   }
 
-  Future<LevelReward> finish(HarbouqGame g, int level, LevelResult result) async {
-    final (next, reward) = progress.finish(g, level, result);
+  Future<LevelReward> finish(HarbouqGame g, int level, LevelResult result) => _save(progress.finish(g, level, result));
+
+  Future<LevelReward> solveCase({required int oldStars, required int stars}) => _save(progress.solveCase(oldStars: oldStars, stars: stars));
+
+  Future<LevelReward> _save((HarbouqProgress, LevelReward) r) async {
+    final (next, reward) = r;
     _cache = next;
     await _prefs?.setString(_key, jsonEncode(next.toJson()));
     return reward;

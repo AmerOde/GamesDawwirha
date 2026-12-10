@@ -6,14 +6,14 @@ import '../core/nav.dart';
 import '../core/sfx.dart';
 import '../core/theme.dart';
 import '../features/host/host_lines.dart';
-import '../features/host/salloum.dart';
-import '../features/rounds/round_widgets.dart';
 import '../game/setup_providers.dart';
 import '../widgets/big_button.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
+import '../harbouq/engine/progress.dart';
+import '../harbouq/host/harbouq.dart';
 import 'case_file.dart';
 import '../widgets/game_icon_button.dart';
 
@@ -41,8 +41,11 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
   _Stage _stage = _Stage.intro;
   bool _group = false;
   late String _line = HostLines.pick(HostLines.caseIntro);
-  HostMood _mood = HostMood.thinking;
+  HarbouqMood _mood = HarbouqMood.thinking;
   int _shake = 0;
+
+  /// What a solved case paid into عالم حربوق.
+  LevelReward? _reward;
 
   /// Group mode: the detectives and what each one picked.
   List<(String, String)> _detectives = [];
@@ -66,7 +69,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     setState(() {
       _a.hint();
       _line = '💡 ${_c.hint}';
-      _mood = HostMood.happy;
+      _mood = HarbouqMood.idea;
     });
   }
 
@@ -84,15 +87,26 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     setState(() {
       if (_a.done) {
         _line = HostLines.pick(right ? HostLines.caseSolved : HostLines.caseFailed);
-        _mood = right ? HostMood.celebrating : HostMood.sad;
+        _mood = right ? HarbouqMood.win : HarbouqMood.lose;
         _stage = _Stage.done;
       } else {
         _shake++;
         _line = HostLines.pick(HostLines.caseWrong);
-        _mood = HostMood.puzzled;
+        _mood = HarbouqMood.shocked;
       }
     });
-    if (_a.done) widget.store.record(_c.id, _a.stars);
+    if (_a.done) _settle();
+  }
+
+  /// Saves the case's stars and pays its XP into عالم حربوق.
+  Future<void> _settle() async {
+    final old = widget.store.progress.starsFor(_c.id);
+    await widget.store.record(_c.id, _a.stars);
+    if (_a.outcome != CaseOutcome.solved) return;
+    final harbouq = await ref.read(harbouqStoreProvider.future);
+    final reward = await harbouq.solveCase(oldStars: old, stars: _a.stars);
+    ref.invalidate(harbouqStoreProvider);
+    if (mounted) setState(() => _reward = reward);
   }
 
   void _startGroup(List<(String, String)> detectives) {
@@ -115,7 +129,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     setState(() {
       _stage = _Stage.reveal;
       _line = HostLines.pick(HostLines.caseReveal);
-      _mood = HostMood.thinking;
+      _mood = HarbouqMood.thinking;
     });
     Future.delayed(const Duration(milliseconds: 1800), () {
       if (!mounted) return;
@@ -124,7 +138,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
         ..heavy();
       setState(() {
         _revealed = true;
-        _mood = HostMood.celebrating;
+        _mood = HarbouqMood.win;
       });
     });
   }
@@ -144,7 +158,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
       },
       child: Scaffold(
         body: NightBackground(
-          scene: GameScene.courtyard,
+          scene: GameScene.investigation,
           veil: SceneVeil.strong,
           child: SafeArea(
             child: Padding(
@@ -203,7 +217,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        HostRow(mood: _mood, line: _line, size: compact ? 58 : 70),
+        HarbouqRow(mood: _mood, line: _line, size: compact ? 58 : 70),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -249,7 +263,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
             onTap: _accuse,
           ).animate(key: ValueKey(_shake), target: _shake == 0 ? 0 : 1).shake(hz: 5, offset: const Offset(10, 0), duration: 450.ms),
         ),
-        HostRow(mood: _mood, line: _line, size: 64),
+        HarbouqRow(mood: _mood, line: _line, size: 64),
         const SizedBox(height: 10),
         BigButton(
           label: 'ارجع للأدلة',
@@ -289,7 +303,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     return ListView(
       padding: const EdgeInsets.only(bottom: 18),
       children: [
-        HostRow(mood: _mood, line: _revealed ? 'هو ${culprit.name}! ${culprit.emoji}' : _line, size: 76),
+        HarbouqRow(mood: _mood, line: _revealed ? 'هو ${culprit.name}! ${culprit.emoji}' : _line, size: 76),
         const SizedBox(height: 10),
         if (!_revealed)
           Center(
@@ -335,10 +349,21 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           ).animate().scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 900.ms),
         ),
         if (solved) Center(child: _Stars(count: _a.stars, size: 44)),
+        if (_reward case LevelReward(:final xp, :final levelUp) when xp > 0) ...[
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            children: [
+              InfoChip(text: '\u2066+$xp XP\u2069', color: AppColors.turquoise),
+              if (levelUp != null) InfoChip(text: '⬆️ المستوى $levelUp', color: AppColors.gold),
+            ],
+          ).animate().fadeIn(delay: 400.ms).scale(begin: const Offset(.7, .7)),
+        ],
         const SizedBox(height: 10),
         CulpritCard(suspect: culprit, color: _colorOf(culprit), solution: _c.solution),
         const SizedBox(height: 12),
-        HostRow(mood: _mood, line: _line, size: 76),
+        HarbouqRow(mood: _mood, line: _line, size: 76),
         const SizedBox(height: 12),
         _NextButtons(cases: widget.cases, index: widget.index, store: widget.store),
       ],
@@ -403,7 +428,7 @@ class _IntroView extends StatelessWidget {
                 child: Text(file.intro, style: AppText.question.copyWith(fontSize: 22), textAlign: TextAlign.center),
               ).animate(delay: 300.ms).fadeIn().slideY(begin: .2),
               const SizedBox(height: 14),
-              HostRow(mood: HostMood.thinking, line: line, size: 76),
+              HarbouqRow(mood: HarbouqMood.thinking, line: line, size: 76),
             ],
           ),
         ),
@@ -657,7 +682,7 @@ class _GroupSetupState extends State<_GroupSetup> {
     return Column(
       children: [
         const SizedBox(height: 10),
-        HostRow(mood: HostMood.happy, line: _line, size: 84),
+        HarbouqRow(mood: HarbouqMood.idea, line: _line, size: 84),
         const Spacer(),
         if (_useRoster)
           Wrap(

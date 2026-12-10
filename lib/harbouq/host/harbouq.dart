@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../features/host/salloum.dart' show SpeechBubble;
+
 /// حربوق's faces, cut from his expression sheet.
 enum HarbouqMood {
   /// Full figure with the magnifying glass; his "home" pose.
@@ -62,6 +64,35 @@ class Harbouq extends StatelessWidget {
               )
               .animate(key: ValueKey(lively), onPlay: (c) => c.repeat(reverse: true))
               .moveY(begin: 0, end: lively ? -7 : -3, duration: lively ? 400.ms : 1500.ms, curve: Curves.easeInOut),
+    );
+  }
+}
+
+/// حربوق with a speech bubble that pops when the line changes.
+class HarbouqRow extends StatelessWidget {
+  const HarbouqRow({super.key, required this.mood, required this.line, this.size = 100});
+  final HarbouqMood mood;
+  final String line;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Harbouq(mood: mood, size: size),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.bottomStart,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (c, a) => ScaleTransition(scale: a, alignment: Alignment.bottomRight, child: c),
+              child: SpeechBubble(key: ValueKey(line), text: line, maxWidth: 400),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

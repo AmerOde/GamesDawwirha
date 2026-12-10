@@ -128,6 +128,18 @@ void main() {
     });
   });
 
+  test('a solved case pays XP once per new star, never twice for the same stars', () {
+    const p = HarbouqProgress();
+    final (a, first) = p.solveCase(oldStars: 0, stars: 2);
+    expect(first.xp, 2 + 30 + 25);
+    expect(first.firstClear, isTrue);
+    final (b, again) = a.solveCase(oldStars: 2, stars: 2);
+    expect(again.xp, 2, reason: 'replaying a solved case pays almost nothing');
+    final (_, better) = b.solveCase(oldStars: 2, stars: 3);
+    expect(better.xp, 2 + 15);
+    expect(p.solveCase(oldStars: 0, stars: 0).$2.xp, 0, reason: 'a failed case pays nothing');
+  });
+
   test('a level cut short by lost hearts counts the rest as wrong', () {
     final r = LevelResult.cutShort([right(), wrong, wrong, wrong], 6, 60000);
     expect(r.outcomes, hasLength(6));
