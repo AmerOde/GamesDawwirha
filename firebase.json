@@ -12,7 +12,8 @@
         "lib/firebase_options.dart": {
           "projectId": "dawwirha-game",
           "configurations": {
-            "android": "1:595640155883:android:32e17ee62032e66c3908ae"
+            "android": "1:595640155883:android:32e17ee62032e66c3908ae",
+            "web": "1:595640155883:web:8c7e8cf6565af9363908ae"
           }
         }
       }
@@ -22,5 +23,20 @@
     "rules": "firestore.rules",
     "database": "(default)",
     "location": "me-central2"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": ["firebase.json", "**/.*"],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "headers": [
+      {
+        "source": "**/*.@(js|wasm|png|jpg|webp|ttf|otf|json|mp3|ogg|wav)",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+      },
+      {
+        "source": "/index.html",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
   }
 }

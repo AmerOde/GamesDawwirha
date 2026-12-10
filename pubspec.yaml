@@ -100,6 +100,10 @@ flutter_launcher_icons:
   image_path: assets/icon/app_icon.png
   android: launcher_icon
   ios: true
+  web:
+    generate: true
+    background_color: "#2A1050"
+    theme_color: "#2A1050"
   remove_alpha_ios: true
   # Android 8+ masks icons to the launcher's shape; the inset keeps the logo and frame whole.
   adaptive_icon_background: "#2A1050"

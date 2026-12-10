@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -51,6 +48,15 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDr4CZfzWD20LxgECMoQb1kdVaqyP-U02U',
+    appId: '1:595640155883:web:8c7e8cf6565af9363908ae',
+    messagingSenderId: '595640155883',
+    projectId: 'dawwirha-game',
+    authDomain: 'dawwirha-game.firebaseapp.com',
+    storageBucket: 'dawwirha-game.firebasestorage.app',
+  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCYwjouZQL5XrhjgUiFt-Hck58f4V8bWko',
