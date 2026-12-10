@@ -1,0 +1,261 @@
+{
+  "game": "missing",
+  "version": 1,
+  "_note": "وش الناقص؟ things are shown for look seconds, then missing is taken away. decoys were never shown. reshuffle = the rest come back in a new order.",
+  "levels": [
+    {
+      "title": "تحمية",
+      "seconds": 30,
+      "items": [
+        {
+          "id": "missing_1_1",
+          "things": [
+            "🐪",
+            "☕",
+            "🌴",
+            "🌙",
+            "🦅"
+          ],
+          "missing": "🌴",
+          "decoys": [
+            "🍉",
+            "🚗",
+            "⚽"
+          ],
+          "look": 6
+        },
+        {
+          "id": "missing_1_2",
+          "things": [
+            "🍎",
+            "🍌",
+            "🍇",
+            "🍉",
+            "🍊"
+          ],
+          "missing": "🍇",
+          "decoys": [
+            "🍓",
+            "🍍",
+            "🥝"
+          ],
+          "look": 6
+        },
+        {
+          "id": "missing_1_3",
+          "things": [
+            "🚗",
+            "✈️",
+            "🚲",
+            "⛵",
+            "🚌"
+          ],
+          "missing": "⛵",
+          "decoys": [
+            "🚂",
+            "🚁",
+            "🛴"
+          ],
+          "look": 6
+        },
+        {
+          "id": "missing_1_4",
+          "things": [
+            "⚽",
+            "🎮",
+            "📚",
+            "🎨",
+            "🎸"
+          ],
+          "missing": "📚",
+          "decoys": [
+            "🎲",
+            "🏀",
+            "🎤"
+          ],
+          "look": 6
+        }
+      ]
+    },
+    {
+      "title": "خربطناها",
+      "seconds": 30,
+      "items": [
+        {
+          "id": "missing_2_1",
+          "things": [
+            "🐱",
+            "🐶",
+            "🐭",
+            "🐰",
+            "🦊",
+            "🐻",
+            "🐼"
+          ],
+          "missing": "🦊",
+          "decoys": [
+            "🐯",
+            "🐨",
+            "🐸"
+          ],
+          "look": 6,
+          "reshuffle": true
+        },
+        {
+          "id": "missing_2_2",
+          "things": [
+            "🍔",
+            "🍕",
+            "🌭",
+            "🍟",
+            "🍩",
+            "🍪",
+            "🧁"
+          ],
+          "missing": "🍟",
+          "decoys": [
+            "🌮",
+            "🥨",
+            "🍰"
+          ],
+          "look": 6,
+          "reshuffle": true
+        },
+        {
+          "id": "missing_2_3",
+          "things": [
+            "⌚",
+            "📱",
+            "💡",
+            "🔑",
+            "✂️",
+            "📷",
+            "🎧"
+          ],
+          "missing": "🔑",
+          "decoys": [
+            "🔦",
+            "🖊️",
+            "💼"
+          ],
+          "look": 6,
+          "reshuffle": true
+        },
+        {
+          "id": "missing_2_4",
+          "things": [
+            "🌹",
+            "🌻",
+            "🌷",
+            "🌵",
+            "🍀",
+            "🌴",
+            "🍄"
+          ],
+          "missing": "🌵",
+          "decoys": [
+            "🌸",
+            "🌾",
+            "🍁"
+          ],
+          "look": 6,
+          "reshuffle": true
+        }
+      ]
+    },
+    {
+      "title": "عين ما تغفل",
+      "seconds": 30,
+      "items": [
+        {
+          "id": "missing_3_1",
+          "things": [
+            "😀",
+            "😎",
+            "😴",
+            "😡",
+            "🤔",
+            "😂",
+            "😇",
+            "🤠",
+            "😱"
+          ],
+          "missing": "🤔",
+          "decoys": [
+            "🤓",
+            "😭",
+            "🥶"
+          ],
+          "look": 5,
+          "reshuffle": true
+        },
+        {
+          "id": "missing_3_2",
+          "things": [
+            "🌑",
+            "🌓",
+            "🌕",
+            "🌗",
+            "⭐",
+            "☀️",
+            "☁️",
+            "⚡",
+            "❄️"
+          ],
+          "missing": "⚡",
+          "decoys": [
+            "🌈",
+            "🌙",
+            "🔥"
+          ],
+          "look": 5,
+          "reshuffle": true
+        },
+        {
+          "id": "missing_3_3",
+          "things": [
+            "🔴",
+            "🟠",
+            "🟡",
+            "🟢",
+            "🔵",
+            "🟣",
+            "🟤",
+            "⚫",
+            "⚪"
+          ],
+          "missing": "🟢",
+          "decoys": [
+            "🟥",
+            "🟦",
+            "🔶"
+          ],
+          "look": 5,
+          "reshuffle": true
+        },
+        {
+          "id": "missing_3_4",
+          "things": [
+            "🎁",
+            "🎈",
+            "🎉",
+            "🎂",
+            "🕯️",
+            "🎀",
+            "🍬",
+            "🧸",
+            "🎊"
+          ],
+          "missing": "🎀",
+          "decoys": [
+            "🎆",
+            "🎇",
+            "🍭"
+          ],
+          "look": 5,
+          "reshuffle": true
+        }
+      ]
+    }
+  ]
+}

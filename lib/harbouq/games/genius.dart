@@ -2,12 +2,21 @@ import 'package:flutter/widgets.dart';
 
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
+import 'connect.dart';
 import 'liar.dart';
+import 'memory.dart';
+import 'missing.dart';
 import 'trick.dart';
 
 /// The games whose challenges تحدي الداهية can borrow, by the `type` written
 /// on each of its items.
-const Map<String, GameSpec> _borrowed = {'liar': LiarSpec(), 'trick': TrickSpec()};
+const Map<String, GameSpec> _borrowed = {
+  'liar': LiarSpec(),
+  'trick': TrickSpec(),
+  'memory': MemorySpec(),
+  'missing': MissingSpec(),
+  'connect': ConnectSpec(),
+};
 
 /// A challenge from another game, kept with the game that draws it.
 class GeniusItem extends HarbouqChallenge {

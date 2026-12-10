@@ -1,7 +1,10 @@
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
+import 'connect.dart';
 import 'genius.dart';
 import 'liar.dart';
+import 'memory.dart';
+import 'missing.dart';
 import 'trick.dart';
 
 /// The games that run on the shared engine. القضية الغامضة keeps its own
@@ -9,6 +12,9 @@ import 'trick.dart';
 const Map<HarbouqGame, GameSpec> gameSpecs = {
   HarbouqGame.liar: LiarSpec(),
   HarbouqGame.trick: TrickSpec(),
+  HarbouqGame.memory: MemorySpec(),
+  HarbouqGame.missing: MissingSpec(),
+  HarbouqGame.connect: ConnectSpec(),
   HarbouqGame.genius: GeniusSpec(),
 };
 

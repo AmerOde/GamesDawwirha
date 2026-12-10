@@ -6,8 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/harbouq/engine/content.dart';
 import 'package:majlis/harbouq/engine/progress.dart';
 import 'package:majlis/harbouq/engine/scoring.dart';
+import 'package:majlis/harbouq/games/connect.dart';
 import 'package:majlis/harbouq/games/genius.dart';
 import 'package:majlis/harbouq/games/liar.dart';
+import 'package:majlis/harbouq/games/memory.dart';
+import 'package:majlis/harbouq/games/missing.dart';
 import 'package:majlis/harbouq/games/trick.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
 import 'package:majlis/harbouq/host/harbouq_lines.dart';
@@ -194,6 +197,65 @@ void main() {
 
     test('an unknown item type is refused, not silently skipped', () {
       expect(() => const GeniusSpec().parse({'type': 'nope', 'id': 'x'}), throwsFormatException);
+    });
+  });
+
+  group('emoji games content', () {
+    Iterable<Map<String, dynamic>> itemsOf(String game) sync* {
+      final levels = levelsOf(game);
+      expect(levels, hasLength(greaterThanOrEqualTo(3)), reason: game);
+      final ids = <String>{};
+      for (final l in levels) {
+        expect(l.seconds, greaterThan(0), reason: game);
+        for (final j in l.items) {
+          expect(ids.add(j['id'] as String), isTrue, reason: 'duplicate id ${j['id']}');
+          yield j;
+        }
+      }
+    }
+
+    test('ذاكرتك حديد: distinct pictures, a fair number of misses, a deal of two each', () {
+      for (final j in itemsOf('memory')) {
+        final b = MemoryBoard.fromJson(j);
+        expect(b.pictures.toSet().length, b.pictures.length, reason: '${b.id}: a picture twice');
+        expect(b.pictures.length, inInclusiveRange(4, 8), reason: b.id);
+        expect(b.misses, greaterThanOrEqualTo(b.pictures.length ~/ 2), reason: b.id);
+        final deal = b.deal(Random(1));
+        for (final p in b.pictures) {
+          expect(deal.where((c) => c == p), hasLength(2), reason: b.id);
+        }
+      }
+    });
+
+    test('وش الناقص: the missing thing was shown, the decoys never were', () {
+      for (final j in itemsOf('missing')) {
+        final r = MissingRound.fromJson(j);
+        expect(r.things.toSet().length, r.things.length, reason: '${r.id}: a thing twice');
+        expect(r.things, contains(r.missing), reason: r.id);
+        expect(r.decoys, hasLength(3), reason: r.id);
+        for (final d in r.decoys) {
+          expect(r.things, isNot(contains(d)), reason: '${r.id}: decoy $d was shown');
+        }
+        expect(r.decoys.toSet().length, 3, reason: r.id);
+        expect(r.remaining(), isNot(contains(r.missing)));
+        expect(r.remaining(), hasLength(r.things.length - 1));
+        expect(r.choices(), containsAll([r.missing, ...r.decoys]));
+        expect(r.hints, isNot(anyElement(contains(r.missing))), reason: 'a hint must not give the answer');
+      }
+    });
+
+    test('اربطها ببعض: every side is unique so each link has one partner', () {
+      for (final j in itemsOf('connect')) {
+        final b = ConnectBoard.fromJson(j);
+        expect(b.pairs.length, inInclusiveRange(3, 6), reason: b.id);
+        expect(b.pairs.map((p) => p.a).toSet().length, b.pairs.length, reason: b.id);
+        expect(b.pairs.map((p) => p.b).toSet().length, b.pairs.length, reason: b.id);
+        expect(b.title, isNotEmpty);
+        expect(b.explanation, isNotEmpty);
+        final bs = b.shuffledB(Random(3));
+        expect(bs.toSet(), b.pairs.map((p) => p.b).toSet());
+        expect(List.generate(bs.length, (i) => bs[i] == b.pairs[i].b).every((x) => x), isFalse, reason: 'never straight across');
+      }
     });
   });
 
