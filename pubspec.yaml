@@ -75,6 +75,10 @@ flutter:
     - assets/images/backgrounds/
     - assets/images/avatars/
     - assets/images/ui/
+    - assets/images/harbouq/
+    - assets/images/harbouq/games/
+    - assets/images/harbouq/suspects/
+    - assets/content/harbouq/
 
   fonts:
     # Display font for titles, the logo and big numbers (OFL).

@@ -17,7 +17,13 @@ enum GameScene {
   camp('bg_camp', Alignment(-.15, 0)),
 
   /// The skyline: playing apart over a call, and the daily puzzle.
-  city('bg_city', Alignment(0, -.05));
+  city('bg_city', Alignment(0, -.05)),
+
+  /// حربوق's moonlit fort square: his world's home and level lists.
+  harbouq('bg_harbouq_world', Alignment(0, 0)),
+
+  /// حربوق's desk with the evidence board: where the brain games are played.
+  investigation('bg_investigation', Alignment(-.25, 0));
 
   const GameScene(this.file, this.focus);
   final String file;

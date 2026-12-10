@@ -1,0 +1,398 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/nav.dart';
+import '../../core/sfx.dart';
+import '../../core/theme.dart';
+import '../../features/host/salloum.dart' show SpeechBubble;
+import '../../widgets/background_theme.dart';
+import '../../widgets/big_button.dart';
+import '../../widgets/game_icon_button.dart';
+import '../../widgets/gold_panel.dart';
+import '../../widgets/night_background.dart';
+import '../engine/content.dart';
+import '../engine/game_spec.dart';
+import '../engine/progress.dart';
+import '../engine/scoring.dart';
+import '../games/registry.dart';
+import '../harbouq_game.dart';
+import '../host/harbouq.dart';
+import '../host/harbouq_lines.dart';
+import '../widgets/time_pill.dart';
+import 'result_screen.dart';
+
+enum _Phase { intro, playing, feedback }
+
+/// Plays one level of a game: intro, each challenge with its timer and
+/// hints, حربوق's reaction and the explanation, then the result.
+class HarbouqPlayScreen extends ConsumerStatefulWidget {
+  const HarbouqPlayScreen({super.key, required this.game, required this.level});
+  final HarbouqGame game;
+  final int level;
+
+  @override
+  ConsumerState<HarbouqPlayScreen> createState() => _HarbouqPlayScreenState();
+}
+
+class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
+  _Phase _phase = _Phase.intro;
+  int _index = 0;
+  final _outcomes = <ChallengeOutcome>[];
+  final _timer = TimePillController();
+  int _hintsShown = 0;
+  bool _lastCorrect = false;
+  late HarbouqEvent _event = HarbouqEvent.levelStart;
+  late String _line = HarbouqLines.line(_event);
+  bool _saving = false;
+
+  GameSpec get _spec => gameSpecs[widget.game]!;
+
+  void _react(HarbouqEvent e) => setState(() {
+    _event = e;
+    _line = HarbouqLines.line(e);
+  });
+
+  void _start() {
+    Sfx.instance.play(Sound.whoosh);
+    setState(() {
+      _phase = _Phase.playing;
+      _hintsShown = 0;
+    });
+  }
+
+  void _answer(HarbouqChallenge c, int seconds, bool correct, {bool timeUp = false}) {
+    if (_phase != _Phase.playing) return;
+    final ms = timeUp ? seconds * 1000 : _timer.elapsedMs;
+    _timer.stop();
+    final o = ChallengeOutcome(correct: correct, ms: ms, limitMs: seconds * 1000, hints: _hintsShown);
+    _outcomes.add(o);
+    _lastCorrect = correct;
+    Sfx.instance
+      ..play(correct ? Sound.correct : Sound.wrong)
+      ..medium();
+    final e = timeUp
+        ? HarbouqEvent.timeUp
+        : !correct
+        ? HarbouqEvent.wrong
+        : c.hard && _hintsShown == 0
+        ? HarbouqEvent.hardSolved
+        : _hintsShown > 0
+        ? HarbouqEvent.correctWithHint
+        : o.fast
+        ? HarbouqEvent.correctFast
+        : HarbouqEvent.correct;
+    _phase = _Phase.feedback;
+    _react(e);
+  }
+
+  void _hint(HarbouqChallenge c) {
+    if (_hintsShown >= c.hints.length) return;
+    Sfx.instance.play(Sound.pop);
+    setState(() {
+      _event = HarbouqEvent.hint;
+      _line = c.hints[_hintsShown];
+      _hintsShown++;
+    });
+  }
+
+  Future<void> _next(int count) async {
+    if (_index + 1 < count) {
+      setState(() {
+        _index++;
+        _phase = _Phase.playing;
+        _hintsShown = 0;
+        _event = HarbouqEvent.levelStart;
+        _line = HarbouqLines.line(HarbouqEvent.levelStart);
+      });
+      return;
+    }
+    if (_saving) return;
+    _saving = true;
+    final result = LevelResult(List.of(_outcomes));
+    final store = await ref.read(harbouqStoreProvider.future);
+    final reward = await store.finish(widget.game, widget.level, result);
+    ref.invalidate(harbouqStoreProvider);
+    if (!mounted) return;
+    replaceScreen(context, HarbouqResultScreen(game: widget.game, level: widget.level, result: result, reward: reward));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final levels = ref.watch(harbouqLevelsProvider(widget.game));
+    return Scaffold(
+      body: NightBackground(
+        scene: GameScene.investigation,
+        veil: SceneVeil.strong,
+        child: SafeArea(
+          child: levels.when(
+            loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+            error: (e, _) => Center(child: Text('ما قدرنا نحمّل المرحلة', style: AppText.body)),
+            data: (all) => _body(all[widget.level]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(HarbouqLevel level) {
+    final challenges = [for (final j in level.items) _spec.parse(j)];
+    final c = challenges[_index];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              GameIconButton.back(context),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(widget.game.title, style: AppText.big.copyWith(fontSize: 24, color: AppColors.gold)),
+                    ),
+                    Text('المرحلة ${widget.level + 1} • ${level.title}', style: AppText.small),
+                  ],
+                ),
+              ),
+              if (_phase != _Phase.intro && level.seconds > 0)
+                TimePill(
+                  key: ValueKey('t$_index'),
+                  controller: _timer,
+                  seconds: level.seconds,
+                  onTimeUp: () => _answer(c, level.seconds, false, timeUp: true),
+                ),
+            ],
+          ),
+          if (_phase != _Phase.intro) ...[const SizedBox(height: 10), _Dots(total: challenges.length, done: _outcomes, current: _index)],
+          const SizedBox(height: 10),
+          Expanded(
+            child: _phase == _Phase.intro
+                ? _Intro(game: widget.game, level: level, count: challenges.length)
+                : SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _spec.build(
+                      context,
+                      c,
+                      ChallengeHandle(answer: (ok) => _answer(c, level.seconds, ok), answered: _phase == _Phase.feedback),
+                    ),
+                  ),
+          ),
+          _footer(c, level, challenges.length),
+          const SizedBox(height: 14),
+        ],
+      ),
+    );
+  }
+
+  Widget _footer(HarbouqChallenge c, HarbouqLevel level, int count) {
+    final host = Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Harbouq(mood: HarbouqLines.mood(_event), size: 88),
+      ],
+    );
+    return switch (_phase) {
+      _Phase.intro => Column(
+        children: [
+          host,
+          const SizedBox(height: 10),
+          BigButton(
+            label: 'يلا نبدأ',
+            icon: Icons.play_arrow_rounded,
+            color: AppColors.turquoise,
+            textColor: AppColors.ink,
+            onPressed: _start,
+          ),
+        ],
+      ),
+      _Phase.playing => Column(
+        children: [
+          host,
+          if (c.hints.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _HintButton(left: c.hints.length - _hintsShown, onTap: () => _hint(c)),
+            ),
+          ],
+        ],
+      ),
+      _Phase.feedback => Column(
+        children: [
+          GoldPanel(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _lastCorrect ? '✅ صح عليك' : '❌ الجواب الصح',
+                  style: AppText.button.copyWith(fontSize: 18, color: _lastCorrect ? AppColors.turquoise : AppColors.coral),
+                ),
+                const SizedBox(height: 4),
+                Text(c.explanation, style: AppText.body.copyWith(fontSize: 16, height: 1.5)),
+              ],
+            ),
+          ).animate().fadeIn().slideY(begin: .3),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: BigButton(
+                  label: _index + 1 < count ? 'اللي بعده' : 'النتيجة',
+                  icon: Icons.arrow_forward_rounded,
+                  height: 60,
+                  onPressed: () => _next(count),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Harbouq(mood: HarbouqLines.mood(_event), size: 76),
+            ],
+          ),
+        ],
+      ),
+    };
+  }
+}
+
+class _Intro extends StatelessWidget {
+  const _Intro({required this.game, required this.level, required this.count});
+  final HarbouqGame game;
+  final HarbouqLevel level;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Image.asset(game.asset, width: 170, height: 140, fit: BoxFit.cover),
+            ).animate().scale(begin: const Offset(.6, .6), curve: Curves.elasticOut, duration: 800.ms),
+            const SizedBox(height: 14),
+            GoldPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('كيف تلعب؟', style: AppText.big.copyWith(fontSize: 22, color: AppColors.gold)),
+                  const SizedBox(height: 6),
+                  for (final r in game.rules)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('⭐ ', style: TextStyle(fontSize: 16)),
+                          Expanded(child: Text(r, style: AppText.body.copyWith(fontSize: 17))),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 4),
+                  Text(
+                    level.seconds > 0 ? '$count تحديات • ${level.seconds} ثانية لكل تحدي' : '$count تحديات',
+                    style: AppText.small.copyWith(color: AppColors.turquoise),
+                  ),
+                ],
+              ),
+            ).animate(delay: 200.ms).fadeIn().slideY(begin: .2),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Done (✓ or ✗), current (gold) and waiting dots, with "التحدي ٣ / ٤".
+class _Dots extends StatelessWidget {
+  const _Dots({required this.total, required this.done, required this.current});
+  final int total;
+  final List<ChallengeOutcome> done;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text('التحدي ${current + 1} / $total', style: AppText.small.copyWith(color: AppColors.cream)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Wrap(
+            spacing: 6,
+            children: [
+              for (var i = 0; i < total; i++)
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i < done.length
+                        ? (done[i].correct ? AppColors.turquoise : AppColors.coral)
+                        : i == current
+                        ? AppColors.gold
+                        : const Color(0xFF3A1F55),
+                    border: Border.all(color: AppColors.gold.withValues(alpha: .6), width: 1.5),
+                  ),
+                  child: i < done.length
+                      ? Icon(done[i].correct ? Icons.check_rounded : Icons.close_rounded, size: 15, color: AppColors.ink)
+                      : null,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HintButton extends StatelessWidget {
+  const _HintButton({required this.left, required this.onTap});
+  final int left;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: left > 0 ? onTap : null,
+      child: Opacity(
+        opacity: left > 0 ? 1 : .45,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 6, 10, 6),
+          decoration: BoxDecoration(
+            color: AppColors.gold,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFF8A5A12), width: 2),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('💡', style: TextStyle(fontSize: 18)),
+              const SizedBox(width: 6),
+              Text('تلميح', style: AppText.button.copyWith(fontSize: 17, color: AppColors.ink)),
+              const SizedBox(width: 6),
+              CircleAvatar(
+                radius: 11,
+                backgroundColor: AppColors.coral,
+                child: Text('$left', style: AppText.small.copyWith(fontSize: 13, color: Colors.white)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

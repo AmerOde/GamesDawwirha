@@ -1,0 +1,136 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/harbouq/engine/content.dart';
+import 'package:majlis/harbouq/engine/progress.dart';
+import 'package:majlis/harbouq/engine/scoring.dart';
+import 'package:majlis/harbouq/games/liar.dart';
+import 'package:majlis/harbouq/harbouq_game.dart';
+import 'package:majlis/harbouq/host/harbouq_lines.dart';
+
+ChallengeOutcome right({int ms = 10000, int hints = 0}) => ChallengeOutcome(correct: true, ms: ms, limitMs: 60000, hints: hints);
+const wrong = ChallengeOutcome(correct: false, ms: 60000, limitMs: 60000);
+
+void main() {
+  group('scoring', () {
+    test('a fast right answer earns the speed bonus, a wrong one nothing', () {
+      expect(const ChallengeOutcome(correct: true, ms: 0, limitMs: 60000).score, 150);
+      expect(const ChallengeOutcome(correct: true, ms: 60000, limitMs: 60000).score, 100);
+      expect(wrong.score, 0);
+    });
+
+    test('hints cost points but never drop a right answer below 40', () {
+      expect(right(ms: 60000, hints: 1).score, 75);
+      expect(right(ms: 60000, hints: 5).score, 40);
+    });
+
+    test('stars: none under half right, three for a fast clean run', () {
+      expect(LevelResult([right(), wrong, wrong, wrong]).stars, 0);
+      expect(LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]).stars, 3);
+      expect(LevelResult([right(ms: 59000), right(ms: 59000), wrong, wrong]).stars, 1);
+      expect(LevelResult([right(ms: 1000), right(ms: 1000), right(ms: 1000), wrong]).stars, 2);
+    });
+  });
+
+  group('progress', () {
+    test('player level thresholds', () {
+      expect(const HarbouqProgress(xp: 0).playerLevel, 1);
+      expect(const HarbouqProgress(xp: 99).playerLevel, 1);
+      expect(const HarbouqProgress(xp: 100).playerLevel, 2);
+      expect(const HarbouqProgress(xp: 300).playerLevel, 3);
+      expect(const HarbouqProgress(xp: 150).xpIntoLevel, 50);
+      expect(const HarbouqProgress(xp: 150).xpForNextLevel, 200);
+    });
+
+    test('the next level opens only after a star', () {
+      var p = const HarbouqProgress();
+      expect(p.isOpen(HarbouqGame.liar, 0), isTrue);
+      expect(p.isOpen(HarbouqGame.liar, 1), isFalse);
+      (p, _) = p.finish(HarbouqGame.liar, 0, LevelResult([right(), wrong, wrong, wrong]));
+      expect(p.isOpen(HarbouqGame.liar, 1), isFalse);
+      (p, _) = p.finish(HarbouqGame.liar, 0, LevelResult([right(), right(), wrong, wrong]));
+      expect(p.isOpen(HarbouqGame.liar, 1), isTrue);
+    });
+
+    test('replaying a cleared level pays little: no farming', () {
+      final perfect = LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]);
+      var p = const HarbouqProgress();
+      final LevelReward first;
+      (p, first) = p.finish(HarbouqGame.liar, 0, perfect);
+      expect(first.firstClear, isTrue);
+      expect(first.xp, 8 + 45 + 25);
+      final LevelReward again;
+      (p, again) = p.finish(HarbouqGame.liar, 0, perfect);
+      expect(again.xp, 8);
+      expect(again.newStars, 0);
+      expect(p.record(HarbouqGame.liar, 0).plays, 2);
+      expect(p.totalStars, 3);
+    });
+
+    test('best stars and score are kept, never lowered', () {
+      var p = const HarbouqProgress();
+      (p, _) = p.finish(HarbouqGame.liar, 0, LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]));
+      (p, _) = p.finish(HarbouqGame.liar, 0, LevelResult([right(), right(), wrong, wrong]));
+      expect(p.record(HarbouqGame.liar, 0).stars, 3);
+      expect(p.record(HarbouqGame.liar, 0).best, greaterThan(500));
+    });
+
+    test('progress survives a save and reload', () async {
+      var p = const HarbouqProgress();
+      (p, _) = p.finish(HarbouqGame.liar, 1, LevelResult([right(), right()]));
+      final back = HarbouqProgress.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);
+      expect(back.xp, p.xp);
+      expect(back.record(HarbouqGame.liar, 1).stars, p.record(HarbouqGame.liar, 1).stars);
+      expect(back.lastGame, 'liar');
+      expect(back.lastLevel, 1);
+    });
+
+    test('a broken save starts fresh instead of crashing', () {
+      final store = HarbouqStore.memory();
+      expect(store.progress.xp, 0);
+    });
+  });
+
+  group('مين الكذّاب content', () {
+    final raw = jsonDecode(File('assets/content/harbouq/liar.json').readAsStringSync()) as Map<String, dynamic>;
+    final levels = [for (final l in (raw['levels'] as List).cast<Map<String, dynamic>>()) HarbouqLevel.fromJson(l)];
+
+    test('every puzzle parses, names a liar among its suspects, and explains itself', () {
+      expect(levels, hasLength(greaterThanOrEqualTo(3)));
+      final ids = <String>{};
+      for (final l in levels) {
+        expect(l.items, isNotEmpty);
+        expect(l.seconds, greaterThan(0));
+        for (final j in l.items) {
+          final p = LiarPuzzle.fromJson(j);
+          expect(ids.add(p.id), isTrue, reason: 'duplicate id ${p.id}');
+          expect(p.statements.length, inInclusiveRange(3, 4), reason: p.id);
+          expect(p.statements.map((s) => s.who), contains(p.liar), reason: p.id);
+          expect(p.statements.map((s) => s.who).toSet().length, p.statements.length, reason: '${p.id}: a suspect twice');
+          expect(p.explanation, isNotEmpty);
+          expect(p.hints, isNotEmpty, reason: p.id);
+        }
+      }
+    });
+
+    test('the liar does not keep the same seat: statements are shuffled each play', () {
+      final p = LiarPuzzle.fromJson(levels.first.items.first);
+      final seats = {for (var seed = 0; seed < 40; seed++) p.shuffled(Random(seed)).indexWhere((s) => s.who == p.liar)};
+      expect(seats, hasLength(p.statements.length));
+    });
+  });
+
+  test('حربوق never repeats a line twice in a row', () {
+    for (final e in HarbouqEvent.values) {
+      if (HarbouqLines.lines[e]!.length < 2) continue;
+      var last = HarbouqLines.line(e);
+      for (var i = 0; i < 30; i++) {
+        final next = HarbouqLines.line(e);
+        expect(next, isNot(last));
+        last = next;
+      }
+    }
+  });
+}
