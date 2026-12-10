@@ -83,10 +83,27 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   children: [
                     const Salloum(mood: HostMood.happy, size: 80),
                     const SizedBox(width: 6),
+                    // A fixed height, so a longer line doesn't push the list
+                    // (and the button under the finger) down: it shrinks to fit.
                     Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
+                      child: SizedBox(
+                        height: 100,
+                        child: LayoutBuilder(
+                          builder: (context, box) => AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 250),
+                            layoutBuilder: (current, previous) =>
+                                Stack(alignment: Alignment.bottomCenter, children: [...previous, ?current]),
+                            child: FittedBox(
+                              key: ValueKey(_line),
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.bottomCenter,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: box.maxWidth),
+                                child: SpeechBubble(text: _line, maxWidth: 400),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
