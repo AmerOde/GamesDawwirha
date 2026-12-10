@@ -349,7 +349,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           ).animate().scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 900.ms),
         ),
         if (solved) Center(child: _Stars(count: _a.stars, size: 44)),
-        if (_reward case LevelReward(:final xp, :final levelUp) when xp > 0) ...[
+        if (_reward case LevelReward(:final xp, :final levelUp, :final achievements) when xp > 0) ...[
           const SizedBox(height: 6),
           Wrap(
             alignment: WrapAlignment.center,
@@ -357,6 +357,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
             children: [
               InfoChip(text: '\u2066+$xp XP\u2069', color: AppColors.turquoise),
               if (levelUp != null) InfoChip(text: '⬆️ المستوى $levelUp', color: AppColors.gold),
+              for (final a in achievements) InfoChip(text: '🏅 ${a.emoji} ${a.title}', color: AppColors.orange),
             ],
           ).animate().fadeIn(delay: 400.ms).scale(begin: const Offset(.7, .7)),
         ],

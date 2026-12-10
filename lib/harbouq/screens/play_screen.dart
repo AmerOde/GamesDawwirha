@@ -17,6 +17,9 @@ import '../engine/content.dart';
 import '../engine/game_spec.dart';
 import '../engine/progress.dart';
 import '../engine/scoring.dart';
+import '../daily/harbouq_daily.dart';
+import '../friends/challenge_code.dart';
+import '../games/genius.dart';
 import '../games/registry.dart';
 import '../harbouq_game.dart';
 import '../host/harbouq.dart';
@@ -29,9 +32,19 @@ enum _Phase { intro, playing, feedback }
 /// Plays one level of a game: intro, each challenge with its timer and
 /// hints, حربوق's reaction and the explanation, then the result.
 class HarbouqPlayScreen extends ConsumerStatefulWidget {
-  const HarbouqPlayScreen({super.key, required this.game, required this.level});
+  const HarbouqPlayScreen({super.key, required this.game, required this.level, this.challenge}) : daily = null;
+
+  /// Today's challenge: five questions from different games.
+  const HarbouqPlayScreen.daily({super.key, required int this.daily}) : game = HarbouqGame.genius, level = 0, challenge = null;
+
   final HarbouqGame game;
   final int level;
+
+  /// The day (yyyymmdd) when playing the daily challenge.
+  final int? daily;
+
+  /// A friend's challenge being answered on this level.
+  final ChallengeCode? challenge;
 
   @override
   ConsumerState<HarbouqPlayScreen> createState() => _HarbouqPlayScreenState();
@@ -49,7 +62,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
   late String _line = HarbouqLines.line(_event);
   bool _saving = false;
 
-  GameSpec get _spec => gameSpecs[widget.game]!;
+  GameSpec get _spec => widget.daily != null ? const GeniusSpec() : gameSpecs[widget.game]!;
 
   void _react(HarbouqEvent e) => setState(() {
     _event = e;
@@ -127,24 +140,54 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
     _saving = true;
     final result = LevelResult.cutShort(List.of(_outcomes), count, level.seconds * 1000);
     final store = await ref.read(harbouqStoreProvider.future);
-    final reward = await store.finish(widget.game, widget.level, result);
+    final day = widget.daily;
+    final challenge = widget.challenge;
+    final LevelReward reward;
+    LevelReward? duel;
+    if (day != null) {
+      reward = await store.finishDaily(day, yesterdayOf(day), result);
+    } else {
+      reward = await store.finish(widget.game, widget.level, result);
+      if (challenge != null) {
+        duel = await store.duel(
+          code: challenge.key,
+          friendId: challenge.playerId,
+          friendName: challenge.name,
+          mine: result.score,
+          theirs: challenge.score,
+        );
+      }
+    }
     ref.invalidate(harbouqStoreProvider);
     if (!mounted) return;
-    replaceScreen(context, HarbouqResultScreen(game: widget.game, level: widget.level, result: result, reward: reward));
+    replaceScreen(
+      context,
+      HarbouqResultScreen(
+        game: widget.game,
+        level: widget.level,
+        result: result,
+        reward: reward,
+        daily: day,
+        challenge: challenge,
+        duel: duel,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final levels = ref.watch(harbouqLevelsProvider(widget.game));
+    final level = widget.daily != null
+        ? ref.watch(harbouqDailyProvider(widget.daily!))
+        : ref.watch(harbouqLevelsProvider(widget.game)).whenData((all) => all[widget.level]);
     return Scaffold(
       body: NightBackground(
         scene: GameScene.investigation,
         veil: SceneVeil.strong,
         child: SafeArea(
-          child: levels.when(
+          child: level.when(
             loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
             error: (e, _) => Center(child: Text('ما قدرنا نحمّل المرحلة', style: AppText.body)),
-            data: (all) => _body(all[widget.level]),
+            data: _body,
           ),
         ),
       ),
@@ -169,9 +212,19 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
                   children: [
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(widget.game.title, style: AppText.big.copyWith(fontSize: 24, color: AppColors.gold)),
+                      child: Text(
+                        widget.daily != null ? 'تحدي حربوق اليومي' : widget.game.title,
+                        style: AppText.big.copyWith(fontSize: 24, color: AppColors.gold),
+                      ),
                     ),
-                    Text('المرحلة ${widget.level + 1} • ${level.title}', style: AppText.small),
+                    Text(
+                      widget.daily != null
+                          ? 'نفس الأسئلة لكل اللاعبين اليوم'
+                          : widget.challenge != null
+                          ? '⚔️ ضد ${widget.challenge!.name}: ${widget.challenge!.score} نقطة'
+                          : 'المرحلة ${widget.level + 1} • ${level.title}',
+                      style: AppText.small,
+                    ),
                   ],
                 ),
               ),
@@ -192,7 +245,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
           const SizedBox(height: 10),
           Expanded(
             child: _phase == _Phase.intro
-                ? _Intro(game: widget.game, level: level, count: challenges.length)
+                ? _Intro(game: widget.game, level: level, count: challenges.length, rules: widget.daily != null ? _dailyRules : null)
                 : SingleChildScrollView(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: _spec.build(
@@ -291,9 +344,14 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
   }
 }
 
+const _dailyRules = ['٥ أسئلة من ألعاب مختلفة', 'نفس الأسئلة لكل اللاعبين اليوم', 'مرة وحدة باليوم، وكل يوم ورا يوم يزيد مكافأتك'];
+
 class _Intro extends StatelessWidget {
-  const _Intro({required this.game, required this.level, required this.count});
+  const _Intro({required this.game, required this.level, required this.count, this.rules});
   final HarbouqGame game;
+
+  /// In place of the game's own rules.
+  final List<String>? rules;
   final HarbouqLevel level;
   final int count;
 
@@ -315,7 +373,7 @@ class _Intro extends StatelessWidget {
                 children: [
                   Text('كيف تلعب؟', style: AppText.big.copyWith(fontSize: 22, color: AppColors.gold)),
                   const SizedBox(height: 6),
-                  for (final r in game.rules)
+                  for (final r in rules ?? game.rules)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Row(

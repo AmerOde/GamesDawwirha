@@ -18,6 +18,11 @@ import '../harbouq_game.dart';
 import '../host/harbouq.dart';
 import '../host/harbouq_lines.dart';
 import 'levels_screen.dart';
+import 'achievements_screen.dart';
+import 'play_screen.dart';
+import '../daily/harbouq_daily.dart';
+import '../engine/achievements.dart';
+import '../friends/friends_screen.dart';
 
 /// عالم حربوق: the player's level and XP, حربوق, and the eight games.
 class HarbouqWorldScreen extends ConsumerStatefulWidget {
@@ -30,6 +35,21 @@ class HarbouqWorldScreen extends ConsumerStatefulWidget {
 class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
   late String _line = HarbouqLines.line(HarbouqEvent.greeting);
   HarbouqMood _mood = HarbouqMood.normal;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncCases();
+  }
+
+  /// Cases solved before they counted here still count.
+  Future<void> _syncCases() async {
+    final cases = await ref.read(caseStoreProvider.future);
+    final harbouq = await ref.read(harbouqStoreProvider.future);
+    final solved = cases.progress.stars.values.where((s) => s > 0).length;
+    final r = await harbouq.syncCases(solved);
+    if (r.xp > 0 || r.achievements.isNotEmpty) ref.invalidate(harbouqStoreProvider);
+  }
 
   Future<void> _open(HarbouqGame g) async {
     if (!isPlayable(g)) {
@@ -46,6 +66,21 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
       return;
     }
     await pushScreen(context, HarbouqLevelsScreen(game: g));
+  }
+
+  /// Today's challenge, or, once played, حربوق reminding of tomorrow.
+  Future<void> _daily(HarbouqProgress p) async {
+    final day = today();
+    if (p.dailyDoneOn(day)) {
+      Sfx.instance.play(Sound.pop);
+      setState(() {
+        _line = 'خلصت تحدي اليوم: ${p.dailyMarks} (${p.dailyScore} نقطة). ارجع بكرة!';
+        _mood = HarbouqMood.cheer;
+      });
+      return;
+    }
+    await pushScreen(context, HarbouqPlayScreen.daily(daily: day));
+    ref.invalidate(harbouqStoreProvider);
   }
 
   @override
@@ -67,7 +102,12 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                       children: [
                         GameIconButton.back(context),
                         const SizedBox(width: 10),
-                        Expanded(child: _PlayerCard(progress: p)),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => pushScreen(context, const HarbouqAchievementsScreen()),
+                            child: _PlayerCard(progress: p),
+                          ),
+                        ),
                         const SizedBox(width: 8),
                         _Chip(text: '⭐ ${p.totalStars + caseStars}'),
                       ],
@@ -109,6 +149,38 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                         onPressed: () => _open(last),
                       ),
                     ],
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Tile(
+                            emoji: p.dailyDoneOn(today()) ? '✅' : '☀️',
+                            title: 'تحدي اليوم',
+                            sub: p.dailyDoneOn(today()) ? (p.dailyStreak > 1 ? '🔥 ${p.dailyStreak} أيام' : 'خلصته اليوم') : 'جديد!',
+                            hot: !p.dailyDoneOn(today()),
+                            onTap: () => _daily(p),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _Tile(
+                            emoji: '⚔️',
+                            title: 'الأصدقاء',
+                            sub: p.friends.isEmpty ? 'تحدّاهم' : '${p.friends.length} أصحاب',
+                            onTap: () => pushScreen(context, const HarbouqFriendsScreen()),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _Tile(
+                            emoji: '🏅',
+                            title: 'إنجازاتي',
+                            sub: '${p.earned.length} / ${achievements.length}',
+                            onTap: () => pushScreen(context, const HarbouqAchievementsScreen()),
+                          ),
+                        ),
+                      ],
+                    ).animate(delay: 300.ms).fadeIn().slideY(begin: .2),
                     const SizedBox(height: 12),
                   ],
                 ),
@@ -159,8 +231,14 @@ class _PlayerCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('المستوى ${p.playerLevel}', style: AppText.button.copyWith(fontSize: 16, color: AppColors.gold)),
-              const Spacer(),
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text('المستوى ${p.playerLevel} • ${p.title}', style: AppText.button.copyWith(fontSize: 16, color: AppColors.gold)),
+                ),
+              ),
+              const SizedBox(width: 6),
               Text(
                 '${p.xpIntoLevel} / ${p.xpForNextLevel} XP',
                 textDirection: TextDirection.ltr,
@@ -181,6 +259,57 @@ class _PlayerCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// A small square button under حربوق: the daily, friends, achievements.
+class _Tile extends StatelessWidget {
+  const _Tile({required this.emoji, required this.title, required this.sub, required this.onTap, this.hot = false});
+  final String emoji, title, sub;
+  final VoidCallback onTap;
+
+  /// Glows to say something new is waiting.
+  final bool hot;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget t = GestureDetector(
+      onTap: () {
+        Sfx.instance.tap();
+        onTap();
+      },
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF5A3274), Color(0xFF2E1846)],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: hot ? AppColors.orange : AppColors.gold, width: hot ? 3 : 2),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: .35), offset: const Offset(0, 4)),
+            if (hot) BoxShadow(color: AppColors.orange.withValues(alpha: .5), blurRadius: 14),
+          ],
+        ),
+        child: Column(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 30)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(title, style: AppText.button.copyWith(fontSize: 16)),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(sub, style: AppText.small.copyWith(fontSize: 12, color: hot ? AppColors.orange : AppColors.gold)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (hot) t = t.animate(onPlay: (c) => c.repeat(reverse: true)).scale(end: const Offset(1.04, 1.04), duration: 900.ms);
+    return t;
   }
 }
 

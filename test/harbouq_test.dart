@@ -3,6 +3,9 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/harbouq/daily/harbouq_daily.dart';
+import 'package:majlis/harbouq/engine/achievements.dart';
+import 'package:majlis/harbouq/friends/challenge_code.dart';
 import 'package:majlis/harbouq/engine/content.dart';
 import 'package:majlis/harbouq/engine/progress.dart';
 import 'package:majlis/harbouq/engine/scoring.dart';
@@ -66,10 +69,10 @@ void main() {
       final LevelReward first;
       (p, first) = p.finish(HarbouqGame.liar, 0, perfect);
       expect(first.firstClear, isTrue);
-      expect(first.xp, 8 + 45 + 25);
+      expect(first.baseXp, 8 + 45 + 25);
       final LevelReward again;
       (p, again) = p.finish(HarbouqGame.liar, 0, perfect);
-      expect(again.xp, 8);
+      expect(again.baseXp, 8);
       expect(again.newStars, 0);
       expect(p.record(HarbouqGame.liar, 0).plays, 2);
       expect(p.totalStars, 3);
@@ -131,13 +134,58 @@ void main() {
   test('a solved case pays XP once per new star, never twice for the same stars', () {
     const p = HarbouqProgress();
     final (a, first) = p.solveCase(oldStars: 0, stars: 2);
-    expect(first.xp, 2 + 30 + 25);
+    expect(first.baseXp, 2 + 30 + 25);
     expect(first.firstClear, isTrue);
     final (b, again) = a.solveCase(oldStars: 2, stars: 2);
-    expect(again.xp, 2, reason: 'replaying a solved case pays almost nothing');
+    expect(again.baseXp, 2, reason: 'replaying a solved case pays almost nothing');
     final (_, better) = b.solveCase(oldStars: 2, stars: 3);
-    expect(better.xp, 2 + 15);
+    expect(better.baseXp, 2 + 15);
     expect(p.solveCase(oldStars: 0, stars: 0).$2.xp, 0, reason: 'a failed case pays nothing');
+  });
+
+  group('achievements and titles', () {
+    test('titles climb with the level and never skip back', () {
+      expect(titleFor(1), 'مبتدئ');
+      expect(titleFor(4), 'فضولي');
+      expect(titleFor(18), 'حربوق الصغير');
+      expect(titleFor(40), 'حربوق الصغير');
+      expect(nextTitle(1)?.level, 3);
+      expect(nextTitle(18), isNull);
+    });
+
+    test('ids are unique and every goal is reachable', () {
+      expect(achievements.map((a) => a.id).toSet(), hasLength(achievements.length));
+      for (final a in achievements) {
+        expect(a.goal, greaterThan(0), reason: a.id);
+      }
+    });
+
+    test('a first clean, perfect level unlocks its achievements once, with their XP', () {
+      final (p, r) = const HarbouqProgress().finish(HarbouqGame.liar, 0, LevelResult([right(), right(), right(), right()]));
+      final ids = r.achievements.map((a) => a.id);
+      expect(ids, containsAll(['first_clear', 'perfect_1', 'no_hints']));
+      expect(r.xp, r.baseXp + r.achievements.fold(0, (s, a) => s + a.xp));
+      expect(p.earned, containsAll(ids));
+      final (_, again) = p.finish(HarbouqGame.liar, 0, LevelResult([right(), right(), right(), right()]));
+      expect(again.achievements, isEmpty, reason: 'never unlocked twice');
+    });
+
+    test('the run of right answers carries across levels and breaks on a wrong one', () {
+      var p = const HarbouqProgress();
+      (p, _) = p.finish(HarbouqGame.trick, 0, LevelResult([right(), right(), right()]));
+      (p, _) = p.finish(HarbouqGame.trick, 1, LevelResult([right(), right(), wrong, right()]));
+      expect(p.stat(Stat.bestStreak), 5);
+      expect(p.stat(Stat.streak), 1);
+      expect(p.stat(Stat.correct), 6);
+      expect(p.stat(Stat.wrong), 1);
+    });
+
+    test('stats and achievements survive a save', () {
+      final (p, _) = const HarbouqProgress().finish(HarbouqGame.liar, 0, LevelResult([right(), right()]));
+      final back = HarbouqProgress.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);
+      expect(back.stats, p.stats);
+      expect(back.earned, p.earned);
+    });
   });
 
   test('a level cut short by lost hearts counts the rest as wrong', () {
@@ -309,6 +357,100 @@ void main() {
         expect(s.hints, isNotEmpty);
       }
     }
+  });
+
+  group('daily challenge', () {
+    final content = {for (final g in dailyGames.keys) g: levelsOf(g.id)};
+
+    test('same day, same five; another day, another five; every item parses', () {
+      final a = buildDaily(20261210, content), b = buildDaily(20261210, content), c = buildDaily(20261211, content);
+      expect(a.items, hasLength(dailyCount));
+      expect(jsonEncode(a.items), jsonEncode(b.items));
+      expect(jsonEncode(a.items), isNot(jsonEncode(c.items)));
+      expect(a.items.map((i) => i['type']).toSet(), hasLength(dailyCount), reason: 'five different games');
+      for (var day = 20260101; day < 20260131; day++) {
+        for (final j in buildDaily(day, content).items) {
+          expect(() => const GeniusSpec().parse(j), returnsNormally, reason: '${j['id']} on $day');
+        }
+      }
+    });
+
+    test('dates: yesterday across months and years', () {
+      expect(yesterdayOf(20261210), 20261209);
+      expect(yesterdayOf(20260301), 20260228);
+      expect(yesterdayOf(20270101), 20261231);
+    });
+
+    test('one play a day counts; days in a row grow the streak, a gap resets it', () {
+      final r = LevelResult([right(), right(), wrong]);
+      var (p, first) = const HarbouqProgress().finishDaily(20261210, 20261209, r);
+      expect(first.baseXp, greaterThan(0));
+      expect(p.dailyMarks, '✅✅❌');
+      final (same, again) = p.finishDaily(20261210, 20261209, r);
+      expect(again.xp, 0);
+      expect(same.stat(Stat.dailies), 1);
+      (p, _) = p.finishDaily(20261211, 20261210, r);
+      expect(p.dailyStreak, 2);
+      (p, _) = p.finishDaily(20261214, 20261213, r);
+      expect(p.dailyStreak, 1);
+      expect(p.stat(Stat.bestDaily), 2);
+      expect(dailyShareText(day: 20261210, marks: '✅✅❌', score: 300, streak: 2), contains('✅✅❌'));
+    });
+  });
+
+  group('friend challenges', () {
+    const code = ChallengeCode(game: HarbouqGame.liar, level: 1, score: 420, name: 'أبو سالم', playerId: 'abc123');
+
+    test('a code survives the trip inside a pasted message, Arabic name and all', () {
+      final msg = challengeText(code);
+      final back = ChallengeCode.find('شوف هذا 👇\n$msg\nيلا!')!;
+      expect(back.game, HarbouqGame.liar);
+      expect(back.level, 1);
+      expect(back.score, 420);
+      expect(back.name, 'أبو سالم');
+      expect(back.playerId, 'abc123');
+      expect(back.isReply, isFalse);
+      expect(back.key, code.key);
+    });
+
+    test('an answer carries who it answers and the score it beat', () {
+      const reply = ChallengeCode(
+        game: HarbouqGame.liar,
+        level: 1,
+        score: 500,
+        name: 'فيصل',
+        playerId: 'xyz',
+        replyTo: 'abc123',
+        answering: 420,
+      );
+      final back = ChallengeCode.find(reply.encode())!;
+      expect(back.replyTo, 'abc123');
+      expect(back.answering, 420);
+    });
+
+    test('junk and damaged codes are refused, not crashed on', () {
+      expect(ChallengeCode.find('ما فيه كود'), isNull);
+      expect(ChallengeCode.find('HRB-!!!'), isNull);
+      expect(ChallengeCode.find('HRB-abcd'), isNull);
+      final mystery = ChallengeCode(game: HarbouqGame.mystery, level: 0, score: 1, name: 'x', playerId: 'y').encode();
+      expect(ChallengeCode.find(mystery), isNull, reason: 'cases are not level games');
+    });
+
+    test('a duel pays once per code and keeps the record', () {
+      var (p, r) = const HarbouqProgress().duel(code: code.key, friendId: 'abc123', friendName: 'أبو سالم', mine: 500, theirs: 420);
+      expect(r.baseXp, 15 + 25);
+      expect(r.achievements.map((a) => a.id), contains('friend_win'));
+      expect(p.friends['abc123']!.wins, 1);
+      final (same, again) = p.duel(code: code.key, friendId: 'abc123', friendName: 'أبو سالم', mine: 500, theirs: 420);
+      expect(again.xp, 0, reason: 'the same code never pays twice');
+      expect(same.friends['abc123']!.duels, 1);
+      (p, r) = p.duel(code: 'other', friendId: 'abc123', friendName: 'أبو سالم', mine: 100, theirs: 420);
+      expect(r.baseXp, 15);
+      expect(p.friends['abc123']!.losses, 1);
+      final back = HarbouqProgress.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);
+      expect(back.friends['abc123']!.duels, 2);
+      expect(back.seenCodes, containsAll([code.key, 'other']));
+    });
   });
 
   test('حربوق never repeats a line twice in a row', () {
