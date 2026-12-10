@@ -51,8 +51,7 @@ abstract final class GameArt {
   /// Gold, silver and bronze medals for ranks 1–3; null for the rest.
   static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.png' : null;
 
-  /// Until مين فينا؟ has its own icon: Salloum giggling behind his hand.
-  static const who = 'assets/images/salloum/salloum_cheeky.png';
+  static const who = '$_rounds/round_who.png';
 }
 
 extension RoundTypeArt on RoundType {
