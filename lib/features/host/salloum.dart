@@ -20,21 +20,28 @@ enum HostMood {
   sarcastic('sarcastic'),
   pointing('point'),
   announcing('megaphone'),
-  cheeky('cheeky');
+  cheeky('cheeky'),
+  laughing('tears'),
+  facepalm('facepalm'),
+  cool('cool'),
+  wink('wink'),
+  thumbsUp('thumbsup');
 
   const HostMood(this.art);
 
-  /// File name part of `assets/images/salloum/salloum_<art>.png`.
+  /// File name part of `assets/images/salloum/salloum_<art>.webp`.
   final String art;
 
-  String get asset => 'assets/images/salloum/salloum_$art.png';
+  String get asset => 'assets/images/salloum/salloum_$art.webp';
 
   /// The closest of the six moods the drawn fallback knows.
   HostMood get drawn => switch (this) {
     puzzled || cheeky => thinking,
     angry => shocked,
     sarcastic || pointing => normal,
-    announcing => happy,
+    announcing || laughing || wink || thumbsUp => happy,
+    facepalm => sad,
+    cool => normal,
     _ => this,
   };
 }
@@ -378,7 +385,12 @@ class _SalloumPainter extends CustomPainter {
           HostMood.sarcastic ||
           HostMood.pointing ||
           HostMood.announcing ||
-          HostMood.cheeky:
+          HostMood.cheeky ||
+          HostMood.laughing ||
+          HostMood.facepalm ||
+          HostMood.cool ||
+          HostMood.wink ||
+          HostMood.thumbsUp:
         for (final e in [l, r]) {
           c.drawOval(Rect.fromCenter(center: e, width: 5.6, height: 7.4 * (1 - blink * .9)), dark);
           if (blink < .5) c.drawCircle(e + const Offset(1, -1.6), 1.2, white);
@@ -396,7 +408,12 @@ class _SalloumPainter extends CustomPainter {
           HostMood.sarcastic ||
           HostMood.pointing ||
           HostMood.announcing ||
-          HostMood.cheeky:
+          HostMood.cheeky ||
+          HostMood.laughing ||
+          HostMood.facepalm ||
+          HostMood.cool ||
+          HostMood.wink ||
+          HostMood.thumbsUp:
         c.drawPath(
           Path()
             ..moveTo(43, 68.5)

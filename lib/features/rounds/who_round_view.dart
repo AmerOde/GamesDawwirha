@@ -338,8 +338,8 @@ class _RevealStageState extends State<_RevealStage> {
   late final VoteResult r = widget.result;
   late final List<Player> chosen = [for (final id in r.chosen) widget.game.playerById(id)];
   late final (String, HostMood) _line = switch (chosen.length) {
-    0 => (HostLines.pick(HostLines.whoNoOne), HostMood.sad),
-    1 => (HostLines.pick(HostLines.whoReveal, chosen.first.name), HostMood.celebrating),
+    0 => (HostLines.pick(HostLines.whoNoOne), HostMood.facepalm),
+    1 => (HostLines.pick(HostLines.whoReveal, chosen.first.name), HostMood.laughing),
     _ => (HostLines.pick(HostLines.whoTie), HostMood.shocked),
   };
 

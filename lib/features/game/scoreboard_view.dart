@@ -31,7 +31,7 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
     if (_rows.length > 1 && _rows[1].score == top.score) return (HostLines.pick(HostLines.tie), HostMood.shocked);
     // Alternate between teasing the leader and the last place.
     if (widget.game.roundIndex.isEven || _rows.last.score == top.score) {
-      return (HostLines.pick(HostLines.leader, top.label), HostMood.happy);
+      return (HostLines.pick(HostLines.leader, top.label), HostMood.cool);
     }
     return (HostLines.pick(HostLines.last, _rows.last.label), HostMood.sarcastic);
   }

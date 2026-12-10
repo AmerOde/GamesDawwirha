@@ -79,7 +79,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
       _picked = option;
       if (right) {
         _gained = points;
-        _mood = HostMood.happy;
+        _mood = HostMood.thumbsUp;
         _line = HostLines.pick(HostLines.correct);
       } else {
         _mood = HostMood.sarcastic;

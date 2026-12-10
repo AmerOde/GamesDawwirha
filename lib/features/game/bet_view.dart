@@ -115,7 +115,7 @@ class _BetViewState extends ConsumerState<BetView> {
             ),
           ).animate(delay: (400 + 120 * i).ms).fadeIn().slideX(begin: .2),
         const Spacer(),
-        HostRow(mood: HostMood.happy, line: _line),
+        HostRow(mood: HostMood.wink, line: _line),
         const SizedBox(height: 12),
         BigButton(
           label: 'يلا نراهن',

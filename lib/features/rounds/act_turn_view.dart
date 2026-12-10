@@ -343,7 +343,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
                   ),
                 ),
         ),
-        HostRow(mood: good ? HostMood.celebrating : HostMood.sad, line: _doneLine),
+        HostRow(mood: good ? HostMood.celebrating : HostMood.facepalm, line: _doneLine),
         const SizedBox(height: 10),
         BigButton(
           label: last ? roundEndLabel(g) : 'اللي بعده',

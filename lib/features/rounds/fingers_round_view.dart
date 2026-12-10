@@ -386,7 +386,7 @@ class FingerArenaState extends State<FingerArena> {
           Sfx.instance
             ..play(Sound.wrong)
             ..light();
-          widget.onSay('بدري! 😂 هذا طاح', HostMood.sarcastic);
+          widget.onSay('بدري! 😂 هذا طاح', HostMood.facepalm);
           if (_alive.isEmpty) _finish(null);
         }
       case _Phase.go:
