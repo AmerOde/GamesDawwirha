@@ -14,6 +14,7 @@ import '../../game/models.dart';
 import '../../game/titles.dart' show count;
 import '../../widgets/big_button.dart';
 import '../../widgets/countdown_ring.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -165,6 +166,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
       child: Stack(
         children: [
           NightBackground(
+            scene: GameScene.camp,
             glow: _player.color,
             child: SafeArea(
               child: Padding(
@@ -341,7 +343,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
                   ),
                 ),
         ),
-        HostRow(mood: good ? HostMood.celebrating : HostMood.sad, line: _doneLine),
+        HostRow(mood: good ? HostMood.celebrating : HostMood.facepalm, line: _doneLine),
         const SizedBox(height: 10),
         BigButton(
           label: last ? roundEndLabel(g) : 'اللي بعده',

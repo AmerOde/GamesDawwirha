@@ -10,6 +10,7 @@ import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/countdown_ring.dart';
 import '../../widgets/flip_card.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -78,10 +79,10 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
       _picked = option;
       if (right) {
         _gained = points;
-        _mood = HostMood.happy;
+        _mood = HostMood.thumbsUp;
         _line = HostLines.pick(HostLines.correct);
       } else {
-        _mood = HostMood.shocked;
+        _mood = HostMood.sarcastic;
         _line = HostLines.pick(HostLines.wrong);
       }
     });
@@ -102,7 +103,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     ref.read(gameProvider.notifier).recordTrivia(correct: false, secondsLeft: null, millis: _clock.elapsedMilliseconds);
     setState(() {
       _phase = _Phase.revealed;
-      _mood = HostMood.sad;
+      _mood = HostMood.angry;
       _line = HostLines.pick(HostLines.timeUp);
     });
   }
@@ -123,6 +124,8 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
+        scene: GameScene.majlis,
+        veil: SceneVeil.strong,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),

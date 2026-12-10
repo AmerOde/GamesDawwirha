@@ -13,7 +13,12 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
+import '../../widgets/game_icon_button.dart';
+import '../../widgets/gold_panel.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../result/result_screen.dart';
@@ -92,6 +97,15 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     ref.read(gameProvider.notifier).start(roster: g.roster, settings: g.settings, teams: g.teams, bank: bank, seen: seen);
   }
 
+  /// Three or more on the board and someone scored: show the podium.
+  bool get _podium => _ranking.length >= 3 && !_nobody;
+
+  /// A party popper beside the title; [flip] mirrors it for the other side.
+  Widget _burst({bool flip = false}) => Transform.flip(
+    flipX: flip,
+    child: Image.asset(GameArt.confettiBurst, width: 46, height: 46),
+  ).animate(delay: 300.ms).fadeIn().scale(begin: const Offset(.3, .3), curve: Curves.easeOutBack);
+
   void _home() {
     ref.read(gameProvider.notifier).quit();
     Navigator.of(context).popUntil((r) => r.isFirst);
@@ -103,6 +117,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
+        scene: GameScene.majlis,
         glow: _revealed && !_nobody ? AppColors.gold : null,
         child: Stack(
           children: [
@@ -114,30 +129,44 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                     const SizedBox(height: 8),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: IconButton(
-                        onPressed: _revealed ? _home : null,
-                        tooltip: 'الرئيسية',
-                        icon: Icon(Icons.home_rounded, color: AppColors.cream.withValues(alpha: _revealed ? .8 : 0), size: 30),
+                      child: AnimatedOpacity(
+                        opacity: _revealed ? 1 : 0,
+                        duration: const Duration(milliseconds: 400),
+                        child: GameIconButton(icon: Icons.home_rounded, tooltip: 'الرئيسية', onPressed: _revealed ? _home : null),
                       ),
                     ),
-                    Text(
-                      !_revealed
-                          ? 'والفايز هو…'
-                          : _nobody
-                          ? 'ما أحد فاز!'
-                          : _tie
-                          ? 'تعادل!'
-                          : 'فايز السهرة',
-                      style: AppText.title,
-                    ).animate(key: ValueKey(_revealed)).fadeIn().scale(begin: const Offset(.8, .8)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (_revealed && !_nobody) _burst(flip: true),
+                        Flexible(
+                          child: Text(
+                            !_revealed
+                                ? 'والفايز هو…'
+                                : _nobody
+                                ? 'ما أحد فاز!'
+                                : _tie
+                                ? 'تعادل!'
+                                : 'فايز السهرة',
+                            style: AppText.title,
+                          ).animate(key: ValueKey(_revealed)).fadeIn().scale(begin: const Offset(.8, .8)),
+                        ),
+                        if (_revealed && !_nobody) _burst(),
+                      ],
+                    ),
                     SizedBox(
-                      height: 250,
+                      // Small phones scale the badge down so the podium shows.
+                      height: MediaQuery.sizeOf(context).height < 700 ? 165 : 250,
                       child: _revealed
-                          ? _WinnerBadge(
-                              emoji: _nobody ? '☕' : _winners.map((p) => p.emoji).join(),
-                              color: _nobody ? AppColors.duneFar : top.color,
-                              name: _nobody ? 'صفر للكل' : _winnerName,
-                              crown: !_nobody,
+                          ? FittedBox(
+                              child: _WinnerBadge(
+                                group: _nobody ? const [] : _winners,
+                                emoji: _nobody ? '☕' : _winners.map((p) => p.emoji).join(),
+                                avatar: _nobody || _winners.length > 1 ? null : _winners.single.avatar,
+                                color: _nobody ? AppColors.duneFar : top.color,
+                                name: _nobody ? 'صفر للكل' : _winnerName,
+                                crown: !_nobody,
+                              ),
                             )
                           : const _Suspense(),
                     ),
@@ -148,7 +177,14 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                           : ListView(
                               padding: EdgeInsets.zero,
                               children: [
-                                for (final (i, p) in _ranking.indexed)
+                                if (_podium) ...[
+                                  _Podium(
+                                    ranking: _ranking,
+                                    compact: MediaQuery.sizeOf(context).height < 700,
+                                  ).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack),
+                                  const SizedBox(height: 12),
+                                ],
+                                for (final (i, p) in _ranking.indexed.skip(_podium ? 3 : 0))
                                   _RankRow(
                                     // Equal scores share a rank.
                                     rank: 1 + _ranking.where((o) => o.score > p.score).length,
@@ -167,7 +203,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                               : _nobody
                               ? HostMood.sad
                               : HostMood.celebrating,
-                          size: 104,
+                          size: MediaQuery.sizeOf(context).height < 700 ? 76 : 104,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -285,15 +321,28 @@ class _Suspense extends StatelessWidget {
 }
 
 class _WinnerBadge extends StatelessWidget {
-  const _WinnerBadge({required this.emoji, required this.color, required this.name, required this.crown});
+  const _WinnerBadge({
+    required this.emoji,
+    required this.color,
+    required this.name,
+    required this.crown,
+    this.avatar,
+    this.group = const [],
+  });
   final String emoji;
+
+  /// Everyone sharing first place; on a tie their portraits share the circle.
+  final List<Standing> group;
+  final String? avatar;
   final Color color;
   final String name;
   final bool crown;
 
   @override
   Widget build(BuildContext context) {
+    final tie = avatar == null && group.length > 1 && group.every((s) => s.avatar != null);
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           height: 200,
@@ -311,18 +360,42 @@ class _WinnerBadge extends StatelessWidget {
                   boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .7), blurRadius: 50)],
                 ),
                 alignment: Alignment.center,
-                child: FittedBox(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Text(emoji, style: const TextStyle(fontSize: 84)),
-                  ),
-                ),
+                child: tie
+                    ? Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          runAlignment: WrapAlignment.center,
+                          spacing: 2,
+                          runSpacing: 2,
+                          children: [
+                            for (final s in group.take(4))
+                              PlayerAvatar(emoji: s.emoji, avatar: s.avatar, color: s.color, size: group.length > 2 ? 58 : 66),
+                          ],
+                        ),
+                      )
+                    : avatar != null
+                    ? ClipOval(
+                        child: SizedBox.square(
+                          dimension: 160,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
+                            child: Image.asset(avatar!, width: 160, height: 160, fit: BoxFit.contain, alignment: Alignment.bottomCenter),
+                          ),
+                        ),
+                      )
+                    : FittedBox(
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Text(emoji, style: const TextStyle(fontSize: 84)),
+                        ),
+                      ),
               ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
               // The crown drops in and lands with a bounce.
               if (crown)
                 Positioned(
                   top: -6,
-                  child: const Text('👑', style: TextStyle(fontSize: 70))
+                  child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 70)
                       .animate(delay: 350.ms)
                       .moveY(begin: -260, end: 0, curve: Curves.bounceOut, duration: 800.ms)
                       .fadeIn(duration: 100.ms)
@@ -334,11 +407,83 @@ class _WinnerBadge extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        FittedBox(
-          child: Text(name, style: AppText.logo.copyWith(fontSize: 58, color: AppColors.gold)),
+        LanternFrame(
+          width: 340,
+          child: Text(name, style: AppText.logo.copyWith(fontSize: 58, color: AppColors.gold, height: 1.2)),
         ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.5, .5), curve: Curves.easeOutBack),
       ],
+    );
+  }
+}
+
+/// 1-2-3 on pedestals, the winner in the middle, painted left to right.
+class _Podium extends StatelessWidget {
+  const _Podium({required this.ranking, this.compact = false});
+  final List<Standing> ranking;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    int rankOf(Standing s) => 1 + ranking.where((o) => o.score > s.score).length;
+    Widget step(Standing s, double height, Color color) {
+      final rank = rankOf(s);
+      return Expanded(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            PlayerAvatar(
+              emoji: s.emoji,
+              avatar: s.avatar,
+              color: s.color,
+              size: (rank == 1 ? 72 : 58) * (compact ? .7 : 1),
+              ring: rank == 1 ? AppColors.gold : null,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              s.label,
+              style: AppText.small.copyWith(color: AppColors.cream),
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Container(
+              height: height * (compact ? .62 : 1),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color.lerp(color, Colors.white, .25)!, color],
+                ),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                border: Border.all(color: AppColors.cream.withValues(alpha: .5), width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!compact) GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: rank == 1 ? 30 : 24),
+                  Text(
+                    '${s.score}',
+                    style: AppText.big.copyWith(fontSize: compact ? 17 : 20, color: AppColors.ink),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          step(ranking[1], 70, const Color(0xFFB9B4D6)),
+          step(ranking[0], 96, AppColors.gold),
+          step(ranking[2], 56, AppColors.orange),
+        ],
+      ),
     );
   }
 }
@@ -351,12 +496,6 @@ class _RankRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final medal = switch (rank) {
-      1 => '🥇',
-      2 => '🥈',
-      3 => '🥉',
-      _ => '$rank',
-    };
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -367,9 +506,16 @@ class _RankRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(medal, style: const TextStyle(fontSize: 26)),
+          GameArt.medal(rank) == null
+              ? SizedBox(
+                  width: 32,
+                  child: Text('$rank', textAlign: TextAlign.center, style: AppText.big.copyWith(fontSize: 24)),
+                )
+              : GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: 27),
           const SizedBox(width: 10),
-          Text('${row.emoji}  ${row.label}', style: AppText.body.copyWith(fontSize: 21)),
+          PlayerAvatar(emoji: row.emoji, avatar: row.avatar, color: row.color, size: 36),
+          const SizedBox(width: 8),
+          Text(row.label, style: AppText.body.copyWith(fontSize: 21)),
           const Spacer(),
           Text('${row.score}', style: AppText.big.copyWith(color: isWinner ? AppColors.gold : AppColors.cream, fontSize: 26)),
         ],

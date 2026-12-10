@@ -8,6 +8,7 @@ import '../../content/question_bank.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -94,6 +95,8 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
+        scene: GameScene.majlis,
+        veil: SceneVeil.strong,
         glow: _winner?.color,
         child: SafeArea(
           child: Padding(
@@ -156,6 +159,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
             if (_winner != null) ...[
               PlayerAvatar(
                 emoji: _winner!.emoji,
+                avatar: _winner!.avatar,
                 color: _winner!.color,
                 size: 84,
                 glow: true,

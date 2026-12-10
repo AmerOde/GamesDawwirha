@@ -4,9 +4,12 @@ import '../core/theme.dart';
 
 /// A player's emoji in a colored circle.
 class PlayerAvatar extends StatelessWidget {
-  const PlayerAvatar({super.key, required this.emoji, required this.color, this.size = 56, this.glow = false, this.ring});
+  const PlayerAvatar({super.key, required this.emoji, required this.color, this.size = 56, this.glow = false, this.ring, this.avatar});
 
   final String emoji;
+
+  /// A painted portrait that fills the circle in place of the emoji.
+  final String? avatar;
   final Color color;
   final double size;
   final bool glow;
@@ -22,16 +25,36 @@ class PlayerAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]),
-        border: Border.all(color: ring ?? AppColors.cream, width: size > 90 ? 5 : 3),
+        border: Border.all(color: ring ?? AppColors.cream, width: size > 90 ? 5 : (size < 28 ? 1.5 : 3)),
         boxShadow: glow ? [BoxShadow(color: (ring ?? color).withValues(alpha: .6), blurRadius: size * .3)] : null,
       ),
       alignment: Alignment.center,
-      child: FittedBox(
-        child: Padding(
-          padding: EdgeInsets.all(size * .14),
-          child: Text(emoji, style: TextStyle(fontSize: size * .5)),
-        ),
-      ),
+      child: avatar == null
+          ? FittedBox(
+              child: Padding(
+                padding: EdgeInsets.all(size * .14),
+                child: Text(emoji, style: TextStyle(fontSize: size * .5)),
+              ),
+            )
+          // The cut-out character sits on the player's color, feet cut by
+          // the circle and room above the head.
+          : ClipOval(
+              child: SizedBox.square(
+                dimension: size,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(size * .08, size * .1, size * .08, 0),
+                  child: Image.asset(
+                    avatar!,
+                    width: size,
+                    height: size,
+                    fit: BoxFit.contain,
+                    alignment: Alignment.bottomCenter,
+                    cacheHeight: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+                    errorBuilder: (_, _, _) => Text(emoji, style: TextStyle(fontSize: size * .5)),
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }

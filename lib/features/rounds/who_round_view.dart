@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,8 +11,10 @@ import '../../content/question_bank.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/round_progress.dart';
 import '../game/pass_phone_view.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -119,6 +122,7 @@ class _WhoRoundViewState extends ConsumerState<WhoRoundView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
+        scene: GameScene.camp,
         glow: glow,
         child: SafeArea(
           child: Padding(
@@ -183,16 +187,22 @@ class _QuestionStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // On small phones the round dots give way (the top bar already counts
+    // the questions) and the card gets tighter.
+    final compact = MediaQuery.sizeOf(context).height < 700;
     return Column(
       children: [
         const SizedBox(height: 10),
+        if (!compact) ...[RoundProgress(current: game.roundIndex, total: game.roundCount), const SizedBox(height: 8)],
         ScoreStrip(game: game),
         const Spacer(),
-        const Text('مين فينا', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
-        const SizedBox(height: 14),
-        _QuestionCard(text: question.text).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
+        if (!compact) ...[const Text('مين فينا', style: AppText.title).animate().fadeIn().slideY(begin: -.4), const SizedBox(height: 14)],
+        _QuestionCard(
+          text: question.text,
+          small: compact,
+        ).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
         const Spacer(),
-        HostRow(mood: HostMood.thinking, line: line),
+        HostRow(mood: HostMood.cheeky, line: line, size: compact ? 76 : 100),
         const SizedBox(height: 12),
         BigButton(label: 'يلا نصوّت 🗳️', onPressed: onStart),
         const SizedBox(height: 18),
@@ -336,10 +346,25 @@ class _RevealStageState extends State<_RevealStage> {
   late final VoteResult r = widget.result;
   late final List<Player> chosen = [for (final id in r.chosen) widget.game.playerById(id)];
   late final (String, HostMood) _line = switch (chosen.length) {
-    0 => (HostLines.pick(HostLines.whoNoOne), HostMood.sad),
-    1 => (HostLines.pick(HostLines.whoReveal, chosen.first.name), HostMood.celebrating),
+    0 => (HostLines.pick(HostLines.whoNoOne), HostMood.facepalm),
+    1 => (HostLines.pick(HostLines.whoReveal, chosen.first.name), HostMood.laughing),
     _ => (HostLines.pick(HostLines.whoTie), HostMood.shocked),
   };
+
+  /// A burst of confetti over the chosen one when the result lands.
+  final _burst = ConfettiController(duration: const Duration(milliseconds: 700));
+
+  @override
+  void initState() {
+    super.initState();
+    if (chosen.isNotEmpty) Future.delayed(const Duration(milliseconds: 350), () => mounted ? _burst.play() : null);
+  }
+
+  @override
+  void dispose() {
+    _burst.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -347,83 +372,112 @@ class _RevealStageState extends State<_RevealStage> {
     final rows = r.counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     final winners = [for (final id in r.majorityVoters) g.playerById(id)];
     final compact = MediaQuery.sizeOf(context).height < 760;
-    return Column(
+    return Stack(
       children: [
-        const SizedBox(height: 10),
-        _QuestionCard(text: widget.question.text, small: true),
-        SizedBox(height: compact ? 10 : 18),
-        if (chosen.isEmpty)
-          const Text('🤷', style: TextStyle(fontSize: 90)).animate().scale(curve: Curves.elasticOut, duration: 900.ms)
-        else
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (final p in chosen)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Column(
-                    children: [
-                      PlayerAvatar(
-                        emoji: p.emoji,
-                        color: p.color,
-                        size: chosen.length > 1 ? 92 : (compact ? 110 : 130),
-                        glow: true,
-                        ring: AppColors.gold,
+        Column(
+          children: [
+            const SizedBox(height: 10),
+            _QuestionCard(text: widget.question.text, small: true),
+            SizedBox(height: compact ? 10 : 18),
+            if (chosen.isEmpty)
+              const Text('🤷', style: TextStyle(fontSize: 90)).animate().scale(curve: Curves.elasticOut, duration: 900.ms)
+            else
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (final p in chosen)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Column(
+                        children: [
+                          PlayerAvatar(
+                            emoji: p.emoji,
+                            avatar: p.avatar,
+                            color: p.color,
+                            size: chosen.length > 1 ? 92 : (compact ? 110 : 130),
+                            glow: true,
+                            ring: AppColors.gold,
+                          ),
+                          FittedBox(
+                            child: Text(
+                              p.name,
+                              style: AppText.logo.copyWith(fontSize: chosen.length > 1 ? 34 : 50, color: p.color),
+                            ),
+                          ),
+                        ],
                       ),
-                      FittedBox(
-                        child: Text(
-                          p.name,
-                          style: AppText.logo.copyWith(fontSize: chosen.length > 1 ? 34 : 50, color: p.color),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1100.ms).then().shake(hz: 3, rotation: .05),
-        if (chosen.isNotEmpty)
-          Text(
-            '${(100 * r.top / r.total).round()}٪ من الأصوات',
-            style: AppText.big.copyWith(color: AppColors.gold, fontSize: 24),
-          ).animate(delay: 500.ms).fadeIn(),
-        SizedBox(height: compact ? 8 : 14),
-        // Every name that got votes, with a bar.
-        Expanded(
-          child: ListView(
-            children: [
-              for (final (i, e) in rows.indexed)
-                _VoteBar(player: g.playerById(e.key), votes: e.value, total: r.total, delay: 600 + 120 * i),
-              if (winners.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    Text('🎯 فاهمين الجماعة', style: AppText.small.copyWith(color: AppColors.turquoise)),
-                    Text(
-                      '+${GameController.whoPoints * widget.game.multiplier}',
-                      textDirection: TextDirection.ltr,
-                      style: AppText.small.copyWith(color: AppColors.gold),
                     ),
-                    for (final p in winners) Text('${p.emoji} ${p.name}', style: AppText.small.copyWith(color: AppColors.cream)),
+                ],
+              ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1100.ms).then().shake(hz: 3, rotation: .05),
+            if (chosen.isNotEmpty)
+              Text(
+                '${(100 * r.top / r.total).round()}٪ من الأصوات',
+                style: AppText.big.copyWith(color: AppColors.gold, fontSize: 24),
+              ).animate(delay: 500.ms).fadeIn(),
+            SizedBox(height: compact ? 8 : 14),
+            // Every name that got votes, with a bar.
+            Expanded(
+              child: ListView(
+                children: [
+                  for (final (i, e) in rows.indexed)
+                    _VoteBar(player: g.playerById(e.key), votes: e.value, total: r.total, delay: 600 + 120 * i),
+                  if (winners.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        Text('🎯 فاهمين الجماعة', style: AppText.small.copyWith(color: AppColors.turquoise)),
+                        Text(
+                          '+${GameController.whoPoints * widget.game.multiplier}',
+                          textDirection: TextDirection.ltr,
+                          style: AppText.small.copyWith(color: AppColors.gold),
+                        ),
+                        for (final p in winners)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 24),
+                              const SizedBox(width: 4),
+                              Text(p.name, style: AppText.small.copyWith(color: AppColors.cream)),
+                            ],
+                          ),
+                      ],
+                    ).animate(delay: 1100.ms).fadeIn().slideY(begin: .4),
                   ],
-                ).animate(delay: 1100.ms).fadeIn().slideY(begin: .4),
-              ],
-            ],
+                ],
+              ),
+            ),
+            HostRow(mood: _line.$2, line: _line.$1, size: compact ? 84 : 100),
+            const SizedBox(height: 10),
+            BigButton(
+              label: widget.nextLabel,
+              color: widget.lastStep ? AppColors.gold : AppColors.orange,
+              textColor: widget.lastStep ? AppColors.ink : Colors.white,
+              icon: widget.lastStep ? null : Icons.arrow_forward_rounded,
+              height: 60,
+              onPressed: widget.onNext,
+            ).animate(delay: 900.ms).fadeIn().slideY(begin: .5),
+            const SizedBox(height: 14),
+          ],
+        ),
+        Positioned(
+          top: compact ? 150 : 190,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: ConfettiWidget(
+              confettiController: _burst,
+              blastDirectionality: BlastDirectionality.explosive,
+              numberOfParticles: 36,
+              maxBlastForce: 40,
+              minBlastForce: 12,
+              gravity: .25,
+              colors: const [AppColors.gold, AppColors.orange, AppColors.turquoise, AppColors.coral, AppColors.cream],
+            ),
           ),
         ),
-        HostRow(mood: _line.$2, line: _line.$1, size: compact ? 84 : 100),
-        const SizedBox(height: 10),
-        BigButton(
-          label: widget.nextLabel,
-          color: widget.lastStep ? AppColors.gold : AppColors.orange,
-          textColor: widget.lastStep ? AppColors.ink : Colors.white,
-          icon: widget.lastStep ? null : Icons.arrow_forward_rounded,
-          height: 60,
-          onPressed: widget.onNext,
-        ).animate(delay: 900.ms).fadeIn().slideY(begin: .5),
-        const SizedBox(height: 14),
       ],
     );
   }
@@ -442,9 +496,11 @@ class _VoteBar extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
+          PlayerAvatar(emoji: player.emoji, avatar: player.avatar, color: player.color, size: 30),
+          const SizedBox(width: 6),
           SizedBox(
-            width: 92,
-            child: Text('${player.emoji} ${player.name}', style: AppText.small, overflow: TextOverflow.ellipsis),
+            width: 70,
+            child: Text(player.name, style: AppText.small, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -471,7 +527,14 @@ class _VoteBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text('$votes', style: AppText.big.copyWith(fontSize: 20)),
+          SizedBox(
+            width: 64,
+            child: Text(
+              '$votes • ${(100 * votes / total).round()}٪',
+              textAlign: TextAlign.end,
+              style: AppText.small.copyWith(color: AppColors.cream),
+            ),
+          ),
         ],
       ),
     );

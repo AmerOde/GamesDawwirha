@@ -6,8 +6,13 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
+import '../../widgets/gold_panel.dart';
+import '../../widgets/background_theme.dart';
+import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/round_progress.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 
@@ -30,9 +35,9 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
     if (_rows.length > 1 && _rows[1].score == top.score) return (HostLines.pick(HostLines.tie), HostMood.shocked);
     // Alternate between teasing the leader and the last place.
     if (widget.game.roundIndex.isEven || _rows.last.score == top.score) {
-      return (HostLines.pick(HostLines.leader, top.label), HostMood.happy);
+      return (HostLines.pick(HostLines.leader, top.label), HostMood.cool);
     }
-    return (HostLines.pick(HostLines.last, _rows.last.label), HostMood.thinking);
+    return (HostLines.pick(HostLines.last, _rows.last.label), HostMood.sarcastic);
   }
 
   @override
@@ -48,6 +53,7 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
     final g = widget.game;
     final best = _rows.first.score == 0 ? 1 : _rows.first.score;
     return NightBackground(
+      scene: GameScene.courtyard,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -55,23 +61,32 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
             children: [
               const SizedBox(height: 18),
               const Text('📊 النتائج', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
-              Text('بعد الجولة ${g.roundIndex + 1} من ${g.roundCount}', style: AppText.small),
-              const SizedBox(height: 18),
+              const SizedBox(height: 6),
+              RoundProgress(current: g.roundIndex, total: g.roundCount, allDone: true),
+              const SizedBox(height: 14),
+              // Small phones skip the stat cards so the standings fit.
+              if (MediaQuery.sizeOf(context).height >= 700) ...[
+                _Stats(rows: _rows).animate(delay: 200.ms).fadeIn().slideY(begin: -.2),
+                const SizedBox(height: 14),
+              ],
               Expanded(
-                child: ListView.separated(
-                  itemCount: _rows.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (_, i) {
-                    final r = _rows[i];
-                    final rank = 1 + _rows.where((o) => o.score > r.score).length;
-                    return _Bar(
-                      rank: rank,
-                      row: r,
-                      fraction: r.score / best,
-                      leader: r.score == _rows.first.score && r.score > 0,
-                      delay: 150 * i,
-                    ).animate(delay: (120 * i).ms).fadeIn().slideX(begin: -.2, curve: Curves.easeOutBack);
-                  },
+                child: FadeEdges(
+                  child: ListView.separated(
+                    itemCount: _rows.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      final r = _rows[i];
+                      final rank = 1 + _rows.where((o) => o.score > r.score).length;
+                      return _Bar(
+                        rank: rank,
+                        row: r,
+                        fraction: r.score / best,
+                        leader: r.score == _rows.first.score && r.score > 0,
+                        delay: 150 * i,
+                      ).animate(delay: (120 * i).ms).fadeIn().slideX(begin: -.2, curve: Curves.easeOutBack);
+                    },
+                    padding: const EdgeInsets.only(bottom: 20),
+                  ),
                 ),
               ),
               Row(
@@ -89,6 +104,12 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
                       color: AppColors.coral,
                       onPressed: () => ref.read(gameProvider.notifier).afterScores(),
                     )
+                  : g.duelAfterThisRound
+                  ? BigButton(
+                      label: '⚔️ وقت الثأر!',
+                      color: AppColors.coral,
+                      onPressed: () => ref.read(gameProvider.notifier).afterScores(),
+                    )
                   : BigButton(
                       label: 'الجولة الجاية',
                       icon: Icons.arrow_forward_rounded,
@@ -99,6 +120,37 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Stats extends StatelessWidget {
+  const _Stats({required this.rows});
+  final List<Standing> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = rows.first;
+    final tie = rows.length > 1 && rows[1].score == top.score;
+    return Row(
+      children: [
+        Expanded(
+          child: StatTile(
+            icon: '👑',
+            label: tie ? 'تعادل' : 'المتصدر',
+            value: tie ? '🤝' : null,
+            content: tie ? null : PlayerAvatar(emoji: top.emoji, avatar: top.avatar, color: top.color, size: 34),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: StatTile(icon: '🏆', label: 'أعلى نقاط', value: '${top.score}'),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: StatTile(icon: '👥', label: rows.any((r) => r.players.length > 1) ? 'الفرق' : 'اللاعبين', value: '${rows.length}'),
+        ),
+      ],
     );
   }
 }
@@ -124,10 +176,12 @@ class _Bar extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 30,
-            child: Text('$rank', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.sand)),
+            width: 36,
+            child: GameArt.medal(rank) == null
+                ? Text('$rank', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.sand))
+                : GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: 28),
           ),
-          PlayerAvatar(emoji: row.emoji, color: row.color, size: 44),
+          PlayerAvatar(emoji: row.emoji, avatar: row.avatar, color: row.color, size: 44),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

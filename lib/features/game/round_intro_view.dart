@@ -7,7 +7,10 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/round_progress.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 
@@ -28,6 +31,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
           RoundType.whoAmongUs => HostLines.whoIntro,
           RoundType.actIt => HostLines.actIntro,
           RoundType.proverb => HostLines.proverbIntro,
+          RoundType.fingers => HostLines.fingersIntro,
           RoundType.wheel => HostLines.triviaIntro,
         });
 
@@ -43,51 +47,63 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
     super.dispose();
   }
 
-  static List<String> _rules(RoundType t) => switch (t) {
+  /// Point values follow the last round's ×2, so the rules match the banner.
+  static List<String> _rules(RoundType t, int x) => switch (t) {
     RoundType.trivia => const [
       'كل واحد يجيه سؤال، والجوال يلفّ',
       '4 خيارات و15 ثانية، والأسرع ياخذ أكثر',
       '⭐ واحد منكم يجيه السؤال الذهبي: دبل',
     ],
-    RoundType.whoAmongUs => const [
+    RoundType.whoAmongUs => [
       'سؤال للكل، والجوال يلفّ للتصويت',
       'كل واحد يصوّت سرّاً لواحد من القعدة',
-      'اللي يصوّت مع الأغلبية ياخذ 100',
+      'اللي يصوّت مع الأغلبية ياخذ ${GameController.whoPoints * x}',
     ],
-    RoundType.actIt => const [
+    RoundType.actIt => [
       'اللي معه الجوال يحطه على جبينه',
       'الباقين يمثّلون الكلمة بدون ما يقولونها',
       'ميّل لتحت = صح  •  لفوق = تخطّي',
-      '60 ثانية، وكل كلمة بـ100',
-      '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ150',
+      '60 ثانية، وكل كلمة بـ${GameController.actPoints * x}',
+      '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ${GameController.twistPoints * x}',
     ],
-    RoundType.proverb => const ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: 150 نقطة'],
+    RoundType.proverb => [
+      'سلّوم يقول أول المثل',
+      'أسرع واحد يصرخ بالكمّلة',
+      'ماسك الجوال يختار مين سبق: ${GameController.proverbPoints * x} نقطة',
+    ],
+    RoundType.fingers => const [
+      'حطّوا الجوال بالنص، وكل واحد يحط إصبع وحدة',
+      '⚡ أسرع واحد • 💣 القنبلة • 🍀 إصبع الحظ',
+      'سلّوم يشرح كل تحدي قبل لا يبدأ',
+      'بعدها قولوا له إصبع مين فاز 👑',
+    ],
     RoundType.wheel => const [],
   };
 
   @override
   Widget build(BuildContext context) {
     final g = widget.game;
+    // Small phones (about 640dp tall) get tighter art and type so the start
+    // button stays on screen.
+    final compact = MediaQuery.sizeOf(context).height < 700;
     return NightBackground(
+      scene: g.round.scene,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),
           child: Column(
             children: [
-              const SizedBox(height: 24),
-              Text(
-                'الجولة ${g.roundIndex + 1} من ${g.roundCount}',
-                style: AppText.big.copyWith(color: AppColors.sand),
-              ).animate().fadeIn().slideY(begin: -.5),
+              SizedBox(height: compact ? 10 : 24),
+              RoundProgress(current: g.roundIndex, total: g.roundCount).animate().fadeIn().slideY(begin: -.5),
               const Spacer(),
-              Text(g.round.emoji, style: const TextStyle(fontSize: 96))
+              GameIcon(emoji: g.round.emoji, asset: g.round.art, size: compact ? 66 : 96)
                   .animate()
                   .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
                   .then()
                   .shake(hz: 3, rotation: .06, duration: 500.ms),
               Text(
                 g.round.label,
-                style: AppText.logo.copyWith(fontSize: 60, color: AppColors.gold),
+                style: AppText.logo.copyWith(fontSize: compact ? 44 : 60, color: AppColors.gold),
               ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
               if (g.multiplier > 1)
                 Container(
@@ -100,16 +116,18 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                     .scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 900.ms)
                     .then()
                     .shimmer(duration: 1200.ms, color: AppColors.gold),
-              const SizedBox(height: 18),
-              for (final (i, r) in _rules(g.round).indexed)
+              SizedBox(height: compact ? 8 : 18),
+              for (final (i, r) in _rules(g.round, g.multiplier).indexed)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: EdgeInsets.only(bottom: compact ? 4 : 8),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
                       const SizedBox(width: 6),
-                      Flexible(child: Text(r, style: AppText.body.copyWith(fontSize: 19))),
+                      Flexible(
+                        child: Text(r, style: AppText.body.copyWith(fontSize: compact ? 16 : 19)),
+                      ),
                     ],
                   ),
                 ).animate(delay: (500 + 120 * i).ms).fadeIn().slideX(begin: .2),
@@ -117,12 +135,12 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Salloum(mood: HostMood.happy, size: 100),
+                  Salloum(mood: HostMood.announcing, size: compact ? 76 : 100),
                   const SizedBox(width: 6),
                   Expanded(child: SpeechBubble(text: _line, maxWidth: 400)),
                 ],
               ).animate(delay: 700.ms).fadeIn().slideY(begin: .3),
-              const SizedBox(height: 14),
+              SizedBox(height: compact ? 8 : 14),
               BigButton(label: 'يلا!', icon: Icons.play_arrow_rounded, onPressed: () => ref.read(gameProvider.notifier).beginRound()),
               const SizedBox(height: 18),
             ],

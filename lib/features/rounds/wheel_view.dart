@@ -11,6 +11,7 @@ import '../../content/question_bank.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -92,7 +93,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
     setState(() {
       _stage = _Stage.dare;
       _line = 'سوّها… ولا تبي تتعفّى؟ 😏';
-      _mood = HostMood.thinking;
+      _mood = HostMood.sarcastic;
     });
   }
 
@@ -123,6 +124,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
+        scene: GameScene.camp,
         glow: AppColors.coral,
         child: SafeArea(
           child: Stack(

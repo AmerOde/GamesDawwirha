@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 
 /// Emojis a player can pick to stand out on the shared phone.
+/// The painted player portraits, one per file in assets/images/avatars/.
+final playerAvatars = [for (var i = 1; i <= 12; i++) 'assets/images/avatars/avatar_${i.toString().padLeft(2, '0')}.webp'];
+
 const playerEmojis = ['😎', '🌸', '🦅', '🐪', '☕', '⚽', '🌙', '🔥', '👑', '🐎', '🦁', '🌴', '🎯', '🍉', '🎮', '⭐'];
 
 /// Player colors: distinct enough to tell apart at a glance on a dark night sky.
@@ -26,15 +29,24 @@ const maxPlayers = 10;
 /// same roster can be reused for a new سهرة.
 @immutable
 class Player {
-  const Player({required this.id, required this.name, required this.emoji, required this.color});
+  const Player({required this.id, required this.name, required this.emoji, required this.color, this.avatar});
 
   final int id;
   final String name;
   final String emoji;
   final Color color;
 
-  Player copyWith({String? name, String? emoji, Color? color}) =>
-      Player(id: id, name: name ?? this.name, emoji: emoji ?? this.emoji, color: color ?? this.color);
+  /// A painted portrait. Null means the player shows their emoji. The
+  /// emoji is kept either way, for inline text such as "😎 سعود".
+  final String? avatar;
+
+  Player copyWith({String? name, String? emoji, Color? color, String? avatar, bool clearAvatar = false}) => Player(
+    id: id,
+    name: name ?? this.name,
+    emoji: emoji ?? this.emoji,
+    color: color ?? this.color,
+    avatar: clearAvatar ? null : avatar ?? this.avatar,
+  );
 
   @override
   bool operator ==(Object other) => other is Player && other.id == id;
@@ -93,6 +105,7 @@ enum RoundType {
   actIt('مثّلها', '🎭', perTurn: true),
   proverb('كمّل المثل', '📜'),
   trivia('تحدي المعلومات', '🧠', perTurn: true),
+  fingers('حطّ إصبعك', '✋'),
   wheel('عجلة الحكم', '🎡', plannable: false);
 
   const RoundType(this.label, this.emoji, {this.perTurn = false, this.plannable = true});
@@ -113,10 +126,12 @@ class GameSettings {
     this.familyMode = false,
     this.rounds = allRounds,
     this.wheel = true,
+    this.bets = true,
+    this.duels = true,
   });
 
   /// Every round type the players can pick.
-  static const allRounds = {RoundType.whoAmongUs, RoundType.actIt, RoundType.proverb, RoundType.trivia};
+  static const allRounds = {RoundType.whoAmongUs, RoundType.actIt, RoundType.proverb, RoundType.trivia, RoundType.fingers};
 
   final GameMode mode;
   final GameLength length;
@@ -129,15 +144,31 @@ class GameSettings {
   /// Whether عجلة الحكم comes up between rounds.
   final bool wheel;
 
-  GameSettings copyWith({GameMode? mode, GameLength? length, ContentPack? pack, bool? familyMode, Set<RoundType>? rounds, bool? wheel}) =>
-      GameSettings(
-        mode: mode ?? this.mode,
-        length: length ?? this.length,
-        pack: pack ?? this.pack,
-        familyMode: familyMode ?? this.familyMode,
-        rounds: rounds ?? this.rounds,
-        wheel: wheel ?? this.wheel,
-      );
+  /// 💰 Secret bets on who wins the last round.
+  final bool bets;
+
+  /// ⚔️ الثأر: a head-to-head question between two close players.
+  final bool duels;
+
+  GameSettings copyWith({
+    GameMode? mode,
+    GameLength? length,
+    ContentPack? pack,
+    bool? familyMode,
+    Set<RoundType>? rounds,
+    bool? wheel,
+    bool? bets,
+    bool? duels,
+  }) => GameSettings(
+    mode: mode ?? this.mode,
+    length: length ?? this.length,
+    pack: pack ?? this.pack,
+    familyMode: familyMode ?? this.familyMode,
+    rounds: rounds ?? this.rounds,
+    wheel: wheel ?? this.wheel,
+    bets: bets ?? this.bets,
+    duels: duels ?? this.duels,
+  );
 
   /// Turns [t] on or off, keeping at least one round type.
   GameSettings toggleRound(RoundType t) {
@@ -162,6 +193,9 @@ class PlayerStats {
     this.proverbsWon = 0,
     this.daresDone = 0,
     this.daresSkipped = 0,
+    this.fingersWon = 0,
+    this.duelsWon = 0,
+    this.betsWon = 0,
   });
 
   final int score;
@@ -184,6 +218,11 @@ class PlayerStats {
   final int daresDone;
   final int daresSkipped;
 
+  /// ✋ challenges, ⚔️ duels and 💰 bets won.
+  final int fingersWon;
+  final int duelsWon;
+  final int betsWon;
+
   PlayerStats add({required int points, required bool correct, required int millis}) => copyWith(
     score: score + points,
     answered: answered + 1,
@@ -202,6 +241,9 @@ class PlayerStats {
     int? proverbsWon,
     int? daresDone,
     int? daresSkipped,
+    int? fingersWon,
+    int? duelsWon,
+    int? betsWon,
   }) => PlayerStats(
     score: score ?? this.score,
     answered: answered ?? this.answered,
@@ -213,7 +255,37 @@ class PlayerStats {
     proverbsWon: proverbsWon ?? this.proverbsWon,
     daresDone: daresDone ?? this.daresDone,
     daresSkipped: daresSkipped ?? this.daresSkipped,
+    fingersWon: fingersWon ?? this.fingersWon,
+    duelsWon: duelsWon ?? this.duelsWon,
+    betsWon: betsWon ?? this.betsWon,
   );
+}
+
+/// One ✋ challenge: everyone's finger on the screen at once.
+enum FingerGame {
+  reaction('⚡', 'أسرع واحد', 'لا تشيلون لين الشاشة تصير خضرا… بعدها أسرع واحد يشيل يفوز', 150),
+  bomb('💣', 'القنبلة', 'شيلوا قبل لا تنفجر! آخر واحد يشيل قبل الانفجار يفوز', 150),
+  luck('🍀', 'إصبع الحظ', 'خلّوا أصابعكم… والحظ يختار واحد منكم', 100);
+
+  const FingerGame(this.emoji, this.label, this.rule, this.points);
+  final String emoji;
+  final String label;
+  final String rule;
+
+  /// Before the last round's multiplier.
+  final int points;
+}
+
+/// A secret 💰 bet on who wins the last round: a player in solo mode, a
+/// team in team mode. A player with no points yet gets a free bet that can
+/// only win.
+@immutable
+class Bet {
+  const Bet({required this.amount, this.player, this.team, this.free = false});
+  final int amount;
+  final int? player;
+  final Team? team;
+  final bool free;
 }
 
 /// A مثّلها twist: a rule for the whole turn that makes acting harder, and

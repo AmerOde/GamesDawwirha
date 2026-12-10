@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "595640155883",
+    "project_id": "dawwirha-game",
+    "storage_bucket": "dawwirha-game.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:595640155883:android:32e17ee62032e66c3908ae",
+        "android_client_info": {
+          "package_name": "com.majlisgame.majlis"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYwjouZQL5XrhjgUiFt-Hck58f4V8bWko"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

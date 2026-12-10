@@ -11,15 +11,18 @@ import 'models.dart';
 ///
 /// Per-turn rounds (trivia, مثّلها) go passPhone → turn for every player.
 /// Group rounds (مين فينا، كمّل المثل) run their own flow in [playing].
-/// [wheel] is the عجلة الحكم interlude after every second round.
-enum GamePhase { roundIntro, passPhone, turn, playing, roundScores, wheel, finished }
+/// [wheel] is the عجلة الحكم interlude after every second round, [duel] the
+/// ⚔️ الثأر interlude. [bet] comes before the last round and [betReveal]
+/// after it, before the winner.
+enum GamePhase { roundIntro, passPhone, turn, playing, roundScores, wheel, duel, bet, betReveal, finished }
 
 /// A row on a scoreboard: a player in solo mode, a team in team mode.
 @immutable
 class Standing {
-  const Standing({required this.label, required this.emoji, required this.color, required this.score, required this.players});
+  const Standing({required this.label, required this.emoji, required this.color, required this.score, required this.players, this.avatar});
   final String label;
   final String emoji;
+  final String? avatar;
   final Color color;
   final int score;
   final List<Player> players;
@@ -60,6 +63,9 @@ class GameState {
     this.wheelPlayer,
     this.golden = false,
     this.twist,
+    this.duel,
+    this.bets = const {},
+    this.betBase = const {},
   });
 
   final GameSettings settings;
@@ -88,6 +94,13 @@ class GameState {
   /// The current مثّلها turn's twist, if it has one.
   final ActTwist? twist;
 
+  /// The two players in the current ⚔️ duel (its question is [trivia]).
+  final (Player, Player)? duel;
+
+  /// 💰 Bets by player id, and everyone's score when the last round began.
+  final Map<int, Bet> bets;
+  final Map<int, int> betBase;
+
   /// The last round counts double, so nobody is out of it until the end.
   int get multiplier => isLastRound && plan.length > 1 ? 2 : 1;
 
@@ -103,6 +116,12 @@ class GameState {
 
   /// Whether عجلة الحكم follows this round's scoreboard.
   bool get wheelAfterThisRound => settings.wheel && GameController.wheelDue(roundIndex, roundCount);
+
+  /// Whether a ⚔️ duel follows this round's scoreboard.
+  bool get duelAfterThisRound => settings.duels && GameController.duelDue(roundIndex, roundCount);
+
+  /// Whether the 💰 bets come before the last round.
+  bool get betsOn => settings.bets && plan.length > 1;
 
   /// Sorted best first. Teams sum their members' points.
   List<Standing> get standings {
@@ -120,7 +139,7 @@ class GameState {
       ];
     } else {
       rows = [
-        for (final p in roster) Standing(label: p.name, emoji: p.emoji, color: p.color, score: scoreOf(p), players: [p]),
+        for (final p in roster) Standing(label: p.name, emoji: p.emoji, avatar: p.avatar, color: p.color, score: scoreOf(p), players: [p]),
       ];
     }
     return rows..sort((a, b) => b.score.compareTo(a.score));
@@ -136,6 +155,9 @@ class GameState {
     Player? wheelPlayer,
     bool? golden,
     Object? twist = _keep,
+    Object? duel = _keep,
+    Map<int, Bet>? bets,
+    Map<int, int>? betBase,
   }) => GameState(
     settings: settings,
     roster: roster,
@@ -150,6 +172,9 @@ class GameState {
     wheelPlayer: wheelPlayer ?? this.wheelPlayer,
     golden: golden ?? this.golden,
     twist: identical(twist, _keep) ? this.twist : twist as ActTwist?,
+    duel: identical(duel, _keep) ? this.duel : duel as (Player, Player)?,
+    bets: bets ?? this.bets,
+    betBase: betBase ?? this.betBase,
   );
 
   static const _keep = Object();
@@ -180,6 +205,15 @@ class GameController extends Notifier<GameState?> {
   /// Questions per مين فينا round and proverbs per كمّل المثل round.
   static const whoQuestions = 3;
   static const proverbsPerRound = 5;
+
+  /// ✋ challenges per round.
+  static const fingerChallenges = 4;
+
+  /// ⚔️ The duel's winner gets this, and the loser loses as much (not below 0).
+  static const duelSwing = 100;
+
+  /// 💰 A player with no points bets this for free.
+  static const freeBet = 100;
 
   @override
   GameState? build() => null;
@@ -230,6 +264,7 @@ class GameController extends Notifier<GameState?> {
         RoundType.actIt => _words!.size,
         RoundType.proverb => _proverbs!.size,
         RoundType.wheel => _dares!.size,
+        RoundType.fingers => 1,
       } >
       0;
 
@@ -239,6 +274,9 @@ class GameController extends Notifier<GameState?> {
   ActWord drawWord() => _words!.draw();
   List<ProverbItem> drawProverbs([int n = proverbsPerRound]) => _proverbs!.drawMany(n);
   List<DareItem> drawDares(int n) => _dares!.drawMany(min(n, _dares!.size));
+
+  /// A ✋ round: starts with ⚡ to teach the idea, then a mix.
+  List<FingerGame> drawFingerGames() => fingerGamesFor(_rnd);
 
   // Flow ----------------------------------------------------------------
 
@@ -280,26 +318,61 @@ class GameController extends Notifier<GameState?> {
     }
   }
 
-  /// A round is over: show the scores, or the winner after the last one.
+  /// A round is over: show the scores, or (after the last one) the bets,
+  /// then the winner.
   void finishRound() {
     final s = state!;
-    state = s.copyWith(phase: s.isLastRound ? GamePhase.finished : GamePhase.roundScores);
+    final GamePhase next;
+    if (!s.isLastRound) {
+      next = GamePhase.roundScores;
+    } else {
+      next = s.bets.isEmpty ? GamePhase.finished : GamePhase.betReveal;
+    }
+    state = s.copyWith(phase: next);
   }
 
-  /// From the scoreboard: spin the wheel if it is due, else the next round.
+  /// From the scoreboard: spin the wheel or start a duel if one is due,
+  /// else the next round.
   void afterScores() {
     final s = state!;
     if (s.wheelAfterThisRound) {
       state = s.copyWith(phase: GamePhase.wheel, wheelPlayer: wheelSpinner(s, _rnd));
+    } else if (s.duelAfterThisRound && _trivia!.size > 0) {
+      state = s.copyWith(phase: GamePhase.duel, duel: duelPair(s, _rnd), trivia: _trivia!.draw());
     } else {
       nextRound();
     }
   }
 
+  /// The next round's intro, or the 💰 bets first when it is the last one.
   void nextRound() {
     final s = state!;
     final r = s.roundIndex + 1;
-    state = s.copyWith(roundIndex: r, turnIndex: 0, turnOrder: turnOrderFor(s.roster, s.teams, r), phase: GamePhase.roundIntro);
+    final last = r == s.plan.length - 1;
+    state = s.copyWith(
+      roundIndex: r,
+      turnIndex: 0,
+      turnOrder: turnOrderFor(s.roster, s.teams, r),
+      phase: last && s.betsOn ? GamePhase.bet : GamePhase.roundIntro,
+      duel: null,
+    );
+  }
+
+  /// Everyone has bet: remember the scores, then the last round.
+  void placeBets(Map<int, Bet> bets) {
+    final s = state!;
+    state = s.copyWith(bets: bets, betBase: {for (final p in s.roster) p.id: s.scoreOf(p)}, phase: GamePhase.roundIntro);
+  }
+
+  /// Pays out the bets and shows the winner.
+  void settleBets() {
+    final s = state!;
+    final delta = betOutcome(s);
+    _update({
+      for (final e in delta.entries)
+        e.key: (st) => st.copyWith(score: max(0, st.score + e.value), betsWon: st.betsWon + (e.value > 0 ? 1 : 0)),
+    });
+    state = state!.copyWith(phase: GamePhase.finished);
   }
 
   void quit() => state = null;
@@ -350,6 +423,26 @@ class GameController extends Notifier<GameState?> {
     return points;
   }
 
+  /// [winner] owned the winning finger in a ✋ challenge (null: nobody won).
+  int recordFinger(FingerGame game, Player? winner) {
+    if (winner == null) return 0;
+    final points = game.points * state!.multiplier;
+    _update({winner.id: (st) => st.copyWith(score: st.score + points, fingersWon: st.fingersWon + 1)});
+    return points;
+  }
+
+  /// [winner] answered the ⚔️ duel first (null: nobody did). The winner
+  /// gains [duelSwing]; the other loses as much, but never goes below zero.
+  void recordDuel(Player? winner) {
+    final pair = state!.duel!;
+    if (winner == null) return;
+    final loser = winner == pair.$1 ? pair.$2 : pair.$1;
+    _update({
+      winner.id: (st) => st.copyWith(score: st.score + duelSwing, duelsWon: st.duelsWon + 1),
+      loser.id: (st) => st.copyWith(score: max(0, st.score - duelSwing)),
+    });
+  }
+
   /// The wheel's dare was done, or skipped with "أعفيني" for a cost.
   void recordDare(Player p, {required bool skipped}) {
     _update({
@@ -367,6 +460,89 @@ class GameController extends Notifier<GameState?> {
   /// عجلة الحكم comes after every second round, but never after the last:
   /// the winner reveal ends the night.
   static bool wheelDue(int roundIndex, int roundCount) => roundIndex.isOdd && roundIndex < roundCount - 1;
+
+  /// ⚔️ comes after the even rounds the wheel skips: after round 1 of a
+  /// short night, then after rounds 3, 5 and 7. Never after the last.
+  static bool duelDue(int roundIndex, int roundCount) =>
+      roundIndex.isEven && roundIndex < roundCount - 1 && (roundIndex > 0 || roundCount <= 3);
+
+  /// The two closest scores face off. In team mode, one player from each
+  /// team. Ties are broken at random.
+  static (Player, Player) duelPair(GameState s, Random rnd) {
+    final pairs = <(Player, Player)>[
+      for (final (i, a) in s.roster.indexed)
+        for (final b in s.roster.skip(i + 1))
+          if (!s.isTeams || s.teams[a.id] != s.teams[b.id]) (a, b),
+    ];
+    if (pairs.isEmpty) return (s.roster[0], s.roster[1]);
+    int gap((Player, Player) p) => (s.scoreOf(p.$1) - s.scoreOf(p.$2)).abs();
+    final best = pairs.map(gap).reduce(min);
+    final closest = pairs.where((p) => gap(p) == best).toList();
+    return closest[rnd.nextInt(closest.length)];
+  }
+
+  /// The ✋ challenges of one round: ⚡ first to teach the idea, then the
+  /// rest in a random order.
+  static List<FingerGame> fingerGamesFor(Random rnd) => [
+    FingerGame.reaction,
+    ...([FingerGame.bomb, FingerGame.luck, rnd.nextBool() ? FingerGame.reaction : FingerGame.bomb]..shuffle(rnd)),
+  ];
+
+  /// Points won in the last round, per player id.
+  static Map<int, int> lastRoundGains(GameState s) => {for (final p in s.roster) p.id: s.scoreOf(p) - (s.betBase[p.id] ?? 0)};
+
+  /// Who won the last round: player ids (solo) or teams (team mode). Empty
+  /// when nobody scored, and then every bet is called off.
+  static ({Set<int> players, Set<Team> teams}) lastRoundWinners(GameState s) {
+    final gains = lastRoundGains(s);
+    if (s.isTeams) {
+      final byTeam = {for (final t in Team.values) t: s.roster.where((p) => s.teams[p.id] == t).fold(0, (a, p) => a + gains[p.id]!)};
+      final top = byTeam.values.reduce(max);
+      return (
+        players: const {},
+        teams: top <= 0
+            ? const {}
+            : {
+                for (final e in byTeam.entries)
+                  if (e.value == top) e.key,
+              },
+      );
+    }
+    final top = gains.values.reduce(max);
+    return (
+      players: top <= 0
+          ? const {}
+          : {
+              for (final e in gains.entries)
+                if (e.value == top) e.key,
+            },
+      teams: const {},
+    );
+  }
+
+  /// What each bet pays: +amount when the pick won the last round, −amount
+  /// when it did not (free bets only win). Nothing when nobody scored.
+  static Map<int, int> betOutcome(GameState s) {
+    final w = lastRoundWinners(s);
+    if (w.players.isEmpty && w.teams.isEmpty) return {for (final id in s.bets.keys) id: 0};
+    return {
+      for (final e in s.bets.entries)
+        e.key: switch (e.value) {
+          final b when b.amount == 0 => 0,
+          final b when w.players.contains(b.player) || w.teams.contains(b.team) => b.amount,
+          final b when b.free => 0,
+          final b => -b.amount,
+        },
+    };
+  }
+
+  /// The amounts a player can bet: nothing, a quarter, half, or everything,
+  /// rounded to tens. A player with no points gets a free [freeBet].
+  static List<int> betChoices(int score) {
+    if (score <= 0) return const [freeBet];
+    int r(double v) => (v / 10).round() * 10;
+    return {0, r(score / 4), r(score / 2), score}.toList();
+  }
 
   static VoteResult tallyVotes(Map<int, int> votes) {
     final counts = <int, int>{};

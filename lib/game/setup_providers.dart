@@ -25,6 +25,7 @@ class RosterController extends Notifier<List<Player>> {
     if (state.any((p) => p.name == name)) return 'الاسم موجود، ميّزه بحرف';
     final usedEmoji = state.map((p) => p.emoji).toSet();
     final usedColor = state.map((p) => p.color).toSet();
+    final usedAvatar = state.map((p) => p.avatar).toSet();
     state = [
       ...state,
       Player(
@@ -32,6 +33,7 @@ class RosterController extends Notifier<List<Player>> {
         name: name,
         emoji: playerEmojis.firstWhere((e) => !usedEmoji.contains(e), orElse: () => playerEmojis.first),
         color: playerColors.firstWhere((c) => !usedColor.contains(c), orElse: () => playerColors.first),
+        avatar: playerAvatars.where((a) => !usedAvatar.contains(a)).firstOrNull,
       ),
     ];
     return null;
@@ -39,7 +41,10 @@ class RosterController extends Notifier<List<Player>> {
 
   void remove(Player p) => state = state.where((x) => x != p).toList();
 
-  void setEmoji(Player p, String emoji) => state = [for (final x in state) x == p ? x.copyWith(emoji: emoji) : x];
+  /// Picking an emoji drops the portrait, so the emoji shows.
+  void setEmoji(Player p, String emoji) => state = [for (final x in state) x == p ? x.copyWith(emoji: emoji, clearAvatar: true) : x];
+
+  void setAvatar(Player p, String avatar) => state = [for (final x in state) x == p ? x.copyWith(avatar: avatar) : x];
 }
 
 final rosterProvider = NotifierProvider<RosterController, List<Player>>(RosterController.new);

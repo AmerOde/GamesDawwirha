@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/sfx.dart';
 import 'core/theme.dart';
 import 'features/home/home_screen.dart';
+import 'firebase_options.dart';
+import 'online/online_setup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +18,14 @@ Future<void> main() async {
   );
   // Load sounds in the background: the first frame never waits on audio.
   Sfx.instance.init().catchError((Object e) => debugPrint('Sound init failed, playing silently: $e'));
+  // Firebase is only for online rooms: if it fails, the rest of the game
+  // still works and the online entry stays hidden.
+  try {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    firebaseReady = true;
+  } catch (e) {
+    debugPrint('Firebase init failed, online rooms off: $e');
+  }
   runApp(const ProviderScope(child: DawwerhaApp()));
 }
 

@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/titles.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/game_icon.dart';
 import '../host/salloum.dart';
 
 /// The 9:16 story card (GAME_DESIGN.md §6). Laid out at 360×640 logical
@@ -30,6 +31,7 @@ class ResultCard extends StatelessWidget {
     Widget line(Standing s) => _RankLine(
       rank: 1 + ranking.where((o) => o.score > s.score).length,
       emoji: s.emoji,
+      avatar: s.avatar,
       name: s.label,
       score: s.score,
       color: s.color,
@@ -77,6 +79,7 @@ class ResultCard extends StatelessWidget {
                       _WinnerBlock(
                         compact: ranking.length > 4,
                         emoji: nobody ? '☕' : winners.map((w) => w.emoji).join(),
+                        avatar: nobody || winners.length > 1 ? null : winners.single.avatar,
                         color: nobody ? AppColors.duneFar : top.color,
                         name: nobody ? 'صفر للكل!' : winners.map((w) => w.label).join(' و'),
                         label: nobody
@@ -159,6 +162,7 @@ class ResultCard extends StatelessWidget {
 class _WinnerBlock extends StatelessWidget {
   const _WinnerBlock({
     required this.emoji,
+    this.avatar,
     required this.color,
     required this.name,
     required this.label,
@@ -168,6 +172,7 @@ class _WinnerBlock extends StatelessWidget {
   });
   final bool compact;
   final String emoji;
+  final String? avatar;
   final Color color;
   final String name;
   final String label;
@@ -201,12 +206,21 @@ class _WinnerBlock extends StatelessWidget {
               ),
               Positioned(
                 bottom: 4,
-                child: PlayerAvatar(emoji: emoji, color: color, size: compact ? 68 : 84, ring: crown ? AppColors.gold : null),
+                child: PlayerAvatar(
+                  emoji: emoji,
+                  avatar: avatar,
+                  color: color,
+                  size: compact ? 68 : 84,
+                  ring: crown ? AppColors.gold : null,
+                ),
               ),
               if (crown)
                 Positioned(
                   top: 0,
-                  child: Transform.rotate(angle: -.18, child: const Text('👑', style: TextStyle(fontSize: 34))),
+                  child: Transform.rotate(
+                    angle: -.18,
+                    child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 34),
+                  ),
                 ),
             ],
           ),
@@ -245,12 +259,14 @@ class _RankLine extends StatelessWidget {
     required this.rank,
     required this.emoji,
     required this.name,
+    this.avatar,
     required this.score,
     required this.color,
     required this.gold,
   });
   final int rank;
   final String emoji;
+  final String? avatar;
   final String name;
   final int score;
   final Color color;
@@ -267,7 +283,7 @@ class _RankLine extends StatelessWidget {
             width: 22,
             child: Text('$rank', style: style.copyWith(fontFamily: AppFonts.display, fontSize: 17)),
           ),
-          Text(emoji, style: const TextStyle(fontSize: 14)),
+          PlayerAvatar(emoji: emoji, avatar: avatar, color: color, size: 21),
           const SizedBox(width: 6),
           Expanded(
             child: Text(name, style: style, overflow: TextOverflow.ellipsis),
@@ -310,7 +326,12 @@ class _TitleLine extends StatelessWidget {
                         text: title.name,
                         style: AppText.body.copyWith(fontSize: 15, height: 1.3, color: AppColors.gold),
                       ),
-                      TextSpan(text: '  ${p.emoji} ${p.name}', style: AppText.body.copyWith(fontSize: 15, height: 1.3)),
+                      const TextSpan(text: '  '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.middle,
+                        child: PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 18),
+                      ),
+                      TextSpan(text: ' ${p.name}', style: AppText.body.copyWith(fontSize: 15, height: 1.3)),
                     ],
                   ),
                   maxLines: 1,

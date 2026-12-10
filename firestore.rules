@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// دوّرها: online rooms. Everyone signs in anonymously; a room belongs to the
+// phone that opened it. Players only ever add messages to its inbox.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{code} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && code.matches('[0-9]{4}')
+        && request.resource.data.hostUid == request.auth.uid;
+      // Taking over an expired room is allowed, as the app reuses codes.
+      allow update: if request.auth != null
+        && (resource.data.hostUid == request.auth.uid
+            || (resource.data.expireAt < request.time && request.resource.data.hostUid == request.auth.uid));
+      allow delete: if request.auth != null && resource.data.hostUid == request.auth.uid;
+
+      match /inbox/{msg} {
+        allow create: if request.auth != null
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.keys().hasOnly(['from', 'body', 'at']);
+        allow read, delete: if request.auth != null
+          && get(/databases/$(database)/documents/rooms/$(code)).data.hostUid == request.auth.uid;
+      }
+    }
+
+    // Nothing else is open.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

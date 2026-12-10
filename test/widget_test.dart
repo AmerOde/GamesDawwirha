@@ -30,7 +30,12 @@ QuestionBank bank() => QuestionBank(
 );
 
 /// Plays a whole game with scripted moves; returns the turns played.
-int playThrough(ProviderContainer c, {void Function(GameState)? onWheel}) {
+int playThrough(
+  ProviderContainer c, {
+  void Function(GameState)? onWheel,
+  void Function(GameState)? onDuel,
+  void Function(GameState)? onBet,
+}) {
   final game = c.read(gameProvider.notifier);
   var turns = 0;
   while (c.read(gameProvider)!.phase != GamePhase.finished) {
@@ -57,6 +62,10 @@ int playThrough(ProviderContainer c, {void Function(GameState)? onWheel}) {
             // Everyone votes for player 2, who votes for player 1.
             game.recordWho({for (final p in s.roster) p.id: p.id == 2 ? 1 : 2});
           }
+        } else if (s.round == RoundType.fingers) {
+          for (final f in game.drawFingerGames()) {
+            game.recordFinger(f, s.roster.first);
+          }
         } else {
           expect(s.round, RoundType.proverb);
           for (final _ in game.drawProverbs()) {
@@ -71,6 +80,23 @@ int playThrough(ProviderContainer c, {void Function(GameState)? onWheel}) {
         onWheel?.call(s);
         game.recordDare(s.wheelPlayer!, skipped: true);
         game.nextRound();
+      case GamePhase.duel:
+        expect(s.duel, isNotNull);
+        expect(s.trivia, isNotNull);
+        onDuel?.call(s);
+        // Player 1 wins any duel they are in.
+        game.recordDuel(s.duel!.$2.id == 1 ? s.duel!.$2 : s.duel!.$1);
+        game.nextRound();
+      case GamePhase.bet:
+        expect(s.isLastRound, isTrue);
+        onBet?.call(s);
+        // Everyone bets half on player 1.
+        game.placeBets({
+          for (final p in s.roster)
+            p.id: Bet(amount: GameController.betChoices(s.scoreOf(p))[s.scoreOf(p) > 0 ? 2 : 0], player: 1, free: s.scoreOf(p) == 0),
+        });
+      case GamePhase.betReveal:
+        game.settleBets();
       case GamePhase.finished:
         break;
     }
@@ -90,7 +116,7 @@ void main() {
         final plan = GameController.planRounds(8, Random(seed));
         expect(plan, hasLength(8));
         expect(plan, isNot(contains(RoundType.wheel)), reason: 'the wheel is an interlude');
-        expect(plan.take(4).toSet(), hasLength(4), reason: 'all four rounds before any repeat');
+        expect(plan.take(5).toSet(), hasLength(5), reason: 'all five rounds before any repeat');
         for (var i = 1; i < plan.length; i++) {
           expect(plan[i], isNot(plan[i - 1]), reason: 'seed $seed');
         }
@@ -243,7 +269,7 @@ void main() {
       const one = GameSettings(rounds: {RoundType.actIt});
       expect(one.toggleRound(RoundType.actIt).rounds, {RoundType.actIt});
       expect(one.toggleRound(RoundType.trivia).rounds, {RoundType.actIt, RoundType.trivia});
-      expect(const GameSettings().toggleRound(RoundType.trivia).rounds, hasLength(3));
+      expect(const GameSettings().toggleRound(RoundType.trivia).rounds, hasLength(4));
     });
   });
 
@@ -339,12 +365,16 @@ void main() {
             bank: bank(),
           );
       final plan = c.read(gameProvider)!.plan;
-      expect(plan.toSet(), hasLength(4));
+      expect(plan.toSet(), hasLength(5));
 
-      var wheels = 0;
-      final turns = playThrough(c, onWheel: (_) => wheels++);
+      var wheels = 0, duels = 0, bets = 0;
+      final turns = playThrough(c, onWheel: (_) => wheels++, onDuel: (_) => duels++, onBet: (_) => bets++);
       final s = c.read(gameProvider)!;
       expect(wheels, 3);
+      expect(duels, 3, reason: 'after rounds 3, 5 and 7');
+      expect(bets, 1);
+      expect(s.stats[1]!.betsWon, 1, reason: 'player 1 won the last round');
+      expect(s.stats[1]!.fingersWon, GameController.fingerChallenges * plan.where((t) => t == RoundType.fingers).length);
       expect(turns, 3 * plan.where((t) => t.perTurn).length);
       expect(s.standings.first.label, r[0].name, reason: 'player 1 wins every scripted round');
       final who = plan.where((t) => t == RoundType.whoAmongUs).length;
@@ -433,6 +463,170 @@ void main() {
         ],
         ['كلمة', 'كلمتين', '5 كلمات', '11 كلمة'],
       );
+    });
+  });
+
+  group('✋ ⚔️ 💰', () {
+    GameState at(
+      List<Player> r,
+      Map<int, int> scores, {
+      Map<int, Team> teams = const {},
+      Map<int, Bet> bets = const {},
+      Map<int, int> base = const {},
+    }) => GameState(
+      settings: GameSettings(mode: teams.isEmpty ? GameMode.solo : GameMode.teams),
+      roster: r,
+      teams: teams,
+      stats: {for (final p in r) p.id: PlayerStats(score: scores[p.id] ?? 0)},
+      plan: const [RoundType.trivia, RoundType.proverb],
+      roundIndex: 1,
+      turnOrder: r,
+      turnIndex: 0,
+      phase: GamePhase.betReveal,
+      bets: bets,
+      betBase: base,
+    );
+
+    test('a ✋ round starts with ⚡ and has four challenges; points double in the last round', () {
+      for (var seed = 0; seed < 10; seed++) {
+        final g = GameController.fingerGamesFor(Random(seed));
+        expect(g, hasLength(GameController.fingerChallenges));
+        expect(g.first, FingerGame.reaction);
+        expect(g, containsAll([FingerGame.bomb, FingerGame.luck]));
+      }
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final game = c.read(gameProvider.notifier);
+      final r = players(3);
+      game.start(roster: r, settings: const GameSettings(), teams: const {}, bank: bank());
+      expect(game.recordFinger(FingerGame.bomb, r[0]), 150);
+      expect(game.recordFinger(FingerGame.luck, null), 0);
+      while (!c.read(gameProvider)!.isLastRound) {
+        game.nextRound();
+      }
+      expect(game.recordFinger(FingerGame.luck, r[1]), 200);
+      expect(c.read(gameProvider)!.stats[1]!.fingersWon, 1);
+    });
+
+    test('⚔️ comes after the rounds the wheel skips, never with it or after the last', () {
+      List<int> due(int n) => [
+        for (var i = 0; i < n; i++)
+          if (GameController.duelDue(i, n)) i,
+      ];
+      expect(due(3), [0]);
+      expect(due(5), [2]);
+      expect(due(8), [2, 4, 6]);
+      for (final n in [3, 5, 8]) {
+        for (var i = 0; i < n; i++) {
+          expect(GameController.duelDue(i, n) && GameController.wheelDue(i, n), isFalse);
+        }
+      }
+    });
+
+    test('⚔️ pairs the closest scores, across teams in team mode', () {
+      final r = players(4);
+      expect(GameController.duelPair(at(r, {1: 500, 2: 100, 3: 460, 4: 0}), Random(1)), (r[0], r[2]));
+      final teams = {1: Team.coffee, 2: Team.coffee, 3: Team.tea, 4: Team.tea};
+      final pair = GameController.duelPair(at(r, {1: 500, 2: 480, 3: 100, 4: 470}, teams: teams), Random(1));
+      expect(teams[pair.$1.id], isNot(teams[pair.$2.id]));
+      expect({pair.$1, pair.$2}, {r[1], r[3]});
+    });
+
+    test('⚔️ the winner takes 100 from the other, who never goes below zero', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final game = c.read(gameProvider.notifier);
+      final r = players(3);
+      game.start(
+        roster: r,
+        settings: const GameSettings(length: GameLength.short),
+        teams: const {},
+        bank: bank(),
+      );
+      game.recordProverb(r[0]);
+      game.finishRound();
+      game.afterScores();
+      final s = c.read(gameProvider)!;
+      expect(s.phase, GamePhase.duel, reason: 'a short night has its duel after round 1');
+      final (a, b) = s.duel!;
+      final winner = s.scoreOf(a) == 0 ? a : b;
+      final loser = winner == a ? b : a;
+      final before = s.scoreOf(loser);
+      game.recordDuel(winner);
+      final after = c.read(gameProvider)!;
+      expect(after.scoreOf(winner), s.scoreOf(winner) + GameController.duelSwing);
+      expect(after.scoreOf(loser), max(0, before - GameController.duelSwing));
+      expect(after.stats[winner.id]!.duelsWon, 1);
+    });
+
+    test('💰 bet choices: none, a quarter, half or all; a free bet with no points', () {
+      expect(GameController.betChoices(0), [GameController.freeBet]);
+      expect(GameController.betChoices(400), [0, 100, 200, 400]);
+      expect(GameController.betChoices(150), [0, 40, 80, 150]);
+    });
+
+    test('💰 bets win their amount, lose it, or (free) cannot lose', () {
+      final r = players(4);
+      final base = {1: 300, 2: 200, 3: 0, 4: 100};
+      final bets = {
+        1: const Bet(amount: 150, player: 2),
+        2: const Bet(amount: 200, player: 2),
+        3: const Bet(amount: 100, player: 1, free: true),
+        4: const Bet(amount: 0, player: 1),
+      };
+      // Player 2 scores the most in the last round.
+      final g = at(r, {1: 400, 2: 500, 3: 0, 4: 100}, bets: bets, base: base);
+      expect(GameController.lastRoundWinners(g).players, {2});
+      expect(GameController.betOutcome(g), {1: 150, 2: 200, 3: 0, 4: 0});
+      // Nobody scored: every bet is called off.
+      final dull = at(r, base, bets: bets, base: base);
+      expect(GameController.betOutcome(dull).values, everyElement(0));
+    });
+
+    test('💰 team bets follow the team that won the last round', () {
+      final r = players(4);
+      final teams = {1: Team.coffee, 2: Team.coffee, 3: Team.tea, 4: Team.tea};
+      final g = at(
+        r,
+        {1: 100, 2: 100, 3: 300, 4: 100},
+        teams: teams,
+        base: {1: 0, 2: 0, 3: 0, 4: 0},
+        bets: {
+          1: const Bet(amount: 50, team: Team.coffee),
+          3: const Bet(amount: 300, team: Team.tea),
+        },
+      );
+      expect(GameController.lastRoundWinners(g).teams, {Team.tea});
+      expect(GameController.betOutcome(g), {1: -50, 3: 300});
+    });
+
+    test('💰 bets come before the last round only when on, and get revealed after it', () {
+      for (final on in [true, false]) {
+        final c = ProviderContainer();
+        addTearDown(c.dispose);
+        final game = c.read(gameProvider.notifier);
+        final r = players(3);
+        game.start(
+          roster: r,
+          settings: GameSettings(length: GameLength.short, bets: on),
+          teams: const {},
+          bank: bank(),
+        );
+        game.nextRound();
+        expect(c.read(gameProvider)!.phase, GamePhase.roundIntro);
+        game.nextRound();
+        expect(c.read(gameProvider)!.phase, on ? GamePhase.bet : GamePhase.roundIntro);
+        if (!on) continue;
+        game.placeBets({1: const Bet(amount: 100, player: 1, free: true)});
+        expect(c.read(gameProvider)!.phase, GamePhase.roundIntro);
+        game.recordProverb(r[0]);
+        game.finishRound();
+        expect(c.read(gameProvider)!.phase, GamePhase.betReveal);
+        game.settleBets();
+        final s = c.read(gameProvider)!;
+        expect(s.phase, GamePhase.finished);
+        expect(s.scoreOf(r[0]), GameController.proverbPoints * 2 + 100);
+      }
     });
   });
 

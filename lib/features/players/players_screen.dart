@@ -8,11 +8,14 @@ import '../../core/theme.dart';
 import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/background_theme.dart';
+import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../setup/setup_screen.dart';
+import '../../widgets/game_icon_button.dart';
 
 /// "مين معنا؟": add 3–10 players, each with an emoji and a color.
 class PlayersScreen extends ConsumerStatefulWidget {
@@ -60,42 +63,79 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   }
 
   Future<void> _pickEmoji(Player p) async {
-    final taken = ref.read(rosterProvider).where((x) => x != p).map((x) => x.emoji).toSet();
+    final others = ref.read(rosterProvider).where((x) => x != p);
+    final taken = others.map((x) => x.emoji).toSet();
+    final takenArt = others.map((x) => x.avatar).toSet();
+    // A picked portrait comes back prefixed, so it can't be mistaken for an emoji.
+    const art = 'art:';
     final picked = await showModalBottomSheet<String>(
+      isScrollControlled: true,
       context: context,
       backgroundColor: AppColors.nightMid,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('اختار رمز لـ${p.name}', style: AppText.big),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  for (final e in playerEmojis)
-                    GestureDetector(
-                      onTap: taken.contains(e) ? null : () => Navigator.pop(context, e),
-                      child: Opacity(
-                        opacity: taken.contains(e) ? .25 : 1,
-                        child: PlayerAvatar(emoji: e, color: p.color, size: 58, ring: e == p.emoji ? AppColors.gold : null),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('اختار صورة لـ${p.name}', style: AppText.big),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final a in playerAvatars)
+                      GestureDetector(
+                        onTap: takenArt.contains(a) ? null : () => Navigator.pop(context, '$art$a'),
+                        child: Opacity(
+                          opacity: takenArt.contains(a) ? .25 : 1,
+                          child: PlayerAvatar(
+                            emoji: p.emoji,
+                            avatar: a,
+                            color: p.color,
+                            size: 64,
+                            ring: a == p.avatar ? AppColors.gold : null,
+                          ),
+                        ),
                       ),
-                    ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Text('أو رمز', style: AppText.small),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final e in playerEmojis)
+                      GestureDetector(
+                        onTap: taken.contains(e) ? null : () => Navigator.pop(context, e),
+                        child: Opacity(
+                          opacity: taken.contains(e) ? .25 : 1,
+                          child: PlayerAvatar(
+                            emoji: e,
+                            color: p.color,
+                            size: 50,
+                            ring: p.avatar == null && e == p.emoji ? AppColors.gold : null,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
     if (picked != null) {
       Sfx.instance.play(Sound.pop);
-      ref.read(rosterProvider.notifier).setEmoji(p, picked);
+      final roster = ref.read(rosterProvider.notifier);
+      picked.startsWith(art) ? roster.setAvatar(p, picked.substring(art.length)) : roster.setEmoji(p, picked);
     }
   }
 
@@ -107,6 +147,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: NightBackground(
+        scene: GameScene.courtyard,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -115,10 +156,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back_rounded, color: AppColors.cream, size: 30),
-                    ),
+                    GameIconButton.back(context),
                     const SizedBox(width: 4),
                     const Text('مين معنا؟', style: AppText.title),
                     const Spacer(),
@@ -147,24 +185,27 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                       ? Center(
                           child: Text('ضيفوا $minPlayers لاعبين على الأقل', style: AppText.body.copyWith(color: AppColors.sand)),
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          itemCount: roster.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
-                          itemBuilder: (context, i) {
-                            final p = roster[i];
-                            return _PlayerTile(
-                              key: ValueKey(p.id),
-                              player: p,
-                              onEmoji: () => _pickEmoji(p),
-                              onRemove: () {
-                                Sfx.instance.play(Sound.whoosh);
-                                ref.read(rosterProvider.notifier).remove(p);
-                              },
-                            ).animate().fadeIn(duration: 200.ms).slideX(begin: .15, curve: Curves.easeOutBack);
-                          },
+                      : FadeEdges(
+                          child: ListView.separated(
+                            padding: const EdgeInsets.only(top: 4, bottom: 28),
+                            itemCount: roster.length,
+                            separatorBuilder: (_, _) => const SizedBox(height: 10),
+                            itemBuilder: (context, i) {
+                              final p = roster[i];
+                              return _PlayerTile(
+                                key: ValueKey(p.id),
+                                player: p,
+                                onEmoji: () => _pickEmoji(p),
+                                onRemove: () {
+                                  Sfx.instance.play(Sound.whoosh);
+                                  ref.read(rosterProvider.notifier).remove(p);
+                                },
+                              ).animate().fadeIn(duration: 200.ms).slideX(begin: .15, curve: Curves.easeOutBack);
+                            },
+                          ),
                         ),
                 ),
+                const SizedBox(height: 8),
                 BigButton(
                   label: ready ? 'التالي' : 'نبي ${minPlayers - roster.length} بعد',
                   icon: ready ? Icons.arrow_forward_rounded : null,
@@ -255,7 +296,7 @@ class _PlayerTile extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                PlayerAvatar(emoji: player.emoji, color: player.color, size: 52),
+                PlayerAvatar(emoji: player.emoji, avatar: player.avatar, color: player.color, size: 52),
                 const Positioned(
                   bottom: -4,
                   left: -4,
