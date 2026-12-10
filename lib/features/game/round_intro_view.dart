@@ -28,6 +28,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
           RoundType.whoAmongUs => HostLines.whoIntro,
           RoundType.actIt => HostLines.actIntro,
           RoundType.proverb => HostLines.proverbIntro,
+          RoundType.fingers => HostLines.fingersIntro,
           RoundType.wheel => HostLines.triviaIntro,
         });
 
@@ -43,25 +44,36 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
     super.dispose();
   }
 
-  static List<String> _rules(RoundType t) => switch (t) {
+  /// Point values follow the last round's ×2, so the rules match the banner.
+  static List<String> _rules(RoundType t, int x) => switch (t) {
     RoundType.trivia => const [
       'كل واحد يجيه سؤال، والجوال يلفّ',
       '4 خيارات و15 ثانية، والأسرع ياخذ أكثر',
       '⭐ واحد منكم يجيه السؤال الذهبي: دبل',
     ],
-    RoundType.whoAmongUs => const [
+    RoundType.whoAmongUs => [
       'سؤال للكل، والجوال يلفّ للتصويت',
       'كل واحد يصوّت سرّاً لواحد من القعدة',
-      'اللي يصوّت مع الأغلبية ياخذ 100',
+      'اللي يصوّت مع الأغلبية ياخذ ${GameController.whoPoints * x}',
     ],
-    RoundType.actIt => const [
+    RoundType.actIt => [
       'اللي معه الجوال يحطه على جبينه',
       'الباقين يمثّلون الكلمة بدون ما يقولونها',
       'ميّل لتحت = صح  •  لفوق = تخطّي',
-      '60 ثانية، وكل كلمة بـ100',
-      '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ150',
+      '60 ثانية، وكل كلمة بـ${GameController.actPoints * x}',
+      '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ${GameController.twistPoints * x}',
     ],
-    RoundType.proverb => const ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: 150 نقطة'],
+    RoundType.proverb => [
+      'سلّوم يقول أول المثل',
+      'أسرع واحد يصرخ بالكمّلة',
+      'ماسك الجوال يختار مين سبق: ${GameController.proverbPoints * x} نقطة',
+    ],
+    RoundType.fingers => const [
+      'حطّوا الجوال بالنص، وكل واحد يحط إصبع وحدة',
+      '⚡ أسرع واحد • 💣 القنبلة • 🍀 إصبع الحظ',
+      'سلّوم يشرح كل تحدي قبل لا يبدأ',
+      'بعدها قولوا له إصبع مين فاز 👑',
+    ],
     RoundType.wheel => const [],
   };
 
@@ -101,7 +113,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                     .then()
                     .shimmer(duration: 1200.ms, color: AppColors.gold),
               const SizedBox(height: 18),
-              for (final (i, r) in _rules(g.round).indexed)
+              for (final (i, r) in _rules(g.round, g.multiplier).indexed)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(

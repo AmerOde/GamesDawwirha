@@ -44,6 +44,9 @@ final _rules = <_Rule>[
   _Rule('🧠', 'العقل المدبّر', (s) => s.correct, (s) => '${s.correct} من ${s.answered} صح بالمعلومات'),
   _Rule('🎯', 'فاهم الجماعة', (s) => s.majorityVotes, (s) => 'صوّت مع الأغلبية ${_times(s.majorityVotes)}'),
   _Rule('📜', 'ذاكرة الأولين', (s) => s.proverbsWon, (s) => 'كمّل ${count(s.proverbsWon, 'مثل', 'مثلين', 'أمثال')} قبل الكل'),
+  _Rule('⚔️', 'صاحب الثأر', (s) => s.duelsWon, (s) => 'فاز بالمواجهة ${_times(s.duelsWon)}'),
+  _Rule('✋', 'أعصاب حديد', (s) => s.fingersWon, (s) => 'فاز بتحدي الأصابع ${_times(s.fingersWon)}'),
+  _Rule('💰', 'المراهن الذكي', (s) => s.betsWon, (s) => 'رهانه طلع صح'),
   _Rule('🏃', 'صاحب الأعذار', (s) => s.daresSkipped, (s) => 'قال «أعفيني» ${_times(s.daresSkipped)}'),
   _Rule('🦁', 'قلب الأسد', (s) => s.daresDone, (s) => 'نفّذ حكم العجلة بدون تردد'),
   // Slowest average trivia answer, in seconds; needs two answers to count.

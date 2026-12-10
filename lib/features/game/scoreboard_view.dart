@@ -89,6 +89,12 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
                       color: AppColors.coral,
                       onPressed: () => ref.read(gameProvider.notifier).afterScores(),
                     )
+                  : g.duelAfterThisRound
+                  ? BigButton(
+                      label: '⚔️ وقت الثأر!',
+                      color: AppColors.coral,
+                      onPressed: () => ref.read(gameProvider.notifier).afterScores(),
+                    )
                   : BigButton(
                       label: 'الجولة الجاية',
                       icon: Icons.arrow_forward_rounded,

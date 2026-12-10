@@ -153,7 +153,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         final n = ref.read(settingsProvider).rounds.length;
                         _say(switch (n) {
                           1 => 'فقرة وحدة بس؟ تمام… بس لا تملّون 😏',
-                          4 => 'كل الفقرات! هذي السهرة الكاملة 🔥',
+                          5 => 'كل الفقرات! هذي السهرة الكاملة 🔥',
                           _ => 'اختيار موفّق 👌',
                         });
                       },
@@ -167,6 +167,28 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       onChanged: (v) {
                         settings.update((x) => x.copyWith(wheel: v));
                         _say(v ? 'العجلة رجعت… الله يستر 😈' : 'بلا عجلة؟ ارتحتوا منها هالمرة 😅');
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    _SwitchRow(
+                      emoji: '⚔️',
+                      title: 'الثأر',
+                      sub: 'أقرب اثنين بالنقاط يتواجهون بسؤال',
+                      value: s.duels,
+                      onChanged: (v) {
+                        settings.update((x) => x.copyWith(duels: v));
+                        _say(v ? 'الثأر شغّال… اللي متقاربين يجهّزون نفسهم ⚔️' : 'بلا ثأر؟ سلام ومحبة 🤝');
+                      },
+                    ),
+                    const SizedBox(height: 10),
+                    _SwitchRow(
+                      emoji: '💰',
+                      title: 'رهان الجولة الأخيرة',
+                      sub: 'كل واحد يراهن سرّاً على الفايز بآخر جولة',
+                      value: s.bets,
+                      onChanged: (v) {
+                        settings.update((x) => x.copyWith(bets: v));
+                        _say(v ? 'الرهان رجع… اللي ورا عنده أمل 💰' : 'بلا رهان؟ النتيجة على حالها 😌');
                       },
                     ),
                     const SizedBox(height: 22),
@@ -432,7 +454,12 @@ class _RoundPicker extends StatelessWidget {
       children: [
         for (var r = 0; r < types.length; r += 2) ...[
           if (r > 0) const SizedBox(height: 10),
-          Row(children: [tile(types[r]), const SizedBox(width: 10), tile(types[r + 1])]),
+          Row(
+            children: [
+              tile(types[r]),
+              if (r + 1 < types.length) ...[const SizedBox(width: 10), tile(types[r + 1])],
+            ],
+          ),
         ],
       ],
     );

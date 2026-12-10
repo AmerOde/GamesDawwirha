@@ -7,7 +7,10 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../host/host_lines.dart';
+import 'bet_view.dart';
 import '../rounds/act_turn_view.dart';
+import '../rounds/duel_view.dart';
+import '../rounds/fingers_round_view.dart';
 import '../rounds/proverb_round_view.dart';
 import '../rounds/trivia_turn_view.dart';
 import '../rounds/wheel_view.dart';
@@ -40,10 +43,14 @@ class GameScreen extends ConsumerWidget {
       GamePhase.playing => switch (game.round) {
         RoundType.whoAmongUs => WhoRoundView(key: key, game: game),
         RoundType.proverb => ProverbRoundView(key: key, game: game),
+        RoundType.fingers => FingersRoundView(key: key, game: game),
         _ => throw StateError('${game.round} is not a group round'),
       },
       GamePhase.roundScores => ScoreboardView(key: key, game: game),
       GamePhase.wheel => WheelView(key: key, game: game),
+      GamePhase.duel => DuelView(key: key, game: game),
+      GamePhase.bet => BetView(key: key, game: game),
+      GamePhase.betReveal => BetRevealView(key: key, game: game),
       GamePhase.finished => WinnerView(key: key, game: game),
     };
 
