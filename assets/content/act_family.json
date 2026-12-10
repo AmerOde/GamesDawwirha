@@ -1,0 +1,314 @@
+{
+  "pack": "family",
+  "type": "actIt",
+  "version": 1,
+  "_note": "باقة العيلة: home, kids and grandparents; easy enough for children.",
+  "items": [
+    {
+      "id": "fma01",
+      "category": "life",
+      "text": "جدّة تحكي قصة",
+      "family": true
+    },
+    {
+      "id": "fma02",
+      "category": "life",
+      "text": "جدّ يقرأ الجريدة",
+      "family": true
+    },
+    {
+      "id": "fma03",
+      "category": "life",
+      "text": "أم تنادي على الغدا",
+      "family": true
+    },
+    {
+      "id": "fma04",
+      "category": "life",
+      "text": "أب يدوّر على الريموت",
+      "family": true
+    },
+    {
+      "id": "fma05",
+      "category": "life",
+      "text": "طفل يبكي يبي حلاوة",
+      "family": true
+    },
+    {
+      "id": "fma06",
+      "category": "life",
+      "text": "أخ يزعج أخته",
+      "family": true
+    },
+    {
+      "id": "fma07",
+      "category": "life",
+      "text": "واجب الرياضيات",
+      "family": true
+    },
+    {
+      "id": "fma08",
+      "category": "life",
+      "text": "صباح يوم المدرسة",
+      "family": true
+    },
+    {
+      "id": "fma09",
+      "category": "life",
+      "text": "تقليم أظافر",
+      "family": true
+    },
+    {
+      "id": "fma10",
+      "category": "life",
+      "text": "قيلولة العصر",
+      "family": true
+    },
+    {
+      "id": "fma11",
+      "category": "activities",
+      "text": "غدا الجمعة",
+      "family": true
+    },
+    {
+      "id": "fma12",
+      "category": "activities",
+      "text": "صورة عائلية",
+      "family": true
+    },
+    {
+      "id": "fma13",
+      "category": "activities",
+      "text": "رحلة برّ",
+      "family": true
+    },
+    {
+      "id": "fma14",
+      "category": "activities",
+      "text": "عيد ميلاد",
+      "family": true
+    },
+    {
+      "id": "fma15",
+      "category": "activities",
+      "text": "تنظيف البيت",
+      "family": true
+    },
+    {
+      "id": "fma16",
+      "category": "activities",
+      "text": "ترتيب الشنط للسفر",
+      "family": true
+    },
+    {
+      "id": "fma17",
+      "category": "activities",
+      "text": "لعبة الغميضة",
+      "family": true
+    },
+    {
+      "id": "fma18",
+      "category": "activities",
+      "text": "لعبة الكراسي",
+      "family": true
+    },
+    {
+      "id": "fma19",
+      "category": "activities",
+      "text": "نفخ البالونات",
+      "family": true
+    },
+    {
+      "id": "fma20",
+      "category": "activities",
+      "text": "غسيل السيارة",
+      "family": true
+    },
+    {
+      "id": "fma21",
+      "category": "activities",
+      "text": "حفلة تخرّج",
+      "family": true
+    },
+    {
+      "id": "fma22",
+      "category": "activities",
+      "text": "زيارة الجيران",
+      "family": true
+    },
+    {
+      "id": "fma23",
+      "category": "activities",
+      "text": "تعليم طفل يمشي",
+      "family": true
+    },
+    {
+      "id": "fma24",
+      "category": "activities",
+      "text": "تعليم طفل يركب سيكل",
+      "family": true
+    },
+    {
+      "id": "fma25",
+      "category": "activities",
+      "text": "قراءة قصة قبل النوم",
+      "family": true
+    },
+    {
+      "id": "fma26",
+      "category": "things",
+      "text": "ألبوم صور",
+      "family": true
+    },
+    {
+      "id": "fma27",
+      "category": "things",
+      "text": "سلة الغسيل",
+      "family": true
+    },
+    {
+      "id": "fma28",
+      "category": "things",
+      "text": "سرير الطفل",
+      "family": true
+    },
+    {
+      "id": "fma29",
+      "category": "things",
+      "text": "عربية الأطفال",
+      "family": true
+    },
+    {
+      "id": "fma30",
+      "category": "things",
+      "text": "شنطة المدرسة",
+      "family": true
+    },
+    {
+      "id": "fma31",
+      "category": "things",
+      "text": "مريلة المطبخ",
+      "family": true
+    },
+    {
+      "id": "fma32",
+      "category": "things",
+      "text": "نظارة الجدّ",
+      "family": true
+    },
+    {
+      "id": "fma33",
+      "category": "things",
+      "text": "عصا الجدّ",
+      "family": true
+    },
+    {
+      "id": "fma34",
+      "category": "things",
+      "text": "بطانية الشتاء",
+      "family": true
+    },
+    {
+      "id": "fma35",
+      "category": "things",
+      "text": "مفتاح البيت",
+      "family": true
+    },
+    {
+      "id": "fma36",
+      "category": "things",
+      "text": "لعبة أطفال",
+      "family": true
+    },
+    {
+      "id": "fma37",
+      "category": "things",
+      "text": "قلم تلوين",
+      "family": true
+    },
+    {
+      "id": "fma38",
+      "category": "jobs",
+      "text": "معلّمة",
+      "family": true
+    },
+    {
+      "id": "fma39",
+      "category": "jobs",
+      "text": "دكتور أطفال",
+      "family": true
+    },
+    {
+      "id": "fma40",
+      "category": "jobs",
+      "text": "سائق باص المدرسة",
+      "family": true
+    },
+    {
+      "id": "fma41",
+      "category": "jobs",
+      "text": "ممرّضة",
+      "family": true
+    },
+    {
+      "id": "fma42",
+      "category": "jobs",
+      "text": "ساعي البريد",
+      "family": true
+    },
+    {
+      "id": "fma43",
+      "category": "places",
+      "text": "بيت الجدّة",
+      "family": true
+    },
+    {
+      "id": "fma44",
+      "category": "places",
+      "text": "حديقة الألعاب",
+      "family": true
+    },
+    {
+      "id": "fma45",
+      "category": "places",
+      "text": "المطبخ",
+      "family": true
+    },
+    {
+      "id": "fma46",
+      "category": "places",
+      "text": "ساحة المدرسة",
+      "family": true
+    },
+    {
+      "id": "fma47",
+      "category": "places",
+      "text": "غرفة الضيوف",
+      "family": true
+    },
+    {
+      "id": "fma48",
+      "category": "animals",
+      "text": "قطوة البيت",
+      "family": true
+    },
+    {
+      "id": "fma49",
+      "category": "animals",
+      "text": "عصفور بقفص",
+      "family": true
+    },
+    {
+      "id": "fma50",
+      "category": "animals",
+      "text": "سلحفاة صغيرة",
+      "family": true
+    },
+    {
+      "id": "fma51",
+      "category": "animals",
+      "text": "سمكة بحوض",
+      "family": true
+    }
+  ]
+}

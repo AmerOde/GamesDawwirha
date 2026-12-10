@@ -1,0 +1,398 @@
+{
+  "pack": "family",
+  "type": "trivia",
+  "version": 1,
+  "_note": "باقة العيلة: easy questions that kids and grandparents can both answer. Every item sourced.",
+  "items": [
+    {
+      "id": "fmt01",
+      "category": "science",
+      "text": "أكبر كوكب بالمجموعة الشمسية؟",
+      "answer": "المشتري",
+      "wrong": [
+        "زحل",
+        "الأرض",
+        "المريخ"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/المشتري"
+    },
+    {
+      "id": "fmt02",
+      "category": "science",
+      "text": "القمر يدور حول…؟",
+      "answer": "الأرض",
+      "wrong": [
+        "المريخ",
+        "الزهرة",
+        "المشتري"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/قمر"
+    },
+    {
+      "id": "fmt03",
+      "category": "science",
+      "text": "قوس قزح، كم لون فيه بالعادة؟",
+      "answer": "٧",
+      "wrong": [
+        "٥",
+        "٦",
+        "٩"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/قوس_قزح"
+    },
+    {
+      "id": "fmt04",
+      "category": "science",
+      "text": "الماي يتجمّد ويصير ثلج عند كم درجة مئوية؟",
+      "answer": "صفر",
+      "wrong": [
+        "١٠",
+        "٤",
+        "٥٠"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/جليد"
+    },
+    {
+      "id": "fmt05",
+      "category": "science",
+      "text": "الكوكب المشهور بالحلقات اللي حوله؟",
+      "answer": "زحل",
+      "wrong": [
+        "المريخ",
+        "عطارد",
+        "الزهرة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/زحل"
+    },
+    {
+      "id": "fmt06",
+      "category": "science",
+      "text": "الأرض تخلّص لفّتها حول الشمس بكم تقريباً؟",
+      "answer": "سنة",
+      "wrong": [
+        "يوم",
+        "شهر",
+        "أسبوع"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/أرض"
+    },
+    {
+      "id": "fmt07",
+      "category": "science",
+      "text": "الأرض تلف حول نفسها لفّة كاملة بكم؟",
+      "answer": "يوم",
+      "wrong": [
+        "ساعة",
+        "أسبوع",
+        "سنة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/أرض"
+    },
+    {
+      "id": "fmt08",
+      "category": "science",
+      "text": "النبات يسوّي أكله من ضوء الشمس بعملية اسمها؟",
+      "answer": "البناء الضوئي",
+      "wrong": [
+        "الهضم",
+        "التبخّر",
+        "التنفّس"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/تمثيل_ضوئي"
+    },
+    {
+      "id": "fmt09",
+      "category": "science",
+      "text": "العضو اللي يضخ الدم بالجسم؟",
+      "answer": "القلب",
+      "wrong": [
+        "المعدة",
+        "الكبد",
+        "الكلية"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/قلب"
+    },
+    {
+      "id": "fmt10",
+      "category": "science",
+      "text": "نتنفّس الهوا بأي عضو؟",
+      "answer": "الرئتين",
+      "wrong": [
+        "القلب",
+        "المعدة",
+        "الكبد"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/رئة"
+    },
+    {
+      "id": "fmt11",
+      "category": "science",
+      "text": "الطفل الصغير كم سن لبني (حليبي) عنده؟",
+      "answer": "٢٠",
+      "wrong": [
+        "٣٢",
+        "١٢",
+        "٢٨"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/أسنان_لبنية"
+    },
+    {
+      "id": "fmt12",
+      "category": "science",
+      "text": "السنة الكبيسة كم يوم؟",
+      "answer": "٣٦٦",
+      "wrong": [
+        "٣٦٥",
+        "٣٦٤",
+        "٣٦٠"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/سنة_كبيسة"
+    },
+    {
+      "id": "fmt13",
+      "category": "science",
+      "text": "الشكل المسدّس كم ضلع له؟",
+      "answer": "٦",
+      "wrong": [
+        "٥",
+        "٧",
+        "٨"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/مسدس_(هندسة)"
+    },
+    {
+      "id": "fmt14",
+      "category": "science",
+      "text": "المربع كم زاوية قائمة فيه؟",
+      "answer": "٤",
+      "wrong": [
+        "٢",
+        "٣",
+        "ولا وحدة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/مربع"
+    },
+    {
+      "id": "fmt15",
+      "category": "geo",
+      "text": "كم قارة بالعالم؟",
+      "answer": "٧",
+      "wrong": [
+        "٥",
+        "٦",
+        "٩"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/قارة"
+    },
+    {
+      "id": "fmt16",
+      "category": "animals",
+      "text": "صغير الضفدع وش اسمه؟",
+      "answer": "الشرغوف",
+      "wrong": [
+        "الجرو",
+        "الشبل",
+        "المهر"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/شرغوف"
+    },
+    {
+      "id": "fmt17",
+      "category": "animals",
+      "text": "صغير الكلب وش اسمه؟",
+      "answer": "الجرو",
+      "wrong": [
+        "الحوار",
+        "المهر",
+        "الشبل"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/جرو"
+    },
+    {
+      "id": "fmt18",
+      "category": "animals",
+      "text": "صغير الدجاجة وش اسمه؟",
+      "answer": "الكتكوت",
+      "wrong": [
+        "الجرو",
+        "الحوار",
+        "الجحش"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/كتكوت"
+    },
+    {
+      "id": "fmt19",
+      "category": "animals",
+      "text": "الحيوان المشهور إنه يغيّر لونه؟",
+      "answer": "الحرباء",
+      "wrong": [
+        "الضب",
+        "الورل",
+        "السلحفاة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/حرباء"
+    },
+    {
+      "id": "fmt20",
+      "category": "animals",
+      "text": "أي حيوان يشيل صغيره بجيب على بطنه؟",
+      "answer": "الكنغر",
+      "wrong": [
+        "الزرافة",
+        "الدب",
+        "القرد"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/كنغر"
+    },
+    {
+      "id": "fmt21",
+      "category": "animals",
+      "text": "الفراشة قبل لا تصير فراشة كانت…؟",
+      "answer": "يرقة",
+      "wrong": [
+        "نحلة",
+        "نملة",
+        "عنكبوت"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/فراشة"
+    },
+    {
+      "id": "fmt22",
+      "category": "animals",
+      "text": "كم ذراع للأخطبوط؟",
+      "answer": "٨",
+      "wrong": [
+        "٦",
+        "١٠",
+        "١٢"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/أخطبوط"
+    },
+    {
+      "id": "fmt23",
+      "category": "animals",
+      "text": "أسرع حيوان يجري على الأرض؟",
+      "answer": "الفهد",
+      "wrong": [
+        "الأسد",
+        "الحصان",
+        "الغزال"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/فهد_صياد"
+    },
+    {
+      "id": "fmt24",
+      "category": "animals",
+      "text": "الباندا تاكل أكثر شي…؟",
+      "answer": "الخيزران (البامبو)",
+      "wrong": [
+        "السمك",
+        "العسل",
+        "الموز"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/باندا_عملاقة"
+    },
+    {
+      "id": "fmt25",
+      "category": "animals",
+      "text": "سمك القرش يتنفّس بـ…؟",
+      "answer": "الخياشيم",
+      "wrong": [
+        "الرئتين",
+        "الجلد",
+        "الأنف بس"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/قرش"
+    },
+    {
+      "id": "fmt26",
+      "category": "animals",
+      "text": "أكبر حيوان يعيش على اليابسة؟",
+      "answer": "الفيل الأفريقي",
+      "wrong": [
+        "الزرافة",
+        "وحيد القرن",
+        "الدب القطبي"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/فيل_أفريقي"
+    },
+    {
+      "id": "fmt27",
+      "category": "animals",
+      "text": "سنام الجمل وش يخزّن فيه؟",
+      "answer": "دهون",
+      "wrong": [
+        "ماي",
+        "حليب",
+        "هوا"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/جمل_عربي"
+    },
+    {
+      "id": "fmt28",
+      "category": "animals",
+      "text": "النحلة كم جناح لها؟",
+      "answer": "٤",
+      "wrong": [
+        "٢",
+        "٦",
+        "٨"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/نحل"
+    },
+    {
+      "id": "fmt29",
+      "category": "animals",
+      "text": "العنكبوت يسوّي شبكته من…؟",
+      "answer": "حرير",
+      "wrong": [
+        "قطن",
+        "صوف",
+        "شعر"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/حرير_العنكبوت"
+    },
+    {
+      "id": "fmt30",
+      "category": "animals",
+      "text": "الشجرة اللي يجي منها التمر؟",
+      "answer": "النخلة",
+      "wrong": [
+        "السدرة",
+        "الزيتونة",
+        "التينة"
+      ],
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/نخيل"
+    }
+  ]
+}

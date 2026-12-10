@@ -221,8 +221,14 @@ void main() {
       final first = deck.drawMany(ramadan);
       expect(first.every((q) => q.pack == ContentPack.ramadan), isTrue);
       expect(deck.draw().pack, ContentPack.base);
+      // The family pack brings proverbs too, and deals them first.
+      final family = b.proverbs.where((p) => p.pack == ContentPack.family).length;
+      expect(family, greaterThanOrEqualTo(10));
+      final proverbs = QuestionBank.deckFor(b.proverbs, const GameSettings(pack: ContentPack.family), Random(5));
+      expect(proverbs.drawMany(family).every((p) => p.pack == ContentPack.family), isTrue);
+      expect(b.trivia.where((q) => q.pack == ContentPack.family).length, greaterThanOrEqualTo(25));
       final plain = QuestionBank.deckFor(b.trivia, const GameSettings(), Random(3));
-      expect(plain.size, b.trivia.length - ramadan, reason: 'the base game never deals pack items');
+      expect(plain.size, b.trivia.where((q) => q.pack == ContentPack.base).length, reason: 'the base game never deals pack items');
     });
 
     test('every round has enough unique, non-empty content', () {

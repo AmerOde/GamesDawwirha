@@ -72,7 +72,7 @@ enum GameLength {
 enum ContentPack {
   base('الأساسية', '🎉', available: true),
   ramadan('رمضان', '🌙', available: true),
-  family('العيلة', '👨‍👩‍👧'),
+  family('العيلة', '👨‍👩‍👧', available: true),
   youth('الشباب', '🔥'),
   football('الكورة', '⚽'),
   jordan('الأردن', '🇯🇴');

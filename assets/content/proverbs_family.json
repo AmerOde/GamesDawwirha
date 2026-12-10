@@ -1,0 +1,96 @@
+{
+  "pack": "family",
+  "type": "proverb",
+  "version": 1,
+  "_note": "باقة العيلة: well-known proverbs about family only.",
+  "items": [
+    {
+      "id": "fmp01",
+      "region": "common",
+      "start": "من شابه أباه…",
+      "end": "فما ظلم",
+      "meaning": "الولد اللي يطلع مثل أبوه ما يلومه أحد.",
+      "family": true
+    },
+    {
+      "id": "fmp02",
+      "region": "common",
+      "start": "الدم…",
+      "end": "ما يصير ماي",
+      "meaning": "القرابة تبقى مهما صار.",
+      "family": true
+    },
+    {
+      "id": "fmp03",
+      "region": "common",
+      "start": "ابن الوز…",
+      "end": "عوّام",
+      "meaning": "الولد يطلع على أهله.",
+      "family": true
+    },
+    {
+      "id": "fmp04",
+      "region": "levant",
+      "start": "اللي خلّف…",
+      "end": "ما مات",
+      "meaning": "عياله يكمّلون اسمه وسيرته.",
+      "family": true
+    },
+    {
+      "id": "fmp05",
+      "region": "levant",
+      "start": "ابنك على ما ربّيته…",
+      "end": "وزوجك على ما عوّدته",
+      "meaning": "التربية والعادة تصنع الناس.",
+      "family": true
+    },
+    {
+      "id": "fmp06",
+      "region": "common",
+      "start": "اللي ما له كبير…",
+      "end": "يشتري له كبير",
+      "meaning": "الكبير بالعيلة نعمة ومرجع.",
+      "family": true
+    },
+    {
+      "id": "fmp07",
+      "region": "common",
+      "start": "البيت الضيّق…",
+      "end": "يساع ألف صديق",
+      "meaning": "المحبة توسّع المكان.",
+      "family": true
+    },
+    {
+      "id": "fmp08",
+      "region": "levant",
+      "start": "اللقمة الهنيّة…",
+      "end": "تكفّي ميّة",
+      "meaning": "الأكل مع المحبة يبارك فيه.",
+      "family": true
+    },
+    {
+      "id": "fmp09",
+      "region": "common",
+      "start": "الخال…",
+      "end": "والد",
+      "meaning": "الخال مثل الأب.",
+      "family": true
+    },
+    {
+      "id": "fmp10",
+      "region": "common",
+      "start": "اللي ما فيه خير لأهله…",
+      "end": "ما فيه خير للناس",
+      "meaning": "البر يبدأ من البيت.",
+      "family": true
+    },
+    {
+      "id": "fmp11",
+      "region": "levant",
+      "start": "البيت بيت أبونا…",
+      "end": "والغُرب يطردونا",
+      "meaning": "لما الغريب يتحكم بحقك وأنت صاحبه.",
+      "family": true
+    }
+  ]
+}

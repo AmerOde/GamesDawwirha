@@ -248,6 +248,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                   settings.update((x) => x.copyWith(pack: p));
                                   _say(switch (p) {
                                     ContentPack.ramadan => 'باقة رمضان 🌙 شغّالة… سحور وفطور وقرقيعان، وأسئلة على الريحة!',
+                                    ContentPack.family => 'باقة العيلة 👨‍👩‍👧… الكبير والصغير يلعبون، والجدّة حكَم!',
                                     _ => 'الباقة الأساسية… من كل شي شوي 🎉',
                                   });
                                 } else {
