@@ -25,7 +25,7 @@ class PlayerAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]),
-        border: Border.all(color: ring ?? AppColors.cream, width: size > 90 ? 5 : 3),
+        border: Border.all(color: ring ?? AppColors.cream, width: size > 90 ? 5 : (size < 28 ? 1.5 : 3)),
         boxShadow: glow ? [BoxShadow(color: (ring ?? color).withValues(alpha: .6), blurRadius: size * .3)] : null,
       ),
       alignment: Alignment.center,

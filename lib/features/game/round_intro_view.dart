@@ -83,6 +83,9 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
   @override
   Widget build(BuildContext context) {
     final g = widget.game;
+    // Small phones (about 640dp tall) get tighter art and type so the start
+    // button stays on screen.
+    final compact = MediaQuery.sizeOf(context).height < 700;
     return NightBackground(
       scene: g.round.scene,
       child: SafeArea(
@@ -90,17 +93,17 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
           padding: const EdgeInsets.symmetric(horizontal: 26),
           child: Column(
             children: [
-              const SizedBox(height: 24),
+              SizedBox(height: compact ? 10 : 24),
               RoundProgress(current: g.roundIndex, total: g.roundCount).animate().fadeIn().slideY(begin: -.5),
               const Spacer(),
-              GameIcon(emoji: g.round.emoji, asset: g.round.art, size: 96)
+              GameIcon(emoji: g.round.emoji, asset: g.round.art, size: compact ? 66 : 96)
                   .animate()
                   .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
                   .then()
                   .shake(hz: 3, rotation: .06, duration: 500.ms),
               Text(
                 g.round.label,
-                style: AppText.logo.copyWith(fontSize: 60, color: AppColors.gold),
+                style: AppText.logo.copyWith(fontSize: compact ? 44 : 60, color: AppColors.gold),
               ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
               if (g.multiplier > 1)
                 Container(
@@ -113,16 +116,18 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                     .scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 900.ms)
                     .then()
                     .shimmer(duration: 1200.ms, color: AppColors.gold),
-              const SizedBox(height: 18),
+              SizedBox(height: compact ? 8 : 18),
               for (final (i, r) in _rules(g.round, g.multiplier).indexed)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: EdgeInsets.only(bottom: compact ? 4 : 8),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
                       const SizedBox(width: 6),
-                      Flexible(child: Text(r, style: AppText.body.copyWith(fontSize: 19))),
+                      Flexible(
+                        child: Text(r, style: AppText.body.copyWith(fontSize: compact ? 16 : 19)),
+                      ),
                     ],
                   ),
                 ).animate(delay: (500 + 120 * i).ms).fadeIn().slideX(begin: .2),
@@ -130,12 +135,12 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Salloum(mood: HostMood.announcing, size: 100),
+                  Salloum(mood: HostMood.announcing, size: compact ? 76 : 100),
                   const SizedBox(width: 6),
                   Expanded(child: SpeechBubble(text: _line, maxWidth: 400)),
                 ],
               ).animate(delay: 700.ms).fadeIn().slideY(begin: .3),
-              const SizedBox(height: 14),
+              SizedBox(height: compact ? 8 : 14),
               BigButton(label: 'يلا!', icon: Icons.play_arrow_rounded, onPressed: () => ref.read(gameProvider.notifier).beginRound()),
               const SizedBox(height: 18),
             ],

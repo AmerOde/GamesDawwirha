@@ -138,14 +138,18 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                       style: AppText.title,
                     ).animate(key: ValueKey(_revealed)).fadeIn().scale(begin: const Offset(.8, .8)),
                     SizedBox(
-                      height: 250,
+                      // Small phones scale the badge down so the podium shows.
+                      height: MediaQuery.sizeOf(context).height < 700 ? 150 : 250,
                       child: _revealed
-                          ? _WinnerBadge(
-                              emoji: _nobody ? '☕' : _winners.map((p) => p.emoji).join(),
-                              avatar: _nobody || _winners.length > 1 ? null : _winners.single.avatar,
-                              color: _nobody ? AppColors.duneFar : top.color,
-                              name: _nobody ? 'صفر للكل' : _winnerName,
-                              crown: !_nobody,
+                          ? FittedBox(
+                              child: _WinnerBadge(
+                                group: _nobody ? const [] : _winners,
+                                emoji: _nobody ? '☕' : _winners.map((p) => p.emoji).join(),
+                                avatar: _nobody || _winners.length > 1 ? null : _winners.single.avatar,
+                                color: _nobody ? AppColors.duneFar : top.color,
+                                name: _nobody ? 'صفر للكل' : _winnerName,
+                                crown: !_nobody,
+                              ),
                             )
                           : const _Suspense(),
                     ),
@@ -157,7 +161,10 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                               padding: EdgeInsets.zero,
                               children: [
                                 if (_podium) ...[
-                                  _Podium(ranking: _ranking).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack),
+                                  _Podium(
+                                    ranking: _ranking,
+                                    compact: MediaQuery.sizeOf(context).height < 700,
+                                  ).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack),
                                   const SizedBox(height: 12),
                                 ],
                                 for (final (i, p) in _ranking.indexed.skip(_podium ? 3 : 0))
@@ -179,7 +186,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                               : _nobody
                               ? HostMood.sad
                               : HostMood.celebrating,
-                          size: 104,
+                          size: MediaQuery.sizeOf(context).height < 700 ? 76 : 104,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
@@ -297,8 +304,18 @@ class _Suspense extends StatelessWidget {
 }
 
 class _WinnerBadge extends StatelessWidget {
-  const _WinnerBadge({required this.emoji, required this.color, required this.name, required this.crown, this.avatar});
+  const _WinnerBadge({
+    required this.emoji,
+    required this.color,
+    required this.name,
+    required this.crown,
+    this.avatar,
+    this.group = const [],
+  });
   final String emoji;
+
+  /// Everyone sharing first place; on a tie their portraits share the circle.
+  final List<Standing> group;
   final String? avatar;
   final Color color;
   final String name;
@@ -306,7 +323,9 @@ class _WinnerBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tie = avatar == null && group.length > 1 && group.every((s) => s.avatar != null);
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           height: 200,
@@ -324,7 +343,21 @@ class _WinnerBadge extends StatelessWidget {
                   boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .7), blurRadius: 50)],
                 ),
                 alignment: Alignment.center,
-                child: avatar != null
+                child: tie
+                    ? Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          runAlignment: WrapAlignment.center,
+                          spacing: 2,
+                          runSpacing: 2,
+                          children: [
+                            for (final s in group.take(4))
+                              PlayerAvatar(emoji: s.emoji, avatar: s.avatar, color: s.color, size: group.length > 2 ? 58 : 66),
+                          ],
+                        ),
+                      )
+                    : avatar != null
                     ? ClipOval(
                         child: SizedBox.square(
                           dimension: 160,
@@ -368,8 +401,9 @@ class _WinnerBadge extends StatelessWidget {
 
 /// 1-2-3 on pedestals, the winner in the middle, painted left to right.
 class _Podium extends StatelessWidget {
-  const _Podium({required this.ranking});
+  const _Podium({required this.ranking, this.compact = false});
   final List<Standing> ranking;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -384,7 +418,7 @@ class _Podium extends StatelessWidget {
               emoji: s.emoji,
               avatar: s.avatar,
               color: s.color,
-              size: rank == 1 ? 72 : 58,
+              size: (rank == 1 ? 72 : 58) * (compact ? .7 : 1),
               ring: rank == 1 ? AppColors.gold : null,
             ),
             const SizedBox(height: 4),
@@ -395,7 +429,7 @@ class _Podium extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Container(
-              height: height,
+              height: height * (compact ? .62 : 1),
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -410,8 +444,11 @@ class _Podium extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: rank == 1 ? 30 : 24),
-                  Text('${s.score}', style: AppText.big.copyWith(fontSize: 20, color: AppColors.ink)),
+                  if (!compact) GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: rank == 1 ? 30 : 24),
+                  Text(
+                    '${s.score}',
+                    style: AppText.big.copyWith(fontSize: compact ? 17 : 20, color: AppColors.ink),
+                  ),
                 ],
               ),
             ),

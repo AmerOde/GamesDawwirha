@@ -9,6 +9,7 @@ import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/background_theme.dart';
+import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -186,24 +187,27 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                       ? Center(
                           child: Text('ضيفوا $minPlayers لاعبين على الأقل', style: AppText.body.copyWith(color: AppColors.sand)),
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          itemCount: roster.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
-                          itemBuilder: (context, i) {
-                            final p = roster[i];
-                            return _PlayerTile(
-                              key: ValueKey(p.id),
-                              player: p,
-                              onEmoji: () => _pickEmoji(p),
-                              onRemove: () {
-                                Sfx.instance.play(Sound.whoosh);
-                                ref.read(rosterProvider.notifier).remove(p);
-                              },
-                            ).animate().fadeIn(duration: 200.ms).slideX(begin: .15, curve: Curves.easeOutBack);
-                          },
+                      : FadeEdges(
+                          child: ListView.separated(
+                            padding: const EdgeInsets.only(top: 4, bottom: 28),
+                            itemCount: roster.length,
+                            separatorBuilder: (_, _) => const SizedBox(height: 10),
+                            itemBuilder: (context, i) {
+                              final p = roster[i];
+                              return _PlayerTile(
+                                key: ValueKey(p.id),
+                                player: p,
+                                onEmoji: () => _pickEmoji(p),
+                                onRemove: () {
+                                  Sfx.instance.play(Sound.whoosh);
+                                  ref.read(rosterProvider.notifier).remove(p);
+                                },
+                              ).animate().fadeIn(duration: 200.ms).slideX(begin: .15, curve: Curves.easeOutBack);
+                            },
+                          ),
                         ),
                 ),
+                const SizedBox(height: 8),
                 BigButton(
                   label: ready ? 'التالي' : 'نبي ${minPlayers - roster.length} بعد',
                   icon: ready ? Icons.arrow_forward_rounded : null,

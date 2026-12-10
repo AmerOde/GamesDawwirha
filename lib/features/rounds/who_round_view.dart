@@ -187,18 +187,22 @@ class _QuestionStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // On small phones the round dots give way (the top bar already counts
+    // the questions) and the card gets tighter.
+    final compact = MediaQuery.sizeOf(context).height < 700;
     return Column(
       children: [
         const SizedBox(height: 10),
-        RoundProgress(current: game.roundIndex, total: game.roundCount),
-        const SizedBox(height: 8),
+        if (!compact) ...[RoundProgress(current: game.roundIndex, total: game.roundCount), const SizedBox(height: 8)],
         ScoreStrip(game: game),
         const Spacer(),
-        const Text('مين فينا', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
-        const SizedBox(height: 14),
-        _QuestionCard(text: question.text).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
+        if (!compact) ...[const Text('مين فينا', style: AppText.title).animate().fadeIn().slideY(begin: -.4), const SizedBox(height: 14)],
+        _QuestionCard(
+          text: question.text,
+          small: compact,
+        ).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
         const Spacer(),
-        HostRow(mood: HostMood.cheeky, line: line),
+        HostRow(mood: HostMood.cheeky, line: line, size: compact ? 76 : 100),
         const SizedBox(height: 12),
         BigButton(label: 'يلا نصوّت 🗳️', onPressed: onStart),
         const SizedBox(height: 18),

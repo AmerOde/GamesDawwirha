@@ -8,6 +8,7 @@ import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
+import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/round_progress.dart';
@@ -63,20 +64,23 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
               RoundProgress(current: g.roundIndex, total: g.roundCount, allDone: true),
               const SizedBox(height: 18),
               Expanded(
-                child: ListView.separated(
-                  itemCount: _rows.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (_, i) {
-                    final r = _rows[i];
-                    final rank = 1 + _rows.where((o) => o.score > r.score).length;
-                    return _Bar(
-                      rank: rank,
-                      row: r,
-                      fraction: r.score / best,
-                      leader: r.score == _rows.first.score && r.score > 0,
-                      delay: 150 * i,
-                    ).animate(delay: (120 * i).ms).fadeIn().slideX(begin: -.2, curve: Curves.easeOutBack);
-                  },
+                child: FadeEdges(
+                  child: ListView.separated(
+                    itemCount: _rows.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      final r = _rows[i];
+                      final rank = 1 + _rows.where((o) => o.score > r.score).length;
+                      return _Bar(
+                        rank: rank,
+                        row: r,
+                        fraction: r.score / best,
+                        leader: r.score == _rows.first.score && r.score > 0,
+                        delay: 150 * i,
+                      ).animate(delay: (120 * i).ms).fadeIn().slideX(begin: -.2, curve: Curves.easeOutBack);
+                    },
+                    padding: const EdgeInsets.only(bottom: 20),
+                  ),
                 ),
               ),
               Row(

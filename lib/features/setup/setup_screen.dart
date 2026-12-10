@@ -13,6 +13,7 @@ import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
+import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../game/game_screen.dart';
@@ -96,14 +97,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               Expanded(
                 // The list fades out above the start button instead of being
                 // cut under it.
-                child: ShaderMask(
-                  shaderCallback: (r) => const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
-                    stops: [0, .03, .93, 1],
-                  ).createShader(r),
-                  blendMode: BlendMode.dstIn,
+                child: FadeEdges(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(22, 14, 22, 36),
                     children: [
