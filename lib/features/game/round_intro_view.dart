@@ -9,6 +9,7 @@ import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/round_progress.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 
@@ -89,10 +90,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
           child: Column(
             children: [
               const SizedBox(height: 24),
-              Text(
-                'الجولة ${g.roundIndex + 1} من ${g.roundCount}',
-                style: AppText.big.copyWith(color: AppColors.sand),
-              ).animate().fadeIn().slideY(begin: -.5),
+              RoundProgress(current: g.roundIndex, total: g.roundCount).animate().fadeIn().slideY(begin: -.5),
               const Spacer(),
               GameIcon(emoji: g.round.emoji, asset: g.round.art, size: 96)
                   .animate()

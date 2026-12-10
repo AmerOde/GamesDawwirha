@@ -8,6 +8,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/round_progress.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 
@@ -37,6 +38,8 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
           child: Column(
             children: [
               const SizedBox(height: 12),
+              RoundProgress(current: g.roundIndex, total: g.roundCount),
+              const SizedBox(height: 10),
               ScoreStrip(game: g),
               const Spacer(flex: 2),
               const Text('سلّم الجوال لـ', style: AppText.big).animate().fadeIn().slideY(begin: -.4),
@@ -89,11 +92,11 @@ class ScoreStrip extends StatelessWidget {
     final items = game.isTeams
         ? [
             for (final s in game.standings)
-              _Item('${s.emoji} ${s.label}', s.score, s.color, s.players.contains(current) && currentTeam != null),
+              _Item(s.label, s.emoji, null, s.score, s.color, s.players.contains(current) && currentTeam != null),
           ]
-        : [for (final p in game.roster) _Item('${p.emoji} ${p.name}', game.scoreOf(p), p.color, p == current)];
+        : [for (final p in game.roster) _Item(p.name, p.emoji, p.avatar, game.scoreOf(p), p.color, p == current)];
     return SizedBox(
-      height: 44,
+      height: 46,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
@@ -101,13 +104,20 @@ class ScoreStrip extends StatelessWidget {
         itemBuilder: (_, i) {
           final it = items[i];
           return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 12, 4),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: it.active ? .16 : .07),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: it.active ? it.color : Colors.white12, width: 2),
             ),
-            child: Text('${it.label}  ${it.score}', style: AppText.small.copyWith(color: AppColors.cream)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                PlayerAvatar(emoji: it.emoji, avatar: it.avatar, color: it.color, size: 32),
+                const SizedBox(width: 6),
+                Text('${it.label}  ${it.score}', style: AppText.small.copyWith(color: AppColors.cream)),
+              ],
+            ),
           );
         },
       ),
@@ -116,8 +126,10 @@ class ScoreStrip extends StatelessWidget {
 }
 
 class _Item {
-  const _Item(this.label, this.score, this.color, this.active);
+  const _Item(this.label, this.emoji, this.avatar, this.score, this.color, this.active);
   final String label;
+  final String emoji;
+  final String? avatar;
   final int score;
   final Color color;
   final bool active;

@@ -13,6 +13,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/round_progress.dart';
 import '../game/pass_phone_view.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -188,6 +189,8 @@ class _QuestionStage extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 10),
+        RoundProgress(current: game.roundIndex, total: game.roundCount),
+        const SizedBox(height: 8),
         ScoreStrip(game: game),
         const Spacer(),
         const Text('مين فينا', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
