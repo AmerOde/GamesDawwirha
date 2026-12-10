@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../cases/case_file.dart';
+import '../../cases/cases_screen.dart';
 import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../daily/daily_puzzle.dart';
@@ -32,20 +34,35 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Column(
               children: [
-                const SizedBox(height: 24),
-                const Spacer(flex: 2),
-                const _Logo(),
-                const Spacer(flex: 2),
-                SpeechBubble(text: _greeting)
-                    .animate(delay: 900.ms)
-                    .fadeIn(duration: 300.ms)
-                    .scale(begin: const Offset(.6, .6), alignment: Alignment.bottomRight, curve: Curves.elasticOut, duration: 700.ms),
-                const SizedBox(height: 4),
-                const Salloum(
-                  mood: HostMood.happy,
-                  size: 190,
-                ).animate(delay: 500.ms).slideY(begin: .6, curve: Curves.easeOutBack, duration: 600.ms).fadeIn(),
-                const Spacer(flex: 3),
+                const SizedBox(height: 16),
+                // Shrinks on short screens so the buttons below always fit.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const _Logo(),
+                        const SizedBox(height: 18),
+                        SpeechBubble(text: _greeting)
+                            .animate(delay: 900.ms)
+                            .fadeIn(duration: 300.ms)
+                            .scale(
+                              begin: const Offset(.6, .6),
+                              alignment: Alignment.bottomRight,
+                              curve: Curves.elasticOut,
+                              duration: 700.ms,
+                            ),
+                        const SizedBox(height: 4),
+                        const Salloum(
+                          mood: HostMood.happy,
+                          size: 180,
+                        ).animate(delay: 500.ms).slideY(begin: .6, curve: Curves.easeOutBack, duration: 600.ms).fadeIn(),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 BigButton(
                   label: 'ابدأ السهرة',
                   icon: Icons.local_fire_department_rounded,
@@ -54,7 +71,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
                 const SizedBox(height: 12),
-                const _DailyButton().animate(delay: 700.ms).fadeIn().slideY(begin: .4),
+                // For playing alone: the daily puzzle and the case files.
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: const _DailyButton().animate(delay: 700.ms).fadeIn().slideY(begin: .4)),
+                      const SizedBox(width: 10),
+                      Expanded(child: const _CasesButton().animate(delay: 850.ms).fadeIn().slideY(begin: .4)),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 16),
               ],
             ),
@@ -76,39 +103,96 @@ class _DailyButton extends ConsumerWidget {
     final today = dayNumber(DateTime.now());
     final done = stats != null && stats.day == today && stats.outcome != DailyOutcome.playing;
     final streak = stats?.streakOn(today) ?? 0;
-    return GestureDetector(
+    return _ModeCard(
+      emoji: '🔍',
+      title: 'لغز اليوم',
+      subtitle: done ? 'حلّيته ✅ تعال بكرة' : 'لحالك؟ حلّ لغز',
+      color: AppColors.turquoise,
+      active: !done,
+      chip: streak > 0 ? InfoChip(text: '🔥 $streak', color: AppColors.orange) : null,
       onTap: () async {
         await pushScreen(context, const DailyScreen());
         // Back from the puzzle: refresh the streak and the "done" mark.
         ref.invalidate(dailyStoreProvider);
       },
+    );
+  }
+}
+
+/// 🕵️ قضايا سلّوم: short mysteries, alone or with the group.
+class _CasesButton extends ConsumerWidget {
+  const _CasesButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ref.watch(caseStoreProvider).value?.progress;
+    final n = ref.watch(casesProvider).value?.length ?? 0;
+    final solved = p?.stars.length ?? 0;
+    return _ModeCard(
+      emoji: '🕵️',
+      title: 'قضايا سلّوم',
+      subtitle: solved == 0 ? 'اكشف الكذّاب' : 'خلّصت $solved من $n',
+      color: AppColors.coral,
+      active: n == 0 || solved < n,
+      chip: (p?.total ?? 0) > 0 ? InfoChip(text: '⭐ ${p!.total}', color: AppColors.gold) : null,
+      onTap: () async {
+        await pushScreen(context, const CasesScreen());
+        ref.invalidate(caseStoreProvider);
+      },
+    );
+  }
+}
+
+class _ModeCard extends StatelessWidget {
+  const _ModeCard({
+    required this.emoji,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.active,
+    required this.onTap,
+    this.chip,
+  });
+  final String emoji;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final bool active;
+  final VoidCallback onTap;
+  final Widget? chip;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: .08),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: done ? Colors.white24 : AppColors.turquoise, width: 2.5),
+          border: Border.all(color: active ? color : Colors.white24, width: 2.5),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('🔍', style: TextStyle(fontSize: 30)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('لغز اليوم', style: AppText.button.copyWith(fontSize: 21, color: AppColors.cream)),
-                  Text(done ? 'حلّيته اليوم ✅ تعال بكرة' : 'لحالك؟ سلّوم عنده لغز لك', style: AppText.small),
-                ],
-              ),
+            Row(
+              children: [
+                Text(emoji, style: const TextStyle(fontSize: 28)),
+                const Spacer(),
+                ?chip,
+                if (chip == null && active)
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: color,
+                    size: 20,
+                  ).animate(onPlay: (c) => c.repeat(reverse: true)).moveX(begin: 0, end: -6, duration: 600.ms),
+              ],
             ),
-            if (streak > 0) InfoChip(text: '🔥 $streak', color: AppColors.orange),
-            if (!done)
-              const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: AppColors.turquoise,
-                size: 22,
-              ).animate(onPlay: (c) => c.repeat(reverse: true)).moveX(begin: 0, end: -6, duration: 600.ms),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(title, style: AppText.button.copyWith(fontSize: 20, color: AppColors.cream)),
+            ),
+            Text(subtitle, style: AppText.small.copyWith(fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
           ],
         ),
       ),
