@@ -219,7 +219,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
                     ),
                     Text(
                       widget.daily != null
-                          ? 'نفس الأسئلة لكل اللاعبين اليوم'
+                          ? 'نفس الأسئلة للكل اليوم'
                           : widget.challenge != null
                           ? '⚔️ ضد ${widget.challenge!.name}: ${widget.challenge!.score} نقطة'
                           : 'المرحلة ${widget.level + 1} • ${level.title}',
@@ -344,7 +344,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
   }
 }
 
-const _dailyRules = ['٥ أسئلة من ألعاب مختلفة', 'نفس الأسئلة لكل اللاعبين اليوم', 'مرة وحدة باليوم، وكل يوم ورا يوم يزيد مكافأتك'];
+const _dailyRules = ['٥ أسئلة من ألعاب مختلفة', 'نفس الأسئلة للكل اليوم', 'مرة وحدة باليوم، وكل يوم ورا يوم يزيد مكافأتك'];
 
 class _Intro extends StatelessWidget {
   const _Intro({required this.game, required this.level, required this.count, this.rules});

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../cases/case_file.dart';
 
 import '../../core/nav.dart';
 import '../../core/share_origin.dart';
@@ -113,7 +114,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
       ShareParams(
         text: [
           '🕵️ أنا «${p.title}» في عالم حربوق!',
-          'المستوى ${p.playerLevel} • ⭐ ${p.totalStars} • 🏅 ${p.earned.length} إنجاز',
+          'المستوى ${p.playerLevel} • ⭐ ${p.totalStars + (ref.read(caseStoreProvider).value?.progress.total ?? 0)} • 🏅 ${p.earned.length} إنجاز',
           'تقدر توصل لي؟ العبها في دوّرها',
         ].join('\n'),
         sharePositionOrigin: shareOrigin(context),
@@ -367,8 +368,8 @@ class _Rewards extends StatelessWidget {
           Text('🎁 مكافآت الأصدقاء', style: AppText.button.copyWith(fontSize: 18, color: AppColors.gold)),
           const SizedBox(height: 4),
           for (final line in const [
-            'كل تحدي تلعبه: 15 XP',
-            'إذا غلبت صاحبك: 25 XP زيادة',
+            'كل تحدي تلعبه: \u2066+15 XP\u2069',
+            'إذا غلبت صاحبك: \u2066+25 XP\u2069 زيادة',
             'إنجاز «غلبت صاحبك» و«الشلّة» لما تتحدى ٥ أصحاب',
           ])
             Padding(

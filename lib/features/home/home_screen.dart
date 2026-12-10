@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../cases/case_file.dart';
 
 import '../../core/nav.dart';
 import '../../core/theme.dart';
@@ -142,11 +143,12 @@ class _HarbouqButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(harbouqStoreProvider).value?.progress;
+    final caseStars = ref.watch(caseStoreProvider).value?.progress.total ?? 0;
     return _ModeCard(
       emoji: '🕵️',
       art: HarbouqMood.investigate.asset,
       title: 'عالم حربوق',
-      subtitle: p == null || p.xp == 0 ? 'تحديات ذكاء لحالك' : 'مستواك ${p.playerLevel} • ⭐ ${p.totalStars}',
+      subtitle: p == null || p.xp == 0 ? 'تحديات ذكاء لحالك' : 'مستواك ${p.playerLevel} • ⭐ ${p.totalStars + caseStars}',
       color: AppColors.gold,
       active: true,
       onTap: () async {

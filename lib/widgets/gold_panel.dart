@@ -50,11 +50,9 @@ class StatTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(icon, style: const TextStyle(fontSize: 20, height: 1.1)),
-          Text(
-            label,
-            style: AppText.small.copyWith(fontSize: 14, color: AppColors.cream),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, style: AppText.small.copyWith(fontSize: 14, color: AppColors.cream), maxLines: 1),
           ),
           const SizedBox(height: 2),
           SizedBox(

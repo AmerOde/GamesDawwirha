@@ -113,7 +113,7 @@ class _MemoryViewState extends State<_MemoryView> {
   @override
   Widget build(BuildContext context) {
     final answered = widget.handle.answered;
-    final cols = _cards.length <= 12 ? 3 : 4;
+    final baseCols = _cards.length <= 12 ? 3 : 4;
     final left = widget.board.misses - _misses;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -124,26 +124,41 @@ class _MemoryViewState extends State<_MemoryView> {
           style: AppText.small.copyWith(color: left <= 1 ? AppColors.coral : AppColors.gold),
         ),
         const SizedBox(height: 8),
-        Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: cols * 104.0),
-            child: GridView.count(
-              crossAxisCount: cols,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              children: [
-                for (var i = 0; i < _cards.length; i++)
-                  _Card(
-                    picture: _cards[i],
-                    faceUp: answered || _matched.contains(i) || _open.contains(i),
-                    matched: _matched.contains(i),
-                    onTap: () => _flip(i),
-                  ).animate(delay: (30 * i).ms).fadeIn().scale(begin: const Offset(.7, .7)),
-              ],
-            ),
-          ),
+        LayoutBuilder(
+          builder: (context, box) {
+            // Fit the whole board on screen: short phones get smaller cards, or
+            // one more column, so no row hides under حربوق or needs scrolling.
+            final room = max(220.0, MediaQuery.sizeOf(context).height - 300);
+            double cell(int c) {
+              final rows = (_cards.length / c).ceil();
+              final byWidth = (min(box.maxWidth, c * 104.0) - (c - 1) * 8) / c;
+              final byHeight = (room - (rows - 1) * 8) / rows;
+              return min(byWidth, byHeight);
+            }
+
+            final cols = cell(baseCols + 1) > cell(baseCols) ? baseCols + 1 : baseCols;
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: cols * cell(cols) + (cols - 1) * 8),
+                child: GridView.count(
+                  crossAxisCount: cols,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                  children: [
+                    for (var i = 0; i < _cards.length; i++)
+                      _Card(
+                        picture: _cards[i],
+                        faceUp: answered || _matched.contains(i) || _open.contains(i),
+                        matched: _matched.contains(i),
+                        onTap: () => _flip(i),
+                      ).animate(delay: (30 * i).ms).fadeIn().scale(begin: const Offset(.7, .7)),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ],
     );

@@ -128,7 +128,14 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                                 ).createShader(r),
                                 child: Text('عالم حربوق', style: AppText.logo.copyWith(fontSize: 46, color: Colors.white)),
                               ).animate().scale(begin: const Offset(.5, .5), curve: Curves.elasticOut, duration: 900.ms),
-                              Text('ألغاز • تحقيق • ملاحظة • ذكاء', style: AppText.small.copyWith(color: AppColors.cream)),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  'ألغاز • تحقيق • ملاحظة • ذكاء',
+                                  style: AppText.small.copyWith(color: AppColors.cream),
+                                  maxLines: 1,
+                                ),
+                              ),
                               const SizedBox(height: 8),
                               AnimatedSwitcher(
                                 duration: const Duration(milliseconds: 250),
@@ -166,7 +173,13 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                           child: _Tile(
                             emoji: '⚔️',
                             title: 'الأصدقاء',
-                            sub: p.friends.isEmpty ? 'تحدّاهم' : '${p.friends.length} أصحاب',
+                            sub: p.friends.isEmpty
+                                ? 'تحدّاهم'
+                                : p.friends.length == 1
+                                ? 'صاحب واحد'
+                                : p.friends.length == 2
+                                ? 'صاحبين'
+                                : '${p.friends.length} أصحاب',
                             onTap: () => pushScreen(context, const HarbouqFriendsScreen()),
                           ),
                         ),
