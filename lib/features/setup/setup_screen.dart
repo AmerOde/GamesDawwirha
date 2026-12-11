@@ -121,7 +121,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         children: [
                           Expanded(
                             child: _ChoiceCard(
-                              emoji: '🙋',
+                              icon: _Face(playerAvatars[2], AppColors.gold),
                               label: 'كل واحد لحاله',
                               selected: s.mode == GameMode.solo,
                               onTap: () => settings.update((x) => x.copyWith(mode: GameMode.solo)),
@@ -130,7 +130,16 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: _ChoiceCard(
-                              emoji: '⚔️',
+                              icon: SizedBox(
+                                width: 74,
+                                height: 48,
+                                child: Stack(
+                                  children: [
+                                    Positioned(left: 0, child: _Face(playerAvatars[4], Team.tea.color)),
+                                    Positioned(right: 0, child: _Face(playerAvatars[0], Team.coffee.color)),
+                                  ],
+                                ),
+                              ),
                               label: 'فريقين',
                               selected: s.mode == GameMode.teams,
                               onTap: () {
@@ -365,9 +374,11 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _ChoiceCard extends StatelessWidget {
-  const _ChoiceCard({required this.label, required this.selected, required this.onTap, this.emoji, this.sub});
+  const _ChoiceCard({required this.label, required this.selected, required this.onTap, this.icon, this.sub});
   final String label;
-  final String? emoji;
+
+  /// A picture above the label.
+  final Widget? icon;
   final String? sub;
   final bool selected;
   final VoidCallback onTap;
@@ -394,7 +405,7 @@ class _ChoiceCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            if (emoji != null) Text(emoji!, style: const TextStyle(fontSize: 30)),
+            if (icon != null) ...[icon!, const SizedBox(height: 6)],
             Text(label, style: AppText.button.copyWith(fontSize: 19, color: selected ? Colors.white : AppColors.cream)),
             if (sub != null) Text(sub!, style: AppText.small.copyWith(color: selected ? Colors.white : AppColors.sand)),
           ],
@@ -621,6 +632,29 @@ class _SwitchRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A player's face in a coloured ring, for the mode cards.
+class _Face extends StatelessWidget {
+  const _Face(this.asset, this.ring);
+  final String asset;
+  final Color ring;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 48,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: ring,
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6, offset: Offset(0, 2))],
+      ),
+      child: ClipOval(child: Image.asset(asset, fit: BoxFit.cover)),
     );
   }
 }
