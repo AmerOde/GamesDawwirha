@@ -17,11 +17,80 @@ class SceneThing {
   factory SceneThing.fromJson(Map<String, dynamic> j) =>
       SceneThing(j['t'] as String, (j['x'] as num).toDouble(), (j['y'] as num).toDouble(), (j['s'] as num? ?? .12).toDouble());
 
-  /// An emoji for now, or an image file name (`*.webp` in
-  /// `assets/images/harbouq/eye/`) once the drawn art exists.
+  /// An emoji, or an image file name (`*.webp` in
+  /// `assets/images/harbouq/eye/`). An emoji with drawn art ([eyeArt]) is
+  /// drawn as that picture; the emoji itself stays for the explanation.
   final String look;
   final double x, y, size;
 }
+
+/// The drawn picture for each emoji used in the scenes:
+/// `assets/images/harbouq/eye/eye_<name>.webp`. One not here stays an emoji.
+const eyeArt = <String, String>{
+  '🐪': 'camel',
+  '⛺': 'tent',
+  '🔥': 'campfire',
+  '🦅': 'falcon',
+  '🐑': 'sheep',
+  '🌵': 'cactus',
+  '🌴': 'palm',
+  '🐐': 'goat',
+  '🐄': 'cow',
+  '🐓': 'rooster',
+  '🦜': 'parrot',
+  '🐕': 'dog',
+  '🐱': 'cat',
+  '🐈': 'cat',
+  '🥁': 'drum',
+  '🌙': 'moon',
+  '⭐': 'star',
+  '🚗': 'car',
+  '🚌': 'bus',
+  '🚕': 'taxi',
+  '🛵': 'scooter',
+  '🚲': 'bicycle',
+  '🚦': 'traffic_light',
+  '🏢': 'building',
+  '🏬': 'mall',
+  '🕌': 'mosque',
+  '✈️': 'airplane',
+  '🚎': 'tram',
+  '🛒': 'cart',
+  '🧳': 'suitcase',
+  '🎒': 'backpack',
+  '🌳': 'tree',
+  '☁️': 'cloud',
+  '🍉': 'watermelon',
+  '🍇': 'grapes',
+  '🍒': 'cherries',
+  '🍪': 'cookie',
+  '🎈': 'balloon',
+  '🎸': 'guitar',
+  '⚽': 'football',
+  '🏀': 'basketball',
+  '🌷': 'tulip',
+  '☀️': 'sun',
+  '🔍': 'magnifier',
+  '🎩': 'top_hat',
+  '🖋️': 'pen',
+  '🌟': 'sparkle',
+  '🐶': 'puppy',
+  '🏺': 'pot',
+  '☕': 'finjan',
+  '🕯️': 'candle',
+  '🕰️': 'mantel_clock',
+  '📚': 'books',
+  '🎁': 'gift',
+  '🧸': 'teddy',
+  '🔑': 'key',
+  '⏰': 'alarm_clock',
+  '📻': 'radio',
+  '🗝️': 'old_key',
+  '🏮': 'lantern',
+  '🧺': 'basket',
+  '📷': 'camera',
+  '✉️': 'envelope',
+};
 
 enum DiffKind {
   /// Not there in the second picture.
@@ -271,8 +340,14 @@ class _Picture extends StatelessWidget {
 
   Widget _place(double w, double h, SceneThing t, {required String look, double scale = 1, bool flip = false}) {
     final side = t.size * w * scale;
-    Widget pic = look.endsWith('.webp')
-        ? Image.asset('assets/images/harbouq/eye/$look', width: side, height: side, fit: BoxFit.contain)
+    final art = look.endsWith('.webp')
+        ? look
+        : switch (eyeArt[look]) {
+            final n? => 'eye_$n.webp',
+            null => null,
+          };
+    Widget pic = art != null
+        ? Image.asset('assets/images/harbouq/eye/$art', width: side, height: side, fit: BoxFit.contain)
         : FittedBox(child: Text(look, style: const TextStyle(fontSize: 60)));
     if (flip) pic = Transform.flip(flipX: true, child: pic);
     // A soft light behind each thing, so it reads on a busy background.

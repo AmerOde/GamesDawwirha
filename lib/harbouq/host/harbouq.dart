@@ -15,8 +15,11 @@ enum HarbouqMood {
   investigate('investigate'),
   laugh('laugh'),
 
-  /// Light-bulb moment: a hint, or a smart answer.
+  /// Light-bulb moment: a smart answer.
   idea('idea'),
+
+  /// Pointing: "look here!", for a hint.
+  point('point'),
 
   /// Facepalm: a wrong answer or a lost level.
   lose('lose'),

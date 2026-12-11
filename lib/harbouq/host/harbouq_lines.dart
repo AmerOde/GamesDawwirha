@@ -73,7 +73,7 @@ abstract final class HarbouqLines {
     HarbouqEvent.hardSolved => HarbouqMood.laugh,
     HarbouqEvent.wrong || HarbouqEvent.levelFailed => HarbouqMood.lose,
     HarbouqEvent.timeUp => HarbouqMood.shocked,
-    HarbouqEvent.hint => HarbouqMood.idea,
+    HarbouqEvent.hint => HarbouqMood.point,
     HarbouqEvent.levelPassed => HarbouqMood.cheer,
     HarbouqEvent.locked => HarbouqMood.thinking,
   };

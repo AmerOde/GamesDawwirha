@@ -79,6 +79,7 @@ flutter:
     - assets/images/harbouq/
     - assets/images/harbouq/games/
     - assets/images/harbouq/suspects/
+    - assets/images/harbouq/eye/
     - assets/content/harbouq/
 
   fonts:
