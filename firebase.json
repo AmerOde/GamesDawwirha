@@ -26,6 +26,7 @@
     "location": "me-central2"
   },
   "hosting": {
+    "site": "dawwirha-game",
     "public": "build/web",
     "ignore": ["firebase.json", "**/.*"],
     "headers": [
