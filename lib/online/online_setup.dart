@@ -8,12 +8,15 @@ import 'firestore_backend.dart';
 import 'room_backend.dart';
 import 'room_session.dart';
 
-/// Set by main() once Firebase started. Without it (tests, no network on the
-/// first start) online rooms stay hidden.
-bool firebaseReady = false;
+/// Firebase starting in the background, set by main(): true once it is up,
+/// false if it failed. Never started (tests): online rooms stay hidden.
+Future<bool>? firebaseStart;
+
+/// Set when Firebase failed to start: the online entry hides.
+bool firebaseFailed = false;
 
 /// Whether this build can play online at all.
-bool get onlineAvailable => onlineDev || firebaseReady;
+bool get onlineAvailable => onlineDev || (firebaseStart != null && !firebaseFailed);
 
 /// Where rooms live, and who this phone is there.
 class OnlineConnection {
@@ -28,7 +31,8 @@ class OnlineConnection {
 /// Dev builds keep rooms in memory, with bots; store builds use Firestore,
 /// signed in anonymously (no account, no personal data).
 final onlineProvider = FutureProvider<OnlineConnection>((ref) async {
-  if (onlineDev || !firebaseReady) {
+  final ready = !onlineDev && await (firebaseStart ?? Future.value(false));
+  if (!ready) {
     return OnlineConnection(MemoryRoomBackend(), 'u${Random().nextInt(1 << 30)}', local: true);
   }
   final auth = FirebaseAuth.instance;

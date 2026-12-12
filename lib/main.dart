@@ -21,14 +21,17 @@ Future<void> main() async {
   );
   // Load sounds in the background: the first frame never waits on audio.
   Sfx.instance.init().catchError((Object e) => debugPrint('Sound init failed, playing silently: $e'));
-  // Firebase is only for online rooms: if it fails, the rest of the game
-  // still works and the online entry stays hidden.
-  try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    firebaseReady = true;
-  } catch (e) {
-    debugPrint('Firebase init failed, online rooms off: $e');
-  }
+  // Firebase is only for online rooms, so the first frame never waits on
+  // it: rooms wait for [firebaseStart] instead. If it fails, the rest of
+  // the game still works.
+  firebaseStart = Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform).then(
+    (_) => true,
+    onError: (Object e) {
+      debugPrint('Firebase init failed, online rooms off: $e');
+      firebaseFailed = true;
+      return false;
+    },
+  );
   runApp(const ProviderScope(child: DawwerhaApp()));
   // Ads load after the first frame and never hold the game up.
   unawaited(Ads.instance.init());
