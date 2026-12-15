@@ -326,10 +326,11 @@ void main() {
   group('never boring', () {
     test('content not seen on this phone comes first, and is remembered', () {
       final items = bank().who.where((w) => w.pack == ContentPack.base).toList();
-      final seen = SeenStore.memory(items.take(140).map((w) => w.id));
+      final old = items.take(items.length - 10).toList();
+      final seen = SeenStore.memory(old.map((w) => w.id));
       final deck = QuestionBank.deckFor(items, const GameSettings(), Random(4), seen);
       final first = deck.drawMany(10);
-      expect(first.every((w) => !items.take(140).contains(w)), isTrue, reason: 'the 10 unseen come first');
+      expect(first.every((w) => !old.contains(w)), isTrue, reason: 'the 10 unseen come first');
       expect(items.every((w) => seen.seen(w.id)), isTrue);
       // Everything seen: the next game starts a fresh cycle.
       QuestionBank.deckFor(items, const GameSettings(), Random(4), seen);
