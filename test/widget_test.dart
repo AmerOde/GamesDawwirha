@@ -210,6 +210,17 @@ void main() {
       }
     });
 
+    test('religious questions are sourced, family-safe and leveled', () {
+      final deen = bank().trivia.where((q) => q.religious).toList();
+      expect(deen.length, greaterThanOrEqualTo(40));
+      for (final q in deen) {
+        expect(q.familySafe, isTrue, reason: q.id);
+        expect(q.source, startsWith('https://'), reason: q.id);
+        expect(q.level, inInclusiveRange(1, 3), reason: q.id);
+        expect(q.categoryLabel, contains('دين'), reason: q.id);
+      }
+    });
+
     test('a chosen pack deals its own items before the base ones', () {
       final b = bank();
       final ramadan = b.trivia.where((q) => q.pack == ContentPack.ramadan).length;

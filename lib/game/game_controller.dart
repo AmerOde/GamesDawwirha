@@ -288,15 +288,27 @@ class GameController extends Notifier<GameState?> {
     state = s.copyWith(phase: s.round.perTurn ? GamePhase.passPhone : GamePhase.playing);
   }
 
+  /// The trivia level for a round: 1 in the first third of the night, 2 in
+  /// the middle, 3 in the last third.
+  static int triviaLevel(int roundIndex, int roundCount) {
+    if (roundCount <= 1) return 2;
+    final p = roundIndex / (roundCount - 1);
+    return p < 1 / 3 ? 1 : (p < 2 / 3 ? 2 : 3);
+  }
+
   /// The player has the phone: deal their question, and maybe a surprise.
   void beginTurn() {
     final s = state!;
     final trivia = s.round == RoundType.trivia;
     final act = s.round == RoundType.actIt;
+    final golden = trivia && s.turnIndex == _goldenTurn;
+    // Easy questions early in the night, hard ones near the end (and for the
+    // golden question).
+    final level = golden ? 3 : triviaLevel(s.roundIndex, s.roundCount);
     state = s.copyWith(
       phase: GamePhase.turn,
-      trivia: trivia ? _trivia!.draw() : null,
-      golden: trivia && s.turnIndex == _goldenTurn,
+      trivia: trivia ? _trivia!.draw(prefer: (q) => q.level == level) : null,
+      golden: golden,
       twist: act ? _nextTwist(s.twist) : null,
     );
   }

@@ -123,6 +123,22 @@ abstract final class HostLines {
     'وش اللي صار؟ كان سهل والله!',
   ];
 
+  /// A wrong answer on a religious question: kind, never a joke.
+  static const wrongGentle = [
+    'ولا يهمّك، كلنا نتعلّم 🤍',
+    'قريبة… والجواب الصح قدّامك الحين',
+    'معلومة جديدة، والحمد لله إنك عرفتها اليوم',
+    'ما عليه، المهم إنها صارت معلومة عندك',
+    'خيرها بغيرها، الجاية لك إن شاء الله',
+  ];
+
+  /// Time ran out on a religious question.
+  static const timeUpGentle = [
+    'خلص الوقت… والجواب الصح قدّامك',
+    'ما لحقت هالمرة، الجاية لك إن شاء الله',
+    'الوقت راح، بس المعلومة باقية 🤍',
+  ];
+
   static const timeUp = [
     'خلص الوقت! كنت تفكر ولا نايم؟ 😴',
     'الساعة ما تنتظر أحد يا الحبيب',

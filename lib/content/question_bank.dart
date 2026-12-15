@@ -27,6 +27,8 @@ class TriviaItem implements ContentItem {
     required this.familySafe,
     required this.pack,
     this.source,
+    this.level = 2,
+    this.fact,
   });
 
   factory TriviaItem.fromJson(Map<String, dynamic> j, ContentPack pack) => TriviaItem(
@@ -38,6 +40,8 @@ class TriviaItem implements ContentItem {
     familySafe: j['family'] as bool? ?? false,
     pack: pack,
     source: j['source'] as String?,
+    level: j['level'] as int? ?? 2,
+    fact: j['fact'] as String?,
   );
 
   @override
@@ -52,7 +56,17 @@ class TriviaItem implements ContentItem {
   final ContentPack pack;
   final String? source;
 
+  /// 1 easy, 2 medium, 3 hard.
+  final int level;
+
+  /// A short «تعرف؟» line shown once the answer is out.
+  final String? fact;
+
+  /// Quran, prophets, seerah: سلّوم never jokes about these.
+  bool get religious => category == 'deen';
+
   String get categoryLabel => switch (category) {
+    'deen' => '📖 دين',
     'geo' => '🗺️ جغرافيا',
     'food' => '🍽️ أكل',
     'football' => '⚽ كورة',
@@ -271,10 +285,24 @@ class QuestionDeck<T> {
     }
   }
 
-  T draw() {
+  /// The next item. With [prefer], the first one it accepts among those of
+  /// the top rank (so unseen and own-pack items still come first), else the
+  /// next one anyway.
+  T draw({bool Function(T)? prefer}) {
     if (_all.isEmpty) throw StateError('Empty deck');
     if (_pile.isEmpty) _refill();
-    final item = _pile.removeLast();
+    var at = _pile.length - 1;
+    final r = rank;
+    if (prefer != null) {
+      final top = r?.call(_pile.last);
+      for (var i = _pile.length - 1; i >= 0 && (r == null || r(_pile[i]) == top); i--) {
+        if (prefer(_pile[i])) {
+          at = i;
+          break;
+        }
+      }
+    }
+    final item = _pile.removeAt(at);
     onDraw?.call(item);
     return item;
   }

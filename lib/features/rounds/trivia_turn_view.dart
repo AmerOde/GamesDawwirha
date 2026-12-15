@@ -82,10 +82,11 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
         _mood = HostMood.thumbsUp;
         _line = HostLines.pick(HostLines.correct);
       } else {
-        _mood = HostMood.sarcastic;
-        _line = HostLines.pick(HostLines.wrong);
+        _mood = _q.religious ? HostMood.normal : HostMood.sarcastic;
+        _line = HostLines.pick(_q.religious ? HostLines.wrongGentle : HostLines.wrong);
       }
     });
+    _tellFact();
     if (right) {
       Sfx.instance
         ..play(Sound.correct)
@@ -97,15 +98,29 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     }
   }
 
+  /// A beat after the reaction, سلّوم shares the question's «تعرف؟» fact.
+  void _tellFact() {
+    final fact = _q.fact;
+    if (fact == null) return;
+    Future<void>.delayed(const Duration(milliseconds: 1800), () {
+      if (!mounted || _phase != _Phase.revealed) return;
+      setState(() {
+        _mood = HostMood.pointing;
+        _line = '💡 تعرف؟ $fact';
+      });
+    });
+  }
+
   void _timeUp() {
     if (_phase != _Phase.answering) return;
     _clock.stop();
     ref.read(gameProvider.notifier).recordTrivia(correct: false, secondsLeft: null, millis: _clock.elapsedMilliseconds);
     setState(() {
       _phase = _Phase.revealed;
-      _mood = HostMood.angry;
-      _line = HostLines.pick(HostLines.timeUp);
+      _mood = _q.religious ? HostMood.thinking : HostMood.angry;
+      _line = HostLines.pick(_q.religious ? HostLines.timeUpGentle : HostLines.timeUp);
     });
+    _tellFact();
   }
 
   void _next() => ref.read(gameProvider.notifier).endTurn();
