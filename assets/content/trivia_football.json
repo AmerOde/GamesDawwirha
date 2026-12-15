@@ -1,268 +1,39 @@
 {
   "pack": "football",
   "type": "trivia",
-  "version": 1,
-  "_note": "باقة الكورة: world, Gulf and Arab football. Trivia sourced.",
+  "version": 2,
+  "_note": "باقة الكورة: world, Gulf and Arab football. Trivia sourced. level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
   "items": [
-    {
-      "id": "fbt01",
-      "category": "football",
-      "text": "أكثر لاعب سجّل أهداف بتاريخ كأس العالم؟",
-      "answer": "ميروسلاف كلوزه",
-      "wrong": [
-        "بيليه",
-        "رونالدو البرازيلي",
-        "جيرد مولر"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ميروسلاف_كلوزه"
-    },
-    {
-      "id": "fbt02",
-      "category": "football",
-      "text": "ألمانيا فازت بكأس العالم كم مرة؟",
-      "answer": "٤",
-      "wrong": [
-        "٣",
-        "٥",
-        "٢"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/منتخب_ألمانيا_لكرة_القدم"
-    },
-    {
-      "id": "fbt03",
-      "category": "football",
-      "text": "فرنسا فازت بكأس العالم ٢٠١٨ على مين بالنهائي؟",
-      "answer": "كرواتيا",
-      "wrong": [
-        "بلجيكا",
-        "الأرجنتين",
-        "إنجلترا"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2018"
-    },
-    {
-      "id": "fbt04",
-      "category": "football",
-      "text": "مين فاز بكأس العالم ٢٠١٤؟",
-      "answer": "ألمانيا",
-      "wrong": [
-        "الأرجنتين",
-        "البرازيل",
-        "هولندا"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2014"
-    },
-    {
-      "id": "fbt05",
-      "category": "football",
-      "text": "مين فاز بكأس العالم ٢٠١٠؟",
-      "answer": "إسبانيا",
-      "wrong": [
-        "هولندا",
-        "ألمانيا",
-        "إيطاليا"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2010"
-    },
-    {
-      "id": "fbt06",
-      "category": "football",
-      "text": "كأس العالم ٢٠١٠ انقام بأي دولة؟",
-      "answer": "جنوب أفريقيا",
-      "wrong": [
-        "مصر",
-        "المغرب",
-        "نيجيريا"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2010"
-    },
-    {
-      "id": "fbt07",
-      "category": "football",
-      "text": "المغرب بكأس العالم ٢٠٢٢ وصل لأي دور؟",
-      "answer": "نص النهائي",
-      "wrong": [
-        "ربع النهائي",
-        "النهائي",
-        "دور الـ١٦"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2022"
-    },
-    {
-      "id": "fbt08",
-      "category": "football",
-      "text": "أكثر نادي فاز بدوري أبطال أوروبا؟",
-      "answer": "ريال مدريد",
-      "wrong": [
-        "ميلان",
-        "بايرن ميونخ",
-        "ليفربول"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/دوري_أبطال_أوروبا"
-    },
-    {
-      "id": "fbt09",
-      "category": "football",
-      "text": "ملعب برشلونة اسمه…؟",
-      "answer": "كامب نو",
-      "wrong": [
-        "سانتياغو برنابيو",
-        "أنفيلد",
-        "أولد ترافورد"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كامب_نو"
-    },
-    {
-      "id": "fbt10",
-      "category": "football",
-      "text": "ملعب ريال مدريد اسمه…؟",
-      "answer": "سانتياغو برنابيو",
-      "wrong": [
-        "كامب نو",
-        "سان سيرو",
-        "الإمارات"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ملعب_سانتياغو_برنابيو"
-    },
-    {
-      "id": "fbt11",
-      "category": "football",
-      "text": "أنفيلد ملعب أي نادي؟",
-      "answer": "ليفربول",
-      "wrong": [
-        "تشيلسي",
-        "أرسنال",
-        "مانشستر سيتي"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أنفيلد"
-    },
-    {
-      "id": "fbt12",
-      "category": "football",
-      "text": "«الهاتريك» يعني اللاعب سجّل كم هدف بالمباراة؟",
-      "answer": "٣",
-      "wrong": [
-        "٢",
-        "٤",
-        "٥"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/هاتريك"
-    },
-    {
-      "id": "fbt13",
-      "category": "football",
-      "text": "«VAR» بالكورة وش هو؟",
-      "answer": "حكم الفيديو المساعد",
-      "wrong": [
-        "وقت إضافي",
-        "بطاقة تحذير",
-        "ضربة حرة"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/حكم_الفيديو_المساعد"
-    },
-    {
-      "id": "fbt14",
-      "category": "football",
-      "text": "نيمار انتقل لأي نادي سعودي؟",
-      "answer": "الهلال",
-      "wrong": [
-        "النصر",
-        "الاتحاد",
-        "الأهلي"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/نيمار"
-    },
-    {
-      "id": "fbt15",
-      "category": "football",
-      "text": "كريم بنزيما انتقل لأي نادي سعودي؟",
-      "answer": "الاتحاد",
-      "wrong": [
-        "الهلال",
-        "النصر",
-        "الشباب"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كريم_بنزيما"
-    },
-    {
-      "id": "fbt16",
-      "category": "football",
-      "text": "سامي الجابر أسطورة أي نادي؟",
-      "answer": "الهلال",
-      "wrong": [
-        "النصر",
-        "الاتحاد",
-        "الأهلي"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/سامي_الجابر"
-    },
-    {
-      "id": "fbt17",
-      "category": "football",
-      "text": "السعودية شاركت بكأس العالم أول مرة سنة كم؟",
-      "answer": "١٩٩٤",
-      "wrong": [
-        "١٩٩٠",
-        "١٩٩٨",
-        "١٩٨٦"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/منتخب_السعودية_لكرة_القدم"
-    },
-    {
-      "id": "fbt18",
-      "category": "football",
-      "text": "سعيد العويران اشتهر بهدف بكأس العالم ١٩٩٤ ضد مين؟",
-      "answer": "بلجيكا",
-      "wrong": [
-        "هولندا",
-        "المغرب",
-        "السويد"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/سعيد_العويران"
-    },
-    {
-      "id": "fbt19",
-      "category": "football",
-      "text": "مين فاز بكأس العرب ٢٠٢١؟",
-      "answer": "الجزائر",
-      "wrong": [
-        "تونس",
-        "قطر",
-        "مصر"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العرب_2021"
-    },
-    {
-      "id": "fbt20",
-      "category": "football",
-      "text": "الأردن بيشارك بكأس العالم لأول مرة بأي نسخة؟",
-      "answer": "٢٠٢٦",
-      "wrong": [
-        "٢٠٢٢",
-        "٢٠١٨",
-        "٢٠٣٠"
-      ],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/منتخب_الأردن_لكرة_القدم"
-    }
+    {"id": "fbt01", "category": "football", "level": 3, "text": "أكثر لاعب سجّل أهداف بتاريخ كأس العالم؟", "answer": "ميروسلاف كلوزه", "wrong": ["بيليه", "رونالدو البرازيلي", "جيرد مولر"], "fact": "سجّل ١٦ هدف بكأس العالم.", "family": true, "source": "https://ar.wikipedia.org/wiki/ميروسلاف_كلوزه"},
+    {"id": "fbt02", "category": "football", "level": 2, "text": "ألمانيا فازت بكأس العالم كم مرة؟", "answer": "٤", "wrong": ["٣", "٥", "٢"], "fact": "آخرها سنة ٢٠١٤ بالبرازيل.", "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_ألمانيا_لكرة_القدم"},
+    {"id": "fbt03", "category": "football", "level": 2, "text": "فرنسا فازت بكأس العالم ٢٠١٨ على مين بالنهائي؟", "answer": "كرواتيا", "wrong": ["بلجيكا", "الأرجنتين", "إنجلترا"], "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2018"},
+    {"id": "fbt04", "category": "football", "level": 2, "text": "مين فاز بكأس العالم ٢٠١٤؟", "answer": "ألمانيا", "wrong": ["الأرجنتين", "البرازيل", "هولندا"], "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2014"},
+    {"id": "fbt05", "category": "football", "level": 2, "text": "مين فاز بكأس العالم ٢٠١٠؟", "answer": "إسبانيا", "wrong": ["هولندا", "ألمانيا", "إيطاليا"], "fact": "هدف النهائي سجّله إنييستا بالوقت الإضافي.", "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2010"},
+    {"id": "fbt06", "category": "football", "level": 3, "text": "كأس العالم ٢٠١٠ انقام بأي دولة؟", "answer": "جنوب أفريقيا", "wrong": ["مصر", "المغرب", "نيجيريا"], "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2010"},
+    {"id": "fbt07", "category": "football", "level": 2, "text": "المغرب بكأس العالم ٢٠٢٢ وصل لأي دور؟", "answer": "نص النهائي", "wrong": ["ربع النهائي", "النهائي", "دور الـ١٦"], "fact": "أول منتخب عربي وأفريقي يوصل نص النهائي.", "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2022"},
+    {"id": "fbt08", "category": "football", "level": 2, "text": "أكثر نادي فاز بدوري أبطال أوروبا؟", "answer": "ريال مدريد", "wrong": ["ميلان", "بايرن ميونخ", "ليفربول"], "family": true, "source": "https://ar.wikipedia.org/wiki/دوري_أبطال_أوروبا"},
+    {"id": "fbt09", "category": "football", "level": 1, "text": "ملعب برشلونة اسمه…؟", "answer": "كامب نو", "wrong": ["سانتياغو برنابيو", "أنفيلد", "أولد ترافورد"], "family": true, "source": "https://ar.wikipedia.org/wiki/كامب_نو"},
+    {"id": "fbt10", "category": "football", "level": 1, "text": "ملعب ريال مدريد اسمه…؟", "answer": "سانتياغو برنابيو", "wrong": ["كامب نو", "سان سيرو", "الإمارات"], "family": true, "source": "https://ar.wikipedia.org/wiki/ملعب_سانتياغو_برنابيو"},
+    {"id": "fbt11", "category": "football", "level": 1, "text": "أنفيلد ملعب أي نادي؟", "answer": "ليفربول", "wrong": ["تشيلسي", "أرسنال", "مانشستر سيتي"], "family": true, "source": "https://ar.wikipedia.org/wiki/أنفيلد"},
+    {"id": "fbt12", "category": "football", "level": 1, "text": "«الهاتريك» يعني اللاعب سجّل كم هدف بالمباراة؟", "answer": "٣", "wrong": ["٢", "٤", "٥"], "family": true, "source": "https://ar.wikipedia.org/wiki/هاتريك"},
+    {"id": "fbt13", "category": "football", "level": 1, "text": "«VAR» بالكورة وش هو؟", "answer": "حكم الفيديو المساعد", "wrong": ["وقت إضافي", "بطاقة تحذير", "ضربة حرة"], "fact": "انستخدم بكأس العالم أول مرة سنة ٢٠١٨.", "family": true, "source": "https://ar.wikipedia.org/wiki/حكم_الفيديو_المساعد"},
+    {"id": "fbt14", "category": "football", "level": 2, "text": "نيمار انتقل لأي نادي سعودي؟", "answer": "الهلال", "wrong": ["النصر", "الاتحاد", "الأهلي"], "family": true, "source": "https://ar.wikipedia.org/wiki/نيمار"},
+    {"id": "fbt15", "category": "football", "level": 2, "text": "كريم بنزيما انتقل لأي نادي سعودي؟", "answer": "الاتحاد", "wrong": ["الهلال", "النصر", "الشباب"], "family": true, "source": "https://ar.wikipedia.org/wiki/كريم_بنزيما"},
+    {"id": "fbt16", "category": "football", "level": 3, "text": "سامي الجابر أسطورة أي نادي؟", "answer": "الهلال", "wrong": ["النصر", "الاتحاد", "الأهلي"], "family": true, "source": "https://ar.wikipedia.org/wiki/سامي_الجابر"},
+    {"id": "fbt17", "category": "football", "level": 3, "text": "السعودية شاركت بكأس العالم أول مرة سنة كم؟", "answer": "١٩٩٤", "wrong": ["١٩٩٠", "١٩٩٨", "١٩٨٦"], "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_السعودية_لكرة_القدم"},
+    {"id": "fbt18", "category": "football", "level": 3, "text": "سعيد العويران اشتهر بهدف بكأس العالم ١٩٩٤ ضد مين؟", "answer": "بلجيكا", "wrong": ["هولندا", "المغرب", "السويد"], "family": true, "source": "https://ar.wikipedia.org/wiki/سعيد_العويران"},
+    {"id": "fbt19", "category": "football", "level": 3, "text": "مين فاز بكأس العرب ٢٠٢١؟", "answer": "الجزائر", "wrong": ["تونس", "قطر", "مصر"], "fact": "فازت على تونس بالنهائي.", "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العرب_2021"},
+    {"id": "fbt20", "category": "football", "level": 2, "text": "الأردن بيشارك بكأس العالم لأول مرة بأي نسخة؟", "answer": "٢٠٢٦", "wrong": ["٢٠٢٢", "٢٠١٨", "٢٠٣٠"], "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_الأردن_لكرة_القدم"},
+    {"id": "fbt21", "category": "football", "level": 2, "text": "كأس العالم ٢٠٢٦ كم منتخب شارك فيه؟", "answer": "٤٨", "wrong": ["٣٢", "٤٠", "٦٤"], "fact": "أول مرة بالتاريخ يصير العدد ٤٨.", "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_2026"},
+    {"id": "fbt22", "category": "football", "level": 2, "text": "أكثر منتخب فاز بكأس الأمم الأفريقية؟", "answer": "مصر", "wrong": ["الكاميرون", "نيجيريا", "غانا"], "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_الأمم_الأفريقية"},
+    {"id": "fbt23", "category": "football", "level": 2, "text": "كأس العالم ٢٠٣٠ بينقام في المغرب وإسبانيا و؟", "answer": "البرتغال", "wrong": ["فرنسا", "إيطاليا", "الجزائر"], "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_2030"},
+    {"id": "fbt24", "category": "football", "level": 1, "text": "وش لقب منتخب المغرب؟", "answer": "أسود الأطلس", "wrong": ["النسور", "الفراعنة", "الصقور"], "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_المغرب_لكرة_القدم"},
+    {"id": "fbt25", "category": "football", "level": 1, "text": "وش لقب منتخب مصر؟", "answer": "الفراعنة", "wrong": ["أسود الأطلس", "النشامى", "العنابي"], "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_مصر_لكرة_القدم"},
+    {"id": "fbt26", "category": "football", "level": 2, "text": "وش لقب منتخب الجزائر؟", "answer": "محاربو الصحراء", "wrong": ["أسود الأطلس", "نسور قرطاج", "الفراعنة"], "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_الجزائر_لكرة_القدم"},
+    {"id": "fbt27", "category": "football", "level": 2, "text": "وش لقب منتخب الكويت؟", "answer": "الأزرق", "wrong": ["الأخضر", "العنابي", "الأحمر"], "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_الكويت_لكرة_القدم"},
+    {"id": "fbt28", "category": "football", "level": 3, "text": "مين فاز بالكرة الذهبية ٢٠٢٤؟", "answer": "رودري", "wrong": ["فينيسيوس جونيور", "جود بيلينغهام", "كيليان مبابي"], "family": true, "source": "https://en.wikipedia.org/wiki/2024_Ballon_d%27Or"},
+    {"id": "fbt29", "category": "football", "level": 1, "text": "ياسين بونو حارس أي منتخب؟", "answer": "المغرب", "wrong": ["الجزائر", "تونس", "مصر"], "family": true, "source": "https://ar.wikipedia.org/wiki/ياسين_بونو"},
+    {"id": "fbt30", "category": "football", "level": 1, "text": "الشوط الواحد بكرة القدم كم دقيقة؟", "answer": "٤٥", "wrong": ["٣٠", "٤٠", "٥٠"], "family": true, "source": "https://ar.wikipedia.org/wiki/كرة_القدم"},
+    {"id": "fbt31", "category": "football", "level": 2, "text": "أكثر نادي فاز بالدوري الإنجليزي؟", "answer": "مانشستر يونايتد", "wrong": ["ليفربول", "آرسنال", "تشيلسي"], "family": true, "source": "https://ar.wikipedia.org/wiki/الدوري_الإنجليزي_الممتاز"}
   ]
 }
