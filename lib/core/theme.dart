@@ -57,13 +57,7 @@ abstract final class AppText {
   static const logo = TextStyle(fontFamily: AppFonts.display, fontSize: 96, height: 1.1);
   static const title = TextStyle(fontFamily: AppFonts.display, fontSize: 38, height: 1.25, color: AppColors.cream);
   static const big = TextStyle(fontFamily: AppFonts.display, fontSize: 30, height: 1.3, color: AppColors.cream);
-  static const question = TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 27,
-    fontWeight: FontWeight.w800,
-    height: 1.45,
-    color: AppColors.ink,
-  );
+  static const question = TextStyle(fontFamily: AppFonts.body, fontSize: 27, fontWeight: FontWeight.w800, height: 1.45, color: AppColors.ink);
   static const button = TextStyle(fontFamily: AppFonts.body, fontSize: 22, fontWeight: FontWeight.w800);
   static const body = TextStyle(fontFamily: AppFonts.body, fontSize: 18, fontWeight: FontWeight.w700, height: 1.4, color: AppColors.cream);
   static const small = TextStyle(fontFamily: AppFonts.body, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.sand);

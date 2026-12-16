@@ -57,6 +57,5 @@ class GeniusSpec extends GameSpec<GeniusItem> {
   }
 
   @override
-  Widget build(BuildContext context, GeniusItem challenge, ChallengeHandle handle) =>
-      challenge.from.build(context, challenge.inner, handle);
+  Widget build(BuildContext context, GeniusItem challenge, ChallengeHandle handle) => challenge.from.build(context, challenge.inner, handle);
 }

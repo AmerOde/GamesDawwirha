@@ -132,11 +132,7 @@ class _LevelTile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF4A2868), Color(0xFF2E1846)],
-            ),
+            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2868), Color(0xFF2E1846)]),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: open ? AppColors.gold : Colors.white24, width: 2.5),
           ),

@@ -17,11 +17,7 @@ class GoldPanel extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: AppColors.gold, width: 2.5),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF4A2868), Color(0xFF2E1846)],
-        ),
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2868), Color(0xFF2E1846)]),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 12, offset: const Offset(0, 5)),
           BoxShadow(color: AppColors.gold.withValues(alpha: .15), blurRadius: 14),

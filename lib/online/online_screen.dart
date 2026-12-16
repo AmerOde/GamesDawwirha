@@ -184,13 +184,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
                   const SizedBox(width: 10),
                   SizedBox(
                     width: 130,
-                    child: BigButton(
-                      label: 'ادخل',
-                      color: AppColors.turquoise,
-                      textColor: AppColors.ink,
-                      height: 60,
-                      onPressed: _busy ? null : _join,
-                    ),
+                    child: BigButton(label: 'ادخل', color: AppColors.turquoise, textColor: AppColors.ink, height: 60, onPressed: _busy ? null : _join),
                   ),
                 ],
               ),

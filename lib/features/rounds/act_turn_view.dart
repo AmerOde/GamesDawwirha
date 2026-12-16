@@ -212,10 +212,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
           ],
         ),
         const Spacer(),
-        const Text(
-          '🤳',
-          style: TextStyle(fontSize: 100),
-        ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
+        const Text('🤳', style: TextStyle(fontSize: 100)).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
         const SizedBox(height: 8),
         Text(
           'حط الجوال على جبينك',
@@ -228,13 +225,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
         const Spacer(),
         HostRow(mood: HostMood.happy, line: _readyLine),
         const SizedBox(height: 12),
-        BigButton(
-          label: 'جاهز! ابدأ',
-          icon: Icons.play_arrow_rounded,
-          color: AppColors.turquoise,
-          textColor: AppColors.ink,
-          onPressed: _startCountdown,
-        ),
+        BigButton(label: 'جاهز! ابدأ', icon: Icons.play_arrow_rounded, color: AppColors.turquoise, textColor: AppColors.ink, onPressed: _startCountdown),
         const SizedBox(height: 18),
       ],
     );
@@ -286,13 +277,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: BigButton(
-                label: 'صح ✅',
-                color: AppColors.turquoise,
-                textColor: AppColors.ink,
-                height: 64,
-                onPressed: () => _act(TiltAction.correct),
-              ),
+              child: BigButton(label: 'صح ✅', color: AppColors.turquoise, textColor: AppColors.ink, height: 64, onPressed: () => _act(TiltAction.correct)),
             ),
           ],
         ),
@@ -334,10 +319,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: ok ? AppColors.turquoise : Colors.white24, width: 2),
                           ),
-                          child: Text(
-                            '${ok ? '✅' : '⏭️'} ${w.text}',
-                            style: AppText.body.copyWith(fontSize: 18, color: ok ? AppColors.cream : AppColors.sand),
-                          ),
+                          child: Text('${ok ? '✅' : '⏭️'} ${w.text}', style: AppText.body.copyWith(fontSize: 18, color: ok ? AppColors.cream : AppColors.sand)),
                         ).animate(delay: (60 * i).ms).fadeIn().scale(begin: const Offset(.7, .7)),
                     ],
                   ),
@@ -413,11 +395,7 @@ class _TiltHint extends StatelessWidget {
       ),
     );
     return Row(
-      children: [
-        item('👇', 'ميّل لتحت = صح', AppColors.turquoise, 1),
-        const SizedBox(width: 12),
-        item('👆', 'ميّل لفوق = تخطّي', AppColors.orange, -1),
-      ],
+      children: [item('👇', 'ميّل لتحت = صح', AppColors.turquoise, 1), const SizedBox(width: 12), item('👆', 'ميّل لفوق = تخطّي', AppColors.orange, -1)],
     );
   }
 }

@@ -179,13 +179,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
     _Stage.dare => Row(
       children: [
         Expanded(
-          child: BigButton(
-            label: 'سوّيتها ✅',
-            color: AppColors.turquoise,
-            textColor: AppColors.ink,
-            height: 60,
-            onPressed: () => _decide(skipped: false),
-          ),
+          child: BigButton(label: 'سوّيتها ✅', color: AppColors.turquoise, textColor: AppColors.ink, height: 60, onPressed: () => _decide(skipped: false)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -272,10 +266,7 @@ class _WheelPainter extends CustomPainter {
         start,
         seg,
         true,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [Color.lerp(color, Colors.white, .3)!, color],
-          ).createShader(Rect.fromCircle(center: c, radius: r)),
+        Paint()..shader = RadialGradient(colors: [Color.lerp(color, Colors.white, .3)!, color]).createShader(Rect.fromCircle(center: c, radius: r)),
       );
       canvas.drawArc(
         Rect.fromCircle(center: c, radius: r - 6),

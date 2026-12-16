@@ -63,11 +63,7 @@ class _GameIconButtonState extends State<GameIconButton> {
                 decoration: BoxDecoration(
                   borderRadius: radius,
                   border: Border.all(color: AppColors.gold, width: s * .05),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF5A3274), Color(0xFF3A1F55)],
-                  ),
+                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF5A3274), Color(0xFF3A1F55)]),
                   boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .18), blurRadius: 10)],
                 ),
                 child: Icon(widget.icon, color: AppColors.cream, size: s * .56),

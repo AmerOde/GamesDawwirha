@@ -16,20 +16,16 @@ class CountdownController {
 /// A circular countdown: ticks every second, turns red, shakes and buzzes in
 /// the last [urgentFrom] seconds.
 class CountdownRing extends StatefulWidget {
-  const CountdownRing({
-    super.key,
-    required this.controller,
-    required this.seconds,
-    required this.onTimeUp,
-    this.urgentFrom = 5,
-    this.size = 92,
-  });
+  const CountdownRing({super.key, required this.controller, required this.seconds, required this.onTimeUp, this.urgentFrom = 5, this.size = 92, this.onSecond});
 
   final CountdownController controller;
   final int seconds;
   final int urgentFrom;
   final VoidCallback onTimeUp;
   final double size;
+
+  /// Told the seconds left each time the number changes.
+  final ValueChanged<int>? onSecond;
 
   @override
   State<CountdownRing> createState() => _CountdownRingState();
@@ -64,6 +60,7 @@ class _CountdownRingState extends State<CountdownRing> with SingleTickerProvider
     final left = (widget.seconds * (1 - _c.value)).ceil();
     if (left != _secondsLeft) {
       setState(() => _secondsLeft = left);
+      widget.onSecond?.call(left);
       if (left > 0) {
         if (left <= widget.urgentFrom) {
           Sfx.instance
@@ -105,12 +102,7 @@ class _CountdownRingState extends State<CountdownRing> with SingleTickerProvider
                 child: Center(
                   child: Text(
                     '$_secondsLeft',
-                    style: TextStyle(
-                      fontFamily: AppFonts.display,
-                      fontSize: widget.size * .42,
-                      height: 1.3,
-                      color: urgent ? AppColors.coral : AppColors.cream,
-                    ),
+                    style: TextStyle(fontFamily: AppFonts.display, fontSize: widget.size * .42, height: 1.3, color: urgent ? AppColors.coral : AppColors.cream),
                   ),
                 ),
               ),

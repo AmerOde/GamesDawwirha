@@ -9,15 +9,7 @@ import '../harbouq_game.dart';
 /// level, and answers with a code of their own.
 @immutable
 class ChallengeCode {
-  const ChallengeCode({
-    required this.game,
-    required this.level,
-    required this.score,
-    required this.name,
-    required this.playerId,
-    this.replyTo,
-    this.answering,
-  });
+  const ChallengeCode({required this.game, required this.level, required this.score, required this.name, required this.playerId, this.replyTo, this.answering});
 
   final HarbouqGame game;
   final int level;

@@ -97,11 +97,7 @@ class _BetViewState extends ConsumerState<BetView> {
     return Column(
       children: [
         const Spacer(),
-        const GameIcon(
-          emoji: '💰',
-          asset: GameArt.bet,
-          size: 96,
-        ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
+        const GameIcon(emoji: '💰', asset: GameArt.bet, size: 96).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
         Text('وقت الرهان!', style: AppText.logo.copyWith(fontSize: 56, color: AppColors.gold)).animate(delay: 200.ms).fadeIn(),
         const SizedBox(height: 14),
         for (final (i, r) in rules.indexed)
@@ -118,12 +114,7 @@ class _BetViewState extends ConsumerState<BetView> {
         const Spacer(),
         HostRow(mood: HostMood.wink, line: _line),
         const SizedBox(height: 12),
-        BigButton(
-          label: 'يلا نراهن',
-          color: AppColors.gold,
-          textColor: AppColors.ink,
-          onPressed: () => setState(() => _stage = _Stage.handOff),
-        ),
+        BigButton(label: 'يلا نراهن', color: AppColors.gold, textColor: AppColors.ink, onPressed: () => setState(() => _stage = _Stage.handOff)),
         const SizedBox(height: 18),
       ],
     );
@@ -167,10 +158,7 @@ class _BetViewState extends ConsumerState<BetView> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .2), borderRadius: BorderRadius.circular(18)),
-            child: Text(
-              '🎁 رهان مجاني بـ${GameController.freeBet}: تكسب وما تخسر',
-              style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream),
-            ),
+            child: Text('🎁 رهان مجاني بـ${GameController.freeBet}: تكسب وما تخسر', style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
           )
         else ...[
           Text('كم تراهن؟ (عندك $score)', style: AppText.body.copyWith(color: AppColors.sand)),
@@ -312,12 +300,7 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
               ),
               HostRow(mood: _none ? HostMood.sad : HostMood.happy, line: _none ? HostLines.betNone : _line, size: 86),
               const SizedBox(height: 12),
-              BigButton(
-                label: 'شوف الفايز 👑',
-                color: AppColors.gold,
-                textColor: AppColors.ink,
-                onPressed: () => ref.read(gameProvider.notifier).settleBets(),
-              ),
+              BigButton(label: 'شوف الفايز 👑', color: AppColors.gold, textColor: AppColors.ink, onPressed: () => ref.read(gameProvider.notifier).settleBets()),
               const SizedBox(height: 18),
             ],
           ),

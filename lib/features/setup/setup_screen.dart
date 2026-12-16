@@ -42,9 +42,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       final bank = await ref.read(questionBankProvider.future);
       final seen = await ref.read(seenStoreProvider.future);
       final settings = ref.read(settingsProvider);
-      ref
-          .read(gameProvider.notifier)
-          .start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, seen: seen);
+      ref.read(gameProvider.notifier).start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, seen: seen);
       if (mounted) replaceScreen(context, const GameScreen());
     } finally {
       if (mounted) setState(() => _starting = false);
@@ -91,8 +89,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         child: LayoutBuilder(
                           builder: (context, box) => AnimatedSwitcher(
                             duration: const Duration(milliseconds: 250),
-                            layoutBuilder: (current, previous) =>
-                                Stack(alignment: Alignment.bottomCenter, children: [...previous, ?current]),
+                            layoutBuilder: (current, previous) => Stack(alignment: Alignment.bottomCenter, children: [...previous, ?current]),
                             child: FittedBox(
                               key: ValueKey(_line),
                               fit: BoxFit.scaleDown,
@@ -178,10 +175,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           children: [
                             Text('الفقرات', style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
                             const SizedBox(width: 8),
-                            Text(
-                              '(${s.rounds.length} من ${GameSettings.allRounds.length})',
-                              style: AppText.small.copyWith(color: AppColors.turquoise),
-                            ),
+                            Text('(${s.rounds.length} من ${GameSettings.allRounds.length})', style: AppText.small.copyWith(color: AppColors.turquoise)),
                             const Spacer(),
                             _MiniToggle(
                               label: 'الكل',
@@ -454,10 +448,7 @@ class _TeamsEditor extends ConsumerWidget {
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: .08),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
+                              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
                               child: Row(
                                 children: [
                                   PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 30),
@@ -559,10 +550,7 @@ class _RoundPicker extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      t.label,
-                      style: AppText.button.copyWith(fontSize: 18, color: on ? AppColors.cream : AppColors.cream.withValues(alpha: .5)),
-                    ),
+                    child: Text(t.label, style: AppText.button.copyWith(fontSize: 18, color: on ? AppColors.cream : AppColors.cream.withValues(alpha: .5))),
                   ),
                 ),
                 Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined, color: on ? AppColors.turquoise : Colors.white38, size: 24),

@@ -129,13 +129,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
   Widget _body(GameState g) {
     switch (_stage) {
       case _Stage.play:
-        return FingerArena(
-          key: ValueKey('arena-$_i'),
-          game: _game,
-          onSay: _say,
-          onFinished: _finished,
-          onClear: () => setState(() => _clear = true),
-        );
+        return FingerArena(key: ValueKey('arena-$_i'), game: _game, onSay: _say, onFinished: _finished, onClear: () => setState(() => _clear = true));
       case _Stage.judge:
         return Column(
           children: [
@@ -582,10 +576,7 @@ class FingerArenaState extends State<FingerArena> {
           ],
         );
       case _Phase.armed:
-        return Text(
-          '🔴 لا تشيلون!',
-          style: big,
-        ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.06, duration: 500.ms);
+        return Text('🔴 لا تشيلون!', style: big).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.06, duration: 500.ms);
       case _Phase.go:
         return Text('⚡ شيلوا!!', style: big.copyWith(fontSize: 60)).animate().scale(begin: const Offset(1.8, 1.8), duration: 200.ms);
       case _Phase.bomb:
@@ -594,10 +585,7 @@ class FingerArenaState extends State<FingerArena> {
           style: TextStyle(fontSize: 110),
         ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .9, end: 1.12, duration: 300.ms).shake(hz: 6, rotation: .05);
       case _Phase.boom:
-        return const Text(
-          '💥',
-          style: TextStyle(fontSize: 150),
-        ).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 700.ms);
+        return const Text('💥', style: TextStyle(fontSize: 150)).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 700.ms);
       case _Phase.luck:
         return Text('🍀', style: big.copyWith(fontSize: 90)).animate(onPlay: (c) => c.repeat()).rotate(duration: 900.ms);
       case _Phase.done:

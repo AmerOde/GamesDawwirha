@@ -139,16 +139,11 @@ class _DuelViewState extends ConsumerState<DuelView> {
       child: Column(
         children: [
           const SizedBox(height: 20),
-          const GameIcon(
-            emoji: '⚔️',
-            asset: GameArt.duel,
-            size: 64,
-          ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
-          Text('الثأر!', style: AppText.logo.copyWith(fontSize: 64, color: AppColors.coral))
-              .animate()
-              .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
-              .then()
-              .shake(hz: 4, rotation: .05, duration: 500.ms),
+          const GameIcon(emoji: '⚔️', asset: GameArt.duel, size: 64).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
+          Text(
+            'الثأر!',
+            style: AppText.logo.copyWith(fontSize: 64, color: AppColors.coral),
+          ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms).then().shake(hz: 4, rotation: .05, duration: 500.ms),
           const Spacer(),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -261,10 +256,7 @@ class _DuelViewState extends ConsumerState<DuelView> {
                   Expanded(
                     child: Row(
                       children: [
-                        for (var c = 0; c < 2; c++) ...[
-                          if (c > 0) const SizedBox(width: 8),
-                          Expanded(child: _option(p, r * 2 + c, locked)),
-                        ],
+                        for (var c = 0; c < 2; c++) ...[if (c > 0) const SizedBox(width: 8), Expanded(child: _option(p, r * 2 + c, locked))],
                       ],
                     ),
                   ),
@@ -355,11 +347,7 @@ class _DuelViewState extends ConsumerState<DuelView> {
           const Spacer(),
           HostRow(mood: _winner == null ? HostMood.sad : HostMood.celebrating, line: _line),
           const SizedBox(height: 12),
-          BigButton(
-            label: 'الجولة الجاية',
-            icon: Icons.arrow_forward_rounded,
-            onPressed: () => ref.read(gameProvider.notifier).nextRound(),
-          ),
+          BigButton(label: 'الجولة الجاية', icon: Icons.arrow_forward_rounded, onPressed: () => ref.read(gameProvider.notifier).nextRound()),
           const SizedBox(height: 18),
         ],
       ),

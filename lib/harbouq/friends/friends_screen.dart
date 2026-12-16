@@ -56,13 +56,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
 
     // An answer to a challenge this player sent: the duel is decided now.
     if (code.isReply && code.replyTo == p.playerId && code.answering != null) {
-      final reward = await store.duel(
-        code: code.key,
-        friendId: code.playerId,
-        friendName: code.name,
-        mine: code.answering!,
-        theirs: code.score,
-      );
+      final reward = await store.duel(code: code.key, friendId: code.playerId, friendName: code.name, mine: code.answering!, theirs: code.score);
       ref.invalidate(harbouqStoreProvider);
       if (!mounted) return;
       final mine = code.answering!;
@@ -102,10 +96,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
 
   Future<void> _invite() async {
     await SharePlus.instance.share(
-      ShareParams(
-        text: 'تعال العب معي «عالم حربوق» في دوّرها 🕵️ ألغاز وتحقيق وتحديات، وخلّنا نشوف مين الداهية!',
-        sharePositionOrigin: shareOrigin(context),
-      ),
+      ShareParams(text: 'تعال العب معي «عالم حربوق» في دوّرها 🕵️ ألغاز وتحقيق وتحديات، وخلّنا نشوف مين الداهية!', sharePositionOrigin: shareOrigin(context)),
     );
   }
 

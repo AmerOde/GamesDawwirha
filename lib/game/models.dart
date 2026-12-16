@@ -40,13 +40,8 @@ class Player {
   /// emoji is kept either way, for inline text such as "😎 سعود".
   final String? avatar;
 
-  Player copyWith({String? name, String? emoji, Color? color, String? avatar, bool clearAvatar = false}) => Player(
-    id: id,
-    name: name ?? this.name,
-    emoji: emoji ?? this.emoji,
-    color: color ?? this.color,
-    avatar: clearAvatar ? null : avatar ?? this.avatar,
-  );
+  Player copyWith({String? name, String? emoji, Color? color, String? avatar, bool clearAvatar = false}) =>
+      Player(id: id, name: name ?? this.name, emoji: emoji ?? this.emoji, color: color ?? this.color, avatar: clearAvatar ? null : avatar ?? this.avatar);
 
   @override
   bool operator ==(Object other) => other is Player && other.id == id;
@@ -229,12 +224,8 @@ class PlayerStats {
   final int duelsWon;
   final int betsWon;
 
-  PlayerStats add({required int points, required bool correct, required int millis}) => copyWith(
-    score: score + points,
-    answered: answered + 1,
-    correct: this.correct + (correct ? 1 : 0),
-    answerMillis: answerMillis + millis,
-  );
+  PlayerStats add({required int points, required bool correct, required int millis}) =>
+      copyWith(score: score + points, answered: answered + 1, correct: this.correct + (correct ? 1 : 0), answerMillis: answerMillis + millis);
 
   PlayerStats copyWith({
     int? score,

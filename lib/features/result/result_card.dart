@@ -99,12 +99,7 @@ class ResultCard extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(child: Column(children: [for (final s in ranking.take(half)) line(s)])),
-                                  Container(
-                                    width: 1,
-                                    height: 22.0 * half,
-                                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                                    color: Colors.white24,
-                                  ),
+                                  Container(width: 1, height: 22.0 * half, margin: const EdgeInsets.symmetric(horizontal: 10), color: Colors.white24),
                                   Expanded(child: Column(children: [for (final s in ranking.skip(half)) line(s)])),
                                 ],
                               ),
@@ -206,13 +201,7 @@ class _WinnerBlock extends StatelessWidget {
               ),
               Positioned(
                 bottom: 4,
-                child: PlayerAvatar(
-                  emoji: emoji,
-                  avatar: avatar,
-                  color: color,
-                  size: compact ? 68 : 84,
-                  ring: crown ? AppColors.gold : null,
-                ),
+                child: PlayerAvatar(emoji: emoji, avatar: avatar, color: color, size: compact ? 68 : 84, ring: crown ? AppColors.gold : null),
               ),
               if (crown)
                 Positioned(
@@ -255,15 +244,7 @@ class _Panel extends StatelessWidget {
 }
 
 class _RankLine extends StatelessWidget {
-  const _RankLine({
-    required this.rank,
-    required this.emoji,
-    required this.name,
-    this.avatar,
-    required this.score,
-    required this.color,
-    required this.gold,
-  });
+  const _RankLine({required this.rank, required this.emoji, required this.name, this.avatar, required this.score, required this.color, required this.gold});
   final int rank;
   final String emoji;
   final String? avatar;

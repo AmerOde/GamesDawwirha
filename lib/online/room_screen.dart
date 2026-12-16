@@ -125,10 +125,7 @@ class _RoomScreenState extends State<RoomScreen> {
       builder: (c) => AlertDialog(
         backgroundColor: AppColors.cream,
         title: Text(widget.host != null ? 'تسكّر الغرفة؟' : 'تطلع من الغرفة؟', style: AppText.big.copyWith(color: AppColors.ink)),
-        content: Text(
-          widget.host != null ? 'اللعبة بتخلص عند الكل.' : 'تقدر ترجع بنفس الكود.',
-          style: AppText.body.copyWith(color: AppColors.ink),
-        ),
+        content: Text(widget.host != null ? 'اللعبة بتخلص عند الكل.' : 'تقدر ترجع بنفس الكود.', style: AppText.body.copyWith(color: AppColors.ink)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
@@ -219,10 +216,7 @@ class _RoomScreenState extends State<RoomScreen> {
                 child: ChoiceChip(
                   backgroundColor: AppColors.sand,
                   selectedColor: AppColors.gold,
-                  label: Text(
-                    '${s.player(id)!.emoji} ${s.player(id)!.name}',
-                    style: AppText.small.copyWith(fontSize: 13, color: AppColors.ink),
-                  ),
+                  label: Text('${s.player(id)!.emoji} ${s.player(id)!.name}', style: AppText.small.copyWith(fontSize: 13, color: AppColors.ink)),
                   selected: id == _viewAs,
                   onSelected: (_) => setState(() => _viewAs = id),
                   visualDensity: VisualDensity.compact,
@@ -558,11 +552,7 @@ class _IntroView extends StatelessWidget {
       children: [
         const Spacer(),
         Text('الجولة ${s.round + 1} من ${s.plan.length}', style: AppText.big.copyWith(color: AppColors.sand, fontSize: 22)),
-        GameIcon(
-          emoji: r.emoji,
-          asset: r.art,
-          size: 100,
-        ).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 1.seconds),
+        GameIcon(emoji: r.emoji, asset: r.art, size: 100).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 1.seconds),
         Text(r.label, style: AppText.logo.copyWith(fontSize: 52, color: AppColors.gold)),
         const SizedBox(height: 10),
         HostRow(mood: HostMood.announcing, line: r.rule, size: 84),
@@ -577,14 +567,7 @@ class _IntroView extends StatelessWidget {
 // Questions -------------------------------------------------------------------
 
 class _ChoiceView extends StatelessWidget {
-  const _ChoiceView({
-    required this.s,
-    required this.picked,
-    required this.done,
-    required this.onPick,
-    required this.timer,
-    required this.status,
-  });
+  const _ChoiceView({required this.s, required this.picked, required this.done, required this.onPick, required this.timer, required this.status});
   final RoomState s;
   final int? picked;
   final bool done;
@@ -623,15 +606,7 @@ class _ChoiceView extends StatelessWidget {
 }
 
 class _OptionButton extends StatelessWidget {
-  const _OptionButton({
-    super.key,
-    required this.text,
-    required this.color,
-    this.selected = false,
-    this.dim = false,
-    this.onTap,
-    this.trailing,
-  });
+  const _OptionButton({super.key, required this.text, required this.color, this.selected = false, this.dim = false, this.onTap, this.trailing});
   final String text;
   final Color color;
   final bool selected;
@@ -670,14 +645,7 @@ class _OptionButton extends StatelessWidget {
 }
 
 class _VoteView extends StatelessWidget {
-  const _VoteView({
-    required this.s,
-    required this.picked,
-    required this.done,
-    required this.onPick,
-    required this.timer,
-    required this.status,
-  });
+  const _VoteView({required this.s, required this.picked, required this.done, required this.onPick, required this.timer, required this.status});
   final RoomState s;
   final String? picked;
   final bool done;
@@ -716,14 +684,7 @@ class _VoteView extends StatelessWidget {
 }
 
 class _MysteryView extends StatefulWidget {
-  const _MysteryView({
-    required this.file,
-    required this.picked,
-    required this.done,
-    required this.onPick,
-    required this.timer,
-    required this.status,
-  });
+  const _MysteryView({required this.file, required this.picked, required this.done, required this.onPick, required this.timer, required this.status});
   final CaseFile file;
   final String? picked;
   final bool done;
@@ -901,10 +862,7 @@ class _ActView extends StatelessWidget {
         ],
         const SizedBox(height: 10),
         if (p.guessed.isNotEmpty)
-          Text(
-            'عرفوا ${p.guessed.length} ${p.guessed.length == 1 ? 'كلمة' : 'كلمات'} 🔥',
-            style: AppText.body.copyWith(color: AppColors.turquoise),
-          ),
+          Text('عرفوا ${p.guessed.length} ${p.guessed.length == 1 ? 'كلمة' : 'كلمات'} 🔥', style: AppText.body.copyWith(color: AppColors.turquoise)),
         const SizedBox(height: 14),
       ],
     );
@@ -1142,19 +1100,12 @@ class _ScoresView extends StatelessWidget {
       children: [
         const SizedBox(height: 6),
         Text('📊 النتائج', style: AppText.title),
-        HostRow(
-          mood: HostMood.happy,
-          line: last ? 'الجولة الأخيرة خلصت… مين الفايز؟ 🥁' : '${top.name} بالصدارة ${top.emoji}… بس اللعب ما خلص!',
-          size: 70,
-        ),
+        HostRow(mood: HostMood.happy, line: last ? 'الجولة الأخيرة خلصت… مين الفايز؟ 🥁' : '${top.name} بالصدارة ${top.emoji}… بس اللعب ما خلص!', size: 70),
         const SizedBox(height: 10),
         Expanded(
           child: SingleChildScrollView(child: _Standings(s: s)),
         ),
-        if (isHost)
-          BigButton(label: last ? 'شوف الفايز 👑' : 'الجولة الجاية', icon: Icons.west_rounded, onPressed: onNext)
-        else
-          _HostWait(s: s),
+        if (isHost) BigButton(label: last ? 'شوف الفايز 👑' : 'الجولة الجاية', icon: Icons.west_rounded, onPressed: onNext) else _HostWait(s: s),
         const SizedBox(height: 14),
       ],
     );
@@ -1178,11 +1129,7 @@ class _FinishedView extends StatelessWidget {
             children: [
               const SizedBox(height: 10),
               Center(
-                child: const GameIcon(
-                  emoji: '👑',
-                  asset: GameArt.crown,
-                  size: 64,
-                ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -8),
+                child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 64).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 0, end: -8),
               ),
               Center(
                 child: PlayerAvatar(emoji: w.emoji, color: colorOf(w), size: 120, glow: true, ring: AppColors.gold),
@@ -1199,13 +1146,7 @@ class _FinishedView extends StatelessWidget {
             ],
           ),
         ),
-        BigButton(
-          label: 'ارجع للرئيسية',
-          icon: Icons.home_rounded,
-          color: AppColors.turquoise,
-          textColor: AppColors.ink,
-          onPressed: onBack,
-        ),
+        BigButton(label: 'ارجع للرئيسية', icon: Icons.home_rounded, color: AppColors.turquoise, textColor: AppColors.ink, onPressed: onBack),
         const SizedBox(height: 14),
       ],
     );

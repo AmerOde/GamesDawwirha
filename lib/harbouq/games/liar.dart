@@ -25,10 +25,7 @@ class LiarPuzzle extends HarbouqChallenge {
   factory LiarPuzzle.fromJson(Map<String, dynamic> j) => LiarPuzzle(
     id: j['id'] as String,
     story: j['story'] as String,
-    statements: [
-      for (final s in (j['suspects'] as List).cast<Map<String, dynamic>>())
-        (who: Suspect.byId(s['who'] as String), says: s['says'] as String),
-    ],
+    statements: [for (final s in (j['suspects'] as List).cast<Map<String, dynamic>>()) (who: Suspect.byId(s['who'] as String), says: s['says'] as String)],
     liar: Suspect.byId(j['liar'] as String),
     explanation: j['explanation'] as String,
     hints: (j['hints'] as List? ?? const []).cast<String>(),
@@ -61,8 +58,7 @@ class LiarSpec extends GameSpec<LiarPuzzle> {
   LiarPuzzle parse(Map<String, dynamic> json) => LiarPuzzle.fromJson(json);
 
   @override
-  Widget build(BuildContext context, LiarPuzzle challenge, ChallengeHandle handle) =>
-      _LiarView(key: ValueKey(challenge.id), puzzle: challenge, handle: handle);
+  Widget build(BuildContext context, LiarPuzzle challenge, ChallengeHandle handle) => _LiarView(key: ValueKey(challenge.id), puzzle: challenge, handle: handle);
 }
 
 class _LiarView extends StatefulWidget {
@@ -152,11 +148,7 @@ class _StatementCard extends StatelessWidget {
         duration: const Duration(milliseconds: 250),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF4A2868), Color(0xFF2E1846)],
-          ),
+          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2868), Color(0xFF2E1846)]),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: border, width: state == _CardState.liar ? 3.5 : 2.5),
           boxShadow: [if (state == _CardState.liar) BoxShadow(color: AppColors.coral.withValues(alpha: .5), blurRadius: 16)],

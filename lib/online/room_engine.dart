@@ -80,9 +80,7 @@ class RoomEngine {
     final known = state.player(id);
     if (known != null) {
       state = state.copyWith(
-        players: [
-          for (final p in state.players) p.id == id ? RoomPlayer(id: id, name: name, emoji: emoji, color: p.color, score: p.score) : p,
-        ],
+        players: [for (final p in state.players) p.id == id ? RoomPlayer(id: id, name: name, emoji: emoji, color: p.color, score: p.score) : p],
       );
       return true;
     }

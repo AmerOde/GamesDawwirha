@@ -181,8 +181,7 @@ class _Card extends StatelessWidget {
         transitionBuilder: (child, a) => AnimatedBuilder(
           animation: a,
           child: child,
-          builder: (_, c) =>
-              Transform(alignment: Alignment.center, transform: Matrix4.identity()..scaleByDouble(a.value, 1, 1, 1), child: c),
+          builder: (_, c) => Transform(alignment: Alignment.center, transform: Matrix4.identity()..scaleByDouble(a.value, 1, 1, 1), child: c),
         ),
         child: Container(
           key: ValueKey(faceUp),

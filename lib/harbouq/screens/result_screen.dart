@@ -133,11 +133,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    GameIconButton(
-                      icon: Icons.home_rounded,
-                      tooltip: 'عالم حربوق',
-                      onPressed: () => _leave(() => Navigator.of(context).pop()),
-                    ),
+                    GameIconButton(icon: Icons.home_rounded, tooltip: 'عالم حربوق', onPressed: () => _leave(() => Navigator.of(context).pop())),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -252,12 +248,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                 ),
                 const SizedBox(height: 8),
                 if (daily != null) ...[
-                  BigButton(
-                    label: 'شارك نتيجتك',
-                    icon: Icons.share_rounded,
-                    color: const Color(0xFF3FBF6B),
-                    onPressed: () => _shareDaily(daily),
-                  ),
+                  BigButton(label: 'شارك نتيجتك', icon: Icons.share_rounded, color: const Color(0xFF3FBF6B), onPressed: () => _shareDaily(daily)),
                   const SizedBox(height: 6),
                   Text('ارجع بكرة لتحدي جديد ☀️', style: AppText.small.copyWith(color: AppColors.cream)),
                   const SizedBox(height: 14),
@@ -267,8 +258,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                     label: 'ردّ عليه بنتيجتك',
                     icon: Icons.reply_rounded,
                     color: AppColors.coral,
-                    onPressed: () =>
-                        shareChallenge(context, ref, game: widget.game, level: widget.level, score: r.score, answering: challenge),
+                    onPressed: () => shareChallenge(context, ref, game: widget.game, level: widget.level, score: r.score, answering: challenge),
                   ),
                   const SizedBox(height: 14),
                 ],

@@ -8,6 +8,7 @@ import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/round_progress.dart';
@@ -39,6 +40,13 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
   void initState() {
     super.initState();
     Sfx.instance.play(Sound.drumroll);
+    // The title lands with a thump you can feel.
+    Future<void>.delayed(const Duration(milliseconds: 520), () {
+      if (!mounted) return;
+      Sfx.instance
+        ..play(Sound.pop)
+        ..heavy();
+    });
   }
 
   @override
@@ -49,11 +57,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
 
   /// Point values follow the last round's ×2, so the rules match the banner.
   static List<String> _rules(RoundType t, int x) => switch (t) {
-    RoundType.trivia => const [
-      'كل واحد يجيه سؤال، والجوال يلفّ',
-      '4 خيارات و15 ثانية، والأسرع ياخذ أكثر',
-      '⭐ واحد منكم يجيه السؤال الذهبي: دبل',
-    ],
+    RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', '4 خيارات و15 ثانية، والأسرع ياخذ أكثر', '⭐ واحد منكم يجيه السؤال الذهبي: دبل'],
     RoundType.whoAmongUs => [
       'سؤال للكل، والجوال يلفّ للتصويت',
       'كل واحد يصوّت سرّاً لواحد من القعدة',
@@ -66,11 +70,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
       '60 ثانية، وكل كلمة بـ${GameController.actPoints * x}',
       '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ${GameController.twistPoints * x}',
     ],
-    RoundType.proverb => [
-      'سلّوم يقول أول المثل',
-      'أسرع واحد يصرخ بالكمّلة',
-      'ماسك الجوال يختار مين سبق: ${GameController.proverbPoints * x} نقطة',
-    ],
+    RoundType.proverb => ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: ${GameController.proverbPoints * x} نقطة'],
     RoundType.fingers => const [
       'حطّوا الجوال بالنص، وكل واحد يحط إصبع وحدة',
       '⚡ أسرع واحد • 💣 القنبلة • 🍀 إصبع الحظ',
@@ -96,15 +96,47 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
               SizedBox(height: compact ? 10 : 24),
               RoundProgress(current: g.roundIndex, total: g.roundCount).animate().fadeIn().slideY(begin: -.5),
               const Spacer(),
-              GameIcon(emoji: g.round.emoji, asset: g.round.art, size: compact ? 66 : 96)
-                  .animate()
-                  .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
-                  .then()
-                  .shake(hz: 3, rotation: .06, duration: 500.ms),
+              // The round's icon on turning light rays, then its name slams in.
+              SizedBox.square(
+                dimension: compact ? 110 : 150,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    OverflowBox(
+                      maxWidth: compact ? 260 : 340,
+                      maxHeight: compact ? 260 : 340,
+                      child: SunRays(size: compact ? 260 : 340, color: g.multiplier > 1 ? AppColors.orange : AppColors.gold),
+                    ).animate().fadeIn(duration: 600.ms).scale(begin: const Offset(.3, .3), curve: Curves.easeOutCubic, duration: 700.ms),
+                    GameIcon(emoji: g.round.emoji, asset: g.round.art, size: compact ? 66 : 96)
+                        .animate()
+                        .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
+                        .then()
+                        .shake(hz: 3, rotation: .06, duration: 500.ms)
+                        .then()
+                        .animate(onPlay: (c) => c.repeat(reverse: true))
+                        .moveY(begin: 0, end: -6, duration: 1300.ms, curve: Curves.easeInOut),
+                  ],
+                ),
+              ),
               Text(
-                g.round.label,
-                style: AppText.logo.copyWith(fontSize: compact ? 44 : 60, color: AppColors.gold),
-              ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
+                    g.round.label,
+                    style: AppText.logo.copyWith(
+                      fontSize: compact ? 44 : 60,
+                      color: AppColors.gold,
+                      shadows: const [
+                        Shadow(color: Color(0xFF7A4A00), offset: Offset(0, 4)),
+                        Shadow(color: Colors.black54, blurRadius: 16),
+                      ],
+                    ),
+                  )
+                  .animate(delay: 250.ms)
+                  .fadeIn(duration: 120.ms)
+                  .scale(begin: const Offset(2.6, 2.6), curve: Curves.easeInCubic, duration: 270.ms)
+                  .then()
+                  .shake(hz: 5, offset: const Offset(0, 4), duration: 260.ms)
+                  .then(delay: 300.ms)
+                  .shimmer(duration: 1100.ms, color: Colors.white70),
               if (g.multiplier > 1)
                 Container(
                       margin: const EdgeInsets.only(top: 10),

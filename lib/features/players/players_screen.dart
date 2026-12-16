@@ -51,9 +51,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
         _name.clear();
         _mood = HostMood.happy;
         final n = ref.read(rosterProvider).length;
-        _line = n < minPlayers
-            ? 'هلا ${ref.read(rosterProvider).last.name}! نبي ${minPlayers - n} بعد'
-            : 'هلا ${ref.read(rosterProvider).last.name}! 👋';
+        _line = n < minPlayers ? 'هلا ${ref.read(rosterProvider).last.name}! نبي ${minPlayers - n} بعد' : 'هلا ${ref.read(rosterProvider).last.name}! 👋';
         Sfx.instance
           ..play(Sound.pop)
           ..tap();
@@ -92,13 +90,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                         onTap: takenArt.contains(a) ? null : () => Navigator.pop(context, '$art$a'),
                         child: Opacity(
                           opacity: takenArt.contains(a) ? .25 : 1,
-                          child: PlayerAvatar(
-                            emoji: p.emoji,
-                            avatar: a,
-                            color: p.color,
-                            size: 64,
-                            ring: a == p.avatar ? AppColors.gold : null,
-                          ),
+                          child: PlayerAvatar(emoji: p.emoji, avatar: a, color: p.color, size: 64, ring: a == p.avatar ? AppColors.gold : null),
                         ),
                       ),
                   ],
@@ -116,12 +108,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                         onTap: taken.contains(e) ? null : () => Navigator.pop(context, e),
                         child: Opacity(
                           opacity: taken.contains(e) ? .25 : 1,
-                          child: PlayerAvatar(
-                            emoji: e,
-                            color: p.color,
-                            size: 50,
-                            ring: p.avatar == null && e == p.emoji ? AppColors.gold : null,
-                          ),
+                          child: PlayerAvatar(emoji: e, color: p.color, size: 50, ring: p.avatar == null && e == p.emoji ? AppColors.gold : null),
                         ),
                       ),
                   ],

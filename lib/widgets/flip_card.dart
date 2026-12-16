@@ -72,13 +72,7 @@ class _FlipCardState extends State<FlipCard> with SingleTickerProviderStateMixin
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
         color: front ? AppColors.cardFront : null,
-        gradient: front
-            ? null
-            : const LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [AppColors.cardBack1, AppColors.cardBack2],
-              ),
+        gradient: front ? null : const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [AppColors.cardBack1, AppColors.cardBack2]),
         border: Border.all(color: front ? AppColors.gold : AppColors.sand.withValues(alpha: .8), width: 4),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .4), blurRadius: 24, offset: const Offset(0, 12))],
       ),

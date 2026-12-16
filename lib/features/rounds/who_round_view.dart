@@ -197,10 +197,7 @@ class _QuestionStage extends StatelessWidget {
         ScoreStrip(game: game),
         const Spacer(),
         if (!compact) ...[const Text('مين فينا', style: AppText.title).animate().fadeIn().slideY(begin: -.4), const SizedBox(height: 14)],
-        _QuestionCard(
-          text: question.text,
-          small: compact,
-        ).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
+        _QuestionCard(text: question.text, small: compact).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
         const Spacer(),
         HostRow(mood: HostMood.cheeky, line: line, size: compact ? 76 : 100),
         const SizedBox(height: 12),
@@ -229,11 +226,7 @@ class _QuestionCard extends StatelessWidget {
       child: Column(
         children: [
           if (!small) const Text('🤭', style: TextStyle(fontSize: 46)),
-          Text(
-            text,
-            style: small ? AppText.question.copyWith(fontSize: 20) : AppText.question.copyWith(fontSize: 28),
-            textAlign: TextAlign.center,
-          ),
+          Text(text, style: small ? AppText.question.copyWith(fontSize: 20) : AppText.question.copyWith(fontSize: 28), textAlign: TextAlign.center),
         ],
       ),
     );
@@ -280,11 +273,10 @@ class _LockedStage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('🔒', style: TextStyle(fontSize: 110))
-              .animate()
-              .scale(begin: const Offset(2, 2), curve: Curves.easeOutBack, duration: 380.ms)
-              .then()
-              .shake(hz: 4, rotation: .08, duration: 300.ms),
+          const Text(
+            '🔒',
+            style: TextStyle(fontSize: 110),
+          ).animate().scale(begin: const Offset(2, 2), curve: Curves.easeOutBack, duration: 380.ms).then().shake(hz: 4, rotation: .08, duration: 300.ms),
           const SizedBox(height: 10),
           Text('صوتك انحفظ!', style: AppText.logo.copyWith(fontSize: 48, color: AppColors.turquoise)),
           const Text('عطه اللي بعدك', style: AppText.body),
@@ -322,14 +314,7 @@ class _AllInStage extends StatelessWidget {
 }
 
 class _RevealStage extends StatefulWidget {
-  const _RevealStage({
-    required this.question,
-    required this.result,
-    required this.game,
-    required this.nextLabel,
-    required this.lastStep,
-    required this.onNext,
-  });
+  const _RevealStage({required this.question, required this.result, required this.game, required this.nextLabel, required this.lastStep, required this.onNext});
 
   final WhoItem question;
   final VoteResult result;
@@ -419,8 +404,7 @@ class _RevealStageState extends State<_RevealStage> {
             Expanded(
               child: ListView(
                 children: [
-                  for (final (i, e) in rows.indexed)
-                    _VoteBar(player: g.playerById(e.key), votes: e.value, total: r.total, delay: 600 + 120 * i),
+                  for (final (i, e) in rows.indexed) _VoteBar(player: g.playerById(e.key), votes: e.value, total: r.total, delay: 600 + 120 * i),
                   if (winners.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Wrap(

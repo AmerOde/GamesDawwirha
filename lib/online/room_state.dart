@@ -29,13 +29,8 @@ enum RoomPhase { lobby, intro, question, reveal, act, scores, finished }
 class RoomPlayer {
   const RoomPlayer({required this.id, required this.name, required this.emoji, this.color = 0, this.score = 0});
 
-  factory RoomPlayer.fromJson(Map<String, dynamic> j) => RoomPlayer(
-    id: j['id'] as String,
-    name: j['name'] as String,
-    emoji: j['emoji'] as String,
-    color: j['color'] as int? ?? 0,
-    score: j['score'] as int? ?? 0,
-  );
+  factory RoomPlayer.fromJson(Map<String, dynamic> j) =>
+      RoomPlayer(id: j['id'] as String, name: j['name'] as String, emoji: j['emoji'] as String, color: j['color'] as int? ?? 0, score: j['score'] as int? ?? 0);
 
   final String id;
   final String name;

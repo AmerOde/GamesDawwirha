@@ -131,11 +131,7 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                               ).animate().scale(begin: const Offset(.5, .5), curve: Curves.elasticOut, duration: 900.ms),
                               FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(
-                                  'ألغاز • تحقيق • ملاحظة • ذكاء',
-                                  style: AppText.small.copyWith(color: AppColors.cream),
-                                  maxLines: 1,
-                                ),
+                                child: Text('ألغاز • تحقيق • ملاحظة • ذكاء', style: AppText.small.copyWith(color: AppColors.cream), maxLines: 1),
                               ),
                               const SizedBox(height: 8),
                               AnimatedSwitcher(
@@ -296,11 +292,7 @@ class _Tile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF5A3274), Color(0xFF2E1846)],
-          ),
+          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF5A3274), Color(0xFF2E1846)]),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: hot ? AppColors.orange : AppColors.gold, width: hot ? 3 : 2),
           boxShadow: [
@@ -373,11 +365,7 @@ class _GameCard extends StatelessWidget {
               // below it, so neither the art's edges nor its bottom get hidden.
               DecoratedBox(
                 decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF4A2C7A), Color(0xFF2A1850)],
-                  ),
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2C7A), Color(0xFF2A1850)]),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(7),

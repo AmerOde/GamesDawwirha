@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/salloum.dart';
 
@@ -57,13 +58,23 @@ class HandOffPanel extends StatelessWidget {
         const Spacer(flex: 2),
         Text(title, style: AppText.big).animate().fadeIn().slideY(begin: -.4),
         const SizedBox(height: 16),
-        PlayerAvatar(
-          emoji: player.emoji,
-          avatar: player.avatar,
-          color: player.color,
-          size: 140,
-          glow: true,
-        ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            // The player's own color, shining out behind them.
+            SizedBox.square(
+              dimension: 140,
+              child: OverflowBox(maxWidth: 280, maxHeight: 280, child: SunRays(size: 280, color: player.color)),
+            ).animate().fadeIn(duration: 500.ms),
+            PlayerAvatar(
+              emoji: player.emoji,
+              avatar: player.avatar,
+              color: player.color,
+              size: 140,
+              glow: true,
+            ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
+          ],
+        ),
         const SizedBox(height: 8),
         FittedBox(
           child: Text(player.name, style: AppText.logo.copyWith(fontSize: 60, color: player.color)),
@@ -133,13 +144,10 @@ class _CountdownSplashState extends State<CountdownSplash> {
         children: [
           if (widget.caption != null) Text(widget.caption!, style: AppText.big.copyWith(color: AppColors.sand)),
           Text(
-                '$_n',
-                key: ValueKey(_n),
-                style: AppText.logo.copyWith(fontSize: 180, color: AppColors.gold, height: 1.2),
-              )
-              .animate()
-              .scale(begin: const Offset(2.2, 2.2), end: const Offset(1, 1), duration: 380.ms, curve: Curves.easeOutBack)
-              .fadeIn(duration: 160.ms),
+            '$_n',
+            key: ValueKey(_n),
+            style: AppText.logo.copyWith(fontSize: 180, color: AppColors.gold, height: 1.2),
+          ).animate().scale(begin: const Offset(2.2, 2.2), end: const Offset(1, 1), duration: 380.ms, curve: Curves.easeOutBack).fadeIn(duration: 160.ms),
         ],
       ),
     );
@@ -175,13 +183,7 @@ class PlayerPick extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PlayerAvatar(
-                emoji: player.emoji,
-                avatar: player.avatar,
-                color: player.color,
-                size: size,
-                ring: selected ? AppColors.gold : null,
-              ),
+              PlayerAvatar(emoji: player.emoji, avatar: player.avatar, color: player.color, size: size, ring: selected ? AppColors.gold : null),
               const SizedBox(height: 6),
               FittedBox(
                 fit: BoxFit.scaleDown,

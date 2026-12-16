@@ -56,9 +56,7 @@ class _ResultScreenState extends State<ResultScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('ما قدرنا نشارك البطاقة، جرّب مرة ثانية', style: AppText.body)));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما قدرنا نشارك البطاقة، جرّب مرة ثانية', style: AppText.body)));
       }
     } finally {
       if (mounted) setState(() => _busy = false);

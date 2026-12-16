@@ -165,28 +165,14 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
     } else {
       reward = await store.finish(widget.game, widget.level, result);
       if (challenge != null) {
-        duel = await store.duel(
-          code: challenge.key,
-          friendId: challenge.playerId,
-          friendName: challenge.name,
-          mine: result.score,
-          theirs: challenge.score,
-        );
+        duel = await store.duel(code: challenge.key, friendId: challenge.playerId, friendName: challenge.name, mine: result.score, theirs: challenge.score);
       }
     }
     ref.invalidate(harbouqStoreProvider);
     if (!mounted) return;
     replaceScreen(
       context,
-      HarbouqResultScreen(
-        game: widget.game,
-        level: widget.level,
-        result: result,
-        reward: reward,
-        daily: day,
-        challenge: challenge,
-        duel: duel,
-      ),
+      HarbouqResultScreen(game: widget.game, level: widget.level, result: result, reward: reward, daily: day, challenge: challenge, duel: duel),
     );
   }
 
@@ -253,12 +239,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
                 ),
               ),
               if (_phase != _Phase.intro && level.seconds > 0)
-                TimePill(
-                  key: ValueKey('t$_index'),
-                  controller: _timer,
-                  seconds: level.seconds,
-                  onTimeUp: () => _answer(c, level.seconds, false, timeUp: true),
-                ),
+                TimePill(key: ValueKey('t$_index'), controller: _timer, seconds: level.seconds, onTimeUp: () => _answer(c, level.seconds, false, timeUp: true)),
             ],
           ),
           if (_phase != _Phase.intro) ...[
@@ -272,11 +253,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
                 ? _Intro(game: widget.game, level: level, count: challenges.length, rules: widget.daily != null ? _dailyRules : null)
                 : SingleChildScrollView(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: _spec.build(
-                      context,
-                      c,
-                      ChallengeHandle(answer: (ok) => _answer(c, level.seconds, ok), answered: _phase == _Phase.feedback),
-                    ),
+                    child: _spec.build(context, c, ChallengeHandle(answer: (ok) => _answer(c, level.seconds, ok), answered: _phase == _Phase.feedback)),
                   ),
           ),
           _footer(c, level, challenges.length),
@@ -305,14 +282,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
         children: [
           host,
           const SizedBox(height: 10),
-          BigButton(
-            label: 'يلا نبدأ',
-            shine: true,
-            icon: Icons.play_arrow_rounded,
-            color: AppColors.turquoise,
-            textColor: AppColors.ink,
-            onPressed: _start,
-          ),
+          BigButton(label: 'يلا نبدأ', shine: true, icon: Icons.play_arrow_rounded, color: AppColors.turquoise, textColor: AppColors.ink, onPressed: _start),
         ],
       ),
       _Phase.playing => Column(
@@ -454,9 +424,7 @@ class _Dots extends StatelessWidget {
                         : const Color(0xFF3A1F55),
                     border: Border.all(color: AppColors.gold.withValues(alpha: .6), width: 1.5),
                   ),
-                  child: i < done.length
-                      ? Icon(done[i].correct ? Icons.check_rounded : Icons.close_rounded, size: 15, color: AppColors.ink)
-                      : null,
+                  child: i < done.length ? Icon(done[i].correct ? Icons.check_rounded : Icons.close_rounded, size: 15, color: AppColors.ink) : null,
                 ),
             ],
           ),
@@ -539,10 +507,7 @@ class _LeaveDailyDialog extends StatelessWidget {
         side: const BorderSide(color: AppColors.gold, width: 2),
       ),
       title: Text('بتطلع؟', style: AppText.big.copyWith(color: AppColors.gold)),
-      content: Text(
-        'تحدي اليوم مرة وحدة بس. إذا طلعت، تنحسب نتيجتك لين هنا والباقي غلط.',
-        style: AppText.body.copyWith(color: AppColors.cream),
-      ),
+      content: Text('تحدي اليوم مرة وحدة بس. إذا طلعت، تنحسب نتيجتك لين هنا والباقي غلط.', style: AppText.body.copyWith(color: AppColors.cream)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),

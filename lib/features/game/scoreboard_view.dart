@@ -8,6 +8,7 @@ import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/gold_panel.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
@@ -28,6 +29,14 @@ class ScoreboardView extends ConsumerStatefulWidget {
 
 class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
   late final List<Standing> _rows = widget.game.standings;
+
+  /// The scores and ranks as the last scoreboard showed them, so this one can
+  /// roll the numbers up and show who climbed. Kept in memory only; the first
+  /// round of a night starts from zero.
+  static Map<String, (int, int)> _lastShown = {};
+  late final Map<String, (int, int)> _before;
+
+  int _rankOf(Standing r) => 1 + _rows.where((o) => o.score > r.score).length;
   late final (String, HostMood) _comment = _pickComment();
 
   (String, HostMood) _pickComment() {
@@ -43,9 +52,18 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
   @override
   void initState() {
     super.initState();
+    // Read the last board before this one replaces it.
+    _before = widget.game.roundIndex == 0 ? const {} : _lastShown;
+    _lastShown = {for (final r in _rows) r.label: (r.score, _rankOf(r))};
     Sfx.instance
       ..play(Sound.correct)
       ..light();
+    // A tick as each score finishes rolling, and a cheer for the leader.
+    for (var i = 0; i < _rows.length && i < 6; i++) {
+      Future<void>.delayed(Duration(milliseconds: 1100 + 150 * i), () {
+        if (mounted) Sfx.instance.play(i == 0 ? Sound.pop : Sound.tick);
+      });
+    }
   }
 
   @override
@@ -76,9 +94,12 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (_, i) {
                       final r = _rows[i];
-                      final rank = 1 + _rows.where((o) => o.score > r.score).length;
+                      final rank = _rankOf(r);
+                      final before = _before[r.label];
                       return _Bar(
                         rank: rank,
+                        from: before?.$1 ?? 0,
+                        climbed: before != null && rank < before.$2,
                         row: r,
                         fraction: r.score / best,
                         leader: r.score == _rows.first.score && r.score > 0,
@@ -99,22 +120,10 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
               ).animate(delay: 600.ms).fadeIn(),
               const SizedBox(height: 12),
               g.wheelAfterThisRound
-                  ? BigButton(
-                      label: '🎡 عجلة الحكم!',
-                      color: AppColors.coral,
-                      onPressed: () => ref.read(gameProvider.notifier).afterScores(),
-                    )
+                  ? BigButton(label: '🎡 عجلة الحكم!', color: AppColors.coral, onPressed: () => ref.read(gameProvider.notifier).afterScores())
                   : g.duelAfterThisRound
-                  ? BigButton(
-                      label: '⚔️ وقت الثأر!',
-                      color: AppColors.coral,
-                      onPressed: () => ref.read(gameProvider.notifier).afterScores(),
-                    )
-                  : BigButton(
-                      label: 'الجولة الجاية',
-                      icon: Icons.arrow_forward_rounded,
-                      onPressed: () => ref.read(gameProvider.notifier).afterScores(),
-                    ),
+                  ? BigButton(label: '⚔️ وقت الثأر!', color: AppColors.coral, onPressed: () => ref.read(gameProvider.notifier).afterScores())
+                  : BigButton(label: 'الجولة الجاية', icon: Icons.arrow_forward_rounded, onPressed: () => ref.read(gameProvider.notifier).afterScores()),
               const SizedBox(height: 18),
             ],
           ),
@@ -156,8 +165,22 @@ class _Stats extends StatelessWidget {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.rank, required this.row, required this.fraction, required this.leader, required this.delay});
+  const _Bar({
+    required this.rank,
+    required this.row,
+    required this.fraction,
+    required this.leader,
+    required this.delay,
+    required this.from,
+    required this.climbed,
+  });
   final int rank;
+
+  /// The score at the last scoreboard: the number rolls up from here.
+  final int from;
+
+  /// Moved up the table since the last scoreboard.
+  final bool climbed;
   final Standing row;
   final double fraction;
   final bool leader;
@@ -165,7 +188,7 @@ class _Bar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final bar = Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         // Opaque, so the moon never shows through the rows.
@@ -181,7 +204,24 @@ class _Bar extends StatelessWidget {
                 ? Text('$rank', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.sand))
                 : GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: 28),
           ),
-          PlayerAvatar(emoji: row.emoji, avatar: row.avatar, color: row.color, size: 44),
+          // The leader wears a bouncing crown.
+          Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              PlayerAvatar(emoji: row.emoji, avatar: row.avatar, color: row.color, size: 44),
+              if (leader)
+                Positioned(
+                  top: -20,
+                  child: const Text('👑', style: TextStyle(fontSize: 22))
+                      .animate(delay: (900 + delay).ms)
+                      .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 800.ms)
+                      .then()
+                      .animate(onPlay: (c) => c.repeat(reverse: true))
+                      .moveY(begin: 0, end: -4, duration: 700.ms, curve: Curves.easeInOut),
+                ),
+            ],
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -192,7 +232,28 @@ class _Bar extends StatelessWidget {
                     Expanded(
                       child: Text(row.label, style: AppText.body.copyWith(fontSize: 19), overflow: TextOverflow.ellipsis),
                     ),
-                    Text('${row.score}', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.cream)),
+                    if (climbed)
+                      const Padding(
+                        padding: EdgeInsetsDirectional.only(end: 6),
+                        child: Icon(Icons.arrow_upward_rounded, color: AppColors.turquoise, size: 22),
+                      ).animate(delay: (1000 + delay).ms).fadeIn().moveY(begin: 10, curve: Curves.easeOutBack),
+                    if (row.score > from)
+                      Container(
+                        margin: const EdgeInsetsDirectional.only(end: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                        decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .2), borderRadius: BorderRadius.circular(10)),
+                        child: Text(
+                          '+${row.score - from}',
+                          textDirection: TextDirection.ltr,
+                          style: AppText.small.copyWith(color: AppColors.turquoise, fontSize: 15),
+                        ),
+                      ).animate(delay: (300 + delay).ms).fadeIn().scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 700.ms),
+                    CountUp(
+                      value: row.score,
+                      from: from,
+                      delay: Duration(milliseconds: 250 + delay),
+                      style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.cream),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -224,5 +285,7 @@ class _Bar extends StatelessWidget {
         ],
       ),
     );
+    // The leader's row catches the light now and then.
+    return leader ? ShineSweep(every: const Duration(milliseconds: 4000), child: bar) : bar;
   }
 }

@@ -153,8 +153,9 @@ class _ShineSweepState extends State<ShineSweep> with SingleTickerProviderStateM
       builder: (_, child) {
         // The sweep takes the first quarter of the cycle; the rest is rest.
         final p = (_c.value / .25).clamp(0.0, 1.0);
-        if (p >= 1) return child!;
-        final x = -1.6 + p * 3.2;
+        // The mask stays in the tree even at rest (the band parked off the
+        // edge), so the child is never rebuilt from scratch when a sweep starts.
+        final x = p >= 1 ? 3.0 : -1.6 + p * 3.2;
         return ShaderMask(
           blendMode: BlendMode.srcATop,
           shaderCallback: (r) => LinearGradient(
@@ -280,8 +281,10 @@ class _ShakerState extends State<Shaker> with SingleTickerProviderStateMixin {
       child: widget.child,
       builder: (_, child) {
         final t = _c.value;
-        if (t == 0 || t == 1) return child!;
-        final decay = 1 - t;
+        // One fixed tree at rest and while shaking: swapping it would rebuild the
+        // whole view underneath and lose its state (timers, flipped cards).
+        final idle = t == 0 || t == 1;
+        final decay = idle ? 0.0 : 1 - t;
         final p = widget.controller.power;
         final dx = sin(t * pi * 9) * 12 * decay * p;
         final dy = cos(t * pi * 7) * 3 * decay * p;
@@ -289,7 +292,7 @@ class _ShakerState extends State<Shaker> with SingleTickerProviderStateMixin {
           fit: StackFit.passthrough,
           children: [
             Transform.translate(offset: Offset(dx, dy), child: child),
-            if (widget.flash != null)
+            if (widget.flash != null && !idle)
               Positioned.fill(
                 child: IgnorePointer(
                   child: ColoredBox(color: widget.flash!.withValues(alpha: .28 * decay * decay)),
@@ -473,6 +476,7 @@ class _FlyTextState extends State<_FlyText> with SingleTickerProviderStateMixin 
                       style: TextStyle(
                         fontFamily: AppFonts.display,
                         fontSize: 46,
+                        decoration: TextDecoration.none,
                         color: widget.color,
                         shadows: const [
                           Shadow(color: Color(0xCC1E1440), offset: Offset(0, 3), blurRadius: 0),
@@ -497,18 +501,161 @@ class _FlyTextState extends State<_FlyText> with SingleTickerProviderStateMixin 
 
 /// A number that rolls from its old value to the new one.
 class CountUp extends StatelessWidget {
-  const CountUp({super.key, required this.value, this.style, this.from, this.duration = const Duration(milliseconds: 900)});
+  const CountUp({super.key, required this.value, this.style, this.from, this.duration = const Duration(milliseconds: 900), this.delay = Duration.zero});
 
   final int value;
   final int? from;
   final TextStyle? style;
   final Duration duration;
 
+  /// Holds the old number this long before rolling.
+  final Duration delay;
+
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: (from ?? value).toDouble(), end: value.toDouble()),
-    duration: duration,
-    curve: Curves.easeOutCubic,
+    duration: duration + delay,
+    curve: Interval(delay.inMilliseconds / (duration + delay).inMilliseconds.clamp(1, 1 << 30), 1, curve: Curves.easeOutCubic),
     builder: (_, v, _) => Text('${v.round()}', style: style),
   );
+}
+
+// ---------------------------------------------------------------------------
+// Danger edge: the screen's rim pulses red when time is running out.
+// ---------------------------------------------------------------------------
+
+/// A red glow around the screen's edges that beats like a heart while [on].
+class DangerEdge extends StatefulWidget {
+  const DangerEdge({super.key, required this.on, this.color = AppColors.coral});
+
+  final bool on;
+  final Color color;
+
+  @override
+  State<DangerEdge> createState() => _DangerEdgeState();
+}
+
+class _DangerEdgeState extends State<DangerEdge> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000));
+    if (widget.on) _c.repeat();
+  }
+
+  @override
+  void didUpdateWidget(DangerEdge old) {
+    super.didUpdateWidget(old);
+    if (widget.on && !_c.isAnimating) _c.repeat();
+    if (!widget.on && _c.isAnimating) _c.stop();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: widget.on ? 1 : 0,
+        duration: const Duration(milliseconds: 300),
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, _) {
+            // Two quick beats, then a rest: lub-dub.
+            final v = _c.value;
+            final beat = v < .15 ? sin(v / .15 * pi) : (v > .22 && v < .37 ? .7 * sin((v - .22) / .15 * pi) : 0.0);
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  radius: 1.0,
+                  colors: [
+                    Colors.transparent,
+                    widget.color.withValues(alpha: .3 + .4 * beat),
+                  ],
+                  stops: const [.45, 1],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sun rays: a slowly turning burst of light behind a hero icon.
+// ---------------------------------------------------------------------------
+
+/// Soft light rays turning behind whatever sits on top of them.
+class SunRays extends StatefulWidget {
+  const SunRays({super.key, this.size = 300, this.color = AppColors.gold, this.rays = 14});
+
+  final double size;
+  final Color color;
+  final int rays;
+
+  @override
+  State<SunRays> createState() => _SunRaysState();
+}
+
+class _SunRaysState extends State<SunRays> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(seconds: 24))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: RepaintBoundary(
+      child: RotationTransition(
+        turns: _c,
+        child: CustomPaint(size: Size.square(widget.size), painter: _RaysPainter(widget.color, widget.rays)),
+      ),
+    ),
+  );
+}
+
+class _RaysPainter extends CustomPainter {
+  _RaysPainter(this.color, this.rays);
+  final Color color;
+  final int rays;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final paint = Paint()
+      ..shader = RadialGradient(colors: [color.withValues(alpha: .45), color.withValues(alpha: 0)], stops: const [.15, 1]).createShader(rect);
+    final step = 2 * pi / rays;
+    for (var i = 0; i < rays; i++) {
+      final a = i * step;
+      final p = Path()
+        ..moveTo(c.dx, c.dy)
+        ..lineTo(c.dx + cos(a - step * .22) * r, c.dy + sin(a - step * .22) * r)
+        ..lineTo(c.dx + cos(a + step * .22) * r, c.dy + sin(a + step * .22) * r)
+        ..close();
+      canvas.drawPath(p, paint);
+    }
+    canvas.drawCircle(c, r * .45, Paint()..shader = RadialGradient(colors: [color.withValues(alpha: .35), color.withValues(alpha: 0)]).createShader(rect));
+  }
+
+  @override
+  bool shouldRepaint(_RaysPainter old) => old.color != color || old.rays != rays;
 }

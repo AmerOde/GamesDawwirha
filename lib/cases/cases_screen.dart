@@ -92,15 +92,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
 }
 
 class _CaseTile extends StatelessWidget {
-  const _CaseTile({
-    super.key,
-    required this.file,
-    required this.number,
-    required this.open,
-    required this.done,
-    required this.stars,
-    this.onTap,
-  });
+  const _CaseTile({super.key, required this.file, required this.number, required this.open, required this.done, required this.stars, this.onTap});
   final CaseFile file;
   final int number;
   final bool open;

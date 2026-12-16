@@ -208,11 +208,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
               const SizedBox(height: 8),
               _SectionTitle('🗣 وش قالوا'),
               for (final (i, s) in _lineup.indexed)
-                StatementCard(
-                  suspect: s,
-                  color: _colorOf(s),
-                  cleared: _a.wrong.contains(s.id),
-                ).animate(delay: (240 + 80 * i).ms).fadeIn().slideX(begin: .15),
+                StatementCard(suspect: s, color: _colorOf(s), cleared: _a.wrong.contains(s.id)).animate(delay: (240 + 80 * i).ms).fadeIn().slideX(begin: .15),
             ],
           ),
         ),
@@ -316,10 +312,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           CulpritCard(suspect: culprit, color: _colorOf(culprit), solution: _c.solution),
           const SizedBox(height: 12),
           Center(
-            child: Text(
-              right.isEmpty ? 'ولا واحد كشفه! 😂' : 'المحققين الشاطرين 🕵️',
-              style: AppText.big.copyWith(fontSize: 26, color: AppColors.gold),
-            ),
+            child: Text(right.isEmpty ? 'ولا واحد كشفه! 😂' : 'المحققين الشاطرين 🕵️', style: AppText.big.copyWith(fontSize: 26, color: AppColors.gold)),
           ),
           const SizedBox(height: 6),
           for (final (i, (name, emoji)) in _detectives.indexed)
@@ -612,12 +605,7 @@ class CulpritCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          PlayerAvatar(
-            emoji: suspect.emoji,
-            color: color,
-            size: 84,
-            glow: true,
-          ).animate().scale(curve: Curves.elasticOut, duration: 800.ms),
+          PlayerAvatar(emoji: suspect.emoji, color: color, size: 84, glow: true).animate().scale(curve: Curves.elasticOut, duration: 800.ms),
           Text(suspect.name, style: AppText.logo.copyWith(fontSize: 44, color: AppColors.ink, height: 1.3)),
           Text(suspect.role, style: AppText.small.copyWith(color: const Color(0xFFA2501A))),
           const SizedBox(height: 8),

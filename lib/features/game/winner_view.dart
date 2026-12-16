@@ -228,13 +228,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                       child: Row(
                         children: [
                           Expanded(
-                            child: BigButton(
-                              label: 'سهرة ثانية',
-                              shine: true,
-                              color: AppColors.orange,
-                              height: 60,
-                              onPressed: _revealed ? _rematch : null,
-                            ),
+                            child: BigButton(label: 'سهرة ثانية', shine: true, color: AppColors.orange, height: 60, onPressed: _revealed ? _rematch : null),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -329,14 +323,7 @@ class _Suspense extends StatelessWidget {
 }
 
 class _WinnerBadge extends StatelessWidget {
-  const _WinnerBadge({
-    required this.emoji,
-    required this.color,
-    required this.name,
-    required this.crown,
-    this.avatar,
-    this.group = const [],
-  });
+  const _WinnerBadge({required this.emoji, required this.color, required this.name, required this.crown, this.avatar, this.group = const []});
   final String emoji;
 
   /// Everyone sharing first place; on a tie their portraits share the circle.
@@ -377,8 +364,7 @@ class _WinnerBadge extends StatelessWidget {
                           spacing: 2,
                           runSpacing: 2,
                           children: [
-                            for (final s in group.take(4))
-                              PlayerAvatar(emoji: s.emoji, avatar: s.avatar, color: s.color, size: group.length > 2 ? 58 : 66),
+                            for (final s in group.take(4)) PlayerAvatar(emoji: s.emoji, avatar: s.avatar, color: s.color, size: group.length > 2 ? 58 : 66),
                           ],
                         ),
                       )
@@ -457,11 +443,7 @@ class _Podium extends StatelessWidget {
               height: height * (compact ? .62 : 1),
               margin: const EdgeInsets.symmetric(horizontal: 4),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color.lerp(color, Colors.white, .25)!, color],
-                ),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, .25)!, color]),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
                 border: Border.all(color: AppColors.cream.withValues(alpha: .5), width: 1.5),
               ),
@@ -486,11 +468,7 @@ class _Podium extends StatelessWidget {
       textDirection: TextDirection.ltr,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          step(ranking[1], 70, const Color(0xFFB9B4D6)),
-          step(ranking[0], 96, AppColors.gold),
-          step(ranking[2], 56, AppColors.orange),
-        ],
+        children: [step(ranking[1], 70, const Color(0xFFB9B4D6)), step(ranking[0], 96, AppColors.gold), step(ranking[2], 56, AppColors.orange)],
       ),
     );
   }

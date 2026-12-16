@@ -20,14 +20,7 @@ int yesterdayOf(int day) {
 
 /// The games the daily challenge draws from, and from how many of their first
 /// levels (the later ones need more time than a daily question gets).
-const dailyGames = {
-  HarbouqGame.liar: 2,
-  HarbouqGame.trick: 2,
-  HarbouqGame.missing: 2,
-  HarbouqGame.connect: 2,
-  HarbouqGame.eagleEye: 1,
-  HarbouqGame.memory: 1,
-};
+const dailyGames = {HarbouqGame.liar: 2, HarbouqGame.trick: 2, HarbouqGame.missing: 2, HarbouqGame.connect: 2, HarbouqGame.eagleEye: 1, HarbouqGame.memory: 1};
 
 const dailyCount = 5;
 const dailySeconds = 60;

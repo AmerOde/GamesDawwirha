@@ -67,10 +67,7 @@ class Ads {
   void _loadInterstitial() => InterstitialAd.load(
     adUnitId: AdIds.interstitial,
     request: _request,
-    adLoadCallback: InterstitialAdLoadCallback(
-      onAdLoaded: (ad) => _interstitial = ad,
-      onAdFailedToLoad: (e) => debugPrint('Interstitial not loaded: $e'),
-    ),
+    adLoadCallback: InterstitialAdLoadCallback(onAdLoaded: (ad) => _interstitial = ad, onAdFailedToLoad: (e) => debugPrint('Interstitial not loaded: $e')),
   );
 
   void _loadRewarded() => RewardedAd.load(

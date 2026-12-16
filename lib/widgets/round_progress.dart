@@ -40,12 +40,7 @@ class RoundProgress extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           for (var i = 0; i < total; i++) ...[
-            if (i > 0)
-              Container(
-                width: total > 6 ? 8 : 14,
-                height: 3,
-                color: i <= current ? AppColors.turquoise.withValues(alpha: .8) : Colors.white24,
-              ),
+            if (i > 0) Container(width: total > 6 ? 8 : 14, height: 3, color: i <= current ? AppColors.turquoise.withValues(alpha: .8) : Colors.white24),
             _Dot(state: i < current || (allDone && i == current) ? _S.done : (i == current ? _S.now : _S.next)),
           ],
         ],

@@ -19,13 +19,8 @@ class Evidence {
 class Suspect {
   const Suspect({required this.id, required this.name, required this.emoji, required this.role, required this.statement});
 
-  factory Suspect.fromJson(Map<String, dynamic> j) => Suspect(
-    id: j['id'] as String,
-    name: j['name'] as String,
-    emoji: j['emoji'] as String,
-    role: j['role'] as String,
-    statement: j['statement'] as String,
-  );
+  factory Suspect.fromJson(Map<String, dynamic> j) =>
+      Suspect(id: j['id'] as String, name: j['name'] as String, emoji: j['emoji'] as String, role: j['role'] as String, statement: j['statement'] as String);
 
   final String id;
   final String name;

@@ -113,8 +113,7 @@ enum DiffKind {
 class SceneDiff {
   const SceneDiff(this.thing, this.kind, [this.to]);
 
-  factory SceneDiff.fromJson(Map<String, dynamic> j) =>
-      SceneDiff(j['i'] as int, DiffKind.values.byName(j['kind'] as String), j['to'] as String?);
+  factory SceneDiff.fromJson(Map<String, dynamic> j) => SceneDiff(j['i'] as int, DiffKind.values.byName(j['kind'] as String), j['to'] as String?);
 
   /// Index into the scene's things.
   final int thing;
@@ -168,8 +167,7 @@ class EyeScene extends HarbouqChallenge {
   /// Each hint points at the part of the picture where one difference hides.
   @override
   List<String> get hints => [
-    for (final d in diffs.reversed.take(2))
-      'فيه فرق ${things[d.thing].y < .5 ? 'فوق' : 'تحت'} على ${things[d.thing].x < .5 ? 'اليسار' : 'اليمين'}',
+    for (final d in diffs.reversed.take(2)) 'فيه فرق ${things[d.thing].y < .5 ? 'فوق' : 'تحت'} على ${things[d.thing].x < .5 ? 'اليسار' : 'اليمين'}',
   ];
 }
 
@@ -183,8 +181,7 @@ class EagleEyeSpec extends GameSpec<EyeScene> {
   EyeScene parse(Map<String, dynamic> json) => EyeScene.fromJson(json);
 
   @override
-  Widget build(BuildContext context, EyeScene challenge, ChallengeHandle handle) =>
-      _EyeView(key: ValueKey(challenge.id), scene: challenge, handle: handle);
+  Widget build(BuildContext context, EyeScene challenge, ChallengeHandle handle) => _EyeView(key: ValueKey(challenge.id), scene: challenge, handle: handle);
 }
 
 class _EyeView extends StatefulWidget {
@@ -245,8 +242,7 @@ class _EyeViewState extends State<_EyeView> {
           children: [
             Text('الفروق: ${_found.length} / ${s.diffs.length}', style: AppText.button.copyWith(fontSize: 17, color: AppColors.gold)),
             const Spacer(),
-            if (!answered)
-              Text('غلطات مسموحة: ${max(0, left)}', style: AppText.small.copyWith(color: left <= 0 ? AppColors.coral : AppColors.cream)),
+            if (!answered) Text('غلطات مسموحة: ${max(0, left)}', style: AppText.small.copyWith(color: left <= 0 ? AppColors.coral : AppColors.cream)),
           ],
         ),
         const SizedBox(height: 6),
@@ -267,15 +263,7 @@ class _EyeViewState extends State<_EyeView> {
 /// The scene, as first drawn or with its differences, plus the rings of the
 /// differences found (all of them, dimmer, once answered).
 class _Picture extends StatelessWidget {
-  const _Picture({
-    required this.scene,
-    required this.changed,
-    required this.found,
-    required this.showAll,
-    this.miss,
-    this.missKey = 0,
-    this.onTap,
-  });
+  const _Picture({required this.scene, required this.changed, required this.found, required this.showAll, this.miss, this.missKey = 0, this.onTap});
   final EyeScene scene;
   final bool changed;
   final Set<int> found;
@@ -322,11 +310,11 @@ class _Picture extends StatelessWidget {
                       Positioned(
                         left: miss!.dx * w - 18,
                         top: miss!.dy * h - 18,
-                        child: const Icon(Icons.close_rounded, color: AppColors.coral, size: 36)
-                            .animate(key: ValueKey(missKey))
-                            .scale(begin: const Offset(1.6, 1.6), duration: 200.ms)
-                            .then(delay: 500.ms)
-                            .fadeOut(),
+                        child: const Icon(
+                          Icons.close_rounded,
+                          color: AppColors.coral,
+                          size: 36,
+                        ).animate(key: ValueKey(missKey)).scale(begin: const Offset(1.6, 1.6), duration: 200.ms).then(delay: 500.ms).fadeOut(),
                       ),
                   ],
                 ),

@@ -520,8 +520,7 @@ class _DoneViewState extends State<_DoneView> {
           icon: Icons.ios_share_rounded,
           color: AppColors.turquoise,
           textColor: AppColors.ink,
-          onPressed: () =>
-              SharePlus.instance.share(ShareParams(text: shareText(a, widget.day, streak), sharePositionOrigin: shareOrigin(context))),
+          onPressed: () => SharePlus.instance.share(ShareParams(text: shareText(a, widget.day, streak), sharePositionOrigin: shareOrigin(context))),
         ),
       ],
     );

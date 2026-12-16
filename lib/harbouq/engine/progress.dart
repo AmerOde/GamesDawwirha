@@ -14,8 +14,7 @@ import 'scoring.dart';
 class LevelRecord {
   const LevelRecord({this.stars = 0, this.best = 0, this.plays = 0});
 
-  factory LevelRecord.fromJson(Map<String, dynamic> j) =>
-      LevelRecord(stars: j['s'] as int? ?? 0, best: j['b'] as int? ?? 0, plays: j['p'] as int? ?? 0);
+  factory LevelRecord.fromJson(Map<String, dynamic> j) => LevelRecord(stars: j['s'] as int? ?? 0, best: j['b'] as int? ?? 0, plays: j['p'] as int? ?? 0);
 
   final int stars;
   final int best;
@@ -102,8 +101,7 @@ class HarbouqProgress {
     levels: {
       for (final MapEntry(:key, :value) in (j['levels'] as Map<String, dynamic>? ?? {}).entries)
         key: {
-          for (final MapEntry(key: k, :value) in (value as Map<String, dynamic>).entries)
-            int.parse(k): LevelRecord.fromJson(value as Map<String, dynamic>),
+          for (final MapEntry(key: k, :value) in (value as Map<String, dynamic>).entries) int.parse(k): LevelRecord.fromJson(value as Map<String, dynamic>),
         },
     },
     lastGame: j['lastGame'] as String?,
@@ -118,8 +116,7 @@ class HarbouqProgress {
     dailyMarks: j['dMarks'] as String? ?? '',
     dailyStarted: j['dStart'] as int? ?? 0,
     friends: {
-      for (final MapEntry(:key, :value) in (j['friends'] as Map<String, dynamic>? ?? {}).entries)
-        key: FriendRecord.fromJson(value as Map<String, dynamic>),
+      for (final MapEntry(:key, :value) in (j['friends'] as Map<String, dynamic>? ?? {}).entries) key: FriendRecord.fromJson(value as Map<String, dynamic>),
     },
     seenCodes: {...(j['seen'] as List? ?? const []).cast<String>()},
   );
@@ -163,8 +160,7 @@ class HarbouqProgress {
   Map<String, dynamic> toJson() => {
     'xp': xp,
     'levels': {
-      for (final MapEntry(:key, :value) in levels.entries)
-        key: {for (final MapEntry(key: k, :value) in value.entries) '$k': value.toJson()},
+      for (final MapEntry(:key, :value) in levels.entries) key: {for (final MapEntry(key: k, :value) in value.entries) '$k': value.toJson()},
     },
     'lastGame': ?lastGame,
     'lastLevel': ?lastLevel,
@@ -241,8 +237,7 @@ class HarbouqProgress {
   int get perfectLevels => levels.values.expand((m) => m.values).where((r) => r.stars >= 3).length;
 
   /// How many of the eight games have been played at least once.
-  int get gamesPlayed =>
-      HarbouqGame.values.where((g) => levels.containsKey(g.id) || (g == HarbouqGame.mystery && stat(Stat.cases) > 0)).length;
+  int get gamesPlayed => HarbouqGame.values.where((g) => levels.containsKey(g.id) || (g == HarbouqGame.mystery && stat(Stat.cases) > 0)).length;
 
   /// The first level is always open; each one after needs a star on the one before.
   bool isOpen(HarbouqGame g, int level) => level == 0 || record(g, level - 1).stars > 0;
@@ -323,10 +318,7 @@ class HarbouqProgress {
         },
         lastGame: g.id,
         lastLevel: level,
-        stats: _counted(
-          result,
-          extra: {if (allRight && result.hints == 0) Stat.cleanLevels: 1, if (allRight && g == HarbouqGame.genius) Stat.geniusClean: 1},
-        ),
+        stats: _counted(result, extra: {if (allRight && result.hints == 0) Stat.cleanLevels: 1, if (allRight && g == HarbouqGame.genius) Stat.geniusClean: 1}),
       ),
       newStars: gained,
       firstClear: firstClear,
@@ -390,13 +382,7 @@ class HarbouqProgress {
   /// Records a duel with a friend: [mine] against [theirs] on the same level.
   /// Pays a little for playing and more for winning; replaying the same
   /// friend's code is the caller's to prevent.
-  (HarbouqProgress, LevelReward) duel({
-    required String code,
-    required String friendId,
-    required String friendName,
-    required int mine,
-    required int theirs,
-  }) {
+  (HarbouqProgress, LevelReward) duel({required String code, required String friendId, required String friendName, required int mine, required int theirs}) {
     if (seenCodes.contains(code)) return (this, const LevelReward(xp: 0, newStars: 0, firstClear: false, newBest: false, levelUp: null));
     // Keep the last 200 codes: enough to stop replays, small enough to save.
     final seen = [...seenCodes, code];
@@ -413,12 +399,7 @@ class HarbouqProgress {
     s[Stat.duels.name] = (s[Stat.duels.name] ?? 0) + 1;
     if (won) s[Stat.duelWins.name] = (s[Stat.duelWins.name] ?? 0) + 1;
     return _reward(
-      copyWith(
-        xp: xp + 15 + (won ? 25 : 0),
-        stats: s,
-        friends: {...friends, friendId: updated},
-        seenCodes: {...seen.skip(max(0, seen.length - 200))},
-      ),
+      copyWith(xp: xp + 15 + (won ? 25 : 0), stats: s, friends: {...friends, friendId: updated}, seenCodes: {...seen.skip(max(0, seen.length - 200))}),
     );
   }
 
@@ -441,23 +422,7 @@ class HarbouqProgress {
 }
 
 /// The running counts kept in [HarbouqProgress.stats].
-enum Stat {
-  correct,
-  wrong,
-  fast,
-  hints,
-  plays,
-  ms,
-  streak,
-  bestStreak,
-  cleanLevels,
-  geniusClean,
-  cases,
-  dailies,
-  bestDaily,
-  duels,
-  duelWins,
-}
+enum Stat { correct, wrong, fast, hints, plays, ms, streak, bestStreak, cleanLevels, geniusClean, cases, dailies, bestDaily, duels, duelWins }
 
 /// Saves [HarbouqProgress] in shared preferences.
 class HarbouqStore {
@@ -498,13 +463,8 @@ class HarbouqStore {
 
   Future<void> startDaily(int day) => update((p) => p.startDaily(day));
 
-  Future<LevelReward> duel({
-    required String code,
-    required String friendId,
-    required String friendName,
-    required int mine,
-    required int theirs,
-  }) => _save(progress.duel(code: code, friendId: friendId, friendName: friendName, mine: mine, theirs: theirs));
+  Future<LevelReward> duel({required String code, required String friendId, required String friendName, required int mine, required int theirs}) =>
+      _save(progress.duel(code: code, friendId: friendId, friendName: friendName, mine: mine, theirs: theirs));
 
   Future<LevelReward> syncCases(int solved) => _save(progress.withCasesSolved(solved));
 

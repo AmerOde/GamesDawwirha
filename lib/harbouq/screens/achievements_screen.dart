@@ -191,10 +191,7 @@ class _AchievementTile extends StatelessWidget {
                       child: Text(a.title, style: AppText.button.copyWith(fontSize: 17, color: done ? AppColors.gold : AppColors.cream)),
                     ),
                     if (a.xp > 0)
-                      Text(
-                        '\u2066+${a.xp} XP\u2069',
-                        style: AppText.small.copyWith(fontSize: 12, color: done ? AppColors.turquoise : Colors.white54),
-                      ),
+                      Text('\u2066+${a.xp} XP\u2069', style: AppText.small.copyWith(fontSize: 12, color: done ? AppColors.turquoise : Colors.white54)),
                   ],
                 ),
                 Text(a.goalText, style: AppText.small.copyWith(fontSize: 13, color: Colors.white70)),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
@@ -44,11 +45,23 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
               const Spacer(flex: 2),
               const Text('سلّم الجوال لـ', style: AppText.big).animate().fadeIn().slideY(begin: -.4),
               const SizedBox(height: 18),
-              PlayerAvatar(emoji: _player.emoji, avatar: _player.avatar, color: _player.color, size: 150, glow: true)
-                  .animate()
-                  .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms)
-                  .then()
-                  .shake(hz: 3, rotation: .05, duration: 600.ms),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  // The player's own color, shining out behind them.
+                  SizedBox.square(
+                    dimension: 150,
+                    child: OverflowBox(maxWidth: 320, maxHeight: 320, child: SunRays(size: 320, color: _player.color)),
+                  ).animate().fadeIn(duration: 500.ms).scale(begin: const Offset(.4, .4), curve: Curves.easeOutCubic, duration: 700.ms),
+                  PlayerAvatar(
+                    emoji: _player.emoji,
+                    avatar: _player.avatar,
+                    color: _player.color,
+                    size: 150,
+                    glow: true,
+                  ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms).then().shake(hz: 3, rotation: .05, duration: 600.ms),
+                ],
+              ),
               const SizedBox(height: 10),
               FittedBox(
                 child: Text(_player.name, style: AppText.logo.copyWith(fontSize: 64, color: _player.color)),
@@ -90,10 +103,7 @@ class ScoreStrip extends StatelessWidget {
     final current = game.currentPlayer;
     final currentTeam = game.teamOf(current);
     final items = game.isTeams
-        ? [
-            for (final s in game.standings)
-              _Item(s.label, s.emoji, null, s.score, s.color, s.players.contains(current) && currentTeam != null),
-          ]
+        ? [for (final s in game.standings) _Item(s.label, s.emoji, null, s.score, s.color, s.players.contains(current) && currentTeam != null)]
         : [for (final p in game.roster) _Item(p.name, p.emoji, p.avatar, game.scoreOf(p), p.color, p == current)];
     return SizedBox(
       height: 46,

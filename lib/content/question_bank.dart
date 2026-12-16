@@ -99,13 +99,8 @@ class WhoItem implements ContentItem {
 class ActWord implements ContentItem {
   const ActWord({required this.id, required this.category, required this.text, required this.familySafe, required this.pack});
 
-  factory ActWord.fromJson(Map<String, dynamic> j, ContentPack pack) => ActWord(
-    id: j['id'] as String,
-    category: j['category'] as String,
-    text: j['text'] as String,
-    familySafe: j['family'] as bool? ?? false,
-    pack: pack,
-  );
+  factory ActWord.fromJson(Map<String, dynamic> j, ContentPack pack) =>
+      ActWord(id: j['id'] as String, category: j['category'] as String, text: j['text'] as String, familySafe: j['family'] as bool? ?? false, pack: pack);
 
   @override
   final String id;
@@ -174,13 +169,8 @@ class ProverbItem implements ContentItem {
 class DareItem implements ContentItem {
   const DareItem({required this.id, required this.emoji, required this.text, required this.familySafe, required this.pack});
 
-  factory DareItem.fromJson(Map<String, dynamic> j, ContentPack pack) => DareItem(
-    id: j['id'] as String,
-    emoji: j['emoji'] as String,
-    text: j['text'] as String,
-    familySafe: j['family'] as bool? ?? false,
-    pack: pack,
-  );
+  factory DareItem.fromJson(Map<String, dynamic> j, ContentPack pack) =>
+      DareItem(id: j['id'] as String, emoji: j['emoji'] as String, text: j['text'] as String, familySafe: j['family'] as bool? ?? false, pack: pack);
 
   @override
   final String id;

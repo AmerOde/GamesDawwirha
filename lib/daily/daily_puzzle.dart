@@ -191,8 +191,7 @@ class DailyStats {
   int streakOn(int today) => lastWonDay >= today - 1 ? streak : 0;
 
   /// Restores today's attempt, or starts a fresh one.
-  DailyAttempt attemptFor(DailyPuzzle p, int today) =>
-      day == today ? DailyAttempt(p, revealed: revealed, wrong: wrong, outcome: outcome) : DailyAttempt(p);
+  DailyAttempt attemptFor(DailyPuzzle p, int today) => day == today ? DailyAttempt(p, revealed: revealed, wrong: wrong, outcome: outcome) : DailyAttempt(p);
 
   /// Saves progress on [today]; counts the result once the attempt is over.
   DailyStats record(DailyAttempt a, int today) {
@@ -257,9 +256,7 @@ class DailyStore {
 
 /// The text shared after playing: no spoilers, just the squares.
 String shareText(DailyAttempt a, int day, int streak) {
-  final head = a.outcome == DailyOutcome.won
-      ? '🔍 لغز اليوم #${day + 1}: حلّيته من التلميح ${a.revealed}'
-      : '🔍 لغز اليوم #${day + 1}: غلبني 😅';
+  final head = a.outcome == DailyOutcome.won ? '🔍 لغز اليوم #${day + 1}: حلّيته من التلميح ${a.revealed}' : '🔍 لغز اليوم #${day + 1}: غلبني 😅';
   return [head, a.squares, if (streak > 1) '🔥 $streak أيام ورا بعض', 'دوّرها 🎉'].join('\n');
 }
 

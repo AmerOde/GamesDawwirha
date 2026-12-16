@@ -219,13 +219,7 @@ class GameController extends Notifier<GameState?> {
   GameState? build() => null;
 
   /// [seen] remembers played content across games, so fresh items come first.
-  void start({
-    required List<Player> roster,
-    required GameSettings settings,
-    required Map<int, Team> teams,
-    required QuestionBank bank,
-    SeenStore? seen,
-  }) {
+  void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank, SeenStore? seen}) {
     assert(roster.length >= minPlayers && roster.length <= maxPlayers);
     _trivia = QuestionBank.deckFor(bank.trivia, settings, _rnd, seen);
     _who = QuestionBank.deckFor(bank.who, settings, _rnd, seen);
@@ -380,10 +374,7 @@ class GameController extends Notifier<GameState?> {
   void settleBets() {
     final s = state!;
     final delta = betOutcome(s);
-    _update({
-      for (final e in delta.entries)
-        e.key: (st) => st.copyWith(score: max(0, st.score + e.value), betsWon: st.betsWon + (e.value > 0 ? 1 : 0)),
-    });
+    _update({for (final e in delta.entries) e.key: (st) => st.copyWith(score: max(0, st.score + e.value), betsWon: st.betsWon + (e.value > 0 ? 1 : 0))});
     state = state!.copyWith(phase: GamePhase.finished);
   }
 
@@ -458,9 +449,7 @@ class GameController extends Notifier<GameState?> {
   /// The wheel's dare was done, or skipped with "أعفيني" for a cost.
   void recordDare(Player p, {required bool skipped}) {
     _update({
-      p.id: (st) => skipped
-          ? st.copyWith(score: max(0, st.score - skipDareCost), daresSkipped: st.daresSkipped + 1)
-          : st.copyWith(daresDone: st.daresDone + 1),
+      p.id: (st) => skipped ? st.copyWith(score: max(0, st.score - skipDareCost), daresSkipped: st.daresSkipped + 1) : st.copyWith(daresDone: st.daresDone + 1),
     });
   }
 
@@ -475,8 +464,7 @@ class GameController extends Notifier<GameState?> {
 
   /// ⚔️ comes after the even rounds the wheel skips: after round 1 of a
   /// short night, then after rounds 3, 5 and 7. Never after the last.
-  static bool duelDue(int roundIndex, int roundCount) =>
-      roundIndex.isEven && roundIndex < roundCount - 1 && (roundIndex > 0 || roundCount <= 3);
+  static bool duelDue(int roundIndex, int roundCount) => roundIndex.isEven && roundIndex < roundCount - 1 && (roundIndex > 0 || roundCount <= 3);
 
   /// The two closest scores face off. In team mode, one player from each
   /// team. Ties are broken at random.
