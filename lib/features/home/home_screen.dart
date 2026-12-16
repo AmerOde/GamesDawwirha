@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../cases/case_file.dart';
 
 import '../../core/nav.dart';
+import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../daily/daily_puzzle.dart';
 import '../../daily/daily_screen.dart';
@@ -15,6 +16,7 @@ import '../../online/online_setup.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/game_icon_button.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/night_background.dart';
@@ -38,84 +40,110 @@ class _HomeScreenState extends State<HomeScreen> {
       body: NightBackground(
         scene: GameScene.majlis,
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                // Shrinks on short screens so the buttons below always fit.
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const _Logo(),
-                        const SizedBox(height: 18),
-                        SpeechBubble(text: _greeting, delay: 1100.ms)
-                            .animate(delay: 900.ms)
-                            .fadeIn(duration: 300.ms)
-                            .scale(begin: const Offset(.6, .6), alignment: Alignment.bottomRight, curve: Curves.elasticOut, duration: 700.ms),
-                        const SizedBox(height: 4),
-                        const Salloum(
-                          mood: HostMood.happy,
-                          size: 180,
-                        ).animate(delay: 500.ms).slideY(begin: .6, curve: Curves.easeOutBack, duration: 600.ms).fadeIn(),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                BigButton(
-                      label: 'ابدأ السهرة',
-                      icon: Icons.local_fire_department_rounded,
-                      shine: true,
-                      onPressed: () => pushScreen(context, const PlayersScreen()),
-                    )
-                    .animate()
-                    .fadeIn(delay: 300.ms)
-                    .slideY(begin: .5, curve: Curves.easeOutBack, duration: 600.ms)
-                    .then()
-                    .animate(onPlay: (c) => c.repeat(reverse: true))
-                    .scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut),
-                const SizedBox(height: 8),
-                const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
-                // Online rooms need Firebase (or a dev build with rooms in memory).
-                if (onlineAvailable)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: PressScale(
-                      onTap: () => pushScreen(context, const OnlineScreen()),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                        decoration: BoxDecoration(
-                          color: AppColors.turquoise.withValues(alpha: .14),
-                          borderRadius: BorderRadius.circular(40),
-                          border: Border.all(color: AppColors.turquoise.withValues(alpha: .7), width: 1.5),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    // Shrinks on short screens so the buttons below always fit.
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const _Logo(),
+                            const SizedBox(height: 18),
+                            SpeechBubble(text: _greeting, delay: 1100.ms)
+                                .animate(delay: 900.ms)
+                                .fadeIn(duration: 300.ms)
+                                .scale(begin: const Offset(.6, .6), alignment: Alignment.bottomRight, curve: Curves.elasticOut, duration: 700.ms),
+                            const SizedBox(height: 4),
+                            const Salloum(
+                              mood: HostMood.happy,
+                              size: 180,
+                            ).animate(delay: 500.ms).slideY(begin: .6, curve: Curves.easeOutBack, duration: 600.ms).fadeIn(),
+                          ],
                         ),
-                        child: Text('🌐 أصحابك بعيدين؟ العبوا عن بعد', style: AppText.button.copyWith(fontSize: 17, color: AppColors.turquoise)),
                       ),
                     ),
-                  ).animate(delay: 600.ms).fadeIn(),
-                const SizedBox(height: 12),
-                // For playing alone: سلّوم's daily puzzle and حربوق's world.
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: const _DailyButton().animate(delay: 700.ms).fadeIn().slideY(begin: .4)),
-                      const SizedBox(width: 10),
-                      Expanded(child: const _HarbouqButton().animate(delay: 850.ms).fadeIn().slideY(begin: .4)),
-                    ],
-                  ),
+                    const SizedBox(height: 14),
+                    BigButton(
+                          label: 'ابدأ السهرة',
+                          icon: Icons.local_fire_department_rounded,
+                          shine: true,
+                          onPressed: () => pushScreen(context, const PlayersScreen()),
+                        )
+                        .animate()
+                        .fadeIn(delay: 300.ms)
+                        .slideY(begin: .5, curve: Curves.easeOutBack, duration: 600.ms)
+                        .then()
+                        .animate(onPlay: (c) => c.repeat(reverse: true))
+                        .scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut),
+                    const SizedBox(height: 8),
+                    const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
+                    // Online rooms need Firebase (or a dev build with rooms in memory).
+                    if (onlineAvailable)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: PressScale(
+                          onTap: () => pushScreen(context, const OnlineScreen()),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: AppColors.turquoise.withValues(alpha: .14),
+                              borderRadius: BorderRadius.circular(40),
+                              border: Border.all(color: AppColors.turquoise.withValues(alpha: .7), width: 1.5),
+                            ),
+                            child: Text('🌐 أصحابك بعيدين؟ العبوا عن بعد', style: AppText.button.copyWith(fontSize: 17, color: AppColors.turquoise)),
+                          ),
+                        ),
+                      ).animate(delay: 600.ms).fadeIn(),
+                    const SizedBox(height: 12),
+                    // For playing alone: سلّوم's daily puzzle and حربوق's world.
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: const _DailyButton().animate(delay: 700.ms).fadeIn().slideY(begin: .4)),
+                          const SizedBox(width: 10),
+                          Expanded(child: const _HarbouqButton().animate(delay: 850.ms).fadeIn().slideY(begin: .4)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                 ),
-                const SizedBox(height: 16),
-              ],
-            ),
+              ),
+              const PositionedDirectional(top: 8, end: 8, child: _MuteButton()),
+            ],
           ),
         ),
       ),
     );
+  }
+}
+
+/// Sound on or off, remembered between launches.
+class _MuteButton extends StatelessWidget {
+  const _MuteButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: Sfx.instance.mutedNotifier,
+      builder: (context, muted, _) => GameIconButton(
+        icon: muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+        tooltip: muted ? 'شغّل الصوت' : 'اكتم الصوت',
+        size: 44,
+        onPressed: () async {
+          await Sfx.instance.setMuted(!muted);
+          Sfx.instance.play(Sound.pop);
+        },
+      ),
+    ).animate(delay: 1200.ms).fadeIn();
   }
 }
 

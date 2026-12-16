@@ -44,7 +44,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
     Future<void>.delayed(const Duration(milliseconds: 520), () {
       if (!mounted) return;
       Sfx.instance
-        ..play(Sound.pop)
+        ..play(Sound.slam)
         ..heavy();
     });
   }

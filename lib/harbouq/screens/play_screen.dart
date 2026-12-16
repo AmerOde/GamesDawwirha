@@ -12,6 +12,7 @@ import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/gold_panel.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/night_background.dart';
 import '../engine/content.dart';
 import '../engine/game_spec.dart';
@@ -55,6 +56,17 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
   int _index = 0;
   final _outcomes = <ChallengeOutcome>[];
   final _timer = TimePillController();
+  final _shake = ShakeController();
+
+  /// Right answers in a row; from two on, each one is cheered.
+  int _streak = 0;
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
+
   int _hintsShown = 0;
   int _hintsUsed = 0;
   bool _lastCorrect = false;
@@ -89,6 +101,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
     Sfx.instance
       ..play(correct ? Sound.correct : Sound.wrong)
       ..medium();
+    _cheer(correct, timeUp: timeUp);
     final e = timeUp
         ? HarbouqEvent.timeUp
         : !correct
@@ -102,6 +115,27 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
         : HarbouqEvent.correct;
     _phase = _Phase.feedback;
     _react(e);
+  }
+
+  /// A burst for a right answer (a flame from two in a row), a shake for a miss.
+  void _cheer(bool correct, {required bool timeUp}) {
+    if (!correct) {
+      _streak = 0;
+      _shake.shake(timeUp ? .7 : 1);
+      return;
+    }
+    _streak++;
+    final size = MediaQuery.sizeOf(context);
+    final at = Offset(size.width / 2, size.height * .42);
+    Juice.burst(context, at, colors: const [AppColors.turquoise, AppColors.gold, AppColors.cream], count: 14 + 3 * min(_streak, 6));
+    if (_streak >= 2) {
+      final n = _streak;
+      Future.delayed(const Duration(milliseconds: 160), () {
+        if (!mounted) return;
+        Sfx.instance.play(Sound.streak);
+        Juice.flyText(context, at, '🔥×$n', color: AppColors.orange);
+      });
+    }
   }
 
   /// Hints still on offer for [c]: its own, capped by the level's budget.
@@ -192,11 +226,15 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
         body: NightBackground(
           scene: GameScene.investigation,
           veil: SceneVeil.strong,
-          child: SafeArea(
-            child: level.when(
-              loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
-              error: (e, _) => Center(child: Text('ما قدرنا نحمّل المرحلة', style: AppText.body)),
-              data: _body,
+          child: Shaker(
+            controller: _shake,
+            flash: AppColors.coral,
+            child: SafeArea(
+              child: level.when(
+                loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                error: (e, _) => Center(child: Text('ما قدرنا نحمّل المرحلة', style: AppText.body)),
+                data: _body,
+              ),
             ),
           ),
         ),
