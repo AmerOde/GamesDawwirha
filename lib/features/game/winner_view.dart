@@ -230,6 +230,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                           Expanded(
                             child: BigButton(
                               label: 'سهرة ثانية',
+                              shine: true,
                               color: AppColors.orange,
                               height: 60,
                               onPressed: _revealed ? _rematch : null,

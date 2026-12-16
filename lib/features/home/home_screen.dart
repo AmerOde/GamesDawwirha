@@ -16,6 +16,7 @@ import '../../widgets/player_avatar.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -51,15 +52,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         const _Logo(),
                         const SizedBox(height: 18),
-                        SpeechBubble(text: _greeting)
+                        SpeechBubble(text: _greeting, delay: 1100.ms)
                             .animate(delay: 900.ms)
                             .fadeIn(duration: 300.ms)
-                            .scale(
-                              begin: const Offset(.6, .6),
-                              alignment: Alignment.bottomRight,
-                              curve: Curves.elasticOut,
-                              duration: 700.ms,
-                            ),
+                            .scale(begin: const Offset(.6, .6), alignment: Alignment.bottomRight, curve: Curves.elasticOut, duration: 700.ms),
                         const SizedBox(height: 4),
                         const Salloum(
                           mood: HostMood.happy,
@@ -71,21 +67,36 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 14),
                 BigButton(
-                  label: 'ابدأ السهرة',
-                  icon: Icons.local_fire_department_rounded,
-                  onPressed: () => pushScreen(context, const PlayersScreen()),
-                ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.04, duration: 900.ms, curve: Curves.easeInOut),
+                      label: 'ابدأ السهرة',
+                      icon: Icons.local_fire_department_rounded,
+                      shine: true,
+                      onPressed: () => pushScreen(context, const PlayersScreen()),
+                    )
+                    .animate()
+                    .fadeIn(delay: 300.ms)
+                    .slideY(begin: .5, curve: Curves.easeOutBack, duration: 600.ms)
+                    .then()
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut),
                 const SizedBox(height: 8),
                 const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
                 // Online rooms need Firebase (or a dev build with rooms in memory).
                 if (onlineAvailable)
-                  TextButton(
-                    onPressed: () => pushScreen(context, const OnlineScreen()),
-                    child: Text(
-                      '🌐 أصحابك بعيدين؟ العبوا عن بعد',
-                      style: AppText.button.copyWith(fontSize: 18, color: AppColors.turquoise),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: PressScale(
+                      onTap: () => pushScreen(context, const OnlineScreen()),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: AppColors.turquoise.withValues(alpha: .14),
+                          borderRadius: BorderRadius.circular(40),
+                          border: Border.all(color: AppColors.turquoise.withValues(alpha: .7), width: 1.5),
+                        ),
+                        child: Text('🌐 أصحابك بعيدين؟ العبوا عن بعد', style: AppText.button.copyWith(fontSize: 17, color: AppColors.turquoise)),
+                      ),
                     ),
-                  ),
+                  ).animate(delay: 600.ms).fadeIn(),
                 const SizedBox(height: 12),
                 // For playing alone: سلّوم's daily puzzle and حربوق's world.
                 IntrinsicHeight(
@@ -181,21 +192,31 @@ class _ModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PressScale(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .08),
+          // Tinted glass in the card's own color, glowing when it has
+          // something waiting.
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              color.withValues(alpha: active ? .26 : .1),
+              const Color(0xFF1E1440).withValues(alpha: .7),
+            ],
+          ),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: active ? color : Colors.white24, width: 2.5),
+          boxShadow: [if (active) BoxShadow(color: color.withValues(alpha: .35), blurRadius: 18, spreadRadius: -2)],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                GameIcon(emoji: emoji, asset: art, size: 28),
+                GameIcon(emoji: emoji, asset: art, size: 38),
                 const Spacer(),
                 ?chip,
                 if (chip == null && active)
@@ -230,24 +251,50 @@ class _Logo extends StatelessWidget {
         Stack(
           alignment: Alignment.center,
           children: [
+            // Warm lamp glow behind the word, breathing slowly.
+            SizedBox.square(
+              dimension: 230,
+              child: OverflowBox(
+                maxWidth: 320,
+                maxHeight: 320,
+                child: Container(
+                  width: 320,
+                  height: 320,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: [AppColors.orange.withValues(alpha: .45), AppColors.orange.withValues(alpha: 0)]),
+                  ),
+                ),
+              ),
+            ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .85, end: 1.05, duration: 2400.ms, curve: Curves.easeInOut),
             // Dashed ring that keeps turning: the phone going round the majlis.
-            CustomPaint(
-              size: const Size.square(230),
-              painter: _RingDashes(),
-            ).animate(onPlay: (c) => c.repeat()).rotate(duration: 14.seconds),
+            CustomPaint(size: const Size.square(230), painter: _RingDashes()).animate(onPlay: (c) => c.repeat()).rotate(duration: 14.seconds),
             ShaderMask(
-                  shaderCallback: (r) => const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [AppColors.gold, AppColors.orange],
-                  ).createShader(r),
-                  child: const Text('دوّرها', style: AppText.logo, textAlign: TextAlign.center),
+                  shaderCallback: (r) =>
+                      const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.gold, AppColors.orange]).createShader(r),
+                  child: Text(
+                    'دوّرها',
+                    style: AppText.logo.copyWith(
+                      shadows: const [
+                        Shadow(color: Color(0xFF7A2E10), offset: Offset(0, 5)),
+                        Shadow(color: Colors.black54, blurRadius: 18),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 )
                 .animate()
                 .scale(begin: const Offset(.3, .3), curve: Curves.elasticOut, duration: 1100.ms)
                 .fadeIn(duration: 200.ms)
                 .then(delay: 400.ms)
-                .shimmer(duration: 1400.ms, color: Colors.white70),
+                .shimmer(duration: 1400.ms, color: Colors.white70)
+                // Then a slow float, with a fresh glint now and then.
+                .then()
+                .animate(onPlay: (c) => c.repeat())
+                .moveY(begin: 0, end: -6, duration: 1600.ms, curve: Curves.easeInOut)
+                .then()
+                .moveY(begin: 0, end: 6, duration: 1600.ms, curve: Curves.easeInOut)
+                .shimmer(delay: 400.ms, duration: 1200.ms, color: Colors.white60),
           ],
         ),
         const Text('ألعاب الجمعات', style: AppText.big).animate(delay: 600.ms).fadeIn().slideY(begin: .5),

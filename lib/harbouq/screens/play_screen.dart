@@ -307,6 +307,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
           const SizedBox(height: 10),
           BigButton(
             label: 'يلا نبدأ',
+            shine: true,
             icon: Icons.play_arrow_rounded,
             color: AppColors.turquoise,
             textColor: AppColors.ink,

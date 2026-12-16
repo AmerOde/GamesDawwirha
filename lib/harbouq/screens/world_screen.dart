@@ -151,6 +151,7 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                       const SizedBox(height: 8),
                       BigButton(
                         label: 'تابع: ${last.title}',
+                        shine: true,
                         icon: Icons.play_arrow_rounded,
                         color: const Color(0xFF3FBF6B),
                         height: 56,

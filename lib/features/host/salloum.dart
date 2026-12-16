@@ -459,12 +459,7 @@ class _SalloumPainter extends CustomPainter {
 
   void _sparkles(Canvas c) {
     final p = Paint()..color = AppColors.gold;
-    for (final (o, s) in [
-      (const Offset(12, 22), 5.0),
-      (const Offset(88, 18), 6.0),
-      (const Offset(91, 52), 4.0),
-      (const Offset(8, 56), 3.5),
-    ]) {
+    for (final (o, s) in [(const Offset(12, 22), 5.0), (const Offset(88, 18), 6.0), (const Offset(91, 52), 4.0), (const Offset(8, 56), 3.5)]) {
       final star = Path();
       for (var i = 0; i < 8; i++) {
         final a = i * pi / 4;
@@ -498,29 +493,110 @@ class _SalloumPainter extends CustomPainter {
 }
 
 /// A speech bubble for سلّوم's lines. The tail points at him.
-class SpeechBubble extends StatelessWidget {
-  const SpeechBubble({super.key, required this.text, this.tailOnRight = true, this.maxWidth = 260});
+///
+/// The words come out one after another, as if he is saying them, and the
+/// bubble gives a little pop each time the line changes. The full line is laid
+/// out from the start (the words still to come are clear), so the bubble never
+/// grows while he talks.
+class SpeechBubble extends StatefulWidget {
+  const SpeechBubble({super.key, required this.text, this.tailOnRight = true, this.maxWidth = 260, this.delay = Duration.zero});
 
   final String text;
+
+  /// Wait this long before the first line starts, when the bubble itself
+  /// arrives late.
+  final Duration delay;
   final bool tailOnRight;
   final double maxWidth;
 
   @override
+  State<SpeechBubble> createState() => _SpeechBubbleState();
+}
+
+class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.delay == Duration.zero) {
+      _talk();
+    } else {
+      Future.delayed(widget.delay, () {
+        if (mounted) _talk();
+      });
+    }
+  }
+
+  @override
+  void didUpdateWidget(SpeechBubble old) {
+    super.didUpdateWidget(old);
+    if (old.text != widget.text) _talk();
+  }
+
+  void _talk() {
+    final ms = (widget.text.length * 24).clamp(260, 1500);
+    _c
+      ..duration = Duration(milliseconds: ms)
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final style = AppText.body.copyWith(color: AppColors.ink, fontSize: 19);
+    final still = MediaQuery.disableAnimationsOf(context);
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: maxWidth),
-      child: CustomPaint(
-        painter: _BubblePainter(tailOnRight),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
-          child: Text(
-            text,
-            style: AppText.body.copyWith(color: AppColors.ink, fontSize: 19),
-            textAlign: TextAlign.center,
-          ),
-        ),
+      constraints: BoxConstraints(maxWidth: widget.maxWidth),
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, _) {
+          final v = still ? 1.0 : _c.value;
+          // A quick squash-and-pop at the start of each line.
+          final pop = v < .25 ? 1 + .06 * sin(v / .25 * pi) : 1.0;
+          return Transform.scale(
+            scale: pop,
+            alignment: widget.tailOnRight ? Alignment.bottomRight : Alignment.bottomLeft,
+            child: CustomPaint(
+              painter: _BubblePainter(widget.tailOnRight),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+                child: Text.rich(_spoken(widget.text, v, style), style: style, textAlign: TextAlign.center),
+              ),
+            ),
+          );
+        },
       ),
     );
+  }
+
+  /// The line with the words not said yet made clear. Words are split on
+  /// spaces only, so Arabic letters inside a word always stay joined.
+  static TextSpan _spoken(String text, double v, TextStyle style) {
+    if (v >= 1) return TextSpan(text: text);
+    final words = text.split(' ');
+    final said = v * text.length;
+    var at = 0;
+    final spans = <TextSpan>[];
+    for (var i = 0; i < words.length; i++) {
+      final w = i == words.length - 1 ? words[i] : '${words[i]} ';
+      final from = at.toDouble();
+      at += w.length;
+      // Each word fades in over the time of its own letters.
+      final a = ((said - from) / max(w.length, 1)).clamp(0.0, 1.0);
+      spans.add(
+        TextSpan(
+          text: w,
+          style: style.copyWith(color: style.color!.withValues(alpha: a)),
+        ),
+      );
+    }
+    return TextSpan(children: spans);
   }
 }
 

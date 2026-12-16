@@ -307,6 +307,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
                 child: BigButton(
                   label: _starting ? 'لحظة…' : 'يلا نبدأ',
+                  shine: !_starting,
                   icon: Icons.local_fire_department_rounded,
                   onPressed: teamsValid && !_starting ? _start : null,
                 ),

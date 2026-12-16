@@ -141,7 +141,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                 ],
               ).animate(delay: 700.ms).fadeIn().slideY(begin: .3),
               SizedBox(height: compact ? 8 : 14),
-              BigButton(label: 'يلا!', icon: Icons.play_arrow_rounded, onPressed: () => ref.read(gameProvider.notifier).beginRound()),
+              BigButton(label: 'يلا!', icon: Icons.play_arrow_rounded, shine: true, onPressed: () => ref.read(gameProvider.notifier).beginRound()),
               const SizedBox(height: 18),
             ],
           ),

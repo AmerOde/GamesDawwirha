@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/sfx.dart';
 import '../core/theme.dart';
+import 'juice.dart';
 
 /// A chunky "3D" button that sinks when pressed, with a click and a tap haptic.
 class BigButton extends StatefulWidget {
@@ -13,6 +14,7 @@ class BigButton extends StatefulWidget {
     this.textColor = Colors.white,
     this.icon,
     this.height = 68,
+    this.shine = false,
   });
 
   final String label;
@@ -21,6 +23,10 @@ class BigButton extends StatefulWidget {
   final Color textColor;
   final IconData? icon;
   final double height;
+
+  /// A band of light crosses the button now and then: for the one main
+  /// action on a screen.
+  final bool shine;
 
   @override
   State<BigButton> createState() => _BigButtonState();
@@ -65,45 +71,48 @@ class _BigButtonState extends State<BigButton> {
                 right: 0,
                 top: _down ? depth : 0,
                 height: widget.height,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color.lerp(widget.color, Colors.white, .18)!, widget.color],
+                child: ShineSweep(
+                  enabled: widget.shine && enabled,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color.lerp(widget.color, Colors.white, .18)!, widget.color],
+                      ),
+                      border: Border.all(color: Color.lerp(widget.color, Colors.white, .35)!, width: 1.5),
                     ),
-                    border: Border.all(color: Color.lerp(widget.color, Colors.white, .35)!, width: 1.5),
-                  ),
-                  child: Stack(
-                    children: [
-                      // Glossy highlight across the top, like a candy button.
-                      Positioned(
-                        left: 10,
-                        right: 10,
-                        top: 4,
-                        height: widget.height * .42,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.white.withValues(alpha: .3), Colors.white.withValues(alpha: 0)],
+                    child: Stack(
+                      children: [
+                        // Glossy highlight across the top, like a candy button.
+                        Positioned(
+                          left: 10,
+                          right: 10,
+                          top: 4,
+                          height: widget.height * .42,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Colors.white.withValues(alpha: .3), Colors.white.withValues(alpha: 0)],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Center(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(widget.label, style: AppText.button.copyWith(color: widget.textColor)),
-                            if (widget.icon != null) ...[const SizedBox(width: 10), Icon(widget.icon, color: widget.textColor, size: 26)],
-                          ],
+                        Center(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(widget.label, style: AppText.button.copyWith(color: widget.textColor)),
+                              if (widget.icon != null) ...[const SizedBox(width: 10), Icon(widget.icon, color: widget.textColor, size: 26)],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

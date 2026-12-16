@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'background_theme.dart';
+import 'juice.dart';
 
 /// The game's backdrop: a desert night with twinkling stars, a crescent moon
 /// and two layers of dunes. Every screen sits on top of it.
 class NightBackground extends StatefulWidget {
-  const NightBackground({super.key, required this.child, this.glow, this.scene, this.veil = SceneVeil.normal});
+  const NightBackground({super.key, required this.child, this.glow, this.scene, this.veil = SceneVeil.normal, this.motes = true});
 
   final Widget child;
 
@@ -21,6 +22,9 @@ class NightBackground extends StatefulWidget {
 
   /// How strong that veil is.
   final SceneVeil veil;
+
+  /// Embers drifting up through the scene. Off where a still view reads better.
+  final bool motes;
 
   @override
   State<NightBackground> createState() => _NightBackgroundState();
@@ -67,6 +71,8 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
                 // The veil: darker at the top and bottom, where the logo and the
                 // buttons sit, lighter in the middle so the scene shows.
                 DecoratedBox(decoration: BoxDecoration(gradient: BackgroundTheme.veil(widget.veil))),
+                // Dark corners pull the eye to the middle, off the busy edges.
+                const Vignette(strength: .5),
                 // The same colored glow the drawn night has (whose turn, who won).
                 if (widget.glow != null)
                   AnimatedContainer(
@@ -82,6 +88,7 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
               ],
             ),
           ),
+          if (widget.motes) const AmbientMotes(),
           widget.child,
         ],
       );

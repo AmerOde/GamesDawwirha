@@ -208,6 +208,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 const SizedBox(height: 8),
                 BigButton(
                   label: ready ? 'التالي' : 'نبي ${minPlayers - roster.length} بعد',
+                  shine: ready,
                   icon: ready ? Icons.arrow_forward_rounded : null,
                   color: AppColors.turquoise,
                   textColor: AppColors.ink,
