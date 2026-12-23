@@ -23,6 +23,22 @@
     {
       "id": "egyptian",
       "name": "مصري"
+    },
+    {
+      "id": "syrian",
+      "name": "سوري"
+    },
+    {
+      "id": "palestinian",
+      "name": "فلسطيني"
+    },
+    {
+      "id": "algerian",
+      "name": "جزائري"
+    },
+    {
+      "id": "sudanese",
+      "name": "سوداني"
     }
   ],
   "items": [
@@ -517,16 +533,16 @@
     {
       "id": "egyptian_02",
       "dialect": "egyptian",
-      "text": "إيه ده؟ ده حلو أوي بجد!",
-      "meaning": "ما هذا؟ هذا جميل جداً حقاً!",
+      "text": "إيه ده؟ ده حلو أوي والله!",
+      "meaning": "ما هذا؟ هذا جميل جداً والله!",
       "audio": "audio/dialects/egyptian_02.mp3",
       "female": true
     },
     {
       "id": "egyptian_03",
       "dialect": "egyptian",
-      "text": "أنا جاي دلوقتي، استنّاني شويّة.",
-      "meaning": "أنا قادم الآن، انتظرني قليلاً.",
+      "text": "أنا نازل دلوقتي، استنّاني شويّة.",
+      "meaning": "أنا نازل الآن، انتظرني قليلاً.",
       "audio": "audio/dialects/egyptian_03.mp3",
       "female": false
     },
@@ -541,7 +557,7 @@
     {
       "id": "egyptian_05",
       "dialect": "egyptian",
-      "text": "إنت فين يا جدع؟ بقالي ساعة مستنّيك.",
+      "text": "إنت فين يا باشا؟ بقالي ساعة مستنّيك.",
       "meaning": "أين أنت؟ أنتظرك منذ ساعة.",
       "audio": "audio/dialects/egyptian_05.mp3",
       "female": false
@@ -557,8 +573,8 @@
     {
       "id": "egyptian_07",
       "dialect": "egyptian",
-      "text": "مفيش حاجة، كله تمام.",
-      "meaning": "لا يوجد شيء، كل شيء بخير.",
+      "text": "مفيش مشكلة خالص، كله تمام يا باشا.",
+      "meaning": "لا توجد أي مشكلة، كل شيء بخير.",
       "audio": "audio/dialects/egyptian_07.mp3",
       "female": false
     },
@@ -597,10 +613,394 @@
     {
       "id": "egyptian_12",
       "dialect": "egyptian",
-      "text": "الجو حرّ أوي النهارده، عايز أشرب حاجة ساقعة.",
-      "meaning": "الجو حار جداً اليوم، أريد أن أشرب شيئاً بارداً.",
+      "text": "الدنيا حرّ أوي النهارده، عايز أشرب عصير ساقع.",
+      "meaning": "الجو حار جداً اليوم، أريد أن أشرب عصيراً بارداً.",
       "audio": "audio/dialects/egyptian_12.mp3",
       "female": true
+    },
+    {
+      "id": "syrian_01",
+      "dialect": "syrian",
+      "text": "شلونك؟ شو أخبارك؟ إلك زمان ما بيّنت!",
+      "meaning": "كيف حالك؟ ما أخبارك؟ لم تظهر منذ زمن!",
+      "audio": "audio/dialects/syrian_01.mp3",
+      "female": false
+    },
+    {
+      "id": "syrian_02",
+      "dialect": "syrian",
+      "text": "لك شو هالحكي؟ مو معقول!",
+      "meaning": "ما هذا الكلام؟ غير معقول!",
+      "audio": "audio/dialects/syrian_02.mp3",
+      "female": true
+    },
+    {
+      "id": "syrian_03",
+      "dialect": "syrian",
+      "text": "هلّق جايي، استنّاني شوي.",
+      "meaning": "سآتي الآن، انتظرني قليلاً.",
+      "audio": "audio/dialects/syrian_03.mp3",
+      "female": false
+    },
+    {
+      "id": "syrian_04",
+      "dialect": "syrian",
+      "text": "بدّي روح عالسوق بس ما معي مصاري.",
+      "meaning": "أريد الذهاب إلى السوق لكن ليس معي مال.",
+      "audio": "audio/dialects/syrian_04.mp3",
+      "female": true
+    },
+    {
+      "id": "syrian_05",
+      "dialect": "syrian",
+      "text": "يا تقبرني، شو حلو هاد!",
+      "meaning": "يا عزيزي، ما أجمل هذا!",
+      "audio": "audio/dialects/syrian_05.mp3",
+      "female": false
+    },
+    {
+      "id": "syrian_06",
+      "dialect": "syrian",
+      "text": "عنجد؟ والله ما كنت بعرف.",
+      "meaning": "حقاً؟ والله لم أكن أعلم.",
+      "audio": "audio/dialects/syrian_06.mp3",
+      "female": true
+    },
+    {
+      "id": "syrian_07",
+      "dialect": "syrian",
+      "text": "خلّصني، شو بدّك تاكل؟",
+      "meaning": "أسرِع، ماذا تريد أن تأكل؟",
+      "audio": "audio/dialects/syrian_07.mp3",
+      "female": false
+    },
+    {
+      "id": "syrian_08",
+      "dialect": "syrian",
+      "text": "الدنيا شوب كتير اليوم.",
+      "meaning": "الجو حار جداً اليوم.",
+      "audio": "audio/dialects/syrian_08.mp3",
+      "female": true
+    },
+    {
+      "id": "syrian_09",
+      "dialect": "syrian",
+      "text": "روّق شوي، مو مستاهلة.",
+      "meaning": "اهدأ قليلاً، الأمر لا يستحق.",
+      "audio": "audio/dialects/syrian_09.mp3",
+      "female": false
+    },
+    {
+      "id": "syrian_10",
+      "dialect": "syrian",
+      "text": "منشان الله تعا لعندي بكرا.",
+      "meaning": "أرجوك تعال إليّ غداً.",
+      "audio": "audio/dialects/syrian_10.mp3",
+      "female": true
+    },
+    {
+      "id": "syrian_11",
+      "dialect": "syrian",
+      "text": "شو بك؟ ليش زعلان؟",
+      "meaning": "ما بك؟ لماذا أنت حزين؟",
+      "audio": "audio/dialects/syrian_11.mp3",
+      "female": false
+    },
+    {
+      "id": "syrian_12",
+      "dialect": "syrian",
+      "text": "كتير منيح، يسلمو إيديك!",
+      "meaning": "جيد جداً، سلمت يداك!",
+      "audio": "audio/dialects/syrian_12.mp3",
+      "female": true
+    },
+    {
+      "id": "palestinian_01",
+      "dialect": "palestinian",
+      "text": "كيفك يا زلمة؟ وينك مختفي؟ صارلي زمان ما شفتك.",
+      "meaning": "كيف حالك يا رجل؟ أين اختفيت؟ لم أرك منذ زمن.",
+      "audio": "audio/dialects/palestinian_01.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_02",
+      "dialect": "palestinian",
+      "text": "ما بعرفش شو بدّي أحكيلك.",
+      "meaning": "لا أعرف ماذا أقول لك.",
+      "audio": "audio/dialects/palestinian_02.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_03",
+      "dialect": "palestinian",
+      "text": "هلقيت بدّي أروّح عالدار.",
+      "meaning": "الآن أريد العودة إلى البيت.",
+      "audio": "audio/dialects/palestinian_03.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_04",
+      "dialect": "palestinian",
+      "text": "إمبارح رحنا عالبحر، كان إشي بجنّن.",
+      "meaning": "أمس ذهبنا إلى البحر، كان شيئاً رائعاً.",
+      "audio": "audio/dialects/palestinian_04.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_05",
+      "dialect": "palestinian",
+      "text": "خلص ولا يهمّك، أنا بدبّرها.",
+      "meaning": "انتهى الأمر، لا تقلق، سأتدبّره.",
+      "audio": "audio/dialects/palestinian_05.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_06",
+      "dialect": "palestinian",
+      "text": "بدّيش أطلع، الدنيا برد كتير.",
+      "meaning": "لا أريد الخروج، الجو بارد جداً.",
+      "audio": "audio/dialects/palestinian_06.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_07",
+      "dialect": "palestinian",
+      "text": "قدّيش حقّ هالكندرة؟",
+      "meaning": "كم ثمن هذا الحذاء؟",
+      "audio": "audio/dialects/palestinian_07.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_08",
+      "dialect": "palestinian",
+      "text": "والله إنك زلمة منيح يا عمّي.",
+      "meaning": "والله إنك رجل طيب.",
+      "audio": "audio/dialects/palestinian_08.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_09",
+      "dialect": "palestinian",
+      "text": "مش هيك الحكي يا خوي.",
+      "meaning": "ليس هكذا الكلام يا أخي.",
+      "audio": "audio/dialects/palestinian_09.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_10",
+      "dialect": "palestinian",
+      "text": "تعال نشرب شاي بالميرمية.",
+      "meaning": "تعال نشرب شاياً بالمريمية.",
+      "audio": "audio/dialects/palestinian_10.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_11",
+      "dialect": "palestinian",
+      "text": "شو مالك؟ إشي صار معك؟",
+      "meaning": "ما بك؟ هل حدث معك شيء؟",
+      "audio": "audio/dialects/palestinian_11.mp3",
+      "female": false
+    },
+    {
+      "id": "palestinian_12",
+      "dialect": "palestinian",
+      "text": "ما تحكيش هيك، عيب!",
+      "meaning": "لا تقل هكذا، عيب!",
+      "audio": "audio/dialects/palestinian_12.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_01",
+      "dialect": "algerian",
+      "text": "واش راك خويا؟ لاباس؟",
+      "meaning": "كيف حالك يا أخي؟ بخير؟",
+      "audio": "audio/dialects/algerian_01.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_02",
+      "dialect": "algerian",
+      "text": "راني جاي درك، ستنّاني شوية.",
+      "meaning": "أنا قادم الآن، انتظرني قليلاً.",
+      "audio": "audio/dialects/algerian_02.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_03",
+      "dialect": "algerian",
+      "text": "واش تحب تاكل اليوم؟",
+      "meaning": "ماذا تحب أن تأكل اليوم؟",
+      "audio": "audio/dialects/algerian_03.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_04",
+      "dialect": "algerian",
+      "text": "هاذي حاجة مليحة بزّاف!",
+      "meaning": "هذا شيء جميل جداً!",
+      "audio": "audio/dialects/algerian_04.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_05",
+      "dialect": "algerian",
+      "text": "ما عنديش الدراهم، نخلّصك غدوة.",
+      "meaning": "ليس معي مال، سأدفع لك غداً.",
+      "audio": "audio/dialects/algerian_05.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_06",
+      "dialect": "algerian",
+      "text": "صحّا خويا، يعطيك الصحّة.",
+      "meaning": "شكراً يا أخي، أعطاك الله الصحة.",
+      "audio": "audio/dialects/algerian_06.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_07",
+      "dialect": "algerian",
+      "text": "كيفاش درتها؟",
+      "meaning": "كيف فعلتها؟",
+      "audio": "audio/dialects/algerian_07.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_08",
+      "dialect": "algerian",
+      "text": "ماكانش مشكل، كلّش مليح.",
+      "meaning": "لا توجد مشكلة، كل شيء بخير.",
+      "audio": "audio/dialects/algerian_08.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_09",
+      "dialect": "algerian",
+      "text": "نروحو للبحر غدوة الصباح؟",
+      "meaning": "هل نذهب إلى البحر صباح الغد؟",
+      "audio": "audio/dialects/algerian_09.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_10",
+      "dialect": "algerian",
+      "text": "شحال هاذي؟ غالية بزّاف!",
+      "meaning": "بكم هذه؟ غالية جداً!",
+      "audio": "audio/dialects/algerian_10.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_11",
+      "dialect": "algerian",
+      "text": "بصّح أنا ما نيش فاهم والو.",
+      "meaning": "لكنني لا أفهم شيئاً.",
+      "audio": "audio/dialects/algerian_11.mp3",
+      "female": false
+    },
+    {
+      "id": "algerian_12",
+      "dialect": "algerian",
+      "text": "ديما تعطّل، علاش هكّا؟",
+      "meaning": "دائماً تتأخر، لماذا هكذا؟",
+      "audio": "audio/dialects/algerian_12.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_01",
+      "dialect": "sudanese",
+      "text": "يا زول، إنت ماشي وين؟",
+      "meaning": "يا رجل، إلى أين أنت ذاهب؟",
+      "audio": "audio/dialects/sudanese_01.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_02",
+      "dialect": "sudanese",
+      "text": "شنو الحاصل هنا؟",
+      "meaning": "ماذا يحدث هنا؟",
+      "audio": "audio/dialects/sudanese_02.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_03",
+      "dialect": "sudanese",
+      "text": "أنا داير أمشي البيت هسّي.",
+      "meaning": "أريد أن أذهب إلى البيت الآن.",
+      "audio": "audio/dialects/sudanese_03.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_04",
+      "dialect": "sudanese",
+      "text": "الزول دا سمح شديد.",
+      "meaning": "هذا الشخص لطيف جداً.",
+      "audio": "audio/dialects/sudanese_04.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_05",
+      "dialect": "sudanese",
+      "text": "مافي عوجة، كلّو تمام.",
+      "meaning": "لا مشكلة، كل شيء بخير.",
+      "audio": "audio/dialects/sudanese_05.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_06",
+      "dialect": "sudanese",
+      "text": "ياخ إنت وين من زمان؟",
+      "meaning": "يا أخي، أين أنت منذ زمن؟",
+      "audio": "audio/dialects/sudanese_06.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_07",
+      "dialect": "sudanese",
+      "text": "الحرّ دا شديد خلاص.",
+      "meaning": "هذا الحر شديد جداً.",
+      "audio": "audio/dialects/sudanese_07.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_08",
+      "dialect": "sudanese",
+      "text": "تعال نشرب شاي باللبن.",
+      "meaning": "تعال نشرب شاياً بالحليب.",
+      "audio": "audio/dialects/sudanese_08.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_09",
+      "dialect": "sudanese",
+      "text": "عليك الله ما تتأخّر.",
+      "meaning": "أرجوك لا تتأخر.",
+      "audio": "audio/dialects/sudanese_09.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_10",
+      "dialect": "sudanese",
+      "text": "أنا ما عارف دا شنو.",
+      "meaning": "لا أعرف ما هذا.",
+      "audio": "audio/dialects/sudanese_10.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_11",
+      "dialect": "sudanese",
+      "text": "أخبارك شنو؟ إن شاء الله كويس.",
+      "meaning": "ما أخبارك؟ إن شاء الله بخير.",
+      "audio": "audio/dialects/sudanese_11.mp3",
+      "female": false
+    },
+    {
+      "id": "sudanese_12",
+      "dialect": "sudanese",
+      "text": "هسّي بجيك، أصبر عليّ شويّة.",
+      "meaning": "سآتيك الآن، اصبر عليّ قليلاً.",
+      "audio": "audio/dialects/sudanese_12.mp3",
+      "female": false
     }
   ]
 }
