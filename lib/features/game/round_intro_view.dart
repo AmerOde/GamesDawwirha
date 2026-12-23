@@ -57,7 +57,18 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
   }
 
   /// Point values follow the last round's ×2, so the rules match the banner.
-  static List<String> _rules(RoundType t, int x) => switch (t) {
+  static List<String> _rules(RoundType t, int x, {bool solo = false}) => switch (t) {
+    RoundType.dialect when solo => const [
+      'تسمع جملة بلهجة، وتخمّن من وين',
+      '4 خيارات و15 ثانية، والأسرع ياخذ أكثر',
+      '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع',
+    ],
+    RoundType.trivia when solo => const ['${GameController.soloTurns} أسئلة ورا بعض', '4 خيارات و15 ثانية، والأسرع ياخذ أكثر', '⭐ واحد منهم سؤال ذهبي: دبل'],
+    RoundType.proverb when solo => [
+      'سلّوم يقول أول المثل',
+      'كمّله بصوت عالي، وبعدها اكشف الجواب',
+      'عرفته؟ اكبس على صورتك: ${GameController.proverbPoints * x} نقطة',
+    ],
     RoundType.dialect => const ['كل واحد يسمع جملة بلهجة، والجوال يلفّ', 'خمّن من وين: 4 خيارات و15 ثانية', '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع'],
     RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', '4 خيارات و15 ثانية، والأسرع ياخذ أكثر', '⭐ واحد منكم يجيه السؤال الذهبي: دبل'],
     RoundType.whoAmongUs => [
@@ -151,7 +162,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                     .then()
                     .shimmer(duration: 1200.ms, color: AppColors.gold),
               SizedBox(height: compact ? 8 : 18),
-              for (final (i, r) in _rules(g.round, g.multiplier).indexed)
+              for (final (i, r) in _rules(g.round, g.multiplier, solo: g.roster.length == 1).indexed)
                 Padding(
                   padding: EdgeInsets.only(bottom: compact ? 4 : 8),
                   child: Row(

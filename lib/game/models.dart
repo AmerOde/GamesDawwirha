@@ -22,7 +22,8 @@ const playerColors = [
   Color(0xFFB98CFF),
 ];
 
-const minPlayers = 3;
+/// One player can play alone (only the rounds that work solo show up).
+const minPlayers = 1;
 const maxPlayers = 10;
 
 /// Someone in the majlis. Scores live in the game state, not here, so the
@@ -102,19 +103,22 @@ enum Team {
 /// [perTurn] rounds hand the phone to each player in turn; the others are
 /// played by the whole group around one phone.
 enum RoundType {
-  whoAmongUs('مين فينا؟', '🤭'),
-  actIt('مثّلها', '🎭', perTurn: true),
+  whoAmongUs('مين فينا؟', '🤭', minPlayers: 3),
+  actIt('مثّلها', '🎭', perTurn: true, minPlayers: 2),
   proverb('كمّل المثل', '📜'),
   trivia('تحدي المعلومات', '🧠', perTurn: true),
-  fingers('حطّ إصبعك', '✋'),
+  fingers('حطّ إصبعك', '✋', minPlayers: 2),
   dialect('وين هاللهجة؟', '🗣️', perTurn: true),
-  wheel('عجلة الحكم', '🎡', plannable: false);
+  wheel('عجلة الحكم', '🎡', plannable: false, minPlayers: 2);
 
-  const RoundType(this.label, this.emoji, {this.perTurn = false, this.plannable = true});
+  const RoundType(this.label, this.emoji, {this.perTurn = false, this.plannable = true, this.minPlayers = 1});
   final String label;
   final String emoji;
   final bool perTurn;
   final bool plannable;
+
+  /// The fewest players this round makes sense with.
+  final int minPlayers;
 
   String get title => '$emoji $label';
 }
@@ -171,6 +175,30 @@ class GameSettings {
     bets: bets ?? this.bets,
     duels: duels ?? this.duels,
   );
+
+  /// Teams, ⚔️ duels and 💰 bets need a real group.
+  static const groupExtrasMin = 3;
+
+  /// The round types that work with [players] players.
+  static Set<RoundType> roundsFor(int players) => {
+    for (final t in allRounds)
+      if (t.minPlayers <= players) t,
+  };
+
+  /// These settings with whatever [players] can't play switched off. The
+  /// stored settings keep the group's choices for when more people join.
+  GameSettings fitTo(int players) {
+    final ok = roundsFor(players);
+    final picked = rounds.intersection(ok);
+    final group = players >= groupExtrasMin;
+    return copyWith(
+      rounds: picked.isEmpty ? ok : picked,
+      mode: group ? mode : GameMode.solo,
+      wheel: wheel && players >= RoundType.wheel.minPlayers,
+      duels: duels && group,
+      bets: bets && group,
+    );
+  }
 
   /// Turns [t] on or off, keeping at least one round type.
   GameSettings toggleRound(RoundType t) {

@@ -346,6 +346,66 @@ void main() {
     });
   });
 
+  group('alone or two', () {
+    test('settings drop what a small group cannot play', () {
+      final solo = const GameSettings(mode: GameMode.teams).fitTo(1);
+      expect(solo.rounds, {RoundType.proverb, RoundType.trivia, RoundType.dialect});
+      expect(solo.mode, GameMode.solo);
+      expect([solo.wheel, solo.duels, solo.bets], [false, false, false]);
+      // Only group rounds picked: alone you still get every solo round.
+      expect(const GameSettings(rounds: {RoundType.whoAmongUs}).fitTo(1).rounds, GameSettings.roundsFor(1));
+
+      final two = const GameSettings().fitTo(2);
+      expect(two.rounds, isNot(contains(RoundType.whoAmongUs)));
+      expect(two.rounds, containsAll([RoundType.actIt, RoundType.fingers]));
+      expect([two.wheel, two.duels, two.bets], [true, false, false]);
+
+      expect(const GameSettings().fitTo(3).rounds, GameSettings.allRounds);
+    });
+
+    test('a player alone skips the hand-off and gets a full round of questions', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final game = c.read(gameProvider.notifier);
+      game.start(
+        roster: players(1),
+        settings: const GameSettings(length: GameLength.short),
+        teams: const {},
+        bank: bank(),
+      );
+      final s = c.read(gameProvider)!;
+      expect(GameSettings.roundsFor(1), containsAll(s.plan));
+      expect(s.turnOrder, hasLength(GameController.soloTurns));
+      if (s.round.perTurn) {
+        game.beginRound();
+        expect(c.read(gameProvider)!.phase, GamePhase.turn);
+      }
+      playThrough(c);
+      expect(c.read(gameProvider)!.phase, GamePhase.finished);
+    });
+
+    test('two players take two turns each', () {
+      expect(GameController.turnOrderFor(players(2), const {}, 0).map((p) => p.id), [1, 2, 1, 2]);
+      expect(GameController.turnOrderFor(players(2), const {}, 1).map((p) => p.id), [2, 1, 2, 1]);
+      expect(GameController.turnOrderFor(players(3), const {}, 0), hasLength(3));
+    });
+
+    test('a new player can come with a picked portrait or emoji', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final roster = c.read(rosterProvider.notifier);
+      expect(roster.add('أ', avatar: playerAvatars[5]), isNull);
+      expect(c.read(rosterProvider).last.avatar, playerAvatars[5]);
+      expect(roster.add('ب', emoji: '🐎'), isNull);
+      expect(c.read(rosterProvider).last.avatar, isNull);
+      expect(c.read(rosterProvider).last.emoji, '🐎');
+      // A portrait someone already has falls back to a free one.
+      expect(roster.add('ج', avatar: playerAvatars[5]), isNull);
+      expect(c.read(rosterProvider).last.avatar, isNot(playerAvatars[5]));
+      expect(c.read(rosterProvider).last.avatar, isNotNull);
+    });
+  });
+
   group('never boring', () {
     test('content not seen on this phone comes first, and is remembered', () {
       final items = bank().who.where((w) => w.pack == ContentPack.base).toList();

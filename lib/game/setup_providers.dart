@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'game_controller.dart';
@@ -27,25 +28,37 @@ class RosterController extends Notifier<List<Player>> {
 
   bool get isFull => state.length >= maxPlayers;
 
-  /// Adds a player with the first free emoji and color. Returns an error
-  /// message for the UI, or null when added.
-  String? add(String rawName) {
+  /// The look the next player gets unless they pick one.
+  ({String emoji, String? avatar, Color color}) get nextLook {
+    final usedEmoji = state.map((p) => p.emoji).toSet();
+    final usedColor = state.map((p) => p.color).toSet();
+    final usedAvatar = state.map((p) => p.avatar).toSet();
+    return (
+      emoji: playerEmojis.firstWhere((e) => !usedEmoji.contains(e), orElse: () => playerEmojis.first),
+      avatar: playerAvatars.where((a) => !usedAvatar.contains(a)).firstOrNull,
+      color: playerColors.firstWhere((c) => !usedColor.contains(c), orElse: () => playerColors.first),
+    );
+  }
+
+  /// Adds a player with the picked look, or the first free one. A picked
+  /// [emoji] means no portrait. Returns an error message for the UI, or
+  /// null when added.
+  String? add(String rawName, {String? avatar, String? emoji}) {
     final name = rawName.trim();
     if (name.isEmpty) return 'اكتب الاسم أول';
     if (name.length > 14) return 'الاسم طويل شوي، اختصره';
     if (isFull) return 'الحد $maxPlayers لاعبين';
     if (state.any((p) => p.name == name)) return 'الاسم موجود، ميّزه بحرف';
-    final usedEmoji = state.map((p) => p.emoji).toSet();
-    final usedColor = state.map((p) => p.color).toSet();
-    final usedAvatar = state.map((p) => p.avatar).toSet();
+    final look = nextLook;
+    final taken = state.any((p) => (avatar != null && p.avatar == avatar) || (emoji != null && p.emoji == emoji));
     state = [
       ...state,
       Player(
         id: _nextId++,
         name: name,
-        emoji: playerEmojis.firstWhere((e) => !usedEmoji.contains(e), orElse: () => playerEmojis.first),
-        color: playerColors.firstWhere((c) => !usedColor.contains(c), orElse: () => playerColors.first),
-        avatar: playerAvatars.where((a) => !usedAvatar.contains(a)).firstOrNull,
+        emoji: !taken && emoji != null ? emoji : look.emoji,
+        color: look.color,
+        avatar: taken ? look.avatar : (emoji != null ? null : avatar ?? look.avatar),
       ),
     ];
     return null;

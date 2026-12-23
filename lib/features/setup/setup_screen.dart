@@ -30,7 +30,11 @@ class SetupScreen extends ConsumerStatefulWidget {
 }
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
-  late String _line = HostLines.pick(HostLines.setup);
+  late String _line = switch (ref.read(rosterProvider).length) {
+    1 => 'لحالك الليلة؟ جهّزتلك الفقرات اللي تنلعب فردي 😎',
+    2 => 'اثنين بس؟ جهّزتلكم الفقرات اللي تمشي على اثنين ⚔️',
+    _ => HostLines.pick(HostLines.setup),
+  };
   bool _starting = false;
 
   void _say(String line) => setState(() => _line = line);
@@ -41,7 +45,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     try {
       final bank = await ref.read(questionBankProvider.future);
       final seen = await ref.read(seenStoreProvider.future);
-      final settings = ref.read(settingsProvider);
+      final settings = ref.read(settingsProvider).fitTo(ref.read(rosterProvider).length);
       ref.read(gameProvider.notifier).start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, seen: seen);
       if (mounted) replaceScreen(context, const GameScreen());
     } finally {
@@ -51,9 +55,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = ref.watch(settingsProvider);
-    final settings = ref.read(settingsProvider.notifier);
     final roster = ref.watch(rosterProvider);
+    final n = roster.length;
+    // What this group can play; the stored settings keep the rest for later.
+    final s = ref.watch(settingsProvider).fitTo(n);
+    final ok = GameSettings.roundsFor(n);
+    final group = n >= GameSettings.groupExtrasMin;
+    final settings = ref.read(settingsProvider.notifier);
     final teams = ref.watch(teamsProvider);
     final teamsValid = s.mode == GameMode.solo || Team.values.every((t) => roster.any((p) => teams[p.id] == t));
 
@@ -113,45 +121,47 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(22, 14, 22, 36),
                     children: [
-                      const _SectionTitle('نوع السهرة'),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _ChoiceCard(
-                              icon: _Face(playerAvatars[2], AppColors.gold),
-                              label: 'كل واحد لحاله',
-                              selected: s.mode == GameMode.solo,
-                              onTap: () => settings.update((x) => x.copyWith(mode: GameMode.solo)),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _ChoiceCard(
-                              icon: SizedBox(
-                                width: 74,
-                                height: 48,
-                                child: Stack(
-                                  children: [
-                                    Positioned(left: 0, child: _Face(playerAvatars[4], Team.tea.color)),
-                                    Positioned(right: 0, child: _Face(playerAvatars[0], Team.coffee.color)),
-                                  ],
-                                ),
+                      if (group) ...[
+                        const _SectionTitle('نوع السهرة'),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _ChoiceCard(
+                                icon: _Face(playerAvatars[2], AppColors.gold),
+                                label: 'كل واحد لحاله',
+                                selected: s.mode == GameMode.solo,
+                                onTap: () => settings.update((x) => x.copyWith(mode: GameMode.solo)),
                               ),
-                              label: 'فريقين',
-                              selected: s.mode == GameMode.teams,
-                              onTap: () {
-                                settings.update((x) => x.copyWith(mode: GameMode.teams));
-                                _say(HostLines.pick(HostLines.teams));
-                              },
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _ChoiceCard(
+                                icon: SizedBox(
+                                  width: 74,
+                                  height: 48,
+                                  child: Stack(
+                                    children: [
+                                      Positioned(left: 0, child: _Face(playerAvatars[4], Team.tea.color)),
+                                      Positioned(right: 0, child: _Face(playerAvatars[0], Team.coffee.color)),
+                                    ],
+                                  ),
+                                ),
+                                label: 'فريقين',
+                                selected: s.mode == GameMode.teams,
+                                onTap: () {
+                                  settings.update((x) => x.copyWith(mode: GameMode.teams));
+                                  _say(HostLines.pick(HostLines.teams));
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (s.mode == GameMode.teams) ...[
+                          const SizedBox(height: 14),
+                          _TeamsEditor(roster: roster, teams: teams).animate().fadeIn().slideY(begin: -.1),
                         ],
-                      ),
-                      if (s.mode == GameMode.teams) ...[
-                        const SizedBox(height: 14),
-                        _TeamsEditor(roster: roster, teams: teams).animate().fadeIn().slideY(begin: -.1),
+                        const SizedBox(height: 22),
                       ],
-                      const SizedBox(height: 22),
                       const _SectionTitle('طول السهرة'),
                       Row(
                         children: [
@@ -175,14 +185,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           children: [
                             Text('الفقرات', style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
                             const SizedBox(width: 8),
-                            Text('(${s.rounds.length} من ${GameSettings.allRounds.length})', style: AppText.small.copyWith(color: AppColors.turquoise)),
+                            Text('(${s.rounds.length} من ${ok.length})', style: AppText.small.copyWith(color: AppColors.turquoise)),
                             const Spacer(),
                             _MiniToggle(
                               label: 'الكل',
                               icon: Icons.done_all_rounded,
-                              active: s.rounds.length == GameSettings.allRounds.length,
+                              active: s.rounds.length == ok.length,
                               onTap: () {
-                                settings.update((x) => x.copyWith(rounds: GameSettings.allRounds));
+                                settings.update((x) => x.copyWith(rounds: ok));
                                 _say('كل الفقرات! هذي السهرة الكاملة 🔥');
                               },
                             ),
@@ -193,7 +203,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               active: s.rounds.length == 1,
                               onTap: () {
                                 // At least one round must stay, so the first one does.
-                                settings.update((x) => x.copyWith(rounds: {GameSettings.allRounds.first}));
+                                settings.update((x) => x.copyWith(rounds: {ok.first}));
                                 _say('خلّيت لكم فقرة وحدة… اختاروا اللي تبونه 👇');
                               },
                             ),
@@ -201,6 +211,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         ),
                       ),
                       _RoundPicker(
+                        types: ok,
                         selected: s.rounds,
                         onTap: (t) {
                           if (s.rounds.length == 1 && s.rounds.contains(t)) {
@@ -208,51 +219,56 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             _say('لازم فقرة وحدة على الأقل… وإلا وش نلعب؟ 😅');
                             return;
                           }
-                          settings.update((x) => x.toggleRound(t));
-                          final n = ref.read(settingsProvider).rounds.length;
-                          _say(switch (n) {
-                            1 => 'فقرة وحدة بس؟ تمام… بس لا تملّون 😏',
-                            5 => 'كل الفقرات! هذي السهرة الكاملة 🔥',
-                            _ => 'اختيار موفّق 👌',
-                          });
+                          settings.update((x) => x.copyWith(rounds: x.fitTo(n).toggleRound(t).rounds));
+                          final picked = ref.read(settingsProvider).fitTo(n).rounds.length;
+                          _say(
+                            picked == 1
+                                ? 'فقرة وحدة بس؟ تمام… بس لا تملّون 😏'
+                                : picked == ok.length
+                                ? 'كل الفقرات! هذي السهرة الكاملة 🔥'
+                                : 'اختيار موفّق 👌',
+                          );
                         },
                       ),
                       const SizedBox(height: 12),
-                      _SwitchRow(
-                        emoji: '🎡',
-                        art: GameArt.wheel,
-                        title: 'عجلة الحكم',
-                        sub: 'أقل واحد نقاط يلفّ كل جولتين',
-                        value: s.wheel,
-                        onChanged: (v) {
-                          settings.update((x) => x.copyWith(wheel: v));
-                          _say(v ? 'العجلة رجعت… الله يستر 😈' : 'بلا عجلة؟ ارتحتوا منها هالمرة 😅');
-                        },
-                      ),
-                      const SizedBox(height: 10),
-                      _SwitchRow(
-                        emoji: '⚔️',
-                        art: GameArt.duel,
-                        title: 'الثأر',
-                        sub: 'أقرب اثنين بالنقاط يتواجهون بسؤال',
-                        value: s.duels,
-                        onChanged: (v) {
-                          settings.update((x) => x.copyWith(duels: v));
-                          _say(v ? 'الثأر شغّال… اللي متقاربين يجهّزون نفسهم ⚔️' : 'بلا ثأر؟ سلام ومحبة 🤝');
-                        },
-                      ),
-                      const SizedBox(height: 10),
-                      _SwitchRow(
-                        emoji: '💰',
-                        art: GameArt.bet,
-                        title: 'رهان الجولة الأخيرة',
-                        sub: 'كل واحد يراهن سرّاً على الفايز بآخر جولة',
-                        value: s.bets,
-                        onChanged: (v) {
-                          settings.update((x) => x.copyWith(bets: v));
-                          _say(v ? 'الرهان رجع… اللي ورا عنده أمل 💰' : 'بلا رهان؟ النتيجة على حالها 😌');
-                        },
-                      ),
+                      if (n >= RoundType.wheel.minPlayers)
+                        _SwitchRow(
+                          emoji: '🎡',
+                          art: GameArt.wheel,
+                          title: 'عجلة الحكم',
+                          sub: 'أقل واحد نقاط يلفّ كل جولتين',
+                          value: s.wheel,
+                          onChanged: (v) {
+                            settings.update((x) => x.copyWith(wheel: v));
+                            _say(v ? 'العجلة رجعت… الله يستر 😈' : 'بلا عجلة؟ ارتحتوا منها هالمرة 😅');
+                          },
+                        ),
+                      if (group) ...[
+                        const SizedBox(height: 10),
+                        _SwitchRow(
+                          emoji: '⚔️',
+                          art: GameArt.duel,
+                          title: 'الثأر',
+                          sub: 'أقرب اثنين بالنقاط يتواجهون بسؤال',
+                          value: s.duels,
+                          onChanged: (v) {
+                            settings.update((x) => x.copyWith(duels: v));
+                            _say(v ? 'الثأر شغّال… اللي متقاربين يجهّزون نفسهم ⚔️' : 'بلا ثأر؟ سلام ومحبة 🤝');
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        _SwitchRow(
+                          emoji: '💰',
+                          art: GameArt.bet,
+                          title: 'رهان الجولة الأخيرة',
+                          sub: 'كل واحد يراهن سرّاً على الفايز بآخر جولة',
+                          value: s.bets,
+                          onChanged: (v) {
+                            settings.update((x) => x.copyWith(bets: v));
+                            _say(v ? 'الرهان رجع… اللي ورا عنده أمل 💰' : 'بلا رهان؟ النتيجة على حالها 😌');
+                          },
+                        ),
+                      ],
                       const SizedBox(height: 22),
                       const _SectionTitle('الباقة'),
                       Wrap(
@@ -511,15 +527,16 @@ class _PackChip extends StatelessWidget {
   }
 }
 
-/// The four round types as toggles, two per row. All on by default.
+/// The round types this group can play, as toggles, two per row.
 class _RoundPicker extends StatelessWidget {
-  const _RoundPicker({required this.selected, required this.onTap});
+  const _RoundPicker({required this.types, required this.selected, required this.onTap});
+  final Set<RoundType> types;
   final Set<RoundType> selected;
   final ValueChanged<RoundType> onTap;
 
   @override
   Widget build(BuildContext context) {
-    final types = GameSettings.allRounds.toList();
+    final types = this.types.toList();
     Widget tile(RoundType t) {
       final on = selected.contains(t);
       return Expanded(

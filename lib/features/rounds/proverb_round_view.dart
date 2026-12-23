@@ -33,7 +33,9 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
   _Stage _stage = _Stage.ask;
   Player? _winner;
   bool _showMeaning = false;
-  late String _line = HostLines.pick(HostLines.proverbAsk);
+  late String _line = _askLine();
+
+  String _askLine() => widget.game.roster.length == 1 ? HostLines.pick(HostLines.proverbAskSolo) : HostLines.pick(HostLines.proverbAsk);
   HostMood _mood = HostMood.thinking;
 
   ProverbItem get _p => _items[_i];
@@ -45,7 +47,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
       ..light();
     setState(() {
       _stage = _Stage.revealed;
-      _line = 'مين قالها أول؟ اكبس على اسمه 👇';
+      _line = widget.game.roster.length == 1 ? 'عرفته؟ اكبس على صورتك 👇' : 'مين قالها أول؟ اكبس على اسمه 👇';
       _mood = HostMood.happy;
     });
   }
@@ -83,7 +85,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
       _stage = _Stage.ask;
       _winner = null;
       _showMeaning = false;
-      _line = HostLines.pick(HostLines.proverbAsk);
+      _line = _askLine();
       _mood = HostMood.thinking;
     });
   }
@@ -132,7 +134,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
       case _Stage.ask:
         return Center(
           child: Text(
-            '🗣️ أسرع واحد يكمّل!',
+            widget.game.roster.length == 1 ? '🗣️ كمّله بصوت عالي!' : '🗣️ أسرع واحد يكمّل!',
             style: AppText.big.copyWith(fontSize: 30),
           ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.06, duration: 600.ms),
         );
@@ -148,7 +150,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => _judge(null),
-              child: Text('ولا أحد عرفه 🤷', style: AppText.button.copyWith(color: AppColors.sand, fontSize: 20)),
+              child: Text(g.roster.length == 1 ? 'ما عرفته 🤷' : 'ولا أحد عرفه 🤷', style: AppText.button.copyWith(color: AppColors.sand, fontSize: 20)),
             ),
           ],
         );

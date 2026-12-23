@@ -13,6 +13,7 @@ import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
+import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
@@ -45,6 +46,9 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
   late final bool _nobody = _ranking.first.score == 0;
   bool get _tie => _winners.length > 1;
 
+  /// One player alone: no crown fight, just their result.
+  late final bool _solo = widget.game.roster.length == 1;
+
   bool _revealed = false;
   Timer? _timer;
   late String _line = HostLines.pick(HostLines.drumroll);
@@ -61,7 +65,9 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     if (!mounted) return;
     setState(() {
       _revealed = true;
-      _line = _nobody
+      _line = _solo
+          ? _soloLine()
+          : _nobody
           ? 'صفر للكل! الشاي الليلة عليكم كلكم ☕'
           : _tie
           ? 'تعادل! ما قدرت أفرّق بينكم 😅'
@@ -79,6 +85,16 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     _confettiC.play();
     _confettiL.play();
     _confettiR.play();
+  }
+
+  /// سلّوم's verdict for a player alone, by how many they got right.
+  String _soloLine() {
+    final st = widget.game.stats[widget.game.roster.single.id]!;
+    final rate = st.answered == 0 ? (st.proverbsWon > 0 ? 1.0 : 0.0) : st.correct / st.answered;
+    if (_nobody) return 'ولا نقطة؟ عيدها… وأنا متأكد بتكسّرها 😅';
+    if (rate >= .8) return 'وحش! ${widget.game.roster.single.name} ما يغلبه أحد 🔥';
+    if (rate >= .5) return 'مو بطّال أبداً! جرّب مرة ثانية وكسّر رقمك 💪';
+    return 'بداية… الجولة الجاية بتكون أحسن، أنا معك 😉';
   }
 
   @override
@@ -149,7 +165,9 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                         Flexible(
                           child: Text(
                             !_revealed
-                                ? 'والفايز هو…'
+                                ? (_solo ? 'ونتيجتك…' : 'والفايز هو…')
+                                : _solo
+                                ? 'نتيجتك'
                                 : _nobody
                                 ? 'ما أحد فاز!'
                                 : _tie
@@ -167,11 +185,11 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                       child: _revealed
                           ? FittedBox(
                               child: _WinnerBadge(
-                                group: _nobody ? const [] : _winners,
-                                emoji: _nobody ? '☕' : _winners.map((p) => p.emoji).join(),
-                                avatar: _nobody || _winners.length > 1 ? null : _winners.single.avatar,
+                                group: _nobody && !_solo ? const [] : _winners,
+                                emoji: _nobody && !_solo ? '☕' : _winners.map((p) => p.emoji).join(),
+                                avatar: (_nobody && !_solo) || _winners.length > 1 ? null : _winners.single.avatar,
                                 color: _nobody ? AppColors.duneFar : top.color,
-                                name: _nobody ? 'صفر للكل' : _winnerName,
+                                name: _nobody && !_solo ? 'صفر للكل' : _winnerName,
                                 crown: !_nobody,
                               ),
                             )
@@ -184,20 +202,27 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
                           : ListView(
                               padding: EdgeInsets.zero,
                               children: [
-                                if (_podium) ...[
-                                  _Podium(
-                                    ranking: _ranking,
-                                    compact: MediaQuery.sizeOf(context).height < 700,
-                                  ).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack),
-                                  const SizedBox(height: 12),
+                                if (_solo)
+                                  _SoloStats(
+                                    score: top.score,
+                                    stats: widget.game.stats[widget.game.roster.single.id]!,
+                                  ).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack)
+                                else ...[
+                                  if (_podium) ...[
+                                    _Podium(
+                                      ranking: _ranking,
+                                      compact: MediaQuery.sizeOf(context).height < 700,
+                                    ).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack),
+                                    const SizedBox(height: 12),
+                                  ],
+                                  for (final (i, p) in _ranking.indexed.skip(_podium ? 3 : 0))
+                                    _RankRow(
+                                      // Equal scores share a rank.
+                                      rank: 1 + _ranking.where((o) => o.score > p.score).length,
+                                      row: p,
+                                      isWinner: !_nobody && p.score == top.score,
+                                    ).animate(delay: (600 + 150 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
                                 ],
-                                for (final (i, p) in _ranking.indexed.skip(_podium ? 3 : 0))
-                                  _RankRow(
-                                    // Equal scores share a rank.
-                                    rank: 1 + _ranking.where((o) => o.score > p.score).length,
-                                    row: p,
-                                    isWinner: !_nobody && p.score == top.score,
-                                  ).animate(delay: (600 + 150 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
                               ],
                             ),
                     ),
@@ -294,6 +319,44 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
       i == 0 ? p.moveTo(pt.dx, pt.dy) : p.lineTo(pt.dx, pt.dy);
     }
     return p..close();
+  }
+}
+
+/// A player alone: their points and how many they got right.
+class _SoloStats extends StatelessWidget {
+  const _SoloStats({required this.score, required this.stats});
+  final int score;
+  final PlayerStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(String value, String label, Color color) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: .08),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: .7), width: 2),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              textDirection: TextDirection.ltr,
+              style: AppText.logo.copyWith(fontSize: 34, color: color),
+            ),
+            Text(label, style: AppText.small.copyWith(color: AppColors.sand)),
+          ],
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        tile('$score', 'نقطة', AppColors.gold),
+        if (stats.answered > 0) ...[const SizedBox(width: 10), tile('${stats.correct}/${stats.answered}', 'جواب صح', AppColors.turquoise)],
+        if (stats.proverbsWon > 0) ...[const SizedBox(width: 10), tile('${stats.proverbsWon}', 'مثل عرفته', AppColors.orange)],
+      ],
+    );
   }
 }
 

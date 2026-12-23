@@ -210,6 +210,9 @@ class GameController extends Notifier<GameState?> {
   /// ✋ challenges per round.
   static const fingerChallenges = 4;
 
+  /// Turns per round for a player alone.
+  static const soloTurns = 5;
+
   /// ⚔️ The duel's winner gets this, and the loser loses as much (not below 0).
   static const duelSwing = 100;
 
@@ -222,6 +225,7 @@ class GameController extends Notifier<GameState?> {
   /// [seen] remembers played content across games, so fresh items come first.
   void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank, SeenStore? seen}) {
     assert(roster.length >= minPlayers && roster.length <= maxPlayers);
+    settings = settings.fitTo(roster.length);
     _trivia = QuestionBank.deckFor(bank.trivia, settings, _rnd, seen);
     _who = QuestionBank.deckFor(bank.who, settings, _rnd, seen);
     _words = QuestionBank.deckFor(bank.words, settings, _rnd, seen);
@@ -283,6 +287,8 @@ class GameController extends Notifier<GameState?> {
     // One player per trivia round gets the golden question.
     _goldenTurn = s.round == RoundType.trivia ? _rnd.nextInt(s.turnOrder.length) : -1;
     state = s.copyWith(phase: s.round.perTurn ? GamePhase.passPhone : GamePhase.playing);
+    // Alone there is nobody to hand the phone to.
+    if (s.round.perTurn && s.roster.length == 1) beginTurn();
   }
 
   /// The trivia level for a round: 1 in the first third of the night, 2 in
@@ -327,6 +333,7 @@ class GameController extends Notifier<GameState?> {
     final s = state!;
     if (!s.isLastTurn) {
       state = s.copyWith(turnIndex: s.turnIndex + 1, phase: GamePhase.passPhone);
+      if (s.roster.length == 1) beginTurn();
     } else {
       finishRound();
     }
@@ -614,7 +621,17 @@ class GameController extends Notifier<GameState?> {
   /// in team mode the teams alternate turns and the starting team swaps.
   static List<Player> turnOrderFor(List<Player> roster, Map<int, Team> teams, int round) {
     List<Player> rotate(List<Player> l) => l.isEmpty ? l : [...l.skip(round % l.length), ...l.take(round % l.length)];
-    if (teams.isEmpty) return rotate(roster);
+    if (teams.isEmpty) {
+      // A small group still gets a proper round: alone, [soloTurns] goes;
+      // two players take two turns each.
+      final reps = switch (roster.length) {
+        1 => soloTurns,
+        2 => 2,
+        _ => 1,
+      };
+      final order = rotate(roster);
+      return [for (var i = 0; i < reps; i++) ...order];
+    }
     final first = round.isEven ? Team.coffee : Team.tea;
     final a = rotate(roster.where((p) => teams[p.id] == first).toList());
     final b = rotate(roster.where((p) => teams[p.id] == first.other).toList());

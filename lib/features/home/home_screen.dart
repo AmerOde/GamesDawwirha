@@ -83,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         .animate(onPlay: (c) => c.repeat(reverse: true))
                         .scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut),
                     const SizedBox(height: 8),
-                    const Text('من 3 لـ10 لاعبين • جوال واحد يدور بينكم', style: AppText.small),
+                    const Text('لحالك أو مع الشلّة لين 10 • جوال واحد يدور بينكم', style: AppText.small),
                     // Online rooms need Firebase (or a dev build with rooms in memory).
                     if (onlineAvailable)
                       Padding(

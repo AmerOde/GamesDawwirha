@@ -20,7 +20,7 @@
 
 ```
 جمعة الربع ناقصها شي؟ 🎉
-«دوّرها» لعبة جماعية على جوال واحد يدور بينكم، من 3 لـ10 لاعبين، والمقدّم سلّوم يضحّككم ويطقطق عليكم طول السهرة.
+«دوّرها» لعبة جماعية على جوال واحد يدور بينكم، من لاعب واحد لـ10 لاعبين، والمقدّم سلّوم يضحّككم ويطقطق عليكم طول السهرة.
 
 🎮 الفقرات:
 🤭 مين فينا؟ – تصويت سري: مين أكثر واحد…؟
@@ -70,7 +70,7 @@
 
 **Full description:**
 ```
-A party game for 3–10 players on one phone passed around the room, hosted by the funny Salloum.
+A party game for 1–10 players on one phone passed around the room (or solo), hosted by the funny Salloum.
 
 Rounds: Who among us? (secret vote) • Act it (phone on your forehead) • Finish the proverb • Trivia challenge with a golden double question • Where's this dialect from? (listen and guess) • Finger on the screen.
 Between rounds: the wheel of dares, head-to-head duels, and a secret bet on the last round.

@@ -301,6 +301,7 @@ abstract final class HostLines {
     'المثل يقول… وأنتم تقولون الباقي!',
   ];
 
+  static const proverbAskSolo = ['كمّلها بصوت عالي… محد يسمعك غيري 😏', 'تعرفه ولا أساعدك؟ 😄', 'فكّر شوي… بعدين اكشف الجواب'];
   static const proverbAsk = [
     'يلا! مين يكمّل؟ 🗣️',
     'اصرخوا الجواب! الأسرع ياخذ النقاط',
@@ -367,6 +368,8 @@ abstract final class HostLines {
   ];
 
   // Scoreboard -------------------------------------------------------------
+  /// Between rounds when someone plays alone.
+  static const soloRound = ['ماشي صح يا {name} 👌 كمّل!', '{name} لحاله ومولّعها 🔥', 'حلو! بس الجولة الجاية أصعب 😏', 'رقمك يكبر… خلّينا نشوف لوين توصل 💪'];
   static const leader = [
     '{name} متصدّر… لا يغرّك يا الحبيب 😏',
     '{name} فوق الكل! الباقين وش قاعدين تسوّون؟',

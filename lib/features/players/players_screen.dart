@@ -17,7 +17,7 @@ import '../host/salloum.dart';
 import '../setup/setup_screen.dart';
 import '../../widgets/game_icon_button.dart';
 
-/// "مين معنا؟": add 3–10 players, each with an emoji and a color.
+/// "مين معنا؟": add 1–10 players, each with a portrait (or emoji) and a color.
 class PlayersScreen extends ConsumerStatefulWidget {
   const PlayersScreen({super.key});
 
@@ -31,6 +31,11 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   late String _line = HostLines.pick(HostLines.addPlayers);
   HostMood _mood = HostMood.normal;
 
+  /// The look picked for the next player before adding them (null: the
+  /// first free one).
+  String? _newAvatar;
+  String? _newEmoji;
+
   @override
   void dispose() {
     _name.dispose();
@@ -39,7 +44,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   }
 
   void _add() {
-    final error = ref.read(rosterProvider.notifier).add(_name.text);
+    final error = ref.read(rosterProvider.notifier).add(_name.text, avatar: _newAvatar, emoji: _newEmoji);
     setState(() {
       if (error != null) {
         _line = error;
@@ -49,9 +54,16 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
           ..light();
       } else {
         _name.clear();
+        _newAvatar = null;
+        _newEmoji = null;
         _mood = HostMood.happy;
-        final n = ref.read(rosterProvider).length;
-        _line = n < minPlayers ? 'هلا ${ref.read(rosterProvider).last.name}! نبي ${minPlayers - n} بعد' : 'هلا ${ref.read(rosterProvider).last.name}! 👋';
+        final roster = ref.read(rosterProvider);
+        final name = roster.last.name;
+        _line = switch (roster.length) {
+          1 => 'هلا $name! تقدر تلعب لحالك… أو ضيف الشلّة 👋',
+          2 => 'هلا $name! اثنين؟ يمشي… والأحلى ثلاثة وفوق 😉',
+          _ => 'هلا $name! 👋',
+        };
         Sfx.instance
           ..play(Sound.pop)
           ..tap();
@@ -60,13 +72,64 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     _focus.requestFocus();
   }
 
+  // A picked portrait comes back prefixed, so it can't be mistaken for an emoji.
+  static const _art = 'art:';
+
   Future<void> _pickEmoji(Player p) async {
     final others = ref.read(rosterProvider).where((x) => x != p);
-    final taken = others.map((x) => x.emoji).toSet();
-    final takenArt = others.map((x) => x.avatar).toSet();
-    // A picked portrait comes back prefixed, so it can't be mistaken for an emoji.
-    const art = 'art:';
-    final picked = await showModalBottomSheet<String>(
+    final picked = await _chooseLook(
+      title: 'اختار صورة لـ${p.name}',
+      emoji: p.emoji,
+      avatar: p.avatar,
+      color: p.color,
+      taken: others.map((x) => x.emoji).toSet(),
+      takenArt: others.map((x) => x.avatar).toSet(),
+    );
+    if (picked != null) {
+      Sfx.instance.play(Sound.pop);
+      final roster = ref.read(rosterProvider.notifier);
+      picked.startsWith(_art) ? roster.setAvatar(p, picked.substring(_art.length)) : roster.setEmoji(p, picked);
+    }
+  }
+
+  /// The next player's look, picked before typing their name.
+  Future<void> _pickNew() async {
+    final roster = ref.read(rosterProvider);
+    final look = ref.read(rosterProvider.notifier).nextLook;
+    final picked = await _chooseLook(
+      title: 'اختار صورتك',
+      emoji: _newEmoji ?? look.emoji,
+      avatar: _newEmoji != null ? null : _newAvatar ?? look.avatar,
+      color: look.color,
+      taken: roster.map((x) => x.emoji).toSet(),
+      takenArt: roster.map((x) => x.avatar).toSet(),
+    );
+    if (picked == null || !mounted) return;
+    Sfx.instance.play(Sound.pop);
+    setState(() {
+      if (picked.startsWith(_art)) {
+        _newAvatar = picked.substring(_art.length);
+        _newEmoji = null;
+      } else {
+        _newEmoji = picked;
+        _newAvatar = null;
+      }
+      _line = 'حلوة! اكتب الاسم واكبس + 👇';
+    });
+    _focus.requestFocus();
+  }
+
+  Future<String?> _chooseLook({
+    required String title,
+    required String emoji,
+    required String? avatar,
+    required Color color,
+    required Set<String> taken,
+    required Set<String?> takenArt,
+  }) {
+    const art = _art;
+    final p = (name: title, emoji: emoji, avatar: avatar, color: color);
+    return showModalBottomSheet<String>(
       isScrollControlled: true,
       context: context,
       backgroundColor: AppColors.nightMid,
@@ -78,7 +141,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('اختار صورة لـ${p.name}', style: AppText.big),
+                Text(p.name, style: AppText.big),
                 const SizedBox(height: 14),
                 Wrap(
                   spacing: 12,
@@ -119,11 +182,6 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
         ),
       ),
     );
-    if (picked != null) {
-      Sfx.instance.play(Sound.pop);
-      final roster = ref.read(rosterProvider.notifier);
-      picked.startsWith(art) ? roster.setAvatar(p, picked.substring(art.length)) : roster.setEmoji(p, picked);
-    }
   }
 
   @override
@@ -165,12 +223,27 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                _NameField(controller: _name, focus: _focus, enabled: !full, onSubmit: _add),
+                _NameField(
+                  controller: _name,
+                  focus: _focus,
+                  enabled: !full,
+                  onSubmit: _add,
+                  onLook: _pickNew,
+                  look: () {
+                    final next = ref.read(rosterProvider.notifier).nextLook;
+                    return PlayerAvatar(
+                      emoji: _newEmoji ?? next.emoji,
+                      avatar: _newEmoji != null ? null : _newAvatar ?? next.avatar,
+                      color: next.color,
+                      size: 52,
+                    );
+                  }(),
+                ),
                 const SizedBox(height: 12),
                 Expanded(
                   child: roster.isEmpty
                       ? Center(
-                          child: Text('ضيفوا $minPlayers لاعبين على الأقل', style: AppText.body.copyWith(color: AppColors.sand)),
+                          child: Text('ضيف نفسك وتلعب لحالك… أو الشلّة كلها 👥', style: AppText.body.copyWith(color: AppColors.sand)),
                         )
                       : FadeEdges(
                           child: ListView.separated(
@@ -194,7 +267,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 ),
                 const SizedBox(height: 8),
                 BigButton(
-                  label: ready ? 'التالي' : 'نبي ${minPlayers - roster.length} بعد',
+                  label: ready ? 'التالي' : 'ضيف لاعب',
                   shine: ready,
                   icon: ready ? Icons.arrow_forward_rounded : null,
                   color: AppColors.turquoise,
@@ -212,16 +285,41 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
 }
 
 class _NameField extends StatelessWidget {
-  const _NameField({required this.controller, required this.focus, required this.enabled, required this.onSubmit});
+  const _NameField({required this.controller, required this.focus, required this.enabled, required this.onSubmit, required this.onLook, required this.look});
   final TextEditingController controller;
   final FocusNode focus;
   final bool enabled;
   final VoidCallback onSubmit;
 
+  /// Opens the picker for the next player's portrait.
+  final VoidCallback onLook;
+  final Widget look;
+
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
+        if (enabled) ...[
+          GestureDetector(
+            onTap: onLook,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                look,
+                const Positioned(
+                  bottom: -4,
+                  left: -4,
+                  child: CircleAvatar(
+                    radius: 11,
+                    backgroundColor: AppColors.cream,
+                    child: Icon(Icons.edit_rounded, size: 13, color: AppColors.ink),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
         Expanded(
           child: TextField(
             controller: controller,
