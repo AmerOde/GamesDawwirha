@@ -58,6 +58,7 @@
 - **الفئة:** Trivia (أسئلة)، والبديل Casual
 - **العلامات المقترحة:** Party، Trivia، Multiplayer، Word، Family
 - **رابط سياسة الخصوصية:** https://dawwirha-game.firebaseapp.com/privacy.html
+- **إيميل المطوّر (Contact email):** aldrbany41@gmail.com
 
 ---
 
