@@ -10,8 +10,20 @@ import 'models.dart';
 class RosterController extends Notifier<List<Player>> {
   int _nextId = 1;
 
+  /// Screenshot and marketing builds only (`--dart-define=DEMO_ROSTER=true`):
+  /// start with a ready group, since the emulator can't type Arabic names.
+  static const _demo = bool.fromEnvironment('DEMO_ROSTER');
+
   @override
-  List<Player> build() => const [];
+  List<Player> build() {
+    if (!_demo) return const [];
+    const names = ['فهد', 'ناصر', 'تركي', 'سعد'];
+    const portraits = [11, 9, 7, 5];
+    return [
+      for (var i = 0; i < names.length; i++)
+        Player(id: _nextId++, name: names[i], emoji: playerEmojis[i], color: playerColors[i], avatar: playerAvatars[portraits[i] - 1]),
+    ];
+  }
 
   bool get isFull => state.length >= maxPlayers;
 
