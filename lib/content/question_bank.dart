@@ -63,7 +63,7 @@ class TriviaItem implements ContentItem {
   /// A short «تعرف؟» line shown once the answer is out.
   final String? fact;
 
-  /// A clip to play instead of reading the question (وين هاللهجة؟), under assets/.
+  /// A clip to play instead of reading the question (تحدي اللهجات), under assets/.
   final String? audio;
 
   /// Quran, prophets, seerah: سلّوم never jokes about these.
@@ -198,7 +198,7 @@ class QuestionBank {
   final List<ProverbItem> proverbs;
   final List<DareItem> dares;
 
-  /// وين هاللهجة؟ clips, as four-choice questions: the answer is the dialect.
+  /// تحدي اللهجات clips, as four-choice questions: the answer is the dialect.
   final List<TriviaItem> dialects;
 
   /// The packs whose files ship inside the app, besides [ContentPack.base].

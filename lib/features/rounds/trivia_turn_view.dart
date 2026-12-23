@@ -21,7 +21,7 @@ import '../host/salloum.dart';
 enum _Phase { closed, answering, revealed }
 
 /// One trivia turn: flip the card, beat the clock, pick an answer. Also
-/// plays وين هاللهجة؟: the card plays a clip, and the choices are dialects.
+/// plays تحدي اللهجات: the card plays a clip, and the choices are dialects.
 class TriviaTurnView extends ConsumerStatefulWidget {
   const TriviaTurnView({super.key, required this.game});
   final GameState game;
@@ -56,7 +56,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   late final bool _golden = widget.game.golden;
   late String _line = _golden ? HostLines.pick(HostLines.golden, _player.name) : HostLines.pick(HostLines.tapToFlip);
 
-  /// وين هاللهجة؟: the clip is heard, unless the sound is off, then the
+  /// تحدي اللهجات: the clip is heard, unless the sound is off, then the
   /// sentence is shown instead.
   late final bool _listen = _q.audio != null && !Sfx.instance.muted;
   AudioPlayer? _audio;

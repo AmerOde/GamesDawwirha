@@ -317,7 +317,7 @@ void main() {
     });
   });
 
-  group('وين هاللهجة؟', () {
+  group('تحدي اللهجات', () {
     test('every clip is a fair four-choice question with its audio file', () {
       final items = bank().dialects;
       expect(items, isNotEmpty);

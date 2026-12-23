@@ -108,7 +108,7 @@ enum RoundType {
   proverb('كمّل المثل', '📜'),
   trivia('تحدي المعلومات', '🧠', perTurn: true),
   fingers('حطّ إصبعك', '✋', minPlayers: 2),
-  dialect('وين هاللهجة؟', '🗣️', perTurn: true),
+  dialect('تحدي اللهجات', '🗣️', perTurn: true),
   wheel('عجلة الحكم', '🎡', plannable: false, minPlayers: 2);
 
   const RoundType(this.label, this.emoji, {this.perTurn = false, this.plannable = true, this.minPlayers = 1});
