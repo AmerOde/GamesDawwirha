@@ -69,7 +69,7 @@ abstract final class BackgroundTheme {
   /// Where each round is played. The intro, the hand-offs and the turns of a
   /// round all share it, so the place never changes mid-round.
   static GameScene forRound(RoundType round) => switch (round) {
-    RoundType.trivia || RoundType.proverb => GameScene.majlis,
+    RoundType.trivia || RoundType.proverb || RoundType.dialect => GameScene.majlis,
     RoundType.whoAmongUs || RoundType.actIt || RoundType.fingers || RoundType.wheel => GameScene.camp,
   };
 }

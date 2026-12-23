@@ -107,6 +107,7 @@ enum RoundType {
   proverb('كمّل المثل', '📜'),
   trivia('تحدي المعلومات', '🧠', perTurn: true),
   fingers('حطّ إصبعك', '✋'),
+  dialect('وين هاللهجة؟', '🗣️', perTurn: true),
   wheel('عجلة الحكم', '🎡', plannable: false);
 
   const RoundType(this.label, this.emoji, {this.perTurn = false, this.plannable = true});
@@ -132,7 +133,7 @@ class GameSettings {
   });
 
   /// Every round type the players can pick.
-  static const allRounds = {RoundType.whoAmongUs, RoundType.actIt, RoundType.proverb, RoundType.trivia, RoundType.fingers};
+  static const allRounds = {RoundType.whoAmongUs, RoundType.actIt, RoundType.proverb, RoundType.trivia, RoundType.fingers, RoundType.dialect};
 
   final GameMode mode;
   final GameLength length;

@@ -190,6 +190,7 @@ class GameController extends Notifier<GameState?> {
   QuestionDeck<ActWord>? _words;
   QuestionDeck<ProverbItem>? _proverbs;
   QuestionDeck<DareItem>? _dares;
+  QuestionDeck<TriviaItem>? _dialects;
   int _goldenTurn = -1;
 
   // Scoring (GAME_DESIGN.md §4), all on the trivia scale of ~100 a hit.
@@ -226,6 +227,7 @@ class GameController extends Notifier<GameState?> {
     _words = QuestionBank.deckFor(bank.words, settings, _rnd, seen);
     _proverbs = QuestionBank.deckFor(bank.proverbs, settings, _rnd, seen);
     _dares = QuestionBank.deckFor(bank.dares, settings, _rnd, seen);
+    _dialects = QuestionBank.deckFor(bank.dialects, settings, _rnd, seen);
     var available = [
       for (final t in RoundType.values)
         if (t.plannable && _hasContent(t) && settings.rounds.contains(t)) t,
@@ -259,6 +261,7 @@ class GameController extends Notifier<GameState?> {
         RoundType.proverb => _proverbs!.size,
         RoundType.wheel => _dares!.size,
         RoundType.fingers => 1,
+        RoundType.dialect => _dialects!.size,
       } >
       0;
 
@@ -294,6 +297,7 @@ class GameController extends Notifier<GameState?> {
   void beginTurn() {
     final s = state!;
     final trivia = s.round == RoundType.trivia;
+    final dialect = s.round == RoundType.dialect;
     final act = s.round == RoundType.actIt;
     final golden = trivia && s.turnIndex == _goldenTurn;
     // Easy questions early in the night, hard ones near the end (and for the
@@ -301,7 +305,11 @@ class GameController extends Notifier<GameState?> {
     final level = golden ? 3 : triviaLevel(s.roundIndex, s.roundCount);
     state = s.copyWith(
       phase: GamePhase.turn,
-      trivia: trivia ? _trivia!.draw(prefer: (q) => q.level == level) : null,
+      trivia: trivia
+          ? _trivia!.draw(prefer: (q) => q.level == level)
+          : dialect
+          ? _dialects!.draw()
+          : null,
       golden: golden,
       twist: act ? _nextTwist(s.twist) : null,
     );

@@ -66,6 +66,7 @@ extension RoundTypeArt on RoundType {
     RoundType.trivia => GameArt.trivia,
     RoundType.fingers => GameArt.fingers,
     RoundType.wheel => GameArt.wheel,
+    RoundType.dialect => null,
   };
 }
 

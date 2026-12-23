@@ -12,9 +12,7 @@ import 'package:majlis/game/models.dart';
 import 'package:majlis/game/setup_providers.dart';
 import 'package:majlis/game/titles.dart';
 
-List<Player> players(int n) => [
-  for (var i = 0; i < n; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i]),
-];
+List<Player> players(int n) => [for (var i = 0; i < n; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])];
 
 /// Every bundled pack's items of one kind, like QuestionBank.loadBundled.
 List<T> load<T>(String file, T Function(Map<String, dynamic>, ContentPack) parse) {
@@ -35,15 +33,11 @@ QuestionBank bank() => QuestionBank(
   words: load('act_base.json', ActWord.fromJson),
   proverbs: load('proverbs_base.json', ProverbItem.fromJson),
   dares: load('dares_base.json', DareItem.fromJson),
+  dialects: QuestionBank.parseDialects(File('assets/content/dialects_base.json').readAsStringSync(), Random(1)),
 );
 
 /// Plays a whole game with scripted moves; returns the turns played.
-int playThrough(
-  ProviderContainer c, {
-  void Function(GameState)? onWheel,
-  void Function(GameState)? onDuel,
-  void Function(GameState)? onBet,
-}) {
+int playThrough(ProviderContainer c, {void Function(GameState)? onWheel, void Function(GameState)? onDuel, void Function(GameState)? onBet}) {
   final game = c.read(gameProvider.notifier);
   var turns = 0;
   while (c.read(gameProvider)!.phase != GamePhase.finished) {
@@ -54,8 +48,9 @@ int playThrough(
       case GamePhase.passPhone:
         game.beginTurn();
       case GamePhase.turn:
-        if (s.round == RoundType.trivia) {
+        if (s.round == RoundType.trivia || s.round == RoundType.dialect) {
           expect(s.trivia, isNotNull);
+          if (s.round == RoundType.dialect) expect(s.trivia!.audio, isNotNull);
           game.recordTrivia(correct: s.currentPlayer.id == 1, secondsLeft: 10, millis: 5000);
         } else {
           expect(s.round, RoundType.actIt);
@@ -100,8 +95,7 @@ int playThrough(
         onBet?.call(s);
         // Everyone bets half on player 1.
         game.placeBets({
-          for (final p in s.roster)
-            p.id: Bet(amount: GameController.betChoices(s.scoreOf(p))[s.scoreOf(p) > 0 ? 2 : 0], player: 1, free: s.scoreOf(p) == 0),
+          for (final p in s.roster) p.id: Bet(amount: GameController.betChoices(s.scoreOf(p))[s.scoreOf(p) > 0 ? 2 : 0], player: 1, free: s.scoreOf(p) == 0),
         });
       case GamePhase.betReveal:
         game.settleBets();
@@ -319,7 +313,36 @@ void main() {
       const one = GameSettings(rounds: {RoundType.actIt});
       expect(one.toggleRound(RoundType.actIt).rounds, {RoundType.actIt});
       expect(one.toggleRound(RoundType.trivia).rounds, {RoundType.actIt, RoundType.trivia});
-      expect(const GameSettings().toggleRound(RoundType.trivia).rounds, hasLength(4));
+      expect(const GameSettings().toggleRound(RoundType.trivia).rounds, hasLength(GameSettings.allRounds.length - 1));
+    });
+  });
+
+  group('وين هاللهجة؟', () {
+    test('every clip is a fair four-choice question with its audio file', () {
+      final items = bank().dialects;
+      expect(items, isNotEmpty);
+      for (final q in items) {
+        final choices = {q.answer, ...q.wrong};
+        expect(choices, hasLength(4), reason: q.id);
+        expect(File('assets/${q.audio}').existsSync(), isTrue, reason: q.audio);
+        expect(q.fact, contains('معناها'));
+      }
+    });
+
+    test('a dialect-only سهرة deals a clip every turn', () {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      c
+          .read(gameProvider.notifier)
+          .start(
+            roster: players(3),
+            settings: const GameSettings(rounds: {RoundType.dialect}),
+            teams: const {},
+            bank: bank(),
+          );
+      expect(c.read(gameProvider)!.plan, everyElement(RoundType.dialect));
+      // playThrough checks each dialect turn has a clip to play.
+      expect(playThrough(c), greaterThan(0));
     });
   });
 
@@ -416,7 +439,7 @@ void main() {
             bank: bank(),
           );
       final plan = c.read(gameProvider)!.plan;
-      expect(plan.toSet(), hasLength(5));
+      expect(plan.toSet(), hasLength(GameSettings.allRounds.length));
 
       var wheels = 0, duels = 0, bets = 0;
       final turns = playThrough(c, onWheel: (_) => wheels++, onDuel: (_) => duels++, onBet: (_) => bets++);
@@ -518,25 +541,20 @@ void main() {
   });
 
   group('✋ ⚔️ 💰', () {
-    GameState at(
-      List<Player> r,
-      Map<int, int> scores, {
-      Map<int, Team> teams = const {},
-      Map<int, Bet> bets = const {},
-      Map<int, int> base = const {},
-    }) => GameState(
-      settings: GameSettings(mode: teams.isEmpty ? GameMode.solo : GameMode.teams),
-      roster: r,
-      teams: teams,
-      stats: {for (final p in r) p.id: PlayerStats(score: scores[p.id] ?? 0)},
-      plan: const [RoundType.trivia, RoundType.proverb],
-      roundIndex: 1,
-      turnOrder: r,
-      turnIndex: 0,
-      phase: GamePhase.betReveal,
-      bets: bets,
-      betBase: base,
-    );
+    GameState at(List<Player> r, Map<int, int> scores, {Map<int, Team> teams = const {}, Map<int, Bet> bets = const {}, Map<int, int> base = const {}}) =>
+        GameState(
+          settings: GameSettings(mode: teams.isEmpty ? GameMode.solo : GameMode.teams),
+          roster: r,
+          teams: teams,
+          stats: {for (final p in r) p.id: PlayerStats(score: scores[p.id] ?? 0)},
+          plan: const [RoundType.trivia, RoundType.proverb],
+          roundIndex: 1,
+          turnOrder: r,
+          turnIndex: 0,
+          phase: GamePhase.betReveal,
+          bets: bets,
+          betBase: base,
+        );
 
     test('a ✋ round starts with ⚡ and has four challenges; points double in the last round', () {
       for (var seed = 0; seed < 10; seed++) {

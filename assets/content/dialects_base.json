@@ -1,0 +1,606 @@
+{
+  "dialects": [
+    {
+      "id": "najdi",
+      "name": "نجدي"
+    },
+    {
+      "id": "hijazi",
+      "name": "حجازي"
+    },
+    {
+      "id": "kuwaiti",
+      "name": "كويتي"
+    },
+    {
+      "id": "omani",
+      "name": "عُماني"
+    },
+    {
+      "id": "jordanian",
+      "name": "أردني"
+    },
+    {
+      "id": "egyptian",
+      "name": "مصري"
+    }
+  ],
+  "items": [
+    {
+      "id": "najdi_01",
+      "dialect": "najdi",
+      "text": "وش السالفة؟ ترى الحين أجيك.",
+      "meaning": "ما القصة؟ سآتيك الآن.",
+      "audio": "audio/dialects/najdi_01.mp3",
+      "female": false
+    },
+    {
+      "id": "najdi_02",
+      "dialect": "najdi",
+      "text": "ودّي أروح معكم بس ما فيني حيل.",
+      "meaning": "أريد أن أذهب معكم لكن لا طاقة لي.",
+      "audio": "audio/dialects/najdi_02.mp3",
+      "female": true
+    },
+    {
+      "id": "najdi_03",
+      "dialect": "najdi",
+      "text": "يا رجّال وش ذا الكلام؟",
+      "meaning": "يا رجل، ما هذا الكلام؟",
+      "audio": "audio/dialects/najdi_03.mp3",
+      "female": false
+    },
+    {
+      "id": "najdi_04",
+      "dialect": "najdi",
+      "text": "أبي قهوة زينة، مير ما فيه هيل.",
+      "meaning": "أريد قهوة جيدة، لكن لا يوجد هيل.",
+      "audio": "audio/dialects/najdi_04.mp3",
+      "female": true
+    },
+    {
+      "id": "najdi_05",
+      "dialect": "najdi",
+      "text": "يمديك تجي قبل المغرب؟",
+      "meaning": "هل تستطيع أن تأتي قبل المغرب؟",
+      "audio": "audio/dialects/najdi_05.mp3",
+      "female": false
+    },
+    {
+      "id": "najdi_06",
+      "dialect": "najdi",
+      "text": "توّني صاحي، وش تبي؟",
+      "meaning": "استيقظت للتو، ماذا تريد؟",
+      "audio": "audio/dialects/najdi_06.mp3",
+      "female": true
+    },
+    {
+      "id": "najdi_07",
+      "dialect": "najdi",
+      "text": "والله إنه زين حيل.",
+      "meaning": "والله إنه جيد جداً.",
+      "audio": "audio/dialects/najdi_07.mp3",
+      "female": false
+    },
+    {
+      "id": "najdi_08",
+      "dialect": "najdi",
+      "text": "عاد لا تتأخر علينا هالمرّة.",
+      "meaning": "لا تتأخر علينا هذه المرة.",
+      "audio": "audio/dialects/najdi_08.mp3",
+      "female": true
+    },
+    {
+      "id": "najdi_09",
+      "dialect": "najdi",
+      "text": "وشلونك؟ عساك طيّب؟",
+      "meaning": "كيف حالك؟ عسى أن تكون بخير.",
+      "audio": "audio/dialects/najdi_09.mp3",
+      "female": false
+    },
+    {
+      "id": "najdi_10",
+      "dialect": "najdi",
+      "text": "خلّه عنك، أنا أتصرّف.",
+      "meaning": "اتركه، أنا سأتصرف.",
+      "audio": "audio/dialects/najdi_10.mp3",
+      "female": true
+    },
+    {
+      "id": "najdi_11",
+      "dialect": "najdi",
+      "text": "ترى السوّاق للحين ما وصل.",
+      "meaning": "السائق لم يصل حتى الآن.",
+      "audio": "audio/dialects/najdi_11.mp3",
+      "female": false
+    },
+    {
+      "id": "najdi_12",
+      "dialect": "najdi",
+      "text": "اقلط تقهوى، القهوة جاهزة.",
+      "meaning": "تفضّل اشرب القهوة، إنها جاهزة.",
+      "audio": "audio/dialects/najdi_12.mp3",
+      "female": true
+    },
+    {
+      "id": "hijazi_01",
+      "dialect": "hijazi",
+      "text": "إيش تبغى؟ قول بسرعة.",
+      "meaning": "ماذا تريد؟ قل بسرعة.",
+      "audio": "audio/dialects/hijazi_01.mp3",
+      "female": false
+    },
+    {
+      "id": "hijazi_02",
+      "dialect": "hijazi",
+      "text": "الجو مرّة حلو، يلا نطلع البحر.",
+      "meaning": "الجو جميل جداً، هيا نذهب إلى البحر.",
+      "audio": "audio/dialects/hijazi_02.mp3",
+      "female": true
+    },
+    {
+      "id": "hijazi_03",
+      "dialect": "hijazi",
+      "text": "دحين جاي، استنّاني شويّة.",
+      "meaning": "قادم الآن، انتظرني قليلاً.",
+      "audio": "audio/dialects/hijazi_03.mp3",
+      "female": false
+    },
+    {
+      "id": "hijazi_04",
+      "dialect": "hijazi",
+      "text": "فين حطّيت المفتاح حقّي؟",
+      "meaning": "أين وضعت مفتاحي؟",
+      "audio": "audio/dialects/hijazi_04.mp3",
+      "female": true
+    },
+    {
+      "id": "hijazi_05",
+      "dialect": "hijazi",
+      "text": "يا شيخ خلاص، ما في داعي للزعل.",
+      "meaning": "يكفي، لا داعي للغضب.",
+      "audio": "audio/dialects/hijazi_05.mp3",
+      "female": false
+    },
+    {
+      "id": "hijazi_06",
+      "dialect": "hijazi",
+      "text": "كدا أحسن، صدّقني.",
+      "meaning": "هكذا أفضل، صدّقني.",
+      "audio": "audio/dialects/hijazi_06.mp3",
+      "female": true
+    },
+    {
+      "id": "hijazi_07",
+      "dialect": "hijazi",
+      "text": "إنتا جيت بدري ولّا إيش؟",
+      "meaning": "هل جئت مبكراً أم ماذا؟",
+      "audio": "audio/dialects/hijazi_07.mp3",
+      "female": false
+    },
+    {
+      "id": "hijazi_08",
+      "dialect": "hijazi",
+      "text": "أبغى بليلة وشاهي من البسطة.",
+      "meaning": "أريد بليلة وشاياً من البسطة.",
+      "audio": "audio/dialects/hijazi_08.mp3",
+      "female": true
+    },
+    {
+      "id": "hijazi_09",
+      "dialect": "hijazi",
+      "text": "ليش زعلان؟ إيش اللي صار؟",
+      "meaning": "لماذا أنت غاضب؟ ماذا حدث؟",
+      "audio": "audio/dialects/hijazi_09.mp3",
+      "female": false
+    },
+    {
+      "id": "hijazi_10",
+      "dialect": "hijazi",
+      "text": "برضو تأخّرت؟ كل مرّة كدا!",
+      "meaning": "تأخرت أيضاً؟ كل مرة هكذا!",
+      "audio": "audio/dialects/hijazi_10.mp3",
+      "female": true
+    },
+    {
+      "id": "hijazi_11",
+      "dialect": "hijazi",
+      "text": "هادا الكلام ما يمشي معايا.",
+      "meaning": "هذا الكلام لا ينفع معي.",
+      "audio": "audio/dialects/hijazi_11.mp3",
+      "female": false
+    },
+    {
+      "id": "hijazi_12",
+      "dialect": "hijazi",
+      "text": "يلا نتعشّى سوا، أنا عازمك.",
+      "meaning": "هيا نتعشّى معاً، أنا أدعوك.",
+      "audio": "audio/dialects/hijazi_12.mp3",
+      "female": true
+    },
+    {
+      "id": "kuwaiti_01",
+      "dialect": "kuwaiti",
+      "text": "شلونك؟ وايد مشتاق لك.",
+      "meaning": "كيف حالك؟ اشتقت لك كثيراً.",
+      "audio": "audio/dialects/kuwaiti_01.mp3",
+      "female": false
+    },
+    {
+      "id": "kuwaiti_02",
+      "dialect": "kuwaiti",
+      "text": "شنو قاعد تسوي؟ يالله نروح المجمّع.",
+      "meaning": "ماذا تفعل؟ هيا نذهب إلى المجمّع.",
+      "audio": "audio/dialects/kuwaiti_02.mp3",
+      "female": true
+    },
+    {
+      "id": "kuwaiti_03",
+      "dialect": "kuwaiti",
+      "text": "شفيك زعلان؟ قول لي شصاير.",
+      "meaning": "ما بك غاضب؟ قل لي ماذا حدث.",
+      "audio": "audio/dialects/kuwaiti_03.mp3",
+      "female": false
+    },
+    {
+      "id": "kuwaiti_04",
+      "dialect": "kuwaiti",
+      "text": "لا تسوي چذي، عيب!",
+      "meaning": "لا تفعل هكذا، عيب!",
+      "audio": "audio/dialects/kuwaiti_04.mp3",
+      "female": true
+    },
+    {
+      "id": "kuwaiti_05",
+      "dialect": "kuwaiti",
+      "text": "اشوه إنك جيت، كنت بطلع.",
+      "meaning": "من حسن الحظ أنك جئت، كنت سأخرج.",
+      "audio": "audio/dialects/kuwaiti_05.mp3",
+      "female": false
+    },
+    {
+      "id": "kuwaiti_06",
+      "dialect": "kuwaiti",
+      "text": "هالكثر تأخّرت؟ وايد عاد!",
+      "meaning": "تأخرت كل هذا؟ هذا كثير!",
+      "audio": "audio/dialects/kuwaiti_06.mp3",
+      "female": true
+    },
+    {
+      "id": "kuwaiti_07",
+      "dialect": "kuwaiti",
+      "text": "عيل وين رحت أمس؟",
+      "meaning": "إذن أين ذهبت أمس؟",
+      "audio": "audio/dialects/kuwaiti_07.mp3",
+      "female": false
+    },
+    {
+      "id": "kuwaiti_08",
+      "dialect": "kuwaiti",
+      "text": "أبي أشرب شاي حليب، تبي؟",
+      "meaning": "أريد أن أشرب شاياً بالحليب، تريد؟",
+      "audio": "audio/dialects/kuwaiti_08.mp3",
+      "female": true
+    },
+    {
+      "id": "kuwaiti_09",
+      "dialect": "kuwaiti",
+      "text": "يبه، اليوم الديوانية عندنا.",
+      "meaning": "يا أبي، الديوانية اليوم عندنا.",
+      "audio": "audio/dialects/kuwaiti_09.mp3",
+      "female": false
+    },
+    {
+      "id": "kuwaiti_10",
+      "dialect": "kuwaiti",
+      "text": "خلاص ولا يهمّك، بسويها لك.",
+      "meaning": "لا تهتم، سأفعلها لك.",
+      "audio": "audio/dialects/kuwaiti_10.mp3",
+      "female": true
+    },
+    {
+      "id": "kuwaiti_11",
+      "dialect": "kuwaiti",
+      "text": "الحر اليوم مو طبيعي، وايد حار.",
+      "meaning": "الحر اليوم غير طبيعي، حار جداً.",
+      "audio": "audio/dialects/kuwaiti_11.mp3",
+      "female": false
+    },
+    {
+      "id": "kuwaiti_12",
+      "dialect": "kuwaiti",
+      "text": "تعال نسولف شوي، فاضي؟",
+      "meaning": "تعال نتحدث قليلاً، هل أنت متفرّغ؟",
+      "audio": "audio/dialects/kuwaiti_12.mp3",
+      "female": true
+    },
+    {
+      "id": "omani_01",
+      "dialect": "omani",
+      "text": "كيف حالك؟ إن شاء الله بخير.",
+      "meaning": "كيف حالك؟ إن شاء الله بخير.",
+      "audio": "audio/dialects/omani_01.mp3",
+      "female": false
+    },
+    {
+      "id": "omani_02",
+      "dialect": "omani",
+      "text": "بغيت أسير السوق، تبا تجي؟",
+      "meaning": "أريد أن أذهب إلى السوق، تريد أن تأتي؟",
+      "audio": "audio/dialects/omani_02.mp3",
+      "female": true
+    },
+    {
+      "id": "omani_03",
+      "dialect": "omani",
+      "text": "هيه، الحين جاي.",
+      "meaning": "نعم، قادم الآن.",
+      "audio": "audio/dialects/omani_03.mp3",
+      "female": false
+    },
+    {
+      "id": "omani_04",
+      "dialect": "omani",
+      "text": "ما شي مشكلة، خلّها عليّ.",
+      "meaning": "لا توجد مشكلة، اتركها عليّ.",
+      "audio": "audio/dialects/omani_04.mp3",
+      "female": true
+    },
+    {
+      "id": "omani_05",
+      "dialect": "omani",
+      "text": "الحلوى العمانية واجد زينة.",
+      "meaning": "الحلوى العمانية لذيذة جداً.",
+      "audio": "audio/dialects/omani_05.mp3",
+      "female": false
+    },
+    {
+      "id": "omani_06",
+      "dialect": "omani",
+      "text": "الريّال بو جا أمس، ايش اسمه؟",
+      "meaning": "الرجل الذي جاء أمس، ما اسمه؟",
+      "audio": "audio/dialects/omani_06.mp3",
+      "female": true
+    },
+    {
+      "id": "omani_07",
+      "dialect": "omani",
+      "text": "ايش تبا تتعشّى الليلة؟",
+      "meaning": "ماذا تريد أن تتعشّى الليلة؟",
+      "audio": "audio/dialects/omani_07.mp3",
+      "female": false
+    },
+    {
+      "id": "omani_08",
+      "dialect": "omani",
+      "text": "الجو في صلالة واجد حلو.",
+      "meaning": "الجو في صلالة جميل جداً.",
+      "audio": "audio/dialects/omani_08.mp3",
+      "female": true
+    },
+    {
+      "id": "omani_09",
+      "dialect": "omani",
+      "text": "سير قدّام شوية ولف يسار.",
+      "meaning": "اذهب إلى الأمام قليلاً وانعطف يساراً.",
+      "audio": "audio/dialects/omani_09.mp3",
+      "female": false
+    },
+    {
+      "id": "omani_10",
+      "dialect": "omani",
+      "text": "عاد ما بغيت أتأخّر عليك.",
+      "meaning": "لم أرد أن أتأخر عليك.",
+      "audio": "audio/dialects/omani_10.mp3",
+      "female": true
+    },
+    {
+      "id": "omani_11",
+      "dialect": "omani",
+      "text": "تعال اشرب قهوة وكل تمر.",
+      "meaning": "تعال اشرب قهوة وكُل تمراً.",
+      "audio": "audio/dialects/omani_11.mp3",
+      "female": false
+    },
+    {
+      "id": "omani_12",
+      "dialect": "omani",
+      "text": "ما عليك، الأمور طيبة.",
+      "meaning": "لا تقلق، الأمور بخير.",
+      "audio": "audio/dialects/omani_12.mp3",
+      "female": true
+    },
+    {
+      "id": "jordanian_01",
+      "dialect": "jordanian",
+      "text": "شو بدّك؟ هسّا بجيك.",
+      "meaning": "ماذا تريد؟ سآتيك الآن.",
+      "audio": "audio/dialects/jordanian_01.mp3",
+      "female": false
+    },
+    {
+      "id": "jordanian_02",
+      "dialect": "jordanian",
+      "text": "استنّاني يا زلمة، مش هيك!",
+      "meaning": "انتظرني يا رجل، ليس هكذا!",
+      "audio": "audio/dialects/jordanian_02.mp3",
+      "female": true
+    },
+    {
+      "id": "jordanian_03",
+      "dialect": "jordanian",
+      "text": "عنجد؟ والله ما كنت بعرف.",
+      "meaning": "حقاً؟ والله لم أكن أعرف.",
+      "audio": "audio/dialects/jordanian_03.mp3",
+      "female": false
+    },
+    {
+      "id": "jordanian_04",
+      "dialect": "jordanian",
+      "text": "اليوم الجمعة، يعني منسف أكيد.",
+      "meaning": "اليوم الجمعة، يعني منسف بالتأكيد.",
+      "audio": "audio/dialects/jordanian_04.mp3",
+      "female": true
+    },
+    {
+      "id": "jordanian_05",
+      "dialect": "jordanian",
+      "text": "قدّيش حقّه هاد؟",
+      "meaning": "بكم هذا؟",
+      "audio": "audio/dialects/jordanian_05.mp3",
+      "female": false
+    },
+    {
+      "id": "jordanian_06",
+      "dialect": "jordanian",
+      "text": "ولك وينك؟ صرلي ساعة بستنّى.",
+      "meaning": "أين أنت؟ أنتظر منذ ساعة.",
+      "audio": "audio/dialects/jordanian_06.mp3",
+      "female": true
+    },
+    {
+      "id": "jordanian_07",
+      "dialect": "jordanian",
+      "text": "ما في إشي، كلّه تمام.",
+      "meaning": "لا يوجد شيء، كل شيء بخير.",
+      "audio": "audio/dialects/jordanian_07.mp3",
+      "female": false
+    },
+    {
+      "id": "jordanian_08",
+      "dialect": "jordanian",
+      "text": "بكفّي حكي، يلا نطلع.",
+      "meaning": "يكفي كلاماً، هيا نخرج.",
+      "audio": "audio/dialects/jordanian_08.mp3",
+      "female": true
+    },
+    {
+      "id": "jordanian_09",
+      "dialect": "jordanian",
+      "text": "هاي الأكلة كثير طيّبة.",
+      "meaning": "هذه الأكلة لذيذة جداً.",
+      "audio": "audio/dialects/jordanian_09.mp3",
+      "female": false
+    },
+    {
+      "id": "jordanian_10",
+      "dialect": "jordanian",
+      "text": "خلص ولا يهمّك، بدبّرها.",
+      "meaning": "لا تهتم، سأتدبّرها.",
+      "audio": "audio/dialects/jordanian_10.mp3",
+      "female": true
+    },
+    {
+      "id": "jordanian_11",
+      "dialect": "jordanian",
+      "text": "طب ليش ما حكيتلي من أوّل؟",
+      "meaning": "لماذا لم تخبرني من البداية؟",
+      "audio": "audio/dialects/jordanian_11.mp3",
+      "female": false
+    },
+    {
+      "id": "jordanian_12",
+      "dialect": "jordanian",
+      "text": "الدنيا برد كثير، البس جاكيت.",
+      "meaning": "الجو بارد جداً، البس سترة.",
+      "audio": "audio/dialects/jordanian_12.mp3",
+      "female": true
+    },
+    {
+      "id": "egyptian_01",
+      "dialect": "egyptian",
+      "text": "إزيّك يا عم؟ عامل إيه النهارده؟",
+      "meaning": "كيف حالك؟ كيف أنت اليوم؟",
+      "audio": "audio/dialects/egyptian_01.mp3",
+      "female": false
+    },
+    {
+      "id": "egyptian_02",
+      "dialect": "egyptian",
+      "text": "إيه ده؟ ده حلو أوي بجد!",
+      "meaning": "ما هذا؟ هذا جميل جداً حقاً!",
+      "audio": "audio/dialects/egyptian_02.mp3",
+      "female": true
+    },
+    {
+      "id": "egyptian_03",
+      "dialect": "egyptian",
+      "text": "أنا جاي دلوقتي، استنّاني شويّة.",
+      "meaning": "أنا قادم الآن، انتظرني قليلاً.",
+      "audio": "audio/dialects/egyptian_03.mp3",
+      "female": false
+    },
+    {
+      "id": "egyptian_04",
+      "dialect": "egyptian",
+      "text": "مش عايز أروح، أنا تعبان خالص.",
+      "meaning": "لا أريد أن أذهب، أنا متعب جداً.",
+      "audio": "audio/dialects/egyptian_04.mp3",
+      "female": true
+    },
+    {
+      "id": "egyptian_05",
+      "dialect": "egyptian",
+      "text": "إنت فين يا جدع؟ بقالي ساعة مستنّيك.",
+      "meaning": "أين أنت؟ أنتظرك منذ ساعة.",
+      "audio": "audio/dialects/egyptian_05.mp3",
+      "female": false
+    },
+    {
+      "id": "egyptian_06",
+      "dialect": "egyptian",
+      "text": "ماشي يا سيدي، زي ما تحب.",
+      "meaning": "حسناً يا سيدي، كما تحب.",
+      "audio": "audio/dialects/egyptian_06.mp3",
+      "female": true
+    },
+    {
+      "id": "egyptian_07",
+      "dialect": "egyptian",
+      "text": "مفيش حاجة، كله تمام.",
+      "meaning": "لا يوجد شيء، كل شيء بخير.",
+      "audio": "audio/dialects/egyptian_07.mp3",
+      "female": false
+    },
+    {
+      "id": "egyptian_08",
+      "dialect": "egyptian",
+      "text": "يلا بينا نتغدّى كشري.",
+      "meaning": "هيا بنا نتغدّى كشري.",
+      "audio": "audio/dialects/egyptian_08.mp3",
+      "female": true
+    },
+    {
+      "id": "egyptian_09",
+      "dialect": "egyptian",
+      "text": "ليه كده بس؟ ده مش كلام!",
+      "meaning": "لماذا هكذا؟ هذا ليس كلاماً معقولاً!",
+      "audio": "audio/dialects/egyptian_09.mp3",
+      "female": false
+    },
+    {
+      "id": "egyptian_10",
+      "dialect": "egyptian",
+      "text": "هنتقابل إمتى؟ بكرة ولا بعده؟",
+      "meaning": "متى سنلتقي؟ غداً أم بعده؟",
+      "audio": "audio/dialects/egyptian_10.mp3",
+      "female": true
+    },
+    {
+      "id": "egyptian_11",
+      "dialect": "egyptian",
+      "text": "خلاص بقى، متزعلش منّي.",
+      "meaning": "يكفي، لا تغضب مني.",
+      "audio": "audio/dialects/egyptian_11.mp3",
+      "female": false
+    },
+    {
+      "id": "egyptian_12",
+      "dialect": "egyptian",
+      "text": "الجو حرّ أوي النهارده، عايز أشرب حاجة ساقعة.",
+      "meaning": "الجو حار جداً اليوم، أريد أن أشرب شيئاً بارداً.",
+      "audio": "audio/dialects/egyptian_12.mp3",
+      "female": true
+    }
+  ]
+}

@@ -36,7 +36,7 @@ class GameScreen extends ConsumerWidget {
       GamePhase.roundIntro => RoundIntroView(key: key, game: game),
       GamePhase.passPhone => PassPhoneView(key: key, game: game),
       GamePhase.turn => switch (game.round) {
-        RoundType.trivia => TriviaTurnView(key: key, game: game),
+        RoundType.trivia || RoundType.dialect => TriviaTurnView(key: key, game: game),
         RoundType.actIt => ActTurnView(key: key, game: game),
         _ => throw StateError('${game.round} has no per-player turns'),
       },

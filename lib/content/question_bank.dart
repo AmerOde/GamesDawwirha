@@ -29,6 +29,7 @@ class TriviaItem implements ContentItem {
     this.source,
     this.level = 2,
     this.fact,
+    this.audio,
   });
 
   factory TriviaItem.fromJson(Map<String, dynamic> j, ContentPack pack) => TriviaItem(
@@ -62,6 +63,9 @@ class TriviaItem implements ContentItem {
   /// A short «تعرف؟» line shown once the answer is out.
   final String? fact;
 
+  /// A clip to play instead of reading the question (وين هاللهجة؟), under assets/.
+  final String? audio;
+
   /// Quran, prophets, seerah: سلّوم never jokes about these.
   bool get religious => category == 'deen';
 
@@ -73,6 +77,7 @@ class TriviaItem implements ContentItem {
     'heritage' => '🏛️ تراث',
     'science' => '🔬 علوم',
     'animals' => '🐾 حيوانات',
+    'dialect' => '🗣️ لهجات',
     _ => '💡 معلومات عامة',
   };
 }
@@ -185,13 +190,16 @@ class DareItem implements ContentItem {
 /// All content bundled with the app (offline-first). Packs downloaded from
 /// Firestore will be merged in here later (build step 6).
 class QuestionBank {
-  QuestionBank({required this.trivia, this.who = const [], this.words = const [], this.proverbs = const [], this.dares = const []});
+  QuestionBank({required this.trivia, this.who = const [], this.words = const [], this.proverbs = const [], this.dares = const [], this.dialects = const []});
 
   final List<TriviaItem> trivia;
   final List<WhoItem> who;
   final List<ActWord> words;
   final List<ProverbItem> proverbs;
   final List<DareItem> dares;
+
+  /// وين هاللهجة؟ clips, as four-choice questions: the answer is the dialect.
+  final List<TriviaItem> dialects;
 
   /// The packs whose files ship inside the app, besides [ContentPack.base].
   /// A pack's file for one kind is `assets/content/<kind>_<pack>.json`; a
@@ -224,7 +232,41 @@ class QuestionBank {
       words: await load('act', ActWord.fromJson),
       proverbs: await load('proverbs', ProverbItem.fromJson),
       dares: await load('dares', DareItem.fromJson),
+      dialects: await _loadDialects(bundle),
     );
+  }
+
+  /// Each clip becomes a question whose choices are its dialect and three
+  /// others. A missing or broken file just leaves the round out.
+  static Future<List<TriviaItem>> _loadDialects(AssetBundle bundle) async {
+    try {
+      return parseDialects(await bundle.loadString('assets/content/dialects_base.json'));
+    } catch (e) {
+      debugPrint('dialects not loaded: $e');
+      return const [];
+    }
+  }
+
+  /// The questions in a dialects file (see [_loadDialects]).
+  static List<TriviaItem> parseDialects(String json, [Random? rnd]) {
+    final raw = jsonDecode(json) as Map<String, dynamic>;
+    final names = {for (final d in (raw['dialects'] as List).cast<Map<String, dynamic>>()) d['id'] as String: d['name'] as String};
+    final r = rnd ?? Random();
+    return [
+      for (final j in (raw['items'] as List).cast<Map<String, dynamic>>())
+        if (names.containsKey(j['dialect']))
+          TriviaItem(
+            id: j['id'] as String,
+            category: 'dialect',
+            text: j['text'] as String,
+            answer: names[j['dialect']]!,
+            wrong: (names.values.where((n) => n != names[j['dialect']]).toList()..shuffle(r)).take(3).toList(),
+            familySafe: true,
+            pack: ContentPack.base,
+            fact: '«${j['text']}» معناها: ${j['meaning']}',
+            audio: j['audio'] as String?,
+          ),
+    ];
   }
 
   /// A shuffled deck for one game, honoring the pack and family mode. The

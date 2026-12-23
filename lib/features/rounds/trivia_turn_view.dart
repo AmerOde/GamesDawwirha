@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,8 @@ import '../host/salloum.dart';
 
 enum _Phase { closed, answering, revealed }
 
-/// One trivia turn: flip the card, beat the clock, pick an answer.
+/// One trivia turn: flip the card, beat the clock, pick an answer. Also
+/// plays وين هاللهجة؟: the card plays a clip, and the choices are dialects.
 class TriviaTurnView extends ConsumerStatefulWidget {
   const TriviaTurnView({super.key, required this.game});
   final GameState game;
@@ -54,6 +56,23 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   late final bool _golden = widget.game.golden;
   late String _line = _golden ? HostLines.pick(HostLines.golden, _player.name) : HostLines.pick(HostLines.tapToFlip);
 
+  /// وين هاللهجة؟: the clip is heard, unless the sound is off, then the
+  /// sentence is shown instead.
+  late final bool _listen = _q.audio != null && !Sfx.instance.muted;
+  AudioPlayer? _audio;
+
+  Future<void> _play() async {
+    final clip = _q.audio;
+    if (clip == null) return;
+    try {
+      final a = _audio ??= AudioPlayer();
+      await a.stop();
+      await a.play(AssetSource(clip));
+    } catch (e) {
+      debugPrint('clip $clip failed: $e');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -64,6 +83,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   void dispose() {
     if (_golden) Sfx.instance.stop(Sound.drumroll);
     _shake.dispose();
+    _audio?.dispose();
     super.dispose();
   }
 
@@ -72,8 +92,9 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     setState(() {
       _phase = _Phase.answering;
       _mood = HostMood.thinking;
-      _line = 'يلا يا ${_player.name}… الساعة تمشي ⏳';
+      _line = _q.audio != null ? HostLines.pick(HostLines.dialectListen, _player.name) : 'يلا يا ${_player.name}… الساعة تمشي ⏳';
     });
+    if (_listen) _play();
     _timer.start();
     _clock.start();
   }
@@ -139,7 +160,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
       if (!mounted || _phase != _Phase.revealed) return;
       setState(() {
         _mood = HostMood.pointing;
-        _line = '💡 تعرف؟ $fact';
+        _line = _q.audio != null ? '📖 $fact' : '💡 تعرف؟ $fact';
       });
     });
   }
@@ -226,7 +247,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                               child: FlipCard(
                                 height: compact ? 205 : 250,
                                 onFlipped: _onFlipped,
-                                front: _CardFront(question: _q, golden: _golden),
+                                front: _CardFront(question: _q, golden: _golden, listen: _listen, revealed: _phase == _Phase.revealed, onReplay: _play),
                               ),
                             ),
                           ),
@@ -358,9 +379,15 @@ class _GoldenGlow extends StatelessWidget {
 }
 
 class _CardFront extends StatelessWidget {
-  const _CardFront({required this.question, this.golden = false});
+  const _CardFront({required this.question, this.golden = false, this.listen = false, this.revealed = false, this.onReplay});
   final TriviaItem question;
   final bool golden;
+
+  /// The question is a clip to hear: a replay button until the answer is out,
+  /// then the sentence itself.
+  final bool listen;
+  final bool revealed;
+  final VoidCallback? onReplay;
 
   @override
   Widget build(BuildContext context) {
@@ -391,8 +418,43 @@ class _CardFront extends StatelessWidget {
             ],
           ),
           const Spacer(),
-          Text(question.text, style: AppText.question, textAlign: TextAlign.center),
+          if (listen && !revealed)
+            _ReplayButton(onTap: onReplay)
+          else ...[
+            if (question.audio != null) Text('من وين هاللهجة؟', style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
+            Text(question.text, style: AppText.question, textAlign: TextAlign.center),
+          ],
           const Spacer(),
+        ],
+      ),
+    );
+  }
+}
+
+/// A big round play button: hear the clip again.
+class _ReplayButton extends StatelessWidget {
+  const _ReplayButton({this.onTap});
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressScale(
+      onTap: onTap ?? () {},
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 78,
+            height: 78,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.turquoise,
+              boxShadow: [BoxShadow(color: AppColors.turquoise.withValues(alpha: .5), blurRadius: 18, spreadRadius: 2)],
+            ),
+            child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 42),
+          ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.07, duration: 700.ms, curve: Curves.easeInOut),
+          const SizedBox(height: 8),
+          Text('من وين هاللهجة؟ • اكبس وعيدها', style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
         ],
       ),
     );

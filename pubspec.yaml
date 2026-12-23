@@ -81,6 +81,7 @@ flutter:
     - assets/images/harbouq/suspects/
     - assets/images/harbouq/eye/
     - assets/content/harbouq/
+    - assets/audio/dialects/
 
   fonts:
     # Display font for titles, the logo and big numbers (OFL).

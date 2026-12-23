@@ -33,6 +33,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
           RoundType.actIt => HostLines.actIntro,
           RoundType.proverb => HostLines.proverbIntro,
           RoundType.fingers => HostLines.fingersIntro,
+          RoundType.dialect => HostLines.dialectIntro,
           RoundType.wheel => HostLines.triviaIntro,
         });
 
@@ -57,6 +58,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
 
   /// Point values follow the last round's ×2, so the rules match the banner.
   static List<String> _rules(RoundType t, int x) => switch (t) {
+    RoundType.dialect => const ['كل واحد يسمع جملة بلهجة، والجوال يلفّ', 'خمّن من وين: 4 خيارات و15 ثانية', '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع'],
     RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', '4 خيارات و15 ثانية، والأسرع ياخذ أكثر', '⭐ واحد منكم يجيه السؤال الذهبي: دبل'],
     RoundType.whoAmongUs => [
       'سؤال للكل، والجوال يلفّ للتصويت',
