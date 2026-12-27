@@ -37,19 +37,26 @@ abstract class ContentKind<T extends ContentItem> {
   List<T> read(ContentFile file, String pack);
 
   /// A shuffled deck of [bank]'s items of this kind (see [QuestionBank.deckFor]).
-  QuestionDeck<T> deckFrom(QuestionBank bank, {String pack = ContentPack.baseId, bool familyOnly = false, Random? rnd, SeenStore? seen}) =>
-      QuestionBank.deckFor(bank.of(this), pack: pack, familyOnly: familyOnly, rnd: rnd, seen: seen);
+  QuestionDeck<T> deckFrom(QuestionBank bank, {String pack = ContentPack.baseId, Random? rnd, SeenStore? seen}) =>
+      QuestionBank.deckFor(bank.of(this), pack: pack, rnd: rnd, seen: seen);
 
   List<T> _own(List<ContentItem> items) => List<T>.from(items);
 }
 
 /// Items that are played as they are written.
+///
+/// All of the game is for the whole family, so each item says `"family": true`:
+/// whoever wrote it had children and grandparents in mind. One that doesn't
+/// say so is not played.
 class _Plain<T extends ContentItem> extends ContentKind<T> {
   const _Plain(super.file, this._parse);
   final T Function(Map<String, dynamic> json, String pack) _parse;
 
   @override
-  List<T> read(ContentFile file, String pack) => file.list('items', (j) => _parse(j, pack));
+  List<T> read(ContentFile file, String pack) => file.list('items', (j) {
+    must(j['family'] == true, 'not marked as fit for the family');
+    return _parse(j, pack);
+  });
 }
 
 /// تحدي اللهجات: each clip becomes a four-choice question, its own dialect and
@@ -70,7 +77,6 @@ class DialectClips extends ContentKind<TriviaItem> {
         text: j.text('text'),
         answer: answer,
         wrong: others.take(PartyNumbers.triviaOptions - 1).toList(),
-        familySafe: true,
         pack: pack,
         fact: '«${j.text('text')}» معناها: ${j.text('meaning')}',
         audio: j['audio'] as String?,
@@ -114,14 +120,8 @@ class QuestionBank {
   /// before the base ones that fill in. With [seen], items this phone has not
   /// played yet come first, and every item dealt is remembered. When everything
   /// was seen, the cycle starts over.
-  static QuestionDeck<T> deckFor<T extends ContentItem>(
-    List<T> items, {
-    String pack = ContentPack.baseId,
-    bool familyOnly = false,
-    Random? rnd,
-    SeenStore? seen,
-  }) {
-    Iterable<T> from(String id) => items.where((q) => q.pack == id && (!familyOnly || q.familySafe));
+  static QuestionDeck<T> deckFor<T extends ContentItem>(List<T> items, {String pack = ContentPack.baseId, Random? rnd, SeenStore? seen}) {
+    Iterable<T> from(String id) => items.where((q) => q.pack == id);
     final themed = pack != ContentPack.baseId;
     // The base items first, wherever their card is: what is dealt must not
     // depend on the order of the cards.

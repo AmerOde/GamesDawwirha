@@ -190,11 +190,10 @@ void main() {
       }
     });
 
-    test('religious questions are sourced, family-safe and leveled', () {
+    test('religious questions are sourced and leveled', () {
       final deen = bank().of(ContentKind.trivia).where((q) => q.religious).toList();
       expect(deen.length, greaterThanOrEqualTo(40));
       for (final q in deen) {
-        expect(q.familySafe, isTrue, reason: q.id);
         expect(q.source, startsWith('https://'), reason: q.id);
         expect(q.level, inInclusiveRange(1, 3), reason: q.id);
         expect(q.categoryLabel, contains('دين'), reason: q.id);

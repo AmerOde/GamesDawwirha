@@ -51,6 +51,8 @@ void main() {
     ('trivia_base.json', 'the right answer among the wrong ones', (j) => (j['wrong'] as List)[1] = j['answer']),
     ('trivia_base.json', 'the same wrong answer twice', (j) => (j['wrong'] as List)[1] = (j['wrong'] as List)[0]),
     ('who_base.json', 'no question', (j) => j.remove('text')),
+    ('who_youth.json', 'no word on whether it fits the family', (j) => j.remove('family')),
+    ('dares_base.json', 'a dare that does not fit the family', (j) => j['family'] = false),
     ('act_base.json', 'an empty word', (j) => j['text'] = ''),
     ('proverbs_base.json', 'a proverb with no end', (j) => j.remove('end')),
     ('dares_base.json', 'an empty dare', (j) => j['text'] = ''),
@@ -222,15 +224,5 @@ void main() {
         ['ramadan', 'base', 'base', 'base'],
       );
     });
-  });
-
-  test('family mode deals only what is family-safe', () {
-    TriviaItem q(String id, {required bool safe}) =>
-        TriviaItem(id: id, category: 'geo', text: id, answer: 'a', wrong: const ['b', 'c', 'd'], familySafe: safe, pack: 'base');
-    final items = [for (var i = 0; i < 10; i++) q('q$i', safe: i.isEven)];
-    final all = QuestionBank.deckFor(items, rnd: Random(1));
-    final family = QuestionBank.deckFor(items, familyOnly: true, rnd: Random(1));
-    expect(all.size, 10);
-    expect({for (var i = 0; i < 5; i++) family.draw().id}, {'q0', 'q2', 'q4', 'q6', 'q8'});
   });
 }

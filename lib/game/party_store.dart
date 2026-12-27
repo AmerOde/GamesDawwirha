@@ -44,7 +44,6 @@ class Party {
         mode: GameMode.values.asNameMap()[s['mode']] ?? usual.mode,
         length: GameLength.values.asNameMap()[s['length']] ?? usual.length,
         pack: s['pack'] as String? ?? usual.pack,
-        familyMode: s['family'] as bool? ?? usual.familyMode,
         rounds: rounds.isEmpty ? usual.rounds : rounds,
         wheel: s['wheel'] as bool? ?? usual.wheel,
         bets: s['bets'] as bool? ?? usual.bets,
@@ -65,7 +64,6 @@ class Party {
       'mode': settings.mode.name,
       'length': settings.length.name,
       'pack': settings.pack,
-      'family': settings.familyMode,
       // What was switched off, so a round added in an update starts on.
       'off': [
         for (final t in GameSettings.allRounds)

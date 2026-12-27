@@ -11,9 +11,9 @@ const _things = ['food', 'places', 'activities', 'things', 'jobs', 'sports', 'an
 const _regions = ['gulf', 'levant', 'common'];
 
 /// [base] items of a kind, and [own] more in every other pack.
-List<T> _items<T>(String kind, int base, int own, T Function(String id, int i, String pack, bool safe) make) => [
+List<T> _items<T>(String kind, int base, int own, T Function(String id, int i, String pack) make) => [
   for (final p in packs)
-    for (var i = 0; i < (p == 'base' ? base : own); i++) make('${kind}_${p}_$i', i, p, i % 4 != 3),
+    for (var i = 0; i < (p == 'base' ? base : own); i++) make('${kind}_${p}_$i', i, p),
 ];
 
 /// The usual bank, a [small] one that runs out in the middle of a party, or
@@ -25,41 +25,34 @@ QuestionBank frozenBank({bool small = false, Set<String> without = const {}}) {
       't',
       n('trivia', 40, 5),
       n('trivia', 9, 2),
-      (id, i, pack, safe) => TriviaItem(
+      (id, i, pack) => TriviaItem(
         id: id,
         category: _topics[i % _topics.length],
         text: 'question $id',
         answer: 'right $id',
         wrong: ['wrong a $id', 'wrong b $id', 'wrong c $id'],
-        familySafe: safe,
         pack: pack,
         level: 1 + i % 3,
       ),
     ),
-    ContentKind.who: _items('w', n('who', 30, 4), n('who', 8, 2), (id, i, pack, safe) => WhoItem(id: id, text: 'who $id', familySafe: safe, pack: pack)),
+    ContentKind.who: _items('w', n('who', 30, 4), n('who', 8, 2), (id, i, pack) => WhoItem(id: id, text: 'who $id', pack: pack)),
     ContentKind.act: _items(
       'a',
       n('act', 80, 7),
       n('act', 10, 3),
-      (id, i, pack, safe) => ActWord(id: id, category: _things[i % _things.length], text: 'word $id', familySafe: safe, pack: pack),
+      (id, i, pack) => ActWord(id: id, category: _things[i % _things.length], text: 'word $id', pack: pack),
     ),
     ContentKind.proverbs: [
       for (final p in _items(
         'p',
         n('proverbs', 20, 6),
         n('proverbs', 5, 1),
-        (id, i, pack, safe) =>
-            ProverbItem(id: id, region: _regions[i % 3], start: 'start $id', end: 'end $id', meaning: 'meaning $id', familySafe: safe, pack: pack),
+        (id, i, pack) => ProverbItem(id: id, region: _regions[i % 3], start: 'start $id', end: 'end $id', meaning: 'meaning $id', pack: pack),
       ))
         // Only the family pack brings proverbs of its own.
         if (p.pack == 'base' || p.pack == 'family') p,
     ],
-    ContentKind.dares: _items(
-      'd',
-      n('dares', 14, 4),
-      n('dares', 5, 1),
-      (id, i, pack, safe) => DareItem(id: id, emoji: '🎲', text: 'dare $id', familySafe: safe, pack: pack),
-    ),
+    ContentKind.dares: _items('d', n('dares', 14, 4), n('dares', 5, 1), (id, i, pack) => DareItem(id: id, emoji: '🎲', text: 'dare $id', pack: pack)),
     ContentKind.dialects: [
       for (var i = 0; i < n('dialects', 16, 4); i++)
         TriviaItem(
@@ -68,7 +61,6 @@ QuestionBank frozenBank({bool small = false, Set<String> without = const {}}) {
           text: 'clip l_$i',
           answer: 'home l_$i',
           wrong: ['away a l_$i', 'away b l_$i', 'away c l_$i'],
-          familySafe: true,
           pack: 'base',
           audio: 'audio/l_$i.mp3',
         ),

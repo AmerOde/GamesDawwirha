@@ -3,12 +3,10 @@ import 'package:flutter/foundation.dart';
 import '../core/numbers.dart';
 import 'content_file.dart';
 
-/// Anything dealt from a deck: it belongs to a pack (by its id) and may be
-/// family-safe.
+/// Anything dealt from a deck: it belongs to a pack, by its id.
 abstract class ContentItem {
   String get id;
   String get pack;
-  bool get familySafe;
 }
 
 /// One multiple-choice trivia item (fields follow GAME_DESIGN.md §7).
@@ -20,7 +18,6 @@ class TriviaItem implements ContentItem {
     required this.text,
     required this.answer,
     required this.wrong,
-    required this.familySafe,
     required this.pack,
     this.source,
     this.level = 2,
@@ -39,7 +36,6 @@ class TriviaItem implements ContentItem {
       text: j.text('text'),
       answer: answer,
       wrong: wrong,
-      familySafe: j['family'] as bool? ?? false,
       pack: pack,
       source: j['source'] as String?,
       level: j['level'] as int? ?? 2,
@@ -53,8 +49,6 @@ class TriviaItem implements ContentItem {
   final String text;
   final String answer;
   final List<String> wrong;
-  @override
-  final bool familySafe;
   @override
   final String pack;
   final String? source;
@@ -87,16 +81,13 @@ class TriviaItem implements ContentItem {
 /// A "مين فينا أكثر واحد…؟" question.
 @immutable
 class WhoItem implements ContentItem {
-  const WhoItem({required this.id, required this.text, required this.familySafe, required this.pack});
+  const WhoItem({required this.id, required this.text, required this.pack});
 
-  factory WhoItem.fromJson(Map<String, dynamic> j, String pack) =>
-      WhoItem(id: j.text('id'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
+  factory WhoItem.fromJson(Map<String, dynamic> j, String pack) => WhoItem(id: j.text('id'), text: j.text('text'), pack: pack);
 
   @override
   final String id;
   final String text;
-  @override
-  final bool familySafe;
   @override
   final String pack;
 }
@@ -104,17 +95,14 @@ class WhoItem implements ContentItem {
 /// A word for مثّلها.
 @immutable
 class ActWord implements ContentItem {
-  const ActWord({required this.id, required this.category, required this.text, required this.familySafe, required this.pack});
+  const ActWord({required this.id, required this.category, required this.text, required this.pack});
 
-  factory ActWord.fromJson(Map<String, dynamic> j, String pack) =>
-      ActWord(id: j.text('id'), category: j.text('category'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
+  factory ActWord.fromJson(Map<String, dynamic> j, String pack) => ActWord(id: j.text('id'), category: j.text('category'), text: j.text('text'), pack: pack);
 
   @override
   final String id;
   final String category;
   final String text;
-  @override
-  final bool familySafe;
   @override
   final String pack;
 
@@ -133,25 +121,10 @@ class ActWord implements ContentItem {
 /// A proverb split in two: سلّوم reads [start], the majlis shouts [end].
 @immutable
 class ProverbItem implements ContentItem {
-  const ProverbItem({
-    required this.id,
-    required this.region,
-    required this.start,
-    required this.end,
-    required this.meaning,
-    required this.familySafe,
-    required this.pack,
-  });
+  const ProverbItem({required this.id, required this.region, required this.start, required this.end, required this.meaning, required this.pack});
 
-  factory ProverbItem.fromJson(Map<String, dynamic> j, String pack) => ProverbItem(
-    id: j.text('id'),
-    region: j.text('region'),
-    start: j.text('start'),
-    end: j.text('end'),
-    meaning: j.text('meaning'),
-    familySafe: j['family'] as bool? ?? false,
-    pack: pack,
-  );
+  factory ProverbItem.fromJson(Map<String, dynamic> j, String pack) =>
+      ProverbItem(id: j.text('id'), region: j.text('region'), start: j.text('start'), end: j.text('end'), meaning: j.text('meaning'), pack: pack);
 
   @override
   final String id;
@@ -159,8 +132,6 @@ class ProverbItem implements ContentItem {
   final String start;
   final String end;
   final String meaning;
-  @override
-  final bool familySafe;
   @override
   final String pack;
 
@@ -174,17 +145,14 @@ class ProverbItem implements ContentItem {
 /// A light dare for عجلة الحكم.
 @immutable
 class DareItem implements ContentItem {
-  const DareItem({required this.id, required this.emoji, required this.text, required this.familySafe, required this.pack});
+  const DareItem({required this.id, required this.emoji, required this.text, required this.pack});
 
-  factory DareItem.fromJson(Map<String, dynamic> j, String pack) =>
-      DareItem(id: j.text('id'), emoji: j.text('emoji'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
+  factory DareItem.fromJson(Map<String, dynamic> j, String pack) => DareItem(id: j.text('id'), emoji: j.text('emoji'), text: j.text('text'), pack: pack);
 
   @override
   final String id;
   final String emoji;
   final String text;
-  @override
-  final bool familySafe;
   @override
   final String pack;
 }

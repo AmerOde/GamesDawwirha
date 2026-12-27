@@ -13,7 +13,7 @@ class RoomContent {
   RoomContent({required QuestionBank bank, required this.cases, GameSettings settings = const GameSettings(), Random? rnd})
     : _rnd = rnd ?? Random(),
       proverbEnds = bank.of(ContentKind.proverbs).map((p) => p.end).toSet().toList() {
-    QuestionDeck<T> deck<T extends ContentItem>(ContentKind<T> kind) => kind.deckFrom(bank, pack: settings.pack, familyOnly: settings.familyMode, rnd: _rnd);
+    QuestionDeck<T> deck<T extends ContentItem>(ContentKind<T> kind) => kind.deckFrom(bank, pack: settings.pack, rnd: _rnd);
     trivia = deck(ContentKind.trivia);
     who = deck(ContentKind.who);
     proverbs = deck(ContentKind.proverbs);

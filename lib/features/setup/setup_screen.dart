@@ -27,7 +27,7 @@ import '../../widgets/game_icon_button.dart';
 import '../../widgets/setting_rows.dart';
 import '../rounds/registry.dart';
 
-/// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack, family mode.
+/// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
 
@@ -320,17 +320,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               },
                             ),
                         ],
-                      ),
-                      const SizedBox(height: 22),
-                      SwitchRow(
-                        emoji: '👨‍👩‍👧',
-                        title: 'وضع العائلة',
-                        sub: 'محتوى يناسب الصغار والكبار',
-                        value: s.familyMode,
-                        onChanged: (v) {
-                          settings.update((x) => x.copyWith(familyMode: v));
-                          _say(v ? 'تمام، وضع العائلة شغّال… كل شي محترم 👨‍👩‍👧' : 'وضع العائلة طفى… بس خلّوها محترمة 😄');
-                        },
                       ),
                     ],
                   ),

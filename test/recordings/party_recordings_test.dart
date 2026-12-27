@@ -317,22 +317,4 @@ void main() {
       whole: {for (final g in known) g.name},
     );
   });
-
-  test('parties in family mode deal and score as they did', () {
-    matchSaved('family', [
-      for (var i = 0; i < 24; i++)
-        _Group(
-          'f${'$i'.padLeft(2, '0')}',
-          players: 1 + i % 10,
-          settings: GameSettings(
-            pack: packs[i % packs.length],
-            familyMode: true,
-            length: GameLength.values[i % 3],
-            mode: i.isEven ? GameMode.solo : GameMode.teams,
-          ),
-          luck: 900 + i,
-          seen: i % 3 == 0 ? SeenStore.memory() : null,
-        ).play(),
-    ]);
-  });
 }

@@ -109,7 +109,6 @@ class GameSettings {
     this.mode = GameMode.solo,
     this.length = GameLength.normal,
     this.pack = ContentPack.baseId,
-    this.familyMode = false,
     this.rounds = allRounds,
     this.wheel = true,
     this.bets = true,
@@ -125,7 +124,6 @@ class GameSettings {
   /// The id of the chosen pack. It is kept even while that pack is not to be
   /// had: see [packToPlay].
   final String pack;
-  final bool familyMode;
 
   /// The round types this سهرة plays (never empty).
   final Set<RoundType> rounds;
@@ -139,17 +137,15 @@ class GameSettings {
   /// ⚔️ الثأر: a head-to-head question between two close players.
   final bool duels;
 
-  GameSettings copyWith({GameMode? mode, GameLength? length, String? pack, bool? familyMode, Set<RoundType>? rounds, bool? wheel, bool? bets, bool? duels}) =>
-      GameSettings(
-        mode: mode ?? this.mode,
-        length: length ?? this.length,
-        pack: pack ?? this.pack,
-        familyMode: familyMode ?? this.familyMode,
-        rounds: rounds ?? this.rounds,
-        wheel: wheel ?? this.wheel,
-        bets: bets ?? this.bets,
-        duels: duels ?? this.duels,
-      );
+  GameSettings copyWith({GameMode? mode, GameLength? length, String? pack, Set<RoundType>? rounds, bool? wheel, bool? bets, bool? duels}) => GameSettings(
+    mode: mode ?? this.mode,
+    length: length ?? this.length,
+    pack: pack ?? this.pack,
+    rounds: rounds ?? this.rounds,
+    wheel: wheel ?? this.wheel,
+    bets: bets ?? this.bets,
+    duels: duels ?? this.duels,
+  );
 
   /// The round types that work with [players] players. ✋ needs a finger from
   /// everyone on one screen, which may follow only so many [touches].

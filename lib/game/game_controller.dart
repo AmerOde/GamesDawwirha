@@ -201,7 +201,7 @@ class GameController extends Notifier<GameState?> {
   void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank, SeenStore? seen}) {
     assert(roster.length >= PartyNumbers.minPlayers && roster.length <= PartyNumbers.maxPlayers);
     settings = settings.fitTo(roster.length);
-    _decks = {for (final kind in ContentKind.values) kind: kind.deckFrom(bank, pack: settings.pack, familyOnly: settings.familyMode, rnd: _rnd, seen: seen)};
+    _decks = {for (final kind in ContentKind.values) kind: kind.deckFrom(bank, pack: settings.pack, rnd: _rnd, seen: seen)};
     var available = [
       for (final t in RoundType.values)
         if (t.plannable && _hasContent(t) && settings.rounds.contains(t)) t,
