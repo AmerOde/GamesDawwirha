@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../cases/case_file.dart';
+import '../content/packs.dart';
 import '../content/question_bank.dart';
 import '../core/nav.dart';
 import '../core/numbers.dart';
@@ -92,7 +93,14 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
       Telemetry.error(e, st, where: 'online entry');
       error = 'ما قدرنا نتصل 📶 تأكد من النت وجرّب مرة ثانية';
       _try++;
-      if (mounted) ref.invalidate(onlineProvider);
+      // Whatever it was that didn't come, the next try asks for it again.
+      if (mounted) {
+        ref
+          ..invalidate(onlineProvider)
+          ..invalidate(packsProvider)
+          ..invalidate(questionBankProvider)
+          ..invalidate(casesProvider);
+      }
     }
     if (mounted) {
       setState(() {

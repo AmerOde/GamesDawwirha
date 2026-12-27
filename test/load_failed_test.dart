@@ -24,6 +24,9 @@ import 'package:majlis/harbouq/friends/friends_screen.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
 import 'package:majlis/harbouq/screens/levels_screen.dart';
 import 'package:majlis/harbouq/screens/play_screen.dart';
+import 'package:majlis/online/online_screen.dart';
+import 'package:majlis/online/online_setup.dart';
+import 'package:majlis/online/room_screen.dart';
 import 'package:majlis/widgets/load_failed.dart';
 
 import 'content_helpers.dart';
@@ -71,9 +74,12 @@ void main() {
   ];
   final levels = [for (final j in contentFile('harbouq/liar.json').json.objects('levels')) HarbouqLevel.fromJson(j)];
 
+  late TestRooms rooms;
+
   /// Shows [screen] with a load that fails once; with [noPacks], that is the
   /// packs' cards instead of the questions.
   Future<void> open(WidgetTester tester, Widget screen, {bool noPacks = false}) async {
+    rooms = TestRooms();
     final daily = secondTry(puzzles), files = secondTry(cases), liar = secondTry(levels), questions = secondTry(bank), packs = secondTry(packCards);
     await tester.binding.setSurfaceSize(const Size(360, 640));
     await tester.pumpWidget(
@@ -85,8 +91,13 @@ void main() {
           caseStoreProvider.overrideWith((_) async => CaseStore.memory()),
           harbouqLevelsProvider.overrideWith((_, _) => liar()),
           harbouqStoreProvider.overrideWith((_) async => HarbouqStore.memory()),
-          if (noPacks) packsProvider.overrideWith((_) => packs()) else questionBankProvider.overrideWith((_) => questions()),
+          if (noPacks) ...[
+            packsProvider.overrideWith((_) => packs()),
+            questionBankProvider.overrideWith((ref) => ref.watch(packsProvider.future).then((_) => bank)),
+          ] else
+            questionBankProvider.overrideWith((_) => questions()),
           seenStoreProvider.overrideWith((_) async => SeenStore.memory()),
+          onlineProvider.overrideWith((_) async => OnlineConnection(rooms, 'me')),
         ],
         child: MaterialApp(
           home: Directionality(textDirection: TextDirection.rtl, child: screen),
@@ -171,6 +182,25 @@ void main() {
     expect(find.byType(GameScreen), findsOneWidget);
     await close(tester);
   });
+
+  for (final noPacks in [false, true]) {
+    testWidgets('an online room whose ${noPacks ? 'packs' : 'questions'} did not load can be opened again', (tester) async {
+      await open(tester, const OnlineScreen(), noPacks: noPacks);
+      await tester.enterText(find.byType(TextField).first, 'Ali');
+      Future<void> tryIt() async {
+        await tester.tap(find.text('افتح غرفة'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      await tryIt();
+      expect(find.textContaining('ما قدرنا نتصل'), findsOneWidget);
+      expect(find.byType(RoomScreen), findsNothing);
+      await tryIt();
+      expect(find.byType(RoomScreen), findsOneWidget);
+      await close(tester);
+    });
+  }
 
   testWidgets('the packs whose cards did not load are there after another try', (tester) async {
     await open(tester, const SetupScreen(), noPacks: true);
