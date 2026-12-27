@@ -164,14 +164,19 @@ void main() {
     });
   });
 
-  testWidgets('every puzzle fits a small phone, with all its clues out and after it', (tester) async {
-    tester.view
-      ..physicalSize = const Size(320, 568)
-      ..devicePixelRatio = 1;
+  testWidgets('every puzzle fits a small phone, with room for its clues, and after it', (tester) async {
     addTearDown(tester.view.reset);
     final all = puzzles();
     for (final (day, p) in all.indexed) {
-      for (final outcome in [DailyOutcome.playing, DailyOutcome.won]) {
+      // The smallest screen, and the smallest one سلّوم still talks on.
+      for (final (size, outcome) in const [
+        (Size(320, 568), DailyOutcome.playing),
+        (Size(320, 568), DailyOutcome.won),
+        (Size(320, 666), DailyOutcome.playing),
+      ]) {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
         final store = DailyStore.memory();
         await store.save(DailyStats(day: day, revealed: 5, outcome: outcome));
         await tester.pumpWidget(
@@ -181,7 +186,7 @@ void main() {
               child: Scaffold(
                 body: SafeArea(
                   child: DailyBoard(
-                    key: ValueKey('$day $outcome'),
+                    key: ValueKey('$day $size $outcome'),
                     puzzles: all,
                     store: store,
                     now: dailyEpoch.add(Duration(days: day, hours: 12)),
@@ -192,7 +197,10 @@ void main() {
           ),
         );
         await tester.pump(const Duration(seconds: 1));
-        expect(tester.takeException(), isNull, reason: '${p.id} «${p.answer}» $outcome');
+        expect(tester.takeException(), isNull, reason: '${p.id} «${p.answer}» $size $outcome');
+        if (outcome == DailyOutcome.playing) {
+          expect(tester.getSize(find.byType(ListView)).height, greaterThan(70), reason: '${p.id} «${p.answer}» $size: the clue must be readable');
+        }
       }
     }
     await tester.pumpWidget(const SizedBox());

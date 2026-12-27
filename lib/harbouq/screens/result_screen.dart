@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
+import '../../core/telemetry.dart';
 import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
@@ -27,7 +28,7 @@ import '../../ads/ads.dart';
 import '../daily/harbouq_daily.dart';
 import '../friends/challenge_code.dart';
 import '../friends/share_challenge.dart';
-import '../../core/share_origin.dart';
+import '../../core/share.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// After a level: stars, score, time, accuracy, the XP earned, and where to go next.
@@ -94,6 +95,12 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
     final up = widget.duel?.levelUp ?? widget.reward.levelUp;
     if (up != null) _timers.add(Timer(_verdictAt + const Duration(milliseconds: 1300), () => _levelUp(up)));
     if (_plain) Ads.instance.levelFinished();
+    Telemetry.event('harbouq_level_done', {
+      'game': widget.game.id,
+      'level': widget.level + 1,
+      'stars': widget.result.stars,
+      'kind': _plain ? 'plain' : (widget.daily != null ? 'daily' : 'challenge'),
+    });
   }
 
   static const _verdictAt = Duration(milliseconds: 1250);
@@ -142,7 +149,8 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
   Future<void> _shareDaily(int day) async {
     final origin = shareOrigin(context);
     final p = (await ref.read(harbouqStoreProvider.future)).progress;
-    await SharePlus.instance.share(
+    await shareOut(
+      'harbouq_daily',
       ShareParams(
         text: dailyShareText(day: day, marks: p.dailyMarks, score: p.dailyScore, streak: p.dailyStreak),
         sharePositionOrigin: origin,

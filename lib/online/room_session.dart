@@ -75,6 +75,7 @@ class RoomHost {
       .._shown = h.engine.state.version
       .._listen()
       .._ticker = Timer.periodic(tick, (_) => h._do(() => h.engine.tick(clock())));
+    Telemetry.event('room_open');
     return h;
   }
 
@@ -122,18 +123,23 @@ class RoomHost {
   /// stop the room for everyone.
   Future<void> _do(void Function() step) {
     if (_closed) return Future.value();
+    final before = engine.state.phase;
     try {
       step();
     } catch (e, st) {
       Telemetry.error(e, st, where: 'room step');
     }
     final s = engine.state;
+    if (before == RoomPhase.lobby && s.phase != RoomPhase.lobby) _count('room_start', s);
+    if (before != RoomPhase.finished && s.phase == RoomPhase.finished) _count('room_finish', s);
     if (s.version != _shown) {
       _shown = s.version;
       _views.add(s);
     }
     return _publish();
   }
+
+  void _count(String event, RoomState s) => Telemetry.event(event, {'players': s.players.length, 'rounds': s.plan.length});
 
   /// Sends the latest state when there is news, one update at a time.
   /// Completes when the phones have what the engine has now, as far as this

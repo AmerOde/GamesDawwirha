@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/nav.dart';
 import '../core/sfx.dart';
+import '../core/telemetry.dart';
 import '../core/theme.dart';
 import '../features/host/host_lines.dart';
 import '../game/setup_providers.dart';
@@ -100,6 +101,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
 
   /// Saves the case's stars and pays its XP into عالم حربوق.
   Future<void> _settle() async {
+    Telemetry.event('case_done', {'case': _c.id, 'solved': _a.outcome == CaseOutcome.solved, 'stars': _a.stars, 'detectives': 1});
     final old = widget.store.progress.starsFor(_c.id);
     await widget.store.record(_c.id, _a.stars);
     if (_a.outcome != CaseOutcome.solved) return;
@@ -125,6 +127,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
       return;
     }
     widget.store.record(_c.id, 0);
+    Telemetry.event('case_done', {'case': _c.id, 'solved': _picks.contains(_c.culprit), 'stars': 0, 'detectives': _detectives.length});
     Sfx.instance.play(Sound.drumroll);
     setState(() {
       _stage = _Stage.reveal;

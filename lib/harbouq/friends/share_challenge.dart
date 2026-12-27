@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/share_origin.dart';
+import '../../core/share.dart';
 import '../../core/theme.dart';
 import '../engine/progress.dart';
 import '../harbouq_game.dart';
@@ -48,7 +48,7 @@ Future<void> shareChallenge(
     replyTo: answering?.playerId,
     answering: answering?.score,
   );
-  await SharePlus.instance.share(ShareParams(text: challengeText(code), sharePositionOrigin: origin));
+  await shareOut('harbouq_challenge', ShareParams(text: challengeText(code), sharePositionOrigin: origin));
 }
 
 class _NameDialog extends StatefulWidget {

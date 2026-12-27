@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../core/sfx.dart';
+import '../core/telemetry.dart';
 import '../core/theme.dart';
 import '../features/host/host_lines.dart';
 import '../features/host/salloum.dart';
@@ -19,7 +20,7 @@ import '../widgets/load_failed.dart';
 import '../widgets/night_background.dart';
 import 'daily_puzzle.dart';
 import '../widgets/game_icon_button.dart';
-import '../core/share_origin.dart';
+import '../core/share.dart';
 
 /// 🔍 لغز اليوم: read سلّوم's clues, spell the answer from the tiles. The
 /// fewer clues, the better; a wrong guess costs a clue.
@@ -122,6 +123,7 @@ class _DailyBoardState extends State<DailyBoard> {
       }
     });
     _save();
+    if (_a.done) Telemetry.event('daily_done', {'won': right, 'clues': _a.revealed, 'streak': _stats.streakOn(_day)});
   }
 
   void _hint() {
@@ -150,7 +152,13 @@ class _DailyBoardState extends State<DailyBoard> {
           Expanded(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 400),
-              child: _a.done ? _DoneView(key: const ValueKey('done'), attempt: _a, day: _day, stats: _stats) : _playing(compact),
+              child: _a.done
+                  ? _DoneView(key: const ValueKey('done'), attempt: _a, day: _day, stats: _stats)
+                  : LayoutBuilder(
+                      key: const ValueKey('play'),
+                      // On a short phone the clues need the room more than سلّوم does.
+                      builder: (_, box) => _playing(compact, host: box.maxHeight >= 600),
+                    ),
             ),
           ),
         ],
@@ -158,9 +166,8 @@ class _DailyBoardState extends State<DailyBoard> {
     );
   }
 
-  Widget _playing(bool compact) {
+  Widget _playing(bool compact, {required bool host}) {
     return Column(
-      key: const ValueKey('play'),
       children: [
         Row(
           children: [
@@ -171,8 +178,7 @@ class _DailyBoardState extends State<DailyBoard> {
         ),
         const SizedBox(height: 10),
         Expanded(child: _ClueList(attempt: _a)),
-        const SizedBox(height: 6),
-        HostRow(mood: _mood, line: _line, size: compact ? 60 : 72),
+        if (host) ...[const SizedBox(height: 6), HostRow(mood: _mood, line: _line, size: compact ? 60 : 72)],
         const SizedBox(height: 10),
         _Slots(
           puzzle: _p,
@@ -530,7 +536,7 @@ class _DoneViewState extends State<_DoneView> {
           icon: Icons.ios_share_rounded,
           color: AppColors.turquoise,
           textColor: AppColors.ink,
-          onPressed: () => SharePlus.instance.share(ShareParams(text: shareText(a, widget.day, streak), sharePositionOrigin: shareOrigin(context))),
+          onPressed: () => shareOut('daily', ShareParams(text: shareText(a, widget.day, streak), sharePositionOrigin: shareOrigin(context))),
         ),
       ],
     );

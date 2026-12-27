@@ -1,10 +1,12 @@
 import 'dart:math';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/question_bank.dart';
 import '../content/seen_store.dart';
+import '../core/telemetry.dart';
 import 'models.dart';
 
 /// Where the سهرة is right now. The game screen shows one view per phase.
@@ -192,6 +194,7 @@ class GameController extends Notifier<GameState?> {
   QuestionDeck<DareItem>? _dares;
   QuestionDeck<TriviaItem>? _dialects;
   int _goldenTurn = -1;
+  Stopwatch _played = clock.stopwatch();
 
   // Scoring (GAME_DESIGN.md §4), all on the trivia scale of ~100 a hit.
   static const whoPoints = 100;
@@ -255,6 +258,14 @@ class GameController extends Notifier<GameState?> {
       turnIndex: 0,
       phase: GamePhase.roundIntro,
     );
+    _played = clock.stopwatch()..start();
+    Telemetry.event('party_start', {
+      'players': roster.length,
+      'mode': settings.mode.name,
+      'length': settings.length.name,
+      'pack': settings.pack.name,
+      'rounds': plan.length,
+    });
   }
 
   bool _hasContent(RoundType t) =>
@@ -284,6 +295,7 @@ class GameController extends Notifier<GameState?> {
   /// Round intro → the first hand-off, or the group round itself.
   void beginRound() {
     final s = state!;
+    Telemetry.event('round_start', {'round': s.round.name, 'number': s.roundIndex + 1});
     // One player per trivia round gets the golden question.
     _goldenTurn = s.round == RoundType.trivia ? _rnd.nextInt(s.turnOrder.length) : -1;
     state = s.copyWith(phase: s.round.perTurn ? GamePhase.passPhone : GamePhase.playing);
@@ -343,13 +355,19 @@ class GameController extends Notifier<GameState?> {
   /// then the winner.
   void finishRound() {
     final s = state!;
-    final GamePhase next;
     if (!s.isLastRound) {
-      next = GamePhase.roundScores;
+      state = s.copyWith(phase: GamePhase.roundScores);
+    } else if (s.bets.isNotEmpty) {
+      state = s.copyWith(phase: GamePhase.betReveal);
     } else {
-      next = s.bets.isEmpty ? GamePhase.finished : GamePhase.betReveal;
+      _finish();
     }
-    state = s.copyWith(phase: next);
+  }
+
+  void _finish() {
+    final s = state!;
+    state = s.copyWith(phase: GamePhase.finished);
+    Telemetry.event('party_finish', {'players': s.roster.length, 'rounds': s.roundCount, 'minutes': _played.elapsed.inMinutes});
   }
 
   /// From the scoreboard: spin the wheel or start a duel if one is due,
@@ -390,10 +408,23 @@ class GameController extends Notifier<GameState?> {
     final s = state!;
     final delta = betOutcome(s);
     _update({for (final e in delta.entries) e.key: (st) => st.copyWith(score: max(0, st.score + e.value), betsWon: st.betsWon + (e.value > 0 ? 1 : 0))});
-    state = state!.copyWith(phase: GamePhase.finished);
+    _finish();
   }
 
-  void quit() => state = null;
+  /// Leaves the سهرة, finished or not.
+  void quit() {
+    final s = state;
+    if (s != null && s.phase != GamePhase.finished) {
+      Telemetry.event('party_quit', {
+        'round': s.round.name,
+        'number': s.roundIndex + 1,
+        'rounds': s.roundCount,
+        'at': s.phase.name,
+        'minutes': _played.elapsed.inMinutes,
+      });
+    }
+    state = null;
+  }
 
   // Scoring -------------------------------------------------------------
 

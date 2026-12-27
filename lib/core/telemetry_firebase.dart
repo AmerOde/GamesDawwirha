@@ -16,7 +16,12 @@ class FirebaseTelemetry implements TelemetrySink {
       FirebaseCrashlytics.instance.recordError(error, stack, reason: where, fatal: fatal, printDetails: false).ignore();
 
   @override
-  void event(String name, Map<String, Object> params) => FirebaseAnalytics.instance.logEvent(name: name, parameters: params.isEmpty ? null : params).ignore();
+  void event(String name, Map<String, Object> params) => FirebaseAnalytics.instance.logEvent(name: name, parameters: values(params)).ignore();
+
+  /// Analytics takes words and numbers only: yes and no go as 1 and 0.
+  @visibleForTesting
+  static Map<String, Object>? values(Map<String, Object> params) =>
+      params.isEmpty ? null : {for (final MapEntry(:key, :value) in params.entries) key: value is bool ? (value ? 1 : 0) : value};
 
   static bool get supported =>
       !kIsWeb && !kDebugMode && FirebaseStart.enabled && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);

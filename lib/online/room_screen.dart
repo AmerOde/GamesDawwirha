@@ -26,7 +26,7 @@ import 'room_engine.dart';
 import 'room_session.dart';
 import 'room_state.dart';
 import '../widgets/game_icon_button.dart';
-import '../core/share_origin.dart';
+import '../core/share.dart';
 
 Color colorOf(RoomPlayer p) => playerColors[p.color % playerColors.length];
 
@@ -724,7 +724,8 @@ class _LobbyViewState extends State<_LobbyView> {
               ),
               Center(
                 child: TextButton.icon(
-                  onPressed: () => SharePlus.instance.share(
+                  onPressed: () => shareOut(
+                    'room_invite',
                     ShareParams(
                       text: 'تعال العب معنا دوّرها 🎉\nافتح اللعبة ← العب عن بعد، واكتب الكود: ${s.code}\nونتكلم بمكالمة واتساب 📞',
                       sharePositionOrigin: shareOrigin(context),

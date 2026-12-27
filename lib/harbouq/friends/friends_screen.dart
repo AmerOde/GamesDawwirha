@@ -6,7 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../cases/case_file.dart';
 
 import '../../core/nav.dart';
-import '../../core/share_origin.dart';
+import '../../core/share.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show SpeechBubble;
@@ -95,13 +95,15 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
   }
 
   Future<void> _invite() async {
-    await SharePlus.instance.share(
+    await shareOut(
+      'harbouq_invite',
       ShareParams(text: 'تعال العب معي «عالم حربوق» في دوّرها 🕵️ ألغاز وتحقيق وتحديات، وخلّنا نشوف مين الداهية!', sharePositionOrigin: shareOrigin(context)),
     );
   }
 
   Future<void> _shareMine(HarbouqProgress p) async {
-    await SharePlus.instance.share(
+    await shareOut(
+      'harbouq_profile',
       ShareParams(
         text: [
           '🕵️ أنا «${p.title}» في عالم حربوق!',
