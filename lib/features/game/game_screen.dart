@@ -6,6 +6,8 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
+import '../../widgets/keep_awake.dart';
+import '../../widgets/pause_scope.dart';
 import '../host/host_lines.dart';
 import 'bet_view.dart';
 import '../rounds/act_turn_view.dart';
@@ -21,9 +23,17 @@ import 'scoreboard_view.dart';
 import 'winner_view.dart';
 
 /// Hosts a whole سهرة: shows the view for the current [GamePhase] and asks
-/// before leaving mid-game.
-class GameScreen extends ConsumerWidget {
+/// before leaving mid-game. The screen stays on, and the clocks stop whenever
+/// the game is not in front of everyone.
+class GameScreen extends StatelessWidget {
   const GameScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const KeepAwake(child: PauseScope(child: _Game()));
+}
+
+class _Game extends ConsumerWidget {
+  const _Game();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,7 +71,8 @@ class GameScreen extends ConsumerWidget {
           ref.read(gameProvider.notifier).quit();
           return;
         }
-        if (await _confirmExit(context) && context.mounted) {
+        final leave = await PauseScope.maybeOf(context)!.during(() => _confirmExit(context));
+        if (leave && context.mounted) {
           ref.read(gameProvider.notifier).quit();
           Navigator.of(context).pop();
         }

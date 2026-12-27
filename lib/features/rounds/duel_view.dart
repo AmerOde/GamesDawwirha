@@ -13,6 +13,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/pause_scope.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -35,7 +36,7 @@ class DuelView extends ConsumerStatefulWidget {
   ConsumerState<DuelView> createState() => _DuelViewState();
 }
 
-class _DuelViewState extends ConsumerState<DuelView> {
+class _DuelViewState extends ConsumerState<DuelView> with PausableState {
   _Stage _stage = _Stage.intro;
   late final (Player, Player) _pair = widget.game.duel!;
   late final TriviaQuestion _q = TriviaQuestion.of(widget.game.trivia!);
@@ -57,16 +58,24 @@ class _DuelViewState extends ConsumerState<DuelView> {
 
   void _fight() {
     setState(() => _stage = _Stage.fight);
-    _clock = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (_over) return t.cancel();
-      setState(() => _left--);
-      if (_left <= 5 && _left > 0) Sfx.instance.play(Sound.tickUrgent);
-      if (_left <= 0) {
-        Sfx.instance.play(Sound.timeup);
-        _end(null);
-      }
-    });
+    release();
   }
+
+  @override
+  void release() => _clock = Timer.periodic(const Duration(seconds: 1), (t) {
+    if (_over) return t.cancel();
+    setState(() => _left--);
+    if (_left <= 5 && _left > 0) Sfx.instance.play(Sound.tickUrgent);
+    if (_left <= 0) {
+      Sfx.instance.play(Sound.timeup);
+      _end(null);
+    }
+  });
+
+  @override
+  bool get running => _clock?.isActive ?? false;
+  @override
+  void hold() => _clock?.cancel();
 
   void _answer(Player p, int option) {
     if (_over || _locked.contains(p.id)) return;

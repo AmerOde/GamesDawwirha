@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/sfx.dart';
 import '../core/theme.dart';
+import 'pause_scope.dart';
 
 /// Controls a [CountdownRing] from its parent screen.
 class CountdownController {
@@ -11,10 +12,13 @@ class CountdownController {
   void start() => _state?._start();
   void stop() => _state?._stop();
   int get secondsLeft => _state?._secondsLeft ?? 0;
+
+  /// Time used so far on this run, without the pauses.
+  int get elapsedMs => _state?._elapsedMs ?? 0;
 }
 
 /// A circular countdown: ticks every second, turns red, shakes and buzzes in
-/// the last [urgentFrom] seconds.
+/// the last [urgentFrom] seconds. Stands still under a paused [PauseScope].
 class CountdownRing extends StatefulWidget {
   const CountdownRing({super.key, required this.controller, required this.seconds, required this.onTimeUp, this.urgentFrom = 5, this.size = 92, this.onSecond});
 
@@ -31,7 +35,7 @@ class CountdownRing extends StatefulWidget {
   State<CountdownRing> createState() => _CountdownRingState();
 }
 
-class _CountdownRingState extends State<CountdownRing> with SingleTickerProviderStateMixin {
+class _CountdownRingState extends State<CountdownRing> with SingleTickerProviderStateMixin, PausableState {
   late final _c = AnimationController(
     vsync: this,
     duration: Duration(seconds: widget.seconds),
@@ -55,6 +59,14 @@ class _CountdownRingState extends State<CountdownRing> with SingleTickerProvider
 
   void _start() => _c.forward(from: 0);
   void _stop() => _c.stop();
+  int get _elapsedMs => (_c.value * widget.seconds * 1000).round();
+
+  @override
+  bool get running => _c.isAnimating;
+  @override
+  void hold() => _c.stop();
+  @override
+  void release() => _c.forward();
 
   void _onTick() {
     final left = (widget.seconds * (1 - _c.value)).ceil();

@@ -34,7 +34,6 @@ class TriviaTurnView extends ConsumerStatefulWidget {
 
 class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   final _timer = CountdownController();
-  final _clock = Stopwatch();
   late final Player _player = widget.game.currentPlayer;
   late final TriviaItem _q = widget.game.trivia!;
   late final List<String> _options = [_q.answer, ..._q.wrong]..shuffle();
@@ -96,15 +95,13 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     });
     if (_listen) _play();
     _timer.start();
-    _clock.start();
   }
 
   void _answer(String option) {
     if (_phase != _Phase.answering) return;
     _timer.stop();
-    _clock.stop();
     final right = option == _q.answer;
-    final points = ref.read(gameProvider.notifier).recordTrivia(correct: right, secondsLeft: _timer.secondsLeft, millis: _clock.elapsedMilliseconds);
+    final points = ref.read(gameProvider.notifier).recordTrivia(correct: right, secondsLeft: _timer.secondsLeft, millis: _timer.elapsedMs);
     setState(() {
       _phase = _Phase.revealed;
       _urgent = false;
@@ -167,8 +164,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
 
   void _timeUp() {
     if (_phase != _Phase.answering) return;
-    _clock.stop();
-    ref.read(gameProvider.notifier).recordTrivia(correct: false, secondsLeft: null, millis: _clock.elapsedMilliseconds);
+    ref.read(gameProvider.notifier).recordTrivia(correct: false, secondsLeft: null, millis: _timer.elapsedMs);
     _shake.shake(.7);
     setState(() {
       _phase = _Phase.revealed;

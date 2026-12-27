@@ -16,6 +16,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/countdown_ring.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/pause_scope.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -41,6 +42,9 @@ class TiltDetector {
   bool _armed = false;
 
   bool get armed => _armed;
+
+  /// The phone left the forehead: nothing counts until it is back up there.
+  void rest() => _armed = false;
 
   TiltAction? feed(double z) {
     if (z.abs() < rearm) {
@@ -72,7 +76,7 @@ class ActTurnView extends ConsumerStatefulWidget {
   ConsumerState<ActTurnView> createState() => _ActTurnViewState();
 }
 
-class _ActTurnViewState extends ConsumerState<ActTurnView> {
+class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
   late final Player _player = widget.game.currentPlayer;
   final _timer = CountdownController();
   final _tilt = TiltDetector();
@@ -113,6 +117,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
 
   void _act(TiltAction a) {
     if (_stage != _Stage.playing || _flash != null) return;
+    if (PauseScope.maybeOf(context)?.paused ?? false) return;
     final right = a == TiltAction.correct;
     _log.add((_word, right));
     if (right) {
@@ -133,6 +138,15 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
       });
     });
   }
+
+  // The ring holds the time. After a pause the phone is in someone's hand:
+  // it goes back up to the forehead before a tilt counts again.
+  @override
+  bool get running => _stage == _Stage.playing;
+  @override
+  void hold() {}
+  @override
+  void release() => _tilt.rest();
 
   void _timeUp() {
     if (_stage != _Stage.playing) return;
@@ -221,7 +235,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
         ),
         const Text('والشاشة لجهة الربع، لا تطالع فيها!', style: AppText.body, textAlign: TextAlign.center),
         const SizedBox(height: 22),
-        if (_twist != null) _TwistBanner(twist: _twist) else const _TiltHint(),
+        if (_twist != null) _TwistBanner(twist: _twist, points: GameController.twistPoints * g.multiplier) else const _TiltHint(),
         const Spacer(),
         HostRow(mood: HostMood.happy, line: _readyLine),
         const SizedBox(height: 12),
@@ -343,8 +357,11 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> {
 
 /// The turn's twist, big enough for the whole room to read.
 class _TwistBanner extends StatelessWidget {
-  const _TwistBanner({required this.twist});
+  const _TwistBanner({required this.twist, required this.points});
   final ActTwist twist;
+
+  /// What each word is worth, the last round's double included.
+  final int points;
 
   @override
   Widget build(BuildContext context) {
@@ -363,7 +380,7 @@ class _TwistBanner extends StatelessWidget {
           Text('${twist.emoji} ${twist.label}', style: AppText.logo.copyWith(fontSize: 34, color: AppColors.cream)),
           Text(twist.rule, style: AppText.body, textAlign: TextAlign.center),
           const SizedBox(height: 4),
-          Text('كل كلمة بـ${GameController.twistPoints}', style: AppText.small.copyWith(color: AppColors.gold)),
+          Text('كل كلمة بـ$points', style: AppText.small.copyWith(color: AppColors.gold)),
         ],
       ),
     ).animate().scale(begin: const Offset(.6, .6), curve: Curves.elasticOut, duration: 900.ms).shake(delay: 900.ms, hz: 4, rotation: .03);

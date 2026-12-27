@@ -2,27 +2,16 @@ import 'dart:io';
 import 'dart:ui' show ImageByteFormat;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/features/result/result_card.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
 
-Future<void> loadFont(String family, List<String> files) async {
-  final loader = FontLoader(family);
-  for (final f in files) {
-    loader.addFont(Future.value(ByteData.sublistView(File('assets/fonts/$f').readAsBytesSync())));
-  }
-  await loader.load();
-}
+import 'fonts.dart';
 
 void main() {
-  setUpAll(() async {
-    // Real fonts, so text widths match the device rather than the test font.
-    await loadFont('Lalezar', ['Lalezar-Regular.ttf']);
-    await loadFont('Tajawal', ['Tajawal-Medium.ttf', 'Tajawal-Bold.ttf', 'Tajawal-ExtraBold.ttf']);
-  });
+  setUpAll(loadAppFonts);
 
   // Ten players use the compact card; four get the lantern frame.
   for (final count in [10, 4]) {

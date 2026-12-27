@@ -9,6 +9,7 @@ import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/juice.dart';
+import '../../widgets/pause_scope.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/salloum.dart';
 
@@ -107,7 +108,7 @@ class CountdownSplash extends StatefulWidget {
   State<CountdownSplash> createState() => _CountdownSplashState();
 }
 
-class _CountdownSplashState extends State<CountdownSplash> {
+class _CountdownSplashState extends State<CountdownSplash> with PausableState {
   late int _n = widget.from;
   Timer? _t;
 
@@ -115,16 +116,24 @@ class _CountdownSplashState extends State<CountdownSplash> {
   void initState() {
     super.initState();
     _beat();
-    _t = Timer.periodic(const Duration(milliseconds: 850), (_) {
-      if (_n <= 1) {
-        _t?.cancel();
-        widget.onDone();
-        return;
-      }
-      setState(() => _n--);
-      _beat();
-    });
+    release();
   }
+
+  @override
+  void release() => _t = Timer.periodic(const Duration(milliseconds: 850), (_) {
+    if (_n <= 1) {
+      _t?.cancel();
+      widget.onDone();
+      return;
+    }
+    setState(() => _n--);
+    _beat();
+  });
+
+  @override
+  bool get running => _t?.isActive ?? false;
+  @override
+  void hold() => _t?.cancel();
 
   void _beat() => Sfx.instance
     ..play(Sound.tickUrgent)
