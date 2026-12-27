@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
 import 'package:majlis/core/numbers.dart';
@@ -177,82 +178,18 @@ void main() {
   });
 
   group('content', () {
-    test('every trivia item is well formed and sourced', () {
-      final trivia = bank().of(ContentKind.trivia);
-      expect(trivia.length, greaterThanOrEqualTo(200));
-      expect(trivia.map((q) => q.text).toSet(), hasLength(trivia.length), reason: 'questions are unique');
-      expect(trivia.map((q) => q.id).toSet(), hasLength(trivia.length), reason: 'ids are unique');
-      for (final q in trivia) {
-        expect(q.wrong, hasLength(3), reason: q.id);
-        expect(q.wrong, isNot(contains(q.answer)), reason: q.id);
-        expect(q.source, startsWith('https://'), reason: q.id);
-        if (q.category != 'general') expect(q.categoryLabel, isNot(contains('عامة')), reason: 'category ${q.category} has a label');
-      }
-    });
-
-    test('religious questions are sourced and leveled', () {
-      final deen = bank().of(ContentKind.trivia).where((q) => q.religious).toList();
-      expect(deen.length, greaterThanOrEqualTo(40));
-      for (final q in deen) {
-        expect(q.source, startsWith('https://'), reason: q.id);
-        expect(q.level, inInclusiveRange(1, 3), reason: q.id);
-        expect(q.categoryLabel, contains('دين'), reason: q.id);
-      }
-    });
-
     test('a chosen pack deals its own items before the base ones', () {
       final b = bank();
       int own(ContentKind kind, String pack) => b.of(kind).where((i) => i.pack == pack).length;
-      final ramadan = own(ContentKind.trivia, 'ramadan');
-      expect(ramadan, greaterThanOrEqualTo(30));
-      for (final kind in ['who', 'act', 'dares']) {
-        expect(File('assets/content/${kind}_ramadan.json').existsSync(), isTrue, reason: kind);
-      }
-      final deck = ContentKind.trivia.deckFrom(b, pack: 'ramadan', rnd: Random(3));
-      final first = deck.drawMany(ramadan);
-      expect(first.every((q) => q.pack == 'ramadan'), isTrue);
-      expect(deck.draw().pack, 'base');
-      // The family pack brings proverbs too, and deals them first.
-      final family = own(ContentKind.proverbs, 'family');
-      expect(family, greaterThanOrEqualTo(10));
-      final proverbs = ContentKind.proverbs.deckFrom(b, pack: 'family', rnd: Random(5));
-      expect(proverbs.drawMany(family).every((p) => p.pack == 'family'), isTrue);
-      expect(own(ContentKind.trivia, 'family'), greaterThanOrEqualTo(25));
-      for (final pack in ['jordan', 'youth', 'football']) {
-        final trivia = own(ContentKind.trivia, pack);
-        expect(trivia, greaterThanOrEqualTo(20), reason: pack);
-        expect(own(ContentKind.who, pack), greaterThanOrEqualTo(30), reason: pack);
-        expect(own(ContentKind.act, pack), greaterThanOrEqualTo(40), reason: pack);
-        expect(own(ContentKind.dares, pack), greaterThanOrEqualTo(12), reason: pack);
-        final d = ContentKind.trivia.deckFrom(b, pack: pack, rnd: Random(7));
-        expect(d.drawMany(trivia).every((q) => q.pack == pack), isTrue, reason: pack);
+      for (final pack in packCards.where((p) => p.on && p.id != ContentPack.baseId)) {
+        for (final kind in ContentKind.values.where((k) => pack.has.contains(k.file))) {
+          final deck = kind.deckFrom(b, pack: pack.id, rnd: Random(3));
+          expect(deck.drawMany(own(kind, pack.id)).every((i) => i.pack == pack.id), isTrue, reason: '${kind.file} ${pack.id}');
+          expect(deck.draw().pack, ContentPack.baseId, reason: '${kind.file} ${pack.id}');
+        }
       }
       final plain = ContentKind.trivia.deckFrom(b, rnd: Random(3));
-      expect(plain.size, own(ContentKind.trivia, 'base'), reason: 'the base game never deals pack items');
-    });
-
-    test('every round has enough unique, non-empty content', () {
-      final b = bank();
-      final who = b.of(ContentKind.who), words = b.of(ContentKind.act), proverbs = b.of(ContentKind.proverbs), dares = b.of(ContentKind.dares);
-      void check(String name, List<ContentItem> items, int min, Iterable<String> Function() texts) {
-        expect(items.length, greaterThanOrEqualTo(min), reason: name);
-        expect(items.map((i) => i.id).toSet(), hasLength(items.length), reason: '$name ids are unique');
-        expect(texts().toSet(), hasLength(items.length), reason: '$name texts are unique');
-        expect(texts().every((t) => t.trim().isNotEmpty), isTrue, reason: name);
-      }
-
-      check('who', who, 150, () => who.map((w) => w.text));
-      check('words', words, 200, () => words.map((w) => w.text));
-      check('proverbs', proverbs, 100, () => proverbs.map((p) => p.start));
-      check('dares', dares, 40, () => dares.map((d) => d.text));
-      for (final p in proverbs) {
-        expect(p.end.trim(), isNotEmpty, reason: p.id);
-        expect(p.meaning.trim(), isNotEmpty, reason: p.id);
-        expect(['gulf', 'levant', 'common'], contains(p.region), reason: p.id);
-      }
-      for (final w in who) {
-        expect(w.text, endsWith('؟'), reason: w.id);
-      }
+      expect(plain.size, own(ContentKind.trivia, ContentPack.baseId), reason: 'the base game never deals pack items');
     });
 
     test('a deck does not repeat until it runs out', () {
@@ -260,12 +197,6 @@ void main() {
       final first = [for (var i = 0; i < 10; i++) deck.draw()];
       expect(first.toSet(), hasLength(10));
       expect(deck.draw(), isA<int>(), reason: 'reshuffles when empty');
-    });
-
-    test('act words all have a category label', () {
-      for (final w in bank().of(ContentKind.act)) {
-        if (w.category != 'life') expect(w.categoryLabel, isNot(contains('من الحياة')), reason: 'category ${w.category}');
-      }
     });
   });
 

@@ -17,7 +17,7 @@ enum Suspect {
 
   String get asset => 'assets/images/harbouq/suspects/suspect_$id.webp';
 
-  static Suspect byId(String id) => values.firstWhere((s) => s.id == id, orElse: () => throw FormatException('Unknown suspect "$id"'));
+  static Suspect byId(String id) => values.firstWhere((s) => s.id == id, orElse: () => throw FormatException('ما في واحد اسمه "$id"'));
 }
 
 /// A suspect's portrait in a gold-rimmed rounded frame.

@@ -13,37 +13,12 @@ List<CaseFile> cases() {
 }
 
 void main() {
-  group('content', () {
+  test('the culprit is not always in the same spot on screen', () {
     final all = cases();
-
-    test('every case is complete', () {
-      expect(all.length, greaterThanOrEqualTo(10));
-      expect(all.map((c) => c.id).toSet().length, all.length);
-      for (final c in all) {
-        expect(c.evidence.length, 3, reason: c.id);
-        expect(c.suspects.length, 4, reason: c.id);
-        expect(c.suspects.map((s) => s.id).toSet().length, 4, reason: c.id);
-        expect(c.suspects.map((s) => s.name).toSet().length, 4, reason: c.id);
-        expect(c.suspects.where((s) => s.id == c.culprit).length, 1, reason: c.id);
-        for (final t in [c.title, c.intro, c.hint, c.solution, ...c.evidence.map((e) => e.text), ...c.suspects.map((s) => s.statement)]) {
-          expect(t.trim(), isNotEmpty, reason: c.id);
-        }
-      }
-    });
-
-    test('the hint never names the culprit, the solution always does', () {
-      for (final c in all) {
-        expect(c.hint.contains(c.culpritSuspect.name), isFalse, reason: c.id);
-        expect(c.solution.contains(c.culpritSuspect.name), isTrue, reason: c.id);
-      }
-    });
-
-    test('the culprit is not always in the same spot on screen', () {
-      final spots = {for (final c in all) c.lineup.indexWhere((s) => s.id == c.culprit)};
-      expect(spots.length, greaterThan(1));
-      // The lineup is stable for a case.
-      expect(all.first.lineup.map((s) => s.id), all.first.lineup.map((s) => s.id));
-    });
+    final spots = {for (final c in all) c.lineup.indexWhere((s) => s.id == c.culprit)};
+    expect(spots.length, greaterThan(1));
+    // The lineup is stable for a case.
+    expect(all.first.lineup.map((s) => s.id), all.first.lineup.map((s) => s.id));
   });
 
   group('attempt', () {

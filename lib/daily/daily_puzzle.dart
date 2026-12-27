@@ -16,7 +16,7 @@ class DailyPuzzle {
 
   factory DailyPuzzle.fromJson(Map<String, dynamic> j) {
     final clues = j.texts('clues');
-    must(clues.length == DailyNumbers.clues, '${clues.length} clues');
+    must(clues.length == DailyNumbers.clues, '${clues.length} تلميحات، والمطلوب ${DailyNumbers.clues}');
     return DailyPuzzle(id: j.text('id'), category: j.text('category'), answer: j.text('answer'), clues: clues, fact: j['fact'] as String? ?? '');
   }
 
@@ -32,18 +32,19 @@ class DailyPuzzle {
   /// Word lengths, to draw a gap between the words of a two-word answer.
   List<int> get words => answer.split(' ').map((w) => w.length).toList();
 
-  String get categoryLabel => switch (category) {
-    'food' => '🍲 أكلة',
-    'place' => '📍 مكان',
-    'thing' => '🏺 شي',
-    'animal' => '🐪 حيوان',
-    'nature' => '🌴 من الطبيعة',
-    'heritage' => '🎉 من تراثنا',
-    'ramadan' => '🌙 رمضان',
-    'sport' => '⚽ رياضة',
-    'modern' => '📱 من حياتنا',
-    _ => '❓ لغز',
+  /// How each category is shown.
+  static const categories = {
+    'food': '🍲 أكلة',
+    'place': '📍 مكان',
+    'thing': '🏺 شي',
+    'animal': '🐪 حيوان',
+    'nature': '🌴 من الطبيعة',
+    'heritage': '🎉 من تراثنا',
+    'ramadan': '🌙 رمضان',
+    'sport': '⚽ رياضة',
+    'modern': '📱 من حياتنا',
   };
+  String get categoryLabel => categories[category] ?? '❓ لغز';
 }
 
 /// Puzzle numbers count from this date: it is puzzle #1.
@@ -256,7 +257,7 @@ String shareText(DailyAttempt a, int day, int streak) {
 /// out, it would move every day after it.)
 Future<List<DailyPuzzle>> loadDailyPuzzles(AssetBundle bundle) async {
   final read = (await ContentFile.read(bundle, 'daily_base.json')).each('items', DailyPuzzle.fromJson);
-  must(read.nonNulls.isNotEmpty, 'no daily puzzle can be played');
+  must(read.nonNulls.isNotEmpty, 'ولا لغز فيهم بينلعب');
   DailyPuzzle standIn(int day) {
     for (var i = day + read.length ~/ 2; ; i++) {
       if (read[i % read.length] case final p?) return p;

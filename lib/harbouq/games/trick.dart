@@ -26,8 +26,8 @@ class ChoiceQuestion extends HarbouqChallenge {
   factory ChoiceQuestion.fromJson(Map<String, dynamic> j) {
     final options = j.texts('options');
     final answer = j.text('answer');
-    must(options.length >= 2 && options.length <= 4, '${options.length} options');
-    must(options.contains(answer), 'the answer is not among the options');
+    must(options.length >= 2 && options.length <= 4, '${options.length} خيارات، والمطلوب من 2 لـ4');
+    must(options.contains(answer), 'الجواب مش من الخيارات');
     return ChoiceQuestion(
       id: j.text('id'),
       question: j.text('question'),

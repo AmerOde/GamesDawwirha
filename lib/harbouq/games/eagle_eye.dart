@@ -132,10 +132,10 @@ class EyeScene extends HarbouqChallenge {
   factory EyeScene.fromJson(Map<String, dynamic> j) {
     final things = [for (final t in j.objects('things')) SceneThing.fromJson(t)];
     final diffs = [for (final d in j.objects('diffs')) SceneDiff.fromJson(d)];
-    must(diffs.isNotEmpty, 'no differences');
-    must(diffs.map((d) => d.thing).toSet().length == diffs.length, 'one thing changed twice');
-    must(diffs.every((d) => d.thing >= 0 && d.thing < things.length), 'a difference in a thing that is not there');
-    must(diffs.every((d) => d.kind != DiffKind.swap || d.to != null), 'a swap into nothing');
+    must(diffs.isNotEmpty, 'ما في ولا فرق');
+    must(diffs.map((d) => d.thing).toSet().length == diffs.length, 'نفس الشي تغيّر مرتين');
+    must(diffs.every((d) => d.thing >= 0 && d.thing < things.length), 'في فرق بشي مش موجود بالصورة');
+    must(diffs.every((d) => d.kind != DiffKind.swap || d.to != null), 'في شي بيتبدّل وما انكتب شو بصير');
     return EyeScene(id: j.text('id'), background: j.text('scene'), things: things, diffs: diffs, mistakes: j['mistakes'] as int? ?? 3);
   }
 

@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -114,32 +113,10 @@ void main() {
     });
   });
 
-  group('مين الكذّاب content', () {
-    final levels = levelsOf('liar');
-
-    test('every puzzle parses, names a liar among its suspects, and explains itself', () {
-      expect(levels, hasLength(greaterThanOrEqualTo(3)));
-      final ids = <String>{};
-      for (final l in levels) {
-        expect(l.items, isNotEmpty);
-        expect(l.seconds, greaterThan(0));
-        for (final j in l.items) {
-          final p = LiarPuzzle.fromJson(j);
-          expect(ids.add(p.id), isTrue, reason: 'duplicate id ${p.id}');
-          expect(p.statements.length, inInclusiveRange(3, 4), reason: p.id);
-          expect(p.statements.map((s) => s.who), contains(p.liar), reason: p.id);
-          expect(p.statements.map((s) => s.who).toSet().length, p.statements.length, reason: '${p.id}: a suspect twice');
-          expect(p.explanation, isNotEmpty);
-          expect(p.hints, isNotEmpty, reason: p.id);
-        }
-      }
-    });
-
-    test('the liar does not keep the same seat: statements are shuffled each play', () {
-      final p = LiarPuzzle.fromJson(levels.first.items.first);
-      final seats = {for (var seed = 0; seed < 40; seed++) p.shuffled(Random(seed)).indexWhere((s) => s.who == p.liar)};
-      expect(seats, hasLength(p.statements.length));
-    });
+  test('the liar does not keep the same seat: statements are shuffled each play', () {
+    final p = LiarPuzzle.fromJson(levelsOf('liar').first.items.first);
+    final seats = {for (var seed = 0; seed < 40; seed++) p.shuffled(Random(seed)).indexWhere((s) => s.who == p.liar)};
+    expect(seats, hasLength(p.statements.length));
   });
 
   test('a solved case pays XP once per new star, never twice for the same stars', () {
@@ -207,161 +184,50 @@ void main() {
     expect(r.ms, 10000 + 3 * 60000, reason: 'unplayed challenges add no time');
   });
 
-  void checkChoice(ChoiceQuestion q) {
-    expect(q.options.length, inInclusiveRange(2, 4), reason: q.id);
-    expect(q.options.toSet().length, q.options.length, reason: '${q.id}: an option twice');
-    expect(q.options, contains(q.answer), reason: '${q.id}: answer not among options');
-    expect(q.explanation, isNotEmpty);
-    expect(q.hints, isNotEmpty, reason: q.id);
-  }
-
-  group('خدعة حربوق content', () {
-    test('every question has its answer among 2–4 distinct options', () {
-      final levels = levelsOf('trick');
-      expect(levels, hasLength(greaterThanOrEqualTo(3)));
-      final ids = <String>{};
-      for (final l in levels) {
-        expect(l.seconds, greaterThan(0));
-        for (final j in l.items) {
-          final q = ChoiceQuestion.fromJson(j);
-          expect(ids.add(q.id), isTrue, reason: 'duplicate id ${q.id}');
-          checkChoice(q);
-        }
-      }
-    });
-
-    test('the right option moves around between plays', () {
-      final q = ChoiceQuestion.fromJson(levelsOf('trick').first.items.first);
-      final seats = {for (var seed = 0; seed < 40; seed++) q.shuffled(Random(seed)).indexOf(q.answer)};
-      expect(seats, hasLength(q.options.length));
-    });
+  test('the right option moves around between plays', () {
+    final q = ChoiceQuestion.fromJson(levelsOf('trick').first.items.first);
+    final seats = {for (var seed = 0; seed < 40; seed++) q.shuffled(Random(seed)).indexOf(q.answer)};
+    expect(seats, hasLength(q.options.length));
   });
 
-  group('تحدي الداهية content', () {
-    test('every level has hearts and a hint budget, and every item parses as its game', () {
-      final levels = levelsOf('genius');
-      expect(levels, isNotEmpty);
-      final ids = <String>{};
-      for (final l in levels) {
-        expect(l.lives, greaterThan(0));
-        expect(l.hintBudget, isNotNull);
-        expect(l.items.length, greaterThan(l.lives), reason: 'more challenges than hearts');
-        final types = <String>{};
-        for (final j in l.items) {
-          final item = const GeniusSpec().parse(j);
-          expect(ids.add(item.id), isTrue, reason: 'duplicate id ${item.id}');
-          types.add(j['type'] as String);
-          switch (item.inner) {
-            case final ChoiceQuestion q:
-              checkChoice(q);
-            case final LiarPuzzle p:
-              expect(p.statements.map((s) => s.who), contains(p.liar), reason: p.id);
-          }
-        }
-        expect(types.length, greaterThan(1), reason: 'a genius level mixes games');
-      }
-    });
+  /// Every challenge of a game, read.
+  List<C> all<C>(String game, C Function(Map<String, dynamic>) parse) => [
+    for (final l in levelsOf(game))
+      for (final j in l.items) parse(j),
+  ];
 
-    test('an unknown item type is refused, not silently skipped', () {
-      expect(() => const GeniusSpec().parse({'type': 'nope', 'id': 'x'}), throwsFormatException);
-    });
-  });
-
-  group('emoji games content', () {
-    Iterable<Map<String, dynamic>> itemsOf(String game) sync* {
-      final levels = levelsOf(game);
-      expect(levels, hasLength(greaterThanOrEqualTo(3)), reason: game);
-      final ids = <String>{};
-      for (final l in levels) {
-        expect(l.seconds, greaterThan(0), reason: game);
-        for (final j in l.items) {
-          expect(ids.add(j['id'] as String), isTrue, reason: 'duplicate id ${j['id']}');
-          yield j;
-        }
+  test('ذاكرتك حديد: two cards of each picture are dealt', () {
+    for (final b in all('memory', MemoryBoard.fromJson)) {
+      final deal = b.deal(Random(1));
+      for (final p in b.pictures) {
+        expect(deal.where((c) => c == p), hasLength(2), reason: b.id);
       }
     }
-
-    test('ذاكرتك حديد: distinct pictures, a fair number of misses, a deal of two each', () {
-      for (final j in itemsOf('memory')) {
-        final b = MemoryBoard.fromJson(j);
-        expect(b.pictures.toSet().length, b.pictures.length, reason: '${b.id}: a picture twice');
-        expect(b.pictures.length, inInclusiveRange(4, 8), reason: b.id);
-        expect(b.misses, greaterThanOrEqualTo(b.pictures.length ~/ 2), reason: b.id);
-        final deal = b.deal(Random(1));
-        for (final p in b.pictures) {
-          expect(deal.where((c) => c == p), hasLength(2), reason: b.id);
-        }
-      }
-    });
-
-    test('وش الناقص: the missing thing was shown, the decoys never were', () {
-      for (final j in itemsOf('missing')) {
-        final r = MissingRound.fromJson(j);
-        expect(r.things.toSet().length, r.things.length, reason: '${r.id}: a thing twice');
-        expect(r.things, contains(r.missing), reason: r.id);
-        expect(r.decoys, hasLength(3), reason: r.id);
-        for (final d in r.decoys) {
-          expect(r.things, isNot(contains(d)), reason: '${r.id}: decoy $d was shown');
-        }
-        expect(r.decoys.toSet().length, 3, reason: r.id);
-        expect(r.remaining(), isNot(contains(r.missing)));
-        expect(r.remaining(), hasLength(r.things.length - 1));
-        expect(r.choices(), containsAll([r.missing, ...r.decoys]));
-        expect(r.hints, isNot(anyElement(contains(r.missing))), reason: 'a hint must not give the answer');
-      }
-    });
-
-    test('اربطها ببعض: every side is unique so each link has one partner', () {
-      for (final j in itemsOf('connect')) {
-        final b = ConnectBoard.fromJson(j);
-        expect(b.pairs.length, inInclusiveRange(3, 6), reason: b.id);
-        expect(b.pairs.map((p) => p.a).toSet().length, b.pairs.length, reason: b.id);
-        expect(b.pairs.map((p) => p.b).toSet().length, b.pairs.length, reason: b.id);
-        expect(b.title, isNotEmpty);
-        expect(b.explanation, isNotEmpty);
-        final bs = b.shuffledB(Random(3));
-        expect(bs.toSet(), b.pairs.map((p) => p.b).toSet());
-        expect(List.generate(bs.length, (i) => bs[i] == b.pairs[i].b).every((x) => x), isFalse, reason: 'never straight across');
-      }
-    });
   });
 
-  test('عين الصقر: differences are clear, apart, and inside the picture', () {
-    final levels = levelsOf('eagle_eye');
-    expect(levels, hasLength(greaterThanOrEqualTo(3)));
-    final ids = <String>{};
-    for (final l in levels) {
-      for (final j in l.items) {
-        final s = EyeScene.fromJson(j);
-        expect(ids.add(s.id), isTrue, reason: 'duplicate id ${s.id}');
-        expect(File('assets/images/backgrounds/${s.background}.webp').existsSync(), isTrue, reason: s.id);
-        for (final t in s.things) {
-          expect(t.x, inInclusiveRange(.05, .95), reason: '${s.id} ${t.look}');
-          expect(t.y, inInclusiveRange(.08, .92), reason: '${s.id} ${t.look}');
-          if (t.look.endsWith('.webp')) expect(File('assets/images/harbouq/eye/${t.look}').existsSync(), isTrue);
-        }
-        expect(s.diffs.length, inInclusiveRange(3, 6), reason: s.id);
-        expect(s.diffs.map((d) => d.thing).toSet().length, s.diffs.length, reason: '${s.id}: one thing changed twice');
-        for (final d in s.diffs) {
-          expect(d.thing, inInclusiveRange(0, s.things.length - 1), reason: s.id);
-          if (d.kind == DiffKind.swap) {
-            expect(d.to, isNotNull, reason: s.id);
-            expect(d.to, isNot(s.things[d.thing].look), reason: s.id);
-          }
-          // A tap on the difference finds it, and finds only it.
-          final t = s.things[d.thing];
-          expect(s.diffAt(t.x, t.y), s.diffs.indexOf(d), reason: '${s.id}: ${t.look}');
-          // No other thing sits inside its tap circle, so taps are never ambiguous.
-          for (final (k, o) in s.things.indexed) {
-            if (k == d.thing) continue;
-            final dx = o.x - t.x, dy = (o.y - t.y) / EyeScene.aspect;
-            expect(sqrt(dx * dx + dy * dy), greaterThan(s.reach(d)), reason: '${s.id}: ${o.look} too close to ${t.look}');
-          }
-        }
-        expect(s.diffAt(-1, -1), isNull);
-        expect(s.explanation, isNotEmpty);
-        expect(s.hints, isNotEmpty);
+  test('وش الناقص: only the missing thing is gone, and no hint names it', () {
+    for (final r in all('missing', MissingRound.fromJson)) {
+      expect(r.remaining(), unorderedEquals([...r.things]..remove(r.missing)), reason: r.id);
+      expect(r.choices(), unorderedEquals([r.missing, ...r.decoys]), reason: r.id);
+      expect(r.hints, isNot(anyElement(contains(r.missing))), reason: r.id);
+    }
+  });
+
+  test('اربطها ببعض: the links are never all straight across', () {
+    for (final b in all('connect', ConnectBoard.fromJson)) {
+      final right = [for (final p in b.pairs) p.b];
+      final shown = b.shuffledB(Random(3));
+      expect(shown, unorderedEquals(right), reason: b.id);
+      expect(shown, isNot(right), reason: b.id);
+    }
+  });
+
+  test('عين الصقر: a tap finds the difference under it, and nothing where there is none', () {
+    for (final s in all('eagle_eye', EyeScene.fromJson)) {
+      for (final (i, d) in s.diffs.indexed) {
+        expect(s.diffAt(s.things[d.thing].x, s.things[d.thing].y), i, reason: s.id);
       }
+      expect(s.diffAt(-1, -1), isNull);
     }
   });
 

@@ -26,8 +26,8 @@ class LiarPuzzle extends HarbouqChallenge {
   factory LiarPuzzle.fromJson(Map<String, dynamic> j) {
     final statements = [for (final s in j.objects('suspects')) (who: Suspect.byId(s.text('who')), says: s.text('says'))];
     final liar = Suspect.byId(j.text('liar'));
-    must(statements.map((s) => s.who).toSet().length == statements.length, 'a suspect twice');
-    must(statements.length > 1 && statements.any((s) => s.who == liar), 'the liar says nothing');
+    must(statements.map((s) => s.who).toSet().length == statements.length, 'في واحد مكتوب مرتين');
+    must(statements.length > 1 && statements.any((s) => s.who == liar), 'الكذّاب ما قال شي');
     return LiarPuzzle(
       id: j.text('id'),
       story: j.text('story'),

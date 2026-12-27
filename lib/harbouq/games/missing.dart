@@ -26,8 +26,8 @@ class MissingRound extends HarbouqChallenge {
     final missing = j.text('missing');
     final things = j.texts('things');
     final decoys = j.texts('decoys');
-    must(things.contains(missing), 'the missing thing was never shown');
-    must(decoys.isNotEmpty && !decoys.any(things.contains), 'a decoy was shown');
+    must(things.contains(missing), 'الشي الناقص ما كان معروض أصلاً');
+    must(decoys.isNotEmpty && !decoys.any(things.contains), 'واحد من الخيارات الغلط كان معروض، أو ما في خيارات');
     return MissingRound(
       id: j.text('id'),
       things: things,

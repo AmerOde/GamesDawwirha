@@ -17,7 +17,7 @@ class MemoryBoard extends HarbouqChallenge {
 
   factory MemoryBoard.fromJson(Map<String, dynamic> j) {
     final pictures = j.texts('pictures');
-    must(pictures.length >= 2, '${pictures.length} pictures');
+    must(pictures.length >= 2, '${pictures.length} صور بس');
     return MemoryBoard(
       id: j.text('id'),
       pictures: pictures,

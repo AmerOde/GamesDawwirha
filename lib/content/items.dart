@@ -28,8 +28,8 @@ class TriviaItem implements ContentItem {
   factory TriviaItem.fromJson(Map<String, dynamic> j, String pack) {
     final answer = j.text('answer');
     final wrong = j.texts('wrong');
-    must(wrong.length == PartyNumbers.triviaOptions - 1, '${wrong.length} wrong answers');
-    must(!wrong.contains(answer), 'the answer is among the wrong ones');
+    must(wrong.length == PartyNumbers.triviaOptions - 1, '${wrong.length} أجوبة غلط، والمطلوب ${PartyNumbers.triviaOptions - 1}');
+    must(!wrong.contains(answer), 'الجواب الصح مكتوب كمان مع الأجوبة الغلط');
     return TriviaItem(
       id: j.text('id'),
       category: j.text('category'),
@@ -65,17 +65,19 @@ class TriviaItem implements ContentItem {
   /// Quran, prophets, seerah: سلّوم never jokes about these.
   bool get religious => category == 'deen';
 
-  String get categoryLabel => switch (category) {
-    'deen' => '📖 دين',
-    'geo' => '🗺️ جغرافيا',
-    'food' => '🍽️ أكل',
-    'football' => '⚽ كورة',
-    'heritage' => '🏛️ تراث',
-    'science' => '🔬 علوم',
-    'animals' => '🐾 حيوانات',
-    'dialect' => '🗣️ لهجات',
-    _ => '💡 معلومات عامة',
+  /// How each category is shown.
+  static const categories = {
+    'deen': '📖 دين',
+    'geo': '🗺️ جغرافيا',
+    'food': '🍽️ أكل',
+    'football': '⚽ كورة',
+    'heritage': '🏛️ تراث',
+    'science': '🔬 علوم',
+    'animals': '🐾 حيوانات',
+    'dialect': '🗣️ لهجات',
+    'general': '💡 معلومات عامة',
   };
+  String get categoryLabel => categories[category] ?? categories['general']!;
 }
 
 /// A "مين فينا أكثر واحد…؟" question.
@@ -106,16 +108,18 @@ class ActWord implements ContentItem {
   @override
   final String pack;
 
-  String get categoryLabel => switch (category) {
-    'food' => '🍽️ أكل',
-    'places' => '📍 مكان',
-    'activities' => '🏕️ طلعة',
-    'things' => '🧺 شي',
-    'jobs' => '👷 مهنة',
-    'sports' => '⚽ رياضة',
-    'animals' => '🐾 حيوان',
-    _ => '✨ من الحياة',
+  /// How each category is shown.
+  static const categories = {
+    'food': '🍽️ أكل',
+    'places': '📍 مكان',
+    'activities': '🏕️ طلعة',
+    'things': '🧺 شي',
+    'jobs': '👷 مهنة',
+    'sports': '⚽ رياضة',
+    'animals': '🐾 حيوان',
+    'life': '✨ من الحياة',
   };
+  String get categoryLabel => categories[category] ?? categories['life']!;
 }
 
 /// A proverb split in two: سلّوم reads [start], the majlis shouts [end].
@@ -135,11 +139,9 @@ class ProverbItem implements ContentItem {
   @override
   final String pack;
 
-  String get regionLabel => switch (region) {
-    'gulf' => '🏜️ مثل خليجي',
-    'levant' => '🌿 مثل شامي',
-    _ => '📜 مثل عربي',
-  };
+  /// How each region is shown.
+  static const regions = {'gulf': '🏜️ مثل خليجي', 'levant': '🌿 مثل شامي', 'common': '📜 مثل عربي'};
+  String get regionLabel => regions[region] ?? regions['common']!;
 }
 
 /// A light dare for عجلة الحكم.

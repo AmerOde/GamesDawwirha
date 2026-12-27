@@ -11,7 +11,7 @@ import '../core/telemetry.dart';
 /// `fromJson` says what that is, with [must] and the readers in [ItemJson]).
 /// One that doesn't is left out and reported, and the rest of the file still
 /// plays. Finer checks, for whoever writes the content, are in
-/// test/content_check_test.dart.
+/// check/content_check.dart.
 class ContentFile {
   const ContentFile(this.name, this.json);
 
@@ -47,7 +47,7 @@ class ContentFile {
 }
 
 /// Without this an item can't be played: it is left out, and [otherwise] says
-/// why in the report.
+/// why, in Arabic for whoever wrote it.
 void must(bool ok, String otherwise) {
   if (!ok) throw FormatException(otherwise);
 }
@@ -59,15 +59,15 @@ extension ItemJson on Map<String, dynamic> {
   /// A text that says something.
   String text(String key) {
     final v = this[key];
-    must(v is String && v.trim().isNotEmpty, 'no "$key"');
+    must(v is String && v.trim().isNotEmpty, '"$key" ناقص أو فاضي');
     return v as String;
   }
 
   /// Texts that all say something, and no two of them the same.
   List<String> texts(String key) {
     final all = List<String>.from(this[key] as List);
-    must(all.every((t) => t.trim().isNotEmpty), 'an empty text in "$key"');
-    must(all.toSet().length == all.length, 'the same text twice in "$key"');
+    must(all.every((t) => t.trim().isNotEmpty), 'في نص فاضي بـ"$key"');
+    must(all.toSet().length == all.length, 'نفس النص مكتوب مرتين بـ"$key"');
     return all;
   }
 

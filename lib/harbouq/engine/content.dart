@@ -49,12 +49,12 @@ Future<List<HarbouqLevel>> loadHarbouqLevels(AssetBundle bundle, HarbouqGame gam
   var number = 0;
   final levels = file.list('levels', (j) {
     final level = HarbouqLevel.fromJson(j);
-    must(ids.add(level.id), 'two levels called "${level.id}"');
+    must(ids.add(level.id), 'في مرحلتين اسمهم "${level.id}"');
     final good = ContentFile.readEach(level.items, (item) {
       spec.parse(item);
       return item;
     }, where: '${file.name} ${level.id} item').nonNulls.toList();
-    must(good.isNotEmpty, 'nothing in it can be played');
+    must(good.isNotEmpty, 'ولا تحدي بهالمرحلة بينلعب');
     return HarbouqLevel(
       id: level.id,
       number: ++number,
@@ -65,7 +65,7 @@ Future<List<HarbouqLevel>> loadHarbouqLevels(AssetBundle bundle, HarbouqGame gam
       hintBudget: level.hintBudget,
     );
   });
-  must(levels.isNotEmpty, 'no level can be played');
+  must(levels.isNotEmpty, 'ولا مرحلة فيهم بتنلعب');
   return levels;
 }
 

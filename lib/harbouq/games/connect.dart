@@ -16,8 +16,8 @@ class ConnectBoard extends HarbouqChallenge {
 
   factory ConnectBoard.fromJson(Map<String, dynamic> j) {
     final pairs = [for (final p in List<List>.from(j['pairs'] as List)) (a: p[0] as String, b: p[1] as String)];
-    must(pairs.length >= 2, '${pairs.length} pairs');
-    must({for (final p in pairs) p.a}.length == pairs.length && {for (final p in pairs) p.b}.length == pairs.length, 'a thing with two partners');
+    must(pairs.length >= 2, '${pairs.length} أزواج بس');
+    must({for (final p in pairs) p.a}.length == pairs.length && {for (final p in pairs) p.b}.length == pairs.length, 'في شي إله صاحبين');
     return ConnectBoard(id: j.text('id'), title: j.text('title'), pairs: pairs, mistakes: j['mistakes'] as int? ?? 2, explanation: j.text('explanation'));
   }
 

@@ -54,8 +54,14 @@ void main() {
   });
   tearDown(() => FirebaseStart.enabled = false);
 
-  final cases = [for (final j in contentFile('cases_base.json').json.objects('items')) CaseFile.fromJson(j)];
-  final puzzles = [for (final j in contentFile('daily_base.json').json.objects('items')) DailyPuzzle.fromJson(j)];
+  final cases = [
+    for (final j in contentFile('cases_base.json').json.objects('items')) CaseFile.fromJson(j),
+    CaseFile.fromJson(stretched(contentFile('cases_base.json').json.objects('items').last, 'cases')..['id'] = 'long'),
+  ];
+  // The first days get the longest texts a puzzle may have.
+  final puzzles = [
+    for (final (day, j) in contentFile('daily_base.json').json.objects('items').indexed) DailyPuzzle.fromJson(day < 4 ? stretched(j, 'daily') : j),
+  ];
 
   for (final (what, size, bars, letters) in const [
     ('a phone with just enough room', Size(360, 778), EdgeInsets.symmetric(vertical: 24), 1.0),
@@ -232,6 +238,18 @@ void main() {
       testWidgets('Harbouq’s games', (tester) async {
         for (final g in gameSpecs.keys) {
           final levels = await loadHarbouqLevels(Files(), g);
+          final last = levels.last;
+          levels.add(
+            HarbouqLevel(
+              id: 'long',
+              number: 99,
+              title: stretched({'title': last.title}, 'levels').text('title'),
+              seconds: last.seconds,
+              items: [for (final j in last.items) stretched(j, 'harbouq')],
+              lives: last.lives,
+              hintBudget: last.hintBudget,
+            ),
+          );
           for (final level in levels) {
             final where = '${g.id} ${level.id}';
             await check(

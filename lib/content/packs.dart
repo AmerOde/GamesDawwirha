@@ -52,10 +52,10 @@ Future<List<ContentPack>> loadPacks(AssetBundle bundle) async {
   final ids = <String>{};
   final packs = (await ContentFile.read(bundle, 'packs.json')).list('items', (j) {
     final pack = ContentPack.fromJson(j);
-    must(ids.add(pack.id), 'two cards for "${pack.id}"');
+    must(ids.add(pack.id), 'في كرتين لنفس الباقة "${pack.id}"');
     return pack;
   })..removeWhere((p) => p.state == PackState.hidden);
-  must(packs.any((p) => p.id == ContentPack.baseId && p.on), 'no base pack');
+  must(packs.any((p) => p.id == ContentPack.baseId && p.on), 'ما في باقة أساسية');
   return packs;
 }
 

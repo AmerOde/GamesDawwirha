@@ -14,39 +14,8 @@ List<DailyPuzzle> puzzles() {
   return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) DailyPuzzle.fromJson(j)];
 }
 
-/// Strips what changes between spellings, to catch a clue that gives the
-/// answer away.
-String plain(String s) => s.replaceAll(RegExp('[ًٌٍَُِّْـ]'), '').replaceAll(RegExp('^(وال|بال|ال|لل)'), '').replaceAll('ة', 'ه');
-
-/// A clue's words, plain, so «قعود» does not count as «عود».
-Set<String> words(String clue) => {
-  for (final w in clue.split(RegExp(r'[^\u0621-\u064A]+')))
-    if (w.isNotEmpty) plain(w),
-};
-
 void main() {
   setUpAll(loadAppFonts);
-
-  group('content', () {
-    test('unique, five clues each, short answers', () {
-      final all = puzzles();
-      expect(all.length, greaterThanOrEqualTo(121));
-      expect(all.map((p) => p.id).toSet(), hasLength(all.length));
-      expect(all.map((p) => p.answer).toSet(), hasLength(all.length), reason: 'no answer twice');
-      for (final p in all) {
-        expect(p.clues, hasLength(5), reason: p.id);
-        expect(p.clues.toSet(), hasLength(5), reason: p.id);
-        expect(p.letters.length, inInclusiveRange(3, 10), reason: p.id);
-        expect(p.categoryLabel, isNot(startsWith('❓')), reason: '${p.id} category');
-        expect(p.fact, isNotEmpty, reason: p.id);
-        for (final w in p.answer.split(' ')) {
-          for (final c in p.clues) {
-            expect(words(c), isNot(contains(plain(w))), reason: '${p.id}: «$c» gives away «$w»');
-          }
-        }
-      }
-    });
-  });
 
   group('days', () {
     test('the days people already had keep their puzzles', () {

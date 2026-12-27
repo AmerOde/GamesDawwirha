@@ -33,8 +33,12 @@ abstract class ContentKind<T extends ContentItem> {
   /// just leaves its round out.
   final bool needed;
 
-  /// The items in one of its files, which belongs to [pack].
-  List<T> read(ContentFile file, String pack);
+  /// How an item is read in [file], which belongs to [pack]. What this throws
+  /// says why the item can't be played.
+  T Function(Map<String, dynamic> json) reader(ContentFile file, String pack);
+
+  /// The items of [file] that can be played.
+  List<T> read(ContentFile file, String pack) => file.list('items', reader(file, pack));
 
   /// A shuffled deck of [bank]'s items of this kind (see [QuestionBank.deckFor]).
   QuestionDeck<T> deckFrom(QuestionBank bank, {String pack = ContentPack.baseId, Random? rnd, SeenStore? seen}) =>
@@ -53,10 +57,10 @@ class _Plain<T extends ContentItem> extends ContentKind<T> {
   final T Function(Map<String, dynamic> json, String pack) _parse;
 
   @override
-  List<T> read(ContentFile file, String pack) => file.list('items', (j) {
-    must(j['family'] == true, 'not marked as fit for the family');
+  T Function(Map<String, dynamic>) reader(ContentFile file, String pack) => (j) {
+    must(j['family'] == true, 'مش مكتوب إنه بيناسب العيلة ("family": true)');
     return _parse(j, pack);
-  });
+  };
 }
 
 /// تحدي اللهجات: each clip becomes a four-choice question, its own dialect and
@@ -65,11 +69,14 @@ class DialectClips extends ContentKind<TriviaItem> {
   const DialectClips() : super('dialects', needed: false);
 
   @override
-  List<TriviaItem> read(ContentFile file, String pack, [Random? rnd]) {
+  List<TriviaItem> read(ContentFile file, String pack, [Random? rnd]) => file.list('items', reader(file, pack, rnd));
+
+  @override
+  TriviaItem Function(Map<String, dynamic>) reader(ContentFile file, String pack, [Random? rnd]) {
     final names = {for (final d in file.json.objects('dialects')) d.text('id'): d.text('name')};
     final r = rnd ?? Random();
-    return file.list('items', (j) {
-      final answer = names[j['dialect']] ?? (throw FormatException('no such dialect: ${j['dialect']}'));
+    return (j) {
+      final answer = names[j['dialect']] ?? (throw FormatException('ما في لهجة اسمها "${j['dialect']}"'));
       final others = names.values.where((n) => n != answer).toList()..shuffle(r);
       return TriviaItem(
         id: j.text('id'),
@@ -81,7 +88,7 @@ class DialectClips extends ContentKind<TriviaItem> {
         fact: '«${j.text('text')}» معناها: ${j.text('meaning')}',
         audio: j['audio'] as String?,
       );
-    });
+    };
   }
 }
 

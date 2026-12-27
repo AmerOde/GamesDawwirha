@@ -52,7 +52,7 @@ class GeniusSpec extends GameSpec<GeniusItem> {
   @override
   GeniusItem parse(Map<String, dynamic> json) {
     final type = json['type'] as String?;
-    final spec = _borrowed[type] ?? (throw FormatException('تحدي الداهية: unknown type $type in ${json['id']}'));
+    final spec = _borrowed[type] ?? (throw FormatException('ما في لعبة اسمها "$type"'));
     return GeniusItem(spec, spec.parse(json));
   }
 

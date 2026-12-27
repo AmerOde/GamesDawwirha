@@ -49,9 +49,9 @@ class CaseFile {
     final evidence = [for (final e in j.objects('evidence')) Evidence(e.text('emoji'), e.text('text'))];
     final suspects = [for (final s in j.objects('suspects')) Suspect.fromJson(s)];
     final culprit = j.text('culprit');
-    must(evidence.isNotEmpty, 'no evidence');
-    must(suspects.map((s) => s.id).toSet().length == suspects.length, 'a suspect twice');
-    must(suspects.length > 1 && suspects.any((s) => s.id == culprit), 'the culprit is not a suspect');
+    must(evidence.isNotEmpty, 'ما في ولا دليل');
+    must(suspects.map((s) => s.id).toSet().length == suspects.length, 'في مشتبه فيه مكتوب مرتين');
+    must(suspects.length > 1 && suspects.any((s) => s.id == culprit), 'المذنب مش واحد من المشتبه فيهم');
     return CaseFile(
       id: j.text('id'),
       emoji: j.text('emoji'),
@@ -166,7 +166,7 @@ class CaseStore {
 
 Future<List<CaseFile>> loadCases(AssetBundle bundle) async {
   final cases = (await ContentFile.read(bundle, 'cases_base.json')).list('items', CaseFile.fromJson);
-  must(cases.isNotEmpty, 'no case can be played');
+  must(cases.isNotEmpty, 'ولا قضية فيهم بتنلعب');
   return cases;
 }
 

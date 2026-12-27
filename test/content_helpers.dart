@@ -42,6 +42,12 @@ ContentFile contentFile(String name) => ContentFile(name, jsonDecode(File('$cont
 /// The names of the files the packs and the daily puzzle play from.
 List<String> contentFiles() => [for (final f in Directory(contentDir).listSync().whereType<File>()) f.uri.pathSegments.last]..sort();
 
+/// All of the app's own content files by their names, read afresh.
+Map<String, Map<String, dynamic>> allContent() => {
+  for (final f in Directory(contentDir).listSync(recursive: true).whereType<File>())
+    if (f.path.replaceAll(r'\', '/').split('$contentDir/').last case final name) name: contentFile(name).json,
+};
+
 /// The cards of the packs.
 final packCards = [for (final j in contentFile('packs.json').json.objects('items')) ContentPack.fromJson(j)];
 
