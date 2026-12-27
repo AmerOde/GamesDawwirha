@@ -1,0 +1,67 @@
+event party_start players=3 mode=solo length=long pack=ramadan rounds=8
+plays whoAmongUs actIt proverb trivia fingers dialect | solo wheel=true duels=true bets=true
+plan whoAmongUs actIt dialect fingers proverb trivia actIt trivia
+round 1/8 whoAmongUs x1 order 1 2 3
+event round_start round=whoAmongUs number=1
+asks w_ramadan_2 votes {1: 2, 2: 1, 3: 1} chosen=[1] with={2, 3} | 1:0 2:100 3:100
+asks w_ramadan_7 votes {1: 2, 2: 1, 3: 1} chosen=[1] with={2, 3} | 1:0 2:200 3:200
+asks w_ramadan_6 votes {1: 3, 2: 1, 3: 1} chosen=[1] with={2, 3} | 1:0 2:300 3:300
+scores P2=300 P3=300 P1=0
+round 2/8 actIt x1 order 2 3 1
+event round_start round=actIt number=2
+turn 2 acts a_ramadan_0 a_ramadan_8 a_ramadan_3 a_ramadan_1 a_ramadan_9 a_ramadan_2 a_ramadan_7 twist=null guessed=4 +400 | 1:0 2:700 3:300
+turn 3 acts a_ramadan_5 twist=null guessed=0 +0 | 1:0 2:700 3:300
+turn 1 acts a_ramadan_4 twist=null guessed=0 +0 | 1:0 2:700 3:300
+scores P2=700 P3=300 P1=0
+wheel 1 d_ramadan_3 d_ramadan_4 d_ramadan_0 d_ramadan_1 d_ramadan_2 d_base_13 d_base_6 d_base_8 skipped=true | 1:0 2:700 3:300
+round 3/8 dialect x1 order 3 1 2
+event round_start round=dialect number=3
+turn 3 gets l_15 level=2 right=true left=5 +150 | 1:0 2:700 3:450
+turn 1 gets l_2 level=2 right=true left=15 +250 | 1:250 2:700 3:450
+turn 2 gets l_12 level=2 right=false left=2 +0 | 1:250 2:700 3:450
+scores P2=700 P3=450 P1=250
+duel 1 v 3 over t_ramadan_0 winner=1 | 1:350 2:700 3:350
+round 4/8 fingers x1 order 1 2 3
+event round_start round=fingers number=4
+fingers reaction winner=2 +150 | 1:350 2:850 3:350
+fingers bomb winner=1 +150 | 1:500 2:850 3:350
+fingers bomb winner=1 +150 | 1:650 2:850 3:350
+fingers luck winner=1 +100 | 1:750 2:850 3:350
+scores P2=850 P1=750 P3=350
+wheel 3 d_base_3 d_base_10 d_base_11 d_base_12 d_base_7 d_base_0 d_base_2 d_base_5 skipped=true | 1:750 2:850 3:250
+round 5/8 proverb x1 order 2 3 1
+event round_start round=proverb number=5
+says p_base_3 winner=null +0 | 1:750 2:850 3:250
+says p_base_1 winner=2 +150 | 1:750 2:1000 3:250
+says p_base_4 winner=1 +150 | 1:900 2:1000 3:250
+says p_base_9 winner=1 +150 | 1:1050 2:1000 3:250
+says p_base_10 winner=null +0 | 1:1050 2:1000 3:250
+scores P1=1050 P2=1000 P3=250
+duel 1 v 2 over t_ramadan_7 winner=2 | 1:950 2:1100 3:250
+round 6/8 trivia x1 order 3 1 2
+event round_start round=trivia number=6
+turn 3 gets t_ramadan_8 level=3 right=false left=null +0 | 1:950 2:1100 3:250
+turn 1 gets t_ramadan_2 level=3 right=true left=4 +140 | 1:1090 2:1100 3:250
+turn 2 gets t_ramadan_5 level=3 golden right=true left=7 +340 | 1:1090 2:1440 3:250
+scores P2=1440 P1=1090 P3=250
+wheel 3 d_base_9 d_base_1 d_base_4 d_ramadan_2 d_ramadan_1 d_ramadan_4 d_ramadan_0 d_ramadan_3 skipped=true | 1:1090 2:1440 3:150
+round 7/8 actIt x1 order 1 2 3
+event round_start round=actIt number=7
+turn 1 acts a_ramadan_6 a_base_38 a_base_72 a_base_4 twist=oneWord guessed=2 +300 | 1:1390 2:1440 3:150
+turn 2 acts a_base_46 a_base_58 a_base_48 twist=talkOnly guessed=1 +150 | 1:1390 2:1590 3:150
+turn 3 acts a_base_11 a_base_71 a_base_0 a_base_41 a_base_17 twist=null guessed=2 +200 | 1:1390 2:1590 3:350
+scores P2=1590 P1=1390 P3=350
+duel 1 v 2 over t_ramadan_6 winner=null | 1:1390 2:1590 3:350
+bets 1:0>1 2:0>3 3:180>2
+round 8/8 trivia x2 order 2 3 1
+event round_start round=trivia number=8
+turn 2 gets t_ramadan_1 level=2 golden right=true left=9 +760 | 1:1390 2:2350 3:350
+turn 3 gets t_ramadan_4 level=2 right=true left=1 +220 | 1:1390 2:2350 3:570
+turn 1 gets t_ramadan_3 level=1 right=true left=5 +300 | 1:1690 2:2350 3:570
+won by {2} () pays {1: 0, 2: 0, 3: 180}
+event party_finish players=3 rounds=8 minutes=0
+P1 answered=3 correct=3 ms=18855 votes=6 with=0 words=2 proverbs=2 dares=0/1 fingers=3 duels=1 bets=0
+P2 answered=3 correct=2 ms=25450 votes=2 with=3 words=5 proverbs=1 dares=0/0 fingers=1 duels=1 bets=0
+P3 answered=3 correct=2 ms=37869 votes=1 with=3 words=2 proverbs=0 dares=0/2 fingers=0 duels=0 bets=1
+titles نجم الفضايح:1 (أخذ 6 أصوات بالتصويت), نجم التمثيل:2 (حزّر 5 كلمات على جبينه), فاهم الجماعة:3 (صوّت مع الأغلبية 3 مرات), ذاكرة الأولين:1 (كمّل مثلين قبل الكل), صاحب الثأر:1 (فاز بالمواجهة مرة)
+end P2=2350 P1=1690 P3=750

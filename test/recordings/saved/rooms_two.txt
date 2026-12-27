@@ -1,0 +1,85 @@
+1000 p1 join -> lobby 0.0.0/0 | h:0 p1:0
+room h="Host"🌸/0 p1="Sara"🦅/1
+1000 start -> intro 0.0.0/5 | h:0 p1:0
+2867 next -> question 0.0.0/5 | choice question t_base_4 (🏛️ تراث) wrong c t_base_4 | wrong b t_base_4 | right t_base_4 | wrong a t_base_4 = 2 15s | h:0 p1:0
+4689 h answer -> question 0.0.0/5 | choice question t_base_4 (🏛️ تراث) wrong c t_base_4 | wrong b t_base_4 | right t_base_4 | wrong a t_base_4 = 2 15s | answered h | h:0 p1:0
+5726 p1 answer -> reveal 0.0.0/5 | choice question t_base_4 (🏛️ تراث) wrong c t_base_4 | wrong b t_base_4 | right t_base_4 | wrong a t_base_4 = 2 15s | answered h p1 | picks {h: 3, p1: 2} | gains {p1: 230} | h:0 p1:230
+6815 next -> question 0.0.1/5 | choice question t_base_30 (🐾 حيوانات) wrong a t_base_30 | wrong b t_base_30 | wrong c t_base_30 | right t_base_30 = 3 15s | h:0 p1:230
+6985 p1 answer -> question 0.0.1/5 | choice question t_base_30 (🐾 حيوانات) wrong a t_base_30 | wrong b t_base_30 | wrong c t_base_30 | right t_base_30 = 3 15s | answered p1 | h:0 p1:230
+7431 h answer -> reveal 0.0.1/5 | choice question t_base_30 (🐾 حيوانات) wrong a t_base_30 | wrong b t_base_30 | wrong c t_base_30 | right t_base_30 = 3 15s | answered p1 h | picks {p1: 3, h: 3} | gains {p1: 250, h: 250} | h:250 p1:480
+8710 next -> question 0.0.2/5 | choice question t_base_9 (📖 دين) wrong a t_base_9 | right t_base_9 | wrong b t_base_9 | wrong c t_base_9 = 1 15s | h:250 p1:480
+10273 h answer -> question 0.0.2/5 | choice question t_base_9 (📖 دين) wrong a t_base_9 | right t_base_9 | wrong b t_base_9 | wrong c t_base_9 = 1 15s | answered h | h:250 p1:480
+11837 p1 answer -> question 0.0.2/5 | choice question t_base_9 (📖 دين) wrong a t_base_9 | right t_base_9 | wrong b t_base_9 | wrong c t_base_9 = 1 15s | answered h | h:250 p1:480
+13658 p1 answer -> reveal 0.0.2/5 | choice question t_base_9 (📖 دين) wrong a t_base_9 | right t_base_9 | wrong b t_base_9 | wrong c t_base_9 = 1 15s | answered h p1 | picks {h: 1, p1: 3} | gains {h: 240} | h:490 p1:480
+14739 next -> question 0.0.3/5 | choice question t_base_24 (🗺️ جغرافيا) right t_base_24 | wrong b t_base_24 | wrong c t_base_24 | wrong a t_base_24 = 0 15s | h:490 p1:480
+16057 h answer -> question 0.0.3/5 | choice question t_base_24 (🗺️ جغرافيا) right t_base_24 | wrong b t_base_24 | wrong c t_base_24 | wrong a t_base_24 = 0 15s | answered h | h:490 p1:480
+17064 p1 answer -> reveal 0.0.3/5 | choice question t_base_24 (🗺️ جغرافيا) right t_base_24 | wrong b t_base_24 | wrong c t_base_24 | wrong a t_base_24 = 0 15s | answered h p1 | picks {h: 1, p1: 0} | gains {p1: 230} | h:490 p1:710
+18259 next -> question 0.0.4/5 | choice question t_base_7 (💡 معلومات عامة) wrong b t_base_7 | right t_base_7 | wrong a t_base_7 | wrong c t_base_7 = 1 15s | h:490 p1:710
+20131 h answer -> question 0.0.4/5 | choice question t_base_7 (💡 معلومات عامة) wrong b t_base_7 | right t_base_7 | wrong a t_base_7 | wrong c t_base_7 = 1 15s | answered h | h:490 p1:710
+21589 p1 answer -> reveal 0.0.4/5 | choice question t_base_7 (💡 معلومات عامة) wrong b t_base_7 | right t_base_7 | wrong a t_base_7 | wrong c t_base_7 = 1 15s | answered h p1 | picks {h: 1, p1: 1} | gains {h: 240, p1: 220} | h:730 p1:930
+22800 next -> scores 0.0.4/5 | h:730 p1:930
+24342 next -> intro 0.1.0/3 | h:730 p1:930
+26120 next -> question 0.1.0/3 | vote who w_base_22 20s | h:730 p1:930
+27188 h answer -> question 0.1.0/3 | vote who w_base_22 20s | answered h | h:730 p1:930
+27497 p1 answer -> reveal 0.1.0/3 | vote who w_base_22 20s | answered h p1 | picks {h: p1, p1: p1} | gains {h: 100, p1: 100} | h:830 p1:1030
+27627 next -> question 0.1.1/3 | vote who w_base_6 20s | h:830 p1:1030
+27915 h answer -> question 0.1.1/3 | vote who w_base_6 20s | answered h | h:830 p1:1030
+28054 p1 answer -> reveal 0.1.1/3 | vote who w_base_6 20s | answered h p1 | picks {h: p1, p1: p1} | gains {h: 100, p1: 100} | h:930 p1:1130
+29155 next -> question 0.1.2/3 | vote who w_base_0 20s | h:930 p1:1130
+29564 p1 answer -> question 0.1.2/3 | vote who w_base_0 20s | answered p1 | h:930 p1:1130
+31406 h answer -> reveal 0.1.2/3 | vote who w_base_0 20s | answered p1 h | picks {p1: p1, h: h} | h:930 p1:1130
+32974 next -> scores 0.1.2/3 | h:930 p1:1130
+33643 next -> intro 0.2.0/5 | h:930 p1:1130
+34247 next -> question 0.2.0/5 | choice start p_base_5 (📜 مثل عربي) end p_family_0 | end p_base_16 | end p_base_14 | end p_base_5 = 3 12s | h:930 p1:1130
+36095 p1 answer -> question 0.2.0/5 | choice start p_base_5 (📜 مثل عربي) end p_family_0 | end p_base_16 | end p_base_14 | end p_base_5 = 3 12s | answered p1 | h:930 p1:1130
+43082 tick -> question 0.2.0/5 | choice start p_base_5 (📜 مثل عربي) end p_family_0 | end p_base_16 | end p_base_14 | end p_base_5 = 3 12s | answered p1 | h:930 p1:1130
+43328 h answer -> reveal 0.2.0/5 | choice start p_base_5 (📜 مثل عربي) end p_family_0 | end p_base_16 | end p_base_14 | end p_base_5 = 3 12s | answered p1 h | picks {p1: 1, h: 0} | h:930 p1:1130
+44291 next -> question 0.2.1/5 | choice start p_base_13 (🌿 مثل شامي) end p_family_0 | end p_base_13 | end p_base_0 | end p_base_2 = 1 12s | h:930 p1:1130
+45821 p1 answer -> question 0.2.1/5 | choice start p_base_13 (🌿 مثل شامي) end p_family_0 | end p_base_13 | end p_base_0 | end p_base_2 = 1 12s | answered p1 | h:930 p1:1130
+47381 h answer -> reveal 0.2.1/5 | choice start p_base_13 (🌿 مثل شامي) end p_family_0 | end p_base_13 | end p_base_0 | end p_base_2 = 1 12s | answered p1 h | picks {p1: 3, h: 2} | h:930 p1:1130
+47504 next -> question 0.2.2/5 | choice start p_base_2 (📜 مثل عربي) end p_base_2 | end p_base_5 | end p_base_9 | end p_base_1 = 0 12s | h:930 p1:1130
+47938 p1 answer -> question 0.2.2/5 | choice start p_base_2 (📜 مثل عربي) end p_base_2 | end p_base_5 | end p_base_9 | end p_base_1 = 0 12s | answered p1 | h:930 p1:1130
+49370 h answer -> reveal 0.2.2/5 | choice start p_base_2 (📜 مثل عربي) end p_base_2 | end p_base_5 | end p_base_9 | end p_base_1 = 0 12s | answered p1 h | picks {p1: 2, h: 2} | h:930 p1:1130
+50249 next -> question 0.2.3/5 | choice start p_base_18 (🏜️ مثل خليجي) end p_base_18 | end p_base_7 | end p_base_10 | end p_base_0 = 0 12s | h:930 p1:1130
+51689 p1 answer -> question 0.2.3/5 | choice start p_base_18 (🏜️ مثل خليجي) end p_base_18 | end p_base_7 | end p_base_10 | end p_base_0 = 0 12s | h:930 p1:1130
+57311 tick -> question 0.2.3/5 | choice start p_base_18 (🏜️ مثل خليجي) end p_base_18 | end p_base_7 | end p_base_10 | end p_base_0 = 0 12s | h:930 p1:1130
+58089 p1 answer -> question 0.2.3/5 | choice start p_base_18 (🏜️ مثل خليجي) end p_base_18 | end p_base_7 | end p_base_10 | end p_base_0 = 0 12s | answered p1 | h:930 p1:1130
+59886 h answer -> question 0.2.3/5 | choice start p_base_18 (🏜️ مثل خليجي) end p_base_18 | end p_base_7 | end p_base_10 | end p_base_0 = 0 12s | answered p1 | h:930 p1:1130
+65826 tick -> reveal 0.2.3/5 | choice start p_base_18 (🏜️ مثل خليجي) end p_base_18 | end p_base_7 | end p_base_10 | end p_base_0 = 0 12s | answered p1 | picks {p1: 0} | gains {p1: 150} | h:930 p1:1280
+67217 next -> question 0.2.4/5 | choice start p_base_16 (🌿 مثل شامي) end p_family_4 | end p_base_11 | end p_base_16 | end p_base_3 = 2 12s | h:930 p1:1280
+73969 tick -> question 0.2.4/5 | choice start p_base_16 (🌿 مثل شامي) end p_family_4 | end p_base_11 | end p_base_16 | end p_base_3 = 2 12s | h:930 p1:1280
+79107 tick -> question 0.2.4/5 | choice start p_base_16 (🌿 مثل شامي) end p_family_4 | end p_base_11 | end p_base_16 | end p_base_3 = 2 12s | h:930 p1:1280
+79283 p1 answer -> question 0.2.4/5 | choice start p_base_16 (🌿 مثل شامي) end p_family_4 | end p_base_11 | end p_base_16 | end p_base_3 = 2 12s | h:930 p1:1280
+81226 p1 answer -> question 0.2.4/5 | choice start p_base_16 (🌿 مثل شامي) end p_family_4 | end p_base_11 | end p_base_16 | end p_base_3 = 2 12s | answered p1 | h:930 p1:1280
+81786 h answer -> reveal 0.2.4/5 | choice start p_base_16 (🌿 مثل شامي) end p_family_4 | end p_base_11 | end p_base_16 | end p_base_3 = 2 12s | answered p1 h | picks {p1: 1, h: 2} | gains {h: 100} | h:1030 p1:1280
+82149 next -> scores 0.2.4/5 | h:1030 p1:1280
+83924 next -> intro 0.3.0/2 | h:1030 p1:1280
+85186 next -> act 0.3.0/2 | act (📍 مكان) actor=p1 word=word a_base_33 guessed=[] 60s | h:1030 p1:1280
+85754 p1 act -> act 0.3.0/2 | act (✨ من الحياة) actor=p1 word=word a_base_15 guessed=[] 60s | h:1030 p1:1280
+116710 tick -> act 0.3.0/2 | act (✨ من الحياة) actor=p1 word=word a_base_15 guessed=[] 60s | h:1030 p1:1280
+118260 h act -> act 0.3.0/2 | act (✨ من الحياة) actor=p1 word=word a_base_15 guessed=[] 60s | h:1030 p1:1280
+150237 tick -> reveal 0.3.0/2 | act (✨ من الحياة) actor=p1 word=word a_base_15 guessed=[] 60s | h:1030 p1:1280
+151315 next -> act 0.3.1/2 | act (👷 مهنة) actor=h word=word a_base_28 guessed=[] 60s | h:1030 p1:1280
+152221 h act -> act 0.3.1/2 | act (🏕️ طلعة) actor=h word=word a_base_50 guessed=[] 60s | h:1030 p1:1280
+152911 h act -> act 0.3.1/2 | act (👷 مهنة) actor=h word=word a_base_68 guessed=[word a_base_50 (Sara)] 60s | gains {p1: 100, h: 100} | h:1030 p1:1280
+153632 h act -> act 0.3.1/2 | act (👷 مهنة) actor=h word=word a_base_68 guessed=[word a_base_50 (Sara)] 60s | gains {p1: 100, h: 100} | h:1030 p1:1280
+155083 h act -> act 0.3.1/2 | act (🏕️ طلعة) actor=h word=word a_base_18 guessed=[word a_base_50 (Sara)] 60s | gains {p1: 100, h: 100} | h:1030 p1:1280
+186958 tick -> act 0.3.1/2 | act (🏕️ طلعة) actor=h word=word a_base_18 guessed=[word a_base_50 (Sara)] 60s | gains {p1: 100, h: 100} | h:1030 p1:1280
+188315 h act -> act 0.3.1/2 | act (📍 مكان) actor=h word=word a_base_41 guessed=[word a_base_50 (Sara)] 60s | gains {p1: 100, h: 100} | h:1030 p1:1280
+188926 h act -> act 0.3.1/2 | act (📍 مكان) actor=h word=word a_base_41 guessed=[word a_base_50 (Sara)] 60s | gains {p1: 100, h: 100} | h:1030 p1:1280
+190585 h act -> act 0.3.1/2 | act (📍 مكان) actor=h word=word a_base_65 guessed=[word a_base_50 (Sara)] 60s | gains {p1: 100, h: 100} | h:1030 p1:1280
+191629 h act -> act 0.3.1/2 | act (🐾 حيوان) actor=h word=word a_base_6 guessed=[word a_base_50 (Sara), word a_base_65 (Sara)] 60s | gains {p1: 200, h: 200} | h:1030 p1:1280
+192645 h act -> act 0.3.1/2 | act (🐾 حيوان) actor=h word=word a_base_6 guessed=[word a_base_50 (Sara), word a_base_65 (Sara)] 60s | gains {p1: 200, h: 200} | h:1030 p1:1280
+194508 h act -> act 0.3.1/2 | act (✨ من الحياة) actor=h word=word a_base_47 guessed=[word a_base_50 (Sara), word a_base_65 (Sara), word a_base_6 (Sara)] 60s | gains {p1: 300, h: 300} | h:1030 p1:1280
+194608 h act -> act 0.3.1/2 | act (🐾 حيوان) actor=h word=word a_base_46 guessed=[word a_base_50 (Sara), word a_base_65 (Sara), word a_base_6 (Sara), word a_base_47 (Sara)] 60s | gains {p1: 400, h: 400} | h:1030 p1:1280
+194746 h act -> act 0.3.1/2 | act (⚽ رياضة) actor=h word=word a_base_61 guessed=[word a_base_50 (Sara), word a_base_65 (Sara), word a_base_6 (Sara), word a_base_47 (Sara), word a_base_46 (Sara)] 60s | gains {p1: 500, h: 500} | h:1030 p1:1280
+195433 h act -> act 0.3.1/2 | act (🏕️ طلعة) actor=h word=word a_base_66 guessed=[word a_base_50 (Sara), word a_base_65 (Sara), word a_base_6 (Sara), word a_base_47 (Sara), word a_base_46 (Sara), word a_base_61 (Sara)] 60s | gains {p1: 600, h: 600} | h:1030 p1:1280
+227378 tick -> reveal 0.3.1/2 | act (🏕️ طلعة) actor=h word=word a_base_66 guessed=[word a_base_50 (Sara), word a_base_65 (Sara), word a_base_6 (Sara), word a_base_47 (Sara), word a_base_46 (Sara), word a_base_61 (Sara)] 60s | gains {p1: 600, h: 600} | h:1630 p1:1880
+227735 next -> scores 0.3.1/2 | h:1630 p1:1880
+228054 next -> intro 0.4.0/1 | h:1630 p1:1880
+229767 next -> question 0.4.0/1 | mystery c_4 180s | h:1630 p1:1880
+230137 p1 answer -> question 0.4.0/1 | mystery c_4 180s | answered p1 | h:1630 p1:1880
+230934 h answer -> reveal 0.4.0/1 | mystery c_4 180s | answered p1 h | picks {p1: s3, h: s3} | h:1630 p1:1880
+232644 next -> scores 0.4.0/1 | h:1630 p1:1880
+232900 next -> finished 0.4.0/1 | h:1630 p1:1880
+end p1=1880 h=1630

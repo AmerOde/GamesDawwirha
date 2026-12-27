@@ -1,0 +1,45 @@
+event party_start players=2 mode=solo length=normal pack=youth rounds=5
+plays actIt proverb trivia fingers dialect | solo wheel=true duels=false bets=false
+plan proverb actIt trivia dialect fingers
+round 1/5 proverb x1 order 1 2 1 2
+event round_start round=proverb number=1
+says p_base_12 winner=2 +150 | 1:0 2:150
+says p_base_14 winner=1 +150 | 1:150 2:150
+says p_base_9 winner=2 +150 | 1:150 2:300
+says p_base_7 winner=null +0 | 1:150 2:300
+says p_base_16 winner=1 +150 | 1:300 2:300
+scores P1=300 P2=300
+round 2/5 actIt x1 order 2 1 2 1
+event round_start round=actIt number=2
+turn 2 acts a_youth_7 a_youth_5 a_youth_2 a_youth_3 a_youth_1 a_youth_0 twist=null guessed=3 +300 | 1:300 2:600
+turn 1 acts a_youth_8 a_youth_9 a_youth_4 twist=null guessed=2 +200 | 1:500 2:600
+turn 2 acts a_youth_6 a_base_52 twist=null guessed=0 +0 | 1:500 2:600
+turn 1 acts a_base_79 a_base_69 a_base_42 twist=silent guessed=1 +150 | 1:650 2:600
+scores P1=650 P2=600
+wheel 2 d_youth_1 d_youth_0 d_youth_2 d_youth_4 d_youth_3 d_base_0 d_base_6 d_base_7 skipped=true | 1:650 2:500
+round 3/5 trivia x1 order 1 2 1 2
+event round_start round=trivia number=3
+turn 1 gets t_youth_4 level=2 right=true left=0 +100 | 1:750 2:500
+turn 2 gets t_youth_7 level=2 right=false left=null +0 | 1:750 2:500
+turn 1 gets t_youth_2 level=3 golden right=true left=14 +480 | 1:1230 2:500
+turn 2 gets t_youth_1 level=2 right=true left=3 +130 | 1:1230 2:630
+scores P1=1230 P2=630
+round 4/5 dialect x1 order 2 1 2 1
+event round_start round=dialect number=4
+turn 2 gets l_11 level=2 right=true left=1 +110 | 1:1230 2:740
+turn 1 gets l_15 level=2 right=true left=1 +110 | 1:1340 2:740
+turn 2 gets l_2 level=2 right=false left=2 +0 | 1:1340 2:740
+turn 1 gets l_12 level=2 right=true left=11 +210 | 1:1550 2:740
+scores P1=1550 P2=740
+wheel 2 d_base_10 d_base_1 d_base_13 d_base_11 d_base_12 d_base_5 d_base_3 d_base_4 skipped=false | 1:1550 2:740
+round 5/5 fingers x2 order 1 2 1 2
+event round_start round=fingers number=5
+fingers reaction winner=2 +300 | 1:1550 2:1040
+fingers bomb winner=null +0 | 1:1550 2:1040
+fingers bomb winner=2 +300 | 1:1550 2:1340
+fingers luck winner=2 +200 | 1:1550 2:1540
+event party_finish players=2 rounds=5 minutes=0
+P1 answered=4 correct=4 ms=32465 votes=0 with=0 words=3 proverbs=2 dares=0/0 fingers=0 duels=0 bets=0
+P2 answered=4 correct=2 ms=52946 votes=0 with=0 words=3 proverbs=2 dares=1/1 fingers=3 duels=0 bets=0
+titles نجم التمثيل:1 (حزّر 3 كلمات على جبينه), ذاكرة الأولين:2 (كمّل مثلين قبل الكل), أعصاب حديد:2 (فاز بتحدي الأصابع 3 مرات), صاحب الأعذار:2 (قال «أعفيني» مرة), قلب الأسد:2 (نفّذ حكم العجلة بدون تردد)
+end P1=1550 P2=1540

@@ -1,0 +1,31 @@
+event party_start players=4 mode=solo length=short pack=football rounds=3
+plays whoAmongUs actIt proverb trivia fingers dialect | solo wheel=false duels=false bets=false
+plan proverb fingers dialect
+round 1/3 proverb x1 order 1 2 3 4
+event round_start round=proverb number=1
+says p_base_10 winner=4 +150 | 1:0 2:0 3:0 4:150
+says p_base_6 winner=2 +150 | 1:0 2:150 3:0 4:150
+says p_base_2 winner=1 +150 | 1:150 2:150 3:0 4:150
+says p_base_14 winner=null +0 | 1:150 2:150 3:0 4:150
+says p_base_9 winner=1 +150 | 1:300 2:150 3:0 4:150
+scores P1=300 P2=150 P4=150 P3=0
+round 2/3 fingers x1 order 2 3 4 1
+event round_start round=fingers number=2
+fingers reaction winner=2 +150 | 1:300 2:300 3:0 4:150
+fingers bomb winner=2 +150 | 1:300 2:450 3:0 4:150
+fingers bomb winner=4 +150 | 1:300 2:450 3:0 4:300
+fingers luck winner=2 +100 | 1:300 2:550 3:0 4:300
+scores P2=550 P1=300 P4=300 P3=0
+round 3/3 dialect x2 order 3 4 1 2
+event round_start round=dialect number=3
+turn 3 gets l_15 level=2 right=true left=5 +300 | 1:300 2:550 3:300 4:300
+turn 4 gets l_11 level=2 right=false left=null +0 | 1:300 2:550 3:300 4:300
+turn 1 gets l_3 level=2 right=true left=12 +440 | 1:740 2:550 3:300 4:300
+turn 2 gets l_10 level=2 right=true left=15 +500 | 1:740 2:1050 3:300 4:300
+event party_finish players=4 rounds=3 minutes=0
+P1 answered=1 correct=1 ms=2281 votes=0 with=0 words=0 proverbs=2 dares=0/0 fingers=0 duels=0 bets=0
+P2 answered=1 correct=1 ms=-640 votes=0 with=0 words=0 proverbs=1 dares=0/0 fingers=3 duels=0 bets=0
+P3 answered=1 correct=1 ms=9479 votes=0 with=0 words=0 proverbs=0 dares=0/0 fingers=0 duels=0 bets=0
+P4 answered=1 correct=0 ms=14475 votes=0 with=0 words=0 proverbs=1 dares=0/0 fingers=1 duels=0 bets=0
+titles العقل المدبّر:1 (1 من 1 صح بالمعلومات), أعصاب حديد:2 (فاز بتحدي الأصابع 3 مرات)
+end P2=1050 P1=740 P3=300 P4=300
