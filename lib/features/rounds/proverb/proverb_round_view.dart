@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/sfx.dart';
-import '../../core/theme.dart';
-import '../../content/question_bank.dart';
-import '../../core/numbers.dart';
-import '../../game/game_controller.dart';
-import '../../game/models.dart';
-import '../../widgets/big_button.dart';
-import '../../widgets/background_theme.dart';
-import '../../widgets/night_background.dart';
-import '../../widgets/player_avatar.dart';
-import '../host/host_lines.dart';
-import '../host/salloum.dart';
-import 'round_widgets.dart';
+import '../../../content/question_bank.dart';
+import '../../../core/numbers.dart';
+import '../../../core/sfx.dart';
+import '../../../core/theme.dart';
+import '../../../game/game_controller.dart';
+import '../../../game/models.dart';
+import '../../../widgets/background_theme.dart';
+import '../../../widgets/big_button.dart';
+import '../../../widgets/night_background.dart';
+import '../../../widgets/player_avatar.dart';
+import '../../host/host_lines.dart';
+import '../../host/salloum.dart';
+import '../round_widgets.dart';
+import 'proverb_lines.dart';
+import 'proverb_round.dart';
 
 enum _Stage { ask, revealed, judged }
 
@@ -36,7 +38,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
   bool _showMeaning = false;
   late String _line = _askLine();
 
-  String _askLine() => widget.game.roster.length == 1 ? HostLines.pick(HostLines.proverbAskSolo) : HostLines.pick(HostLines.proverbAsk);
+  String _askLine() => widget.game.roster.length == 1 ? HostLines.pick(ProverbLines.askAlone) : HostLines.pick(ProverbLines.ask);
   HostMood _mood = HostMood.thinking;
 
   ProverbItem get _p => _items[_i];
@@ -60,10 +62,10 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
       _stage = _Stage.judged;
       _winner = winner;
       if (winner != null) {
-        _line = HostLines.pick(HostLines.proverbWin, winner.name);
+        _line = HostLines.pick(ProverbLines.win, winner.name);
         _mood = HostMood.celebrating;
       } else {
-        _line = HostLines.pick(HostLines.proverbNone);
+        _line = HostLines.pick(ProverbLines.none);
         _mood = HostMood.sad;
       }
     });
@@ -98,7 +100,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameScene.majlis,
+        scene: const ProverbRound().scene,
         veil: SceneVeil.strong,
         glow: _winner?.color,
         child: SafeArea(

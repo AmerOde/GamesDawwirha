@@ -9,14 +9,9 @@ import '../../game/models.dart';
 import '../../widgets/keep_awake.dart';
 import '../../widgets/pause_scope.dart';
 import '../host/host_lines.dart';
+import '../rounds/duel/duel_view.dart';
+import '../rounds/registry.dart';
 import 'bet_view.dart';
-import '../rounds/act_turn_view.dart';
-import '../rounds/duel_view.dart';
-import '../rounds/fingers_round_view.dart';
-import '../rounds/proverb_round_view.dart';
-import '../rounds/trivia_turn_view.dart';
-import '../rounds/wheel_view.dart';
-import '../rounds/who_round_view.dart';
 import 'pass_phone_view.dart';
 import 'round_intro_view.dart';
 import 'scoreboard_view.dart';
@@ -45,19 +40,9 @@ class _Game extends ConsumerWidget {
     final Widget view = switch (game.phase) {
       GamePhase.roundIntro => RoundIntroView(key: key, game: game),
       GamePhase.passPhone => PassPhoneView(key: key, game: game),
-      GamePhase.turn => switch (game.round) {
-        RoundType.trivia || RoundType.dialect => TriviaTurnView(key: key, game: game),
-        RoundType.actIt => ActTurnView(key: key, game: game),
-        _ => throw StateError('${game.round} has no per-player turns'),
-      },
-      GamePhase.playing => switch (game.round) {
-        RoundType.whoAmongUs => WhoRoundView(key: key, game: game),
-        RoundType.proverb => ProverbRoundView(key: key, game: game),
-        RoundType.fingers => FingersRoundView(key: key, game: game),
-        _ => throw StateError('${game.round} is not a group round'),
-      },
+      GamePhase.turn || GamePhase.playing => game.round.spec.view(game, key: key),
       GamePhase.roundScores => ScoreboardView(key: key, game: game),
-      GamePhase.wheel => WheelView(key: key, game: game),
+      GamePhase.wheel => RoundType.wheel.spec.view(game, key: key),
       GamePhase.duel => DuelView(key: key, game: game),
       GamePhase.bet => BetView(key: key, game: game),
       GamePhase.betReveal => BetRevealView(key: key, game: game),

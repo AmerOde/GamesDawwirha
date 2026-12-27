@@ -5,17 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/sfx.dart';
-import '../../core/theme.dart';
-import '../../game/game_controller.dart';
-import '../../game/models.dart';
-import '../../widgets/big_button.dart';
-import '../../widgets/background_theme.dart';
-import '../../widgets/night_background.dart';
-import '../../widgets/player_avatar.dart';
-import '../host/host_lines.dart';
-import '../host/salloum.dart';
-import 'round_widgets.dart';
+import '../../../core/sfx.dart';
+import '../../../core/theme.dart';
+import '../../../game/game_controller.dart';
+import '../../../game/models.dart';
+import '../../../widgets/big_button.dart';
+import '../../../widgets/night_background.dart';
+import '../../../widgets/player_avatar.dart';
+import '../../host/host_lines.dart';
+import '../../host/salloum.dart';
+import '../round_widgets.dart';
+import 'fingers_lines.dart';
+import 'fingers_round.dart';
 
 /// Fingers needed before a challenge starts. A build flag lowers it so the
 /// round can be tried on an emulator, which has a single pointer.
@@ -42,7 +43,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
   bool _clear = false;
   Player? _winner;
   int _points = 0;
-  late String _line = HostLines.pick(HostLines.fingersGather);
+  late String _line = HostLines.pick(FingersLines.gather);
   HostMood _mood = HostMood.happy;
 
   FingerGame get _game => _games[_i];
@@ -66,7 +67,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
     setState(() {
       _winner = p;
       _stage = _Stage.judged;
-      _line = p == null ? HostLines.pick(HostLines.fingerNone) : HostLines.pick(HostLines.fingerGot, p.name);
+      _line = p == null ? HostLines.pick(FingersLines.none) : HostLines.pick(FingersLines.got, p.name);
       _mood = p == null ? HostMood.sad : HostMood.celebrating;
     });
   }
@@ -82,7 +83,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
       _won = null;
       _clear = false;
       _winner = null;
-      _line = HostLines.pick(HostLines.fingersGather);
+      _line = HostLines.pick(FingersLines.gather);
       _mood = HostMood.happy;
     });
   }
@@ -94,7 +95,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameScene.camp,
+        scene: const FingersRound().scene,
         glow: _winner?.color,
         child: SafeArea(
           child: Padding(
@@ -432,7 +433,7 @@ class FingerArenaState extends State<FingerArena> {
     switch (widget.game) {
       case FingerGame.reaction:
         setState(() => _phase = _Phase.armed);
-        widget.onSay(HostLines.pick(HostLines.fingerWait), HostMood.thinking);
+        widget.onSay(HostLines.pick(FingersLines.wait), HostMood.thinking);
         _timer = Timer(Duration(milliseconds: 2000 + _rnd.nextInt(3500)), () {
           if (!mounted || _phase != _Phase.armed) return;
           Sfx.instance
@@ -443,14 +444,14 @@ class FingerArenaState extends State<FingerArena> {
         });
       case FingerGame.bomb:
         setState(() => _phase = _Phase.bomb);
-        widget.onSay(HostLines.pick(HostLines.fingerBomb), HostMood.thinking);
+        widget.onSay(HostLines.pick(FingersLines.bomb), HostMood.thinking);
         _tick(5000 + _rnd.nextInt(7000));
       case FingerGame.luck:
         setState(() {
           _phase = _Phase.luck;
           _spot = _fingers.keys.first;
         });
-        widget.onSay(HostLines.pick(HostLines.fingerLuck), HostMood.thinking);
+        widget.onSay(HostLines.pick(FingersLines.luck), HostMood.thinking);
         _hop(70);
     }
   }
@@ -510,10 +511,10 @@ class FingerArenaState extends State<FingerArena> {
       Sfx.instance
         ..play(Sound.correct)
         ..medium();
-      widget.onSay(HostLines.pick(HostLines.fingerWin), HostMood.celebrating);
+      widget.onSay(HostLines.pick(FingersLines.win), HostMood.celebrating);
     } else {
       Sfx.instance.play(Sound.wrong);
-      widget.onSay(HostLines.pick(widget.game == FingerGame.bomb ? HostLines.fingerBoom : HostLines.fingerNone), HostMood.sad);
+      widget.onSay(HostLines.pick(widget.game == FingerGame.bomb ? FingersLines.boom : FingersLines.none), HostMood.sad);
     }
     widget.onFinished(winner != null);
     _checkClear();

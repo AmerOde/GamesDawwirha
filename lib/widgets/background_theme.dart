@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../game/models.dart';
-
 /// The four painted places of دوّرها. Each screen picks one and keeps it for
 /// the whole segment; [focus] keeps the important part of the picture on
 /// screen when BoxFit.cover crops a phone that is taller or wider than 2:3.
@@ -65,15 +63,4 @@ abstract final class BackgroundTheme {
       stops: const [0, .35, .62, 1],
     );
   }
-
-  /// Where each round is played. The intro, the hand-offs and the turns of a
-  /// round all share it, so the place never changes mid-round.
-  static GameScene forRound(RoundType round) => switch (round) {
-    RoundType.trivia || RoundType.proverb || RoundType.dialect => GameScene.majlis,
-    RoundType.whoAmongUs || RoundType.actIt || RoundType.fingers || RoundType.wheel => GameScene.camp,
-  };
-}
-
-extension RoundScene on RoundType {
-  GameScene get scene => BackgroundTheme.forRound(this);
 }

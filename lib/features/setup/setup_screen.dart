@@ -25,6 +25,7 @@ import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/setting_rows.dart';
+import '../rounds/registry.dart';
 
 /// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack, family mode.
 class SetupScreen extends ConsumerStatefulWidget {
@@ -582,7 +583,7 @@ class _RoundPicker extends StatelessWidget {
               children: [
                 Opacity(
                   opacity: on ? 1 : .45,
-                  child: GameIcon(emoji: t.emoji, asset: t.art, size: 26),
+                  child: GameIcon(emoji: t.emoji, asset: t.spec.art, size: 26),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

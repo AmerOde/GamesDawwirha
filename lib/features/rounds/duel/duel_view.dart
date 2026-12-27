@@ -4,21 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../content/question_bank.dart';
-import '../../core/numbers.dart';
-import '../../core/sfx.dart';
-import '../../core/theme.dart';
-import '../../game/game_controller.dart';
-import '../../game/models.dart';
-import '../../widgets/big_button.dart';
-import '../../widgets/game_icon.dart';
-import '../../widgets/background_theme.dart';
-import '../../widgets/night_background.dart';
-import '../../widgets/pause_scope.dart';
-import '../../widgets/player_avatar.dart';
-import '../host/host_lines.dart';
-import '../host/salloum.dart';
-import 'round_widgets.dart';
+import '../../../content/question_bank.dart';
+import '../../../core/numbers.dart';
+import '../../../core/sfx.dart';
+import '../../../core/theme.dart';
+import '../../../game/game_controller.dart';
+import '../../../game/models.dart';
+import '../../../widgets/background_theme.dart';
+import '../../../widgets/big_button.dart';
+import '../../../widgets/game_icon.dart';
+import '../../../widgets/night_background.dart';
+import '../../../widgets/pause_scope.dart';
+import '../../../widgets/player_avatar.dart';
+import '../../host/host_lines.dart';
+import '../../host/salloum.dart';
+import '../round_widgets.dart';
+import 'duel_lines.dart';
 
 enum _Stage { intro, countdown, fight, result }
 
@@ -45,7 +46,7 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
   int _left = PartyNumbers.duelSeconds;
   Timer? _clock;
   Timer? _toResult;
-  late String _line = HostLines.pick(HostLines.duelIntro);
+  late String _line = HostLines.pick(DuelLines.intro);
 
   @override
   void dispose() {
@@ -99,7 +100,7 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
     setState(() {
       _over = true;
       _winner = winner;
-      _line = winner == null ? HostLines.pick(HostLines.duelNone) : HostLines.pick(HostLines.duelWin, winner.name);
+      _line = winner == null ? HostLines.pick(DuelLines.none) : HostLines.pick(DuelLines.win, winner.name);
     });
     // Let both see the right answer before the result.
     _toResult = Timer(const Duration(milliseconds: 1800), () {

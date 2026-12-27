@@ -3,21 +3,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/sfx.dart';
-import '../../core/theme.dart';
-import '../../content/question_bank.dart';
-import '../../core/numbers.dart';
-import '../../game/game_controller.dart';
-import '../../game/models.dart';
-import '../../widgets/big_button.dart';
-import '../../widgets/countdown_ring.dart';
-import '../../widgets/flip_card.dart';
-import '../../widgets/juice.dart';
-import '../../widgets/background_theme.dart';
-import '../../widgets/night_background.dart';
-import '../../widgets/player_avatar.dart';
-import '../host/host_lines.dart';
-import '../host/salloum.dart';
+import '../../../content/question_bank.dart';
+import '../../../core/numbers.dart';
+import '../../../core/sfx.dart';
+import '../../../core/theme.dart';
+import '../../../game/game_controller.dart';
+import '../../../game/models.dart';
+import '../../../widgets/background_theme.dart';
+import '../../../widgets/big_button.dart';
+import '../../../widgets/countdown_ring.dart';
+import '../../../widgets/flip_card.dart';
+import '../../../widgets/juice.dart';
+import '../../../widgets/night_background.dart';
+import '../../../widgets/player_avatar.dart';
+import '../../host/host_lines.dart';
+import '../../host/salloum.dart';
+import '../dialect/dialect_lines.dart';
+import 'trivia_lines.dart';
+import 'trivia_round.dart';
 
 enum _Phase { closed, answering, revealed }
 
@@ -52,7 +55,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   bool _landed = false;
   HostMood _mood = HostMood.normal;
   late final bool _golden = widget.game.golden;
-  late String _line = _golden ? HostLines.pick(HostLines.golden, _player.name) : HostLines.pick(HostLines.tapToFlip);
+  late String _line = _golden ? HostLines.pick(TriviaLines.golden, _player.name) : HostLines.pick(TriviaLines.tapToFlip);
 
   /// تحدي اللهجات: the clip is heard, unless the sound is off, then the
   /// sentence is shown instead.
@@ -90,7 +93,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     setState(() {
       _phase = _Phase.answering;
       _mood = HostMood.thinking;
-      _line = _q.audio != null ? HostLines.pick(HostLines.dialectListen, _player.name) : 'يلا يا ${_player.name}… الساعة تمشي ⏳';
+      _line = _q.audio != null ? HostLines.pick(DialectLines.listen, _player.name) : 'يلا يا ${_player.name}… الساعة تمشي ⏳';
     });
     if (_listen) _play();
     _timer.start();
@@ -109,10 +112,10 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
         _gained = points;
         _fast = _timer.secondsLeft >= PartyNumbers.triviaSeconds - PartyNumbers.triviaFast;
         _mood = HostMood.thumbsUp;
-        _line = HostLines.pick(HostLines.correct);
+        _line = HostLines.pick(TriviaLines.correct);
       } else {
         _mood = _q.religious ? HostMood.normal : HostMood.sarcastic;
-        _line = HostLines.pick(_q.religious ? HostLines.wrongGentle : HostLines.wrong);
+        _line = HostLines.pick(_q.religious ? TriviaLines.wrongGentle : TriviaLines.wrong);
       }
     });
     _tellFact();
@@ -169,7 +172,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
       _phase = _Phase.revealed;
       _urgent = false;
       _mood = _q.religious ? HostMood.thinking : HostMood.angry;
-      _line = HostLines.pick(_q.religious ? HostLines.timeUpGentle : HostLines.timeUp);
+      _line = HostLines.pick(_q.religious ? TriviaLines.timeUpGentle : TriviaLines.timeUp);
     });
     _tellFact();
   }
@@ -190,7 +193,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameScene.majlis,
+        scene: const TriviaRound().scene,
         veil: SceneVeil.strong,
         child: Shaker(
           controller: _shake,

@@ -6,12 +6,12 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/juice.dart';
-import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/round_progress.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
+import '../rounds/registry.dart';
 
 /// "سلّم الجوال لـ…": the hand-off screen between turns.
 class PassPhoneView extends ConsumerStatefulWidget {
@@ -31,7 +31,7 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
     final g = widget.game;
     final team = g.teamOf(_player);
     return NightBackground(
-      scene: g.round.scene,
+      scene: g.round.spec.scene,
       glow: _player.color,
       child: SafeArea(
         child: Padding(

@@ -2,19 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/numbers.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
-import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/juice.dart';
-import '../../widgets/background_theme.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/round_progress.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
+import '../rounds/registry.dart';
 
 /// "الجولة 2 من 5": سلّوم presents the round and its rules.
 class RoundIntroView extends ConsumerStatefulWidget {
@@ -26,17 +24,8 @@ class RoundIntroView extends ConsumerStatefulWidget {
 }
 
 class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
-  late final _line = widget.game.multiplier > 1
-      ? HostLines.pick(HostLines.lastRound)
-      : HostLines.pick(switch (widget.game.round) {
-          RoundType.trivia => HostLines.triviaIntro,
-          RoundType.whoAmongUs => HostLines.whoIntro,
-          RoundType.actIt => HostLines.actIntro,
-          RoundType.proverb => HostLines.proverbIntro,
-          RoundType.fingers => HostLines.fingersIntro,
-          RoundType.dialect => HostLines.dialectIntro,
-          RoundType.wheel => HostLines.triviaIntro,
-        });
+  late final _spec = widget.game.round.spec;
+  late final _line = HostLines.pick(widget.game.multiplier > 1 ? HostLines.lastRound : _spec.intro);
 
   @override
   void initState() {
@@ -57,45 +46,6 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
     super.dispose();
   }
 
-  static const _fourChoices = '${PartyNumbers.triviaOptions} خيارات و${PartyNumbers.triviaSeconds} ثانية، والأسرع ياخذ أكثر';
-
-  /// Point values follow the last round's ×2, so the rules match the banner.
-  static List<String> _rules(RoundType t, int x, {bool solo = false}) => switch (t) {
-    RoundType.dialect when solo => const ['تسمع جملة بلهجة، وتخمّن من وين', _fourChoices, '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع'],
-    RoundType.trivia when solo => const ['${PartyNumbers.soloTurns} أسئلة ورا بعض', _fourChoices, '⭐ واحد منهم سؤال ذهبي: دبل'],
-    RoundType.proverb when solo => [
-      'سلّوم يقول أول المثل',
-      'كمّله بصوت عالي، وبعدها اكشف الجواب',
-      'عرفته؟ اكبس على صورتك: ${PartyNumbers.proverbPoints * x} نقطة',
-    ],
-    RoundType.dialect => const [
-      'كل واحد يسمع جملة بلهجة، والجوال يلفّ',
-      'خمّن من وين: ${PartyNumbers.triviaOptions} خيارات و${PartyNumbers.triviaSeconds} ثانية',
-      '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع',
-    ],
-    RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', _fourChoices, '⭐ واحد منكم يجيه السؤال الذهبي: دبل'],
-    RoundType.whoAmongUs => [
-      'سؤال للكل، والجوال يلفّ للتصويت',
-      'كل واحد يصوّت سرّاً لواحد من القعدة',
-      'اللي يصوّت مع الأغلبية ياخذ ${PartyNumbers.whoPoints * x}',
-    ],
-    RoundType.actIt => [
-      'اللي معه الجوال يحطه على جبينه',
-      'الباقين يمثّلون الكلمة بدون ما يقولونها',
-      'ميّل لتحت = صح  •  لفوق = تخطّي',
-      '${PartyNumbers.actSeconds} ثانية، وكل كلمة بـ${PartyNumbers.actPoints * x}',
-      '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ${PartyNumbers.twistPoints * x}',
-    ],
-    RoundType.proverb => ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: ${PartyNumbers.proverbPoints * x} نقطة'],
-    RoundType.fingers => const [
-      'حطّوا الجوال بالنص، وكل واحد يحط إصبع وحدة',
-      '⚡ أسرع واحد • 💣 القنبلة • 🍀 إصبع الحظ',
-      'سلّوم يشرح كل تحدي قبل لا يبدأ',
-      'بعدها قولوا له إصبع مين فاز 👑',
-    ],
-    RoundType.wheel => const [],
-  };
-
   @override
   Widget build(BuildContext context) {
     final g = widget.game;
@@ -103,7 +53,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
     // button stays on screen.
     final compact = MediaQuery.sizeOf(context).height < 700;
     return NightBackground(
-      scene: g.round.scene,
+      scene: _spec.scene,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),
@@ -124,7 +74,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                       maxHeight: compact ? 260 : 340,
                       child: SunRays(size: compact ? 260 : 340, color: g.multiplier > 1 ? AppColors.orange : AppColors.gold),
                     ).animate().fadeIn(duration: 600.ms).scale(begin: const Offset(.3, .3), curve: Curves.easeOutCubic, duration: 700.ms),
-                    GameIcon(emoji: g.round.emoji, asset: g.round.art, size: compact ? 66 : 96)
+                    GameIcon(emoji: g.round.emoji, asset: _spec.art, size: compact ? 66 : 96)
                         .animate()
                         .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
                         .then()
@@ -165,7 +115,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                     .then()
                     .shimmer(duration: 1200.ms, color: AppColors.gold),
               SizedBox(height: compact ? 8 : 18),
-              for (final (i, r) in _rules(g.round, g.multiplier, solo: g.roster.length == 1).indexed)
+              for (final (i, r) in _spec.rules(g.multiplier, alone: g.roster.length == 1).indexed)
                 Padding(
                   padding: EdgeInsets.only(bottom: compact ? 4 : 8),
                   child: Row(

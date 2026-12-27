@@ -1,0 +1,81 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/core/numbers.dart';
+import 'package:majlis/features/host/salloum.dart';
+import 'package:majlis/features/rounds/registry.dart';
+import 'package:majlis/features/rounds/round_spec.dart';
+import 'package:majlis/game/game_controller.dart';
+import 'package:majlis/game/models.dart';
+import 'package:majlis/widgets/background_theme.dart';
+import 'package:majlis/widgets/night_background.dart';
+
+import 'fonts.dart';
+import 'party_helpers.dart';
+
+/// What every round has to have, so that a new one can't be left half done.
+void main() {
+  setUpAll(loadAppFonts);
+
+  final rounds = [
+    for (final t in RoundType.values)
+      if (t.plannable) t,
+  ];
+
+  test('the players can pick every round', () => expect([...GameSettings.allRounds], rounds));
+
+  for (final t in RoundType.values) {
+    test('${t.name} has its lines, its rules and its picture', () {
+      final RoundSpec(:intro, :art) = t.spec;
+      expect(intro.length, greaterThanOrEqualTo(5), reason: 'enough not to hear the same one every time');
+      expect(intro.toSet(), hasLength(intro.length));
+      if (art != null) expect(File(art).existsSync(), isTrue, reason: art);
+      for (final times in [1, PartyNumbers.lastRoundTimes]) {
+        for (final alone in [false, if (t.minPlayers == 1) true]) {
+          expect(t.spec.rules(times, alone: alone), t.plannable ? isNotEmpty : isEmpty);
+        }
+      }
+    });
+  }
+
+  test('the rules give the points of the last round when it is the last', () {
+    for (final (t, points) in [
+      (RoundType.whoAmongUs, PartyNumbers.whoPoints),
+      (RoundType.actIt, PartyNumbers.actPoints),
+      (RoundType.actIt, PartyNumbers.twistPoints),
+      (RoundType.proverb, PartyNumbers.proverbPoints),
+    ]) {
+      for (final times in [1, PartyNumbers.lastRoundTimes]) {
+        final number = RegExp('(?<!\\d)${points * times}(?!\\d)');
+        expect(t.spec.rules(times).where(number.hasMatch), hasLength(1), reason: '${t.name} ×$times: ${points * times}');
+      }
+    }
+  });
+
+  for (final t in rounds) {
+    testWidgets('${t.name}: سلّوم presents it, and the place stays the same to the end', (tester) async {
+      final p = Party(tester, t);
+      GameScene? place() => tester.widget<NightBackground>(find.byType(NightBackground)).scene;
+      await p.open();
+      expect(find.text(t.label), findsOneWidget);
+      expect(t.spec.intro, contains(tester.widget<SpeechBubble>(find.byType(SpeechBubble)).text));
+      for (final rule in t.spec.rules(1)) {
+        expect(find.text(rule), findsOneWidget);
+      }
+      expect(place(), t.spec.scene);
+      p.game.beginRound();
+      await tester.pump();
+      await wait(tester, 1);
+      if (t.perTurn) {
+        expect(p.state!.phase, GamePhase.passPhone);
+        expect(place(), t.spec.scene);
+        p.game.beginTurn();
+        await tester.pump();
+        await wait(tester, 1);
+      }
+      expect(p.state!.phase, t.perTurn ? GamePhase.turn : GamePhase.playing);
+      expect(place(), t.spec.scene);
+      await p.close();
+    });
+  }
+}

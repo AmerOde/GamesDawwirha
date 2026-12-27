@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:majlis/features/rounds/fingers_round_view.dart';
+import 'package:majlis/features/rounds/fingers/fingers_round_view.dart';
 import 'package:majlis/game/models.dart';
 
 /// Drives the ✋ arena with real multi-touch, which the emulator cannot do.

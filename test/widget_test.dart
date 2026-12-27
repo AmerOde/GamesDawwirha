@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
 import 'package:majlis/core/numbers.dart';
-import 'package:majlis/features/rounds/act_turn_view.dart';
+import 'package:majlis/features/rounds/act/act_turn_view.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/game/setup_providers.dart';

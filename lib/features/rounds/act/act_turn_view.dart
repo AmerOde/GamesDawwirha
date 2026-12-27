@@ -6,22 +6,23 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
-import '../../core/sfx.dart';
-import '../../core/theme.dart';
-import '../../content/question_bank.dart';
-import '../../core/numbers.dart';
-import '../../game/game_controller.dart';
-import '../../game/models.dart';
-import '../../game/titles.dart' show count;
-import '../../widgets/big_button.dart';
-import '../../widgets/countdown_ring.dart';
-import '../../widgets/background_theme.dart';
-import '../../widgets/night_background.dart';
-import '../../widgets/pause_scope.dart';
-import '../../widgets/player_avatar.dart';
-import '../host/host_lines.dart';
-import '../host/salloum.dart';
-import 'round_widgets.dart';
+import '../../../content/question_bank.dart';
+import '../../../core/numbers.dart';
+import '../../../core/sfx.dart';
+import '../../../core/theme.dart';
+import '../../../game/game_controller.dart';
+import '../../../game/models.dart';
+import '../../../game/titles.dart' show count;
+import '../../../widgets/big_button.dart';
+import '../../../widgets/countdown_ring.dart';
+import '../../../widgets/night_background.dart';
+import '../../../widgets/pause_scope.dart';
+import '../../../widgets/player_avatar.dart';
+import '../../host/host_lines.dart';
+import '../../host/salloum.dart';
+import '../round_widgets.dart';
+import 'act_lines.dart';
+import 'act_round.dart';
 
 enum _Stage { ready, countdown, playing, done }
 
@@ -88,7 +89,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
   Timer? _flashTimer;
   int _points = 0;
   late final ActTwist? _twist = widget.game.twist;
-  late final String _readyLine = HostLines.pick(_twist == null ? HostLines.actReady : HostLines.actTwist);
+  late final String _readyLine = HostLines.pick(_twist == null ? ActLines.ready : ActLines.twist);
   String _doneLine = '';
 
   int get _guessed => _log.where((e) => e.$2).length;
@@ -152,7 +153,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
     _sensor?.cancel();
     _flashTimer?.cancel();
     _points = ref.read(gameProvider.notifier).recordAct(_guessed);
-    _doneLine = HostLines.pick(_guessed > 0 ? HostLines.actResultGood : HostLines.actResultBad, _player.name);
+    _doneLine = HostLines.pick(_guessed > 0 ? ActLines.good : ActLines.bad, _player.name);
     setState(() {
       _flash = null;
       _stage = _Stage.done;
@@ -179,7 +180,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
       child: Stack(
         children: [
           NightBackground(
-            scene: GameScene.camp,
+            scene: const ActRound().scene,
             glow: _player.color,
             child: SafeArea(
               child: Padding(

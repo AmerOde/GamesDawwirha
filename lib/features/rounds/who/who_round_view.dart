@@ -5,21 +5,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/sfx.dart';
-import '../../core/theme.dart';
-import '../../content/question_bank.dart';
-import '../../core/numbers.dart';
-import '../../game/game_controller.dart';
-import '../../game/models.dart';
-import '../../widgets/big_button.dart';
-import '../../widgets/background_theme.dart';
-import '../../widgets/night_background.dart';
-import '../../widgets/player_avatar.dart';
-import '../../widgets/round_progress.dart';
-import '../game/pass_phone_view.dart';
-import '../host/host_lines.dart';
-import '../host/salloum.dart';
-import 'round_widgets.dart';
+import '../../../content/question_bank.dart';
+import '../../../core/numbers.dart';
+import '../../../core/sfx.dart';
+import '../../../core/theme.dart';
+import '../../../game/game_controller.dart';
+import '../../../game/models.dart';
+import '../../../widgets/big_button.dart';
+import '../../../widgets/night_background.dart';
+import '../../../widgets/player_avatar.dart';
+import '../../../widgets/round_progress.dart';
+import '../../game/pass_phone_view.dart';
+import '../../host/host_lines.dart';
+import '../../host/salloum.dart';
+import '../round_widgets.dart';
+import 'who_lines.dart';
+import 'who_round.dart';
 
 enum _Stage { question, handOff, vote, locked, allIn, drumroll, reveal }
 
@@ -43,7 +44,7 @@ class _WhoRoundViewState extends ConsumerState<WhoRoundView> {
   final _votes = <int, int>{};
   VoteResult? _result;
   Timer? _lockTimer;
-  late String _line = HostLines.pick(HostLines.whoVote, widget.game.turnOrder.first.name);
+  late String _line = HostLines.pick(WhoLines.vote, widget.game.turnOrder.first.name);
 
   GameState get _game => ref.read(gameProvider)!;
   WhoItem get _question => _questions[_q];
@@ -72,7 +73,7 @@ class _WhoRoundViewState extends ConsumerState<WhoRoundView> {
         _voter++;
         _go(_Stage.handOff);
       } else {
-        _line = HostLines.pick(HostLines.whoAllIn);
+        _line = HostLines.pick(WhoLines.allIn);
         _go(_Stage.allIn);
       }
     });
@@ -102,7 +103,7 @@ class _WhoRoundViewState extends ConsumerState<WhoRoundView> {
       _q++;
       _result = null;
       _stage = _Stage.question;
-      _line = HostLines.pick(HostLines.whoVote, _voters.first.name);
+      _line = HostLines.pick(WhoLines.vote, _voters.first.name);
     });
   }
 
@@ -123,7 +124,7 @@ class _WhoRoundViewState extends ConsumerState<WhoRoundView> {
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameScene.camp,
+        scene: const WhoRound().scene,
         glow: glow,
         child: SafeArea(
           child: Padding(
@@ -332,9 +333,9 @@ class _RevealStageState extends State<_RevealStage> {
   late final VoteResult r = widget.result;
   late final List<Player> chosen = [for (final id in r.chosen) widget.game.playerById(id)];
   late final (String, HostMood) _line = switch (chosen.length) {
-    0 => (HostLines.pick(HostLines.whoNoOne), HostMood.facepalm),
-    1 => (HostLines.pick(HostLines.whoReveal, chosen.first.name), HostMood.laughing),
-    _ => (HostLines.pick(HostLines.whoTie), HostMood.shocked),
+    0 => (HostLines.pick(WhoLines.noOne), HostMood.facepalm),
+    1 => (HostLines.pick(WhoLines.reveal, chosen.first.name), HostMood.laughing),
+    _ => (HostLines.pick(WhoLines.tie), HostMood.shocked),
   };
 
   /// A burst of confetti over the chosen one when the result lands.

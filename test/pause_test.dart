@@ -1,11 +1,7 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/question_bank.dart';
-import 'package:majlis/features/game/game_screen.dart';
-import 'package:majlis/features/rounds/act_turn_view.dart';
+import 'package:majlis/features/rounds/act/act_turn_view.dart';
 import 'package:majlis/features/rounds/round_widgets.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
@@ -14,7 +10,7 @@ import 'package:majlis/widgets/flip_card.dart';
 import 'package:majlis/widgets/pause_scope.dart';
 
 import 'fonts.dart';
-import 'online_helpers.dart';
+import 'party_helpers.dart';
 
 /// The app leaves the screen for [time]: no frames, but the time goes by.
 Future<void> away(WidgetTester tester, Duration time) async {
@@ -34,13 +30,6 @@ Future<void> start(WidgetTester tester, CountdownController c) async {
   await tester.pump();
 }
 
-/// [seconds] go by with frames, as in play.
-Future<void> wait(WidgetTester tester, int seconds) async {
-  for (var i = 0; i < seconds * 4; i++) {
-    await tester.pump(const Duration(milliseconds: 250));
-  }
-}
-
 final veil = find.text('وقّفنا الوقت');
 final goOn = find.text('كمّلوا');
 
@@ -52,60 +41,6 @@ Future<void> show(WidgetTester tester, Widget child) => tester.pumpWidget(
     ),
   ),
 );
-
-/// A real سهرة on the game screen, in the middle of [round].
-class Party {
-  Party(this.tester, RoundType round, {int players = 3}) {
-    game.start(
-      roster: [for (var i = 0; i < players; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])],
-      settings: GameSettings(rounds: {round}, length: GameLength.short, bets: false),
-      teams: const {},
-      bank: bank,
-    );
-  }
-
-  final WidgetTester tester;
-  final box = ProviderContainer(overrides: [gameProvider.overrideWith(() => GameController(random: Random(4)))]);
-  GameController get game => box.read(gameProvider.notifier);
-  GameState? get state => box.read(gameProvider);
-
-  /// Opens the game screen over another page, as in the app.
-  Future<void> open() async {
-    await tester.binding.setSurfaceSize(const Size(450, 800));
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: box,
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const Directionality(textDirection: TextDirection.rtl, child: GameScreen()),
-                ),
-              ),
-              child: const Text('open'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pump();
-    await wait(tester, 2);
-  }
-
-  Future<void> tap(Finder f) async {
-    await tester.tap(f);
-    await tester.pump();
-  }
-
-  Future<void> close() async {
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 3));
-    box.dispose();
-    expect(tester.takeException(), isNull);
-  }
-}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -203,7 +138,7 @@ void main() {
     p.box.read(gameProvider.notifier).state = p.state!.copyWith(
       phase: GamePhase.duel,
       duel: (p.state!.roster[0], p.state!.roster[1]),
-      trivia: bank.of(ContentKind.trivia).first,
+      trivia: wholeBank.of(ContentKind.trivia).first,
     );
     await p.open();
     await p.tap(find.text('جاهزين ⚔️'));

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../game/models.dart';
 import '../online/room_state.dart';
 
 /// A round, award or feature icon: the artwork from `assets/images/` when
@@ -56,18 +55,6 @@ abstract final class GameArt {
   static const _ui = 'assets/images/ui';
   static const lanternFrame = '$_ui/frame_lantern.webp';
   static const confettiBurst = '$_ui/confetti_burst.webp';
-}
-
-extension RoundTypeArt on RoundType {
-  String? get art => switch (this) {
-    RoundType.whoAmongUs => GameArt.who,
-    RoundType.actIt => GameArt.act,
-    RoundType.proverb => GameArt.proverb,
-    RoundType.trivia => GameArt.trivia,
-    RoundType.fingers => GameArt.fingers,
-    RoundType.wheel => GameArt.wheel,
-    RoundType.dialect => null,
-  };
 }
 
 extension OnlineRoundArt on OnlineRound {

@@ -5,19 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/sfx.dart';
-import '../../core/theme.dart';
-import '../../content/question_bank.dart';
-import '../../core/numbers.dart';
-import '../../game/game_controller.dart';
-import '../../game/models.dart';
-import '../../widgets/big_button.dart';
-import '../../widgets/background_theme.dart';
-import '../../widgets/night_background.dart';
-import '../../widgets/player_avatar.dart';
-import '../host/host_lines.dart';
-import '../host/salloum.dart';
-import 'round_widgets.dart';
+import '../../../content/question_bank.dart';
+import '../../../core/numbers.dart';
+import '../../../core/sfx.dart';
+import '../../../core/theme.dart';
+import '../../../game/game_controller.dart';
+import '../../../game/models.dart';
+import '../../../widgets/big_button.dart';
+import '../../../widgets/night_background.dart';
+import '../../../widgets/player_avatar.dart';
+import '../../host/host_lines.dart';
+import '../../host/salloum.dart';
+import '../round_widgets.dart';
+import 'wheel_lines.dart';
+import 'wheel_round.dart';
 
 enum _Stage { intro, spinning, dare, after }
 
@@ -42,7 +43,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
   late int _target;
   double _endAngle = 0;
   int _lastSegment = 0;
-  late String _line = HostLines.pick(HostLines.wheelIntro, _player.name);
+  late String _line = HostLines.pick(WheelLines.intro, _player.name);
   HostMood _mood = HostMood.happy;
 
   double get _seg => 2 * pi / _dares.length;
@@ -102,7 +103,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
     if (!skipped) _confetti.play();
     setState(() {
       _stage = _Stage.after;
-      _line = HostLines.pick(skipped ? HostLines.wheelSkip : HostLines.wheelDone);
+      _line = HostLines.pick(skipped ? WheelLines.skip : WheelLines.done);
       _mood = skipped ? HostMood.sad : HostMood.celebrating;
     });
   }
@@ -123,7 +124,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameScene.camp,
+        scene: const WheelRound().scene,
         glow: AppColors.coral,
         child: SafeArea(
           child: Stack(
