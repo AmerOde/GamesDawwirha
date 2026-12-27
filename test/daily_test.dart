@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
 import 'package:majlis/daily/daily_screen.dart';
+
+import 'fonts.dart';
 
 List<DailyPuzzle> puzzles() {
   final raw = jsonDecode(File('assets/content/daily_base.json').readAsStringSync()) as Map<String, dynamic>;
@@ -22,10 +25,12 @@ Set<String> words(String clue) => {
 };
 
 void main() {
+  setUpAll(loadAppFonts);
+
   group('content', () {
-    test('60+ puzzles, unique, five clues each, short answers', () {
+    test('unique, five clues each, short answers', () {
       final all = puzzles();
-      expect(all.length, greaterThanOrEqualTo(60));
+      expect(all.length, greaterThanOrEqualTo(121));
       expect(all.map((p) => p.id).toSet(), hasLength(all.length));
       expect(all.map((p) => p.answer).toSet(), hasLength(all.length), reason: 'no answer twice');
       for (final p in all) {
@@ -44,7 +49,39 @@ void main() {
   });
 
   group('days', () {
-    test('everyone gets the same puzzle on a day, and two months see them all', () {
+    test('the days people already had keep their puzzles', () {
+      // The order of the first version: 60 puzzles, shuffled with this seed.
+      final first = [for (var i = 1; i <= 60; i++) 'd${'$i'.padLeft(3, '0')}'];
+      final order = List.generate(60, (i) => i)..shuffle(Random(2027));
+      expect([for (var day = 0; day < 60; day++) puzzleForDay(puzzles(), day).id], [for (final i in order) first[i]]);
+    });
+
+    test('new puzzles at the end change no day before them', () {
+      final all = puzzles();
+      final more = [
+        ...all,
+        DailyPuzzle.fromJson(const {
+          'id': 'new',
+          'category': 'food',
+          'answer': 'خبز',
+          'clues': ['1', '2', '3', '4', '5'],
+        }),
+      ];
+      expect([for (var d = 0; d < all.length; d++) puzzleForDay(more, d).id], [for (final p in all) p.id]);
+    });
+
+    test('nothing repeats before April 2027, and the special days have theirs', () {
+      final all = puzzles();
+      String on(int month, int day) => puzzleForDay(all, dayNumber(DateTime(2027, month, day))).answer;
+      expect(dayNumber(DateTime(2027, 3, 31)), lessThan(all.length));
+      expect(on(1, 30), 'ضباب');
+      expect(on(2, 8), 'إفطار', reason: 'the first day of Ramadan, as expected');
+      expect(on(2, 22), 'الدرعية', reason: 'Saudi Founding Day');
+      expect(on(2, 25), 'المباركية', reason: 'Kuwait’s National Day');
+      expect(on(3, 9), 'عيد');
+    });
+
+    test('everyone gets the same puzzle on a day, and every puzzle has its day', () {
       final all = puzzles();
       final d = dayNumber(DateTime(2027, 2, 20, 23, 59));
       expect(d, dayNumber(DateTime(2027, 2, 20, 0, 1)), reason: 'turns over at local midnight');
@@ -125,6 +162,41 @@ void main() {
       s = s.record(back, 20);
       expect(s.played, 1);
     });
+  });
+
+  testWidgets('every puzzle fits a small phone, with all its clues out and after it', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final all = puzzles();
+    for (final (day, p) in all.indexed) {
+      for (final outcome in [DailyOutcome.playing, DailyOutcome.won]) {
+        final store = DailyStore.memory();
+        await store.save(DailyStats(day: day, revealed: 5, outcome: outcome));
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(
+                body: SafeArea(
+                  child: DailyBoard(
+                    key: ValueKey('$day $outcome'),
+                    puzzles: all,
+                    store: store,
+                    now: dailyEpoch.add(Duration(days: day, hours: 12)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull, reason: '${p.id} «${p.answer}» $outcome');
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('spelling the answer from the tiles solves the puzzle', (tester) async {

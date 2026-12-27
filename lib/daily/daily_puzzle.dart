@@ -55,12 +55,10 @@ final dailyEpoch = DateTime.utc(2026, 12, 1);
 /// over at local midnight.
 int dayNumber(DateTime now) => DateTime.utc(now.year, now.month, now.day).difference(dailyEpoch).inDays;
 
-/// Every day gets a puzzle. The order is shuffled once with a fixed seed, so
-/// neighbouring days rarely share a category, and it is the same everywhere.
-DailyPuzzle puzzleForDay(List<DailyPuzzle> all, int day) {
-  final order = List.generate(all.length, (i) => i)..shuffle(Random(2027));
-  return all[order[day % all.length]];
-}
+/// Every day gets a puzzle, the same everywhere: the file is in the order of
+/// the days, so puzzles added at its end change no day before them. After the
+/// last one it starts again.
+DailyPuzzle puzzleForDay(List<DailyPuzzle> all, int day) => all[day % all.length];
 
 /// Common Arabic letters used as decoys among the answer's tiles.
 const _decoys = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -317,7 +318,8 @@ class _ClueCard extends StatelessWidget {
   }
 }
 
-/// The answer's boxes, right to left, with a gap between words.
+/// The answer's boxes, right to left, with a gap between words. Where that
+/// would make them too small to tap, each word gets its own line.
 class _Slots extends StatelessWidget {
   const _Slots({required this.puzzle, required this.letters, required this.onTap});
   final DailyPuzzle puzzle;
@@ -326,19 +328,21 @@ class _Slots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = letters.length;
+    final words = puzzle.words;
     return LayoutBuilder(
       builder: (context, c) {
-        final gaps = puzzle.words.length - 1;
-        final size = ((c.maxWidth - 6 * n - 18 * gaps) / n).clamp(26.0, 50.0);
+        double fit(int boxes, int gaps) => (c.maxWidth - 6 * boxes - 18 * gaps) / boxes;
+        final oneLine = fit(letters.length, words.length - 1);
+        final split = words.length > 1 && oneLine < 30;
+        final size = split ? fit(words.reduce(max), 0).clamp(20.0, 40.0) : oneLine.clamp(20.0, 50.0);
         var i = 0;
-        final children = <Widget>[];
-        for (final (w, len) in puzzle.words.indexed) {
-          if (w > 0) children.add(const SizedBox(width: 18));
+        final lines = <Widget>[];
+        for (final len in words) {
+          final boxes = <Widget>[];
           for (var k = 0; k < len; k++, i++) {
             final idx = i;
             final l = letters[idx];
-            children.add(
+            boxes.add(
               GestureDetector(
                 onTap: () => onTap(idx),
                 child: AnimatedContainer(
@@ -362,8 +366,9 @@ class _Slots extends StatelessWidget {
               ),
             );
           }
+          lines.add(Row(mainAxisSize: MainAxisSize.min, children: boxes));
         }
-        return Row(mainAxisAlignment: MainAxisAlignment.center, children: children);
+        return split ? Column(spacing: 6, children: lines) : Row(mainAxisAlignment: MainAxisAlignment.center, spacing: 18, children: lines);
       },
     );
   }
