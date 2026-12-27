@@ -24,6 +24,7 @@ Future<void> main() async {
   // Load sounds in the background: the first frame never waits on audio.
   // Without them the game plays silently.
   Sfx.instance.init().catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
+  LicenseRegistry.addLicense(_fontLicenses);
   FirebaseStart.enabled = true;
   unawaited(_startFirebase());
   final party = await PartyStore.load();
@@ -42,6 +43,13 @@ Future<void> _startFirebase() async {
     Telemetry.error(e, st, where: 'firebase start');
   }
   await closeLeftRoom();
+}
+
+/// The fonts' license asks to come along with them.
+Stream<LicenseEntry> _fontLicenses() async* {
+  for (final font in ['Lalezar', 'Tajawal']) {
+    yield LicenseEntryWithLineBreaks([font], await rootBundle.loadString('assets/fonts/OFL-$font.txt'));
+  }
 }
 
 /// Reports what could not be loaded: a content file, a save. The library tries

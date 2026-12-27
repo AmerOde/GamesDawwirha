@@ -51,6 +51,7 @@ dependencies:
   firebase_crashlytics: ^6.2.0
   firebase_analytics: ^13.2.0
   clock: ^1.1.2
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   flutter_test:
@@ -88,6 +89,8 @@ flutter:
     - assets/images/harbouq/eye/
     - assets/content/harbouq/
     - assets/audio/dialects/
+    - assets/fonts/OFL-Lalezar.txt
+    - assets/fonts/OFL-Tajawal.txt
 
   fonts:
     # Display font for titles, the logo and big numbers (OFL).

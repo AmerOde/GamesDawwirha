@@ -87,18 +87,34 @@ No account, no sign-up. Most of the game works offline. Arabic only.
 
 ## نموذج «أمان البيانات» (Data safety)
 
-الأجوبة حسب الكود الحالي:
+الأجوبة حسب الكود بتاريخ 27 ديسمبر 2026، وحسب صفحات Google عن الحزم اللي بنستخدمها (الروابط تحت الجدول). إذا انضافت حزمة أو بيان جديد، بيتعدّل هون وبسياسة الخصوصية (`lib/features/settings/privacy_text.dart` و`web/privacy.html`) سوا.
+
+**الأسئلة العامة**
 
 | السؤال | الجواب |
 |---|---|
-| هل يجمع التطبيق أو يشارك بيانات؟ | **نعم** (بسبب الإعلانات واللعب أونلاين) |
-| هل البيانات مشفّرة أثناء النقل؟ | **نعم** (Firebase وAdMob يستخدمون HTTPS) |
+| هل يجمع التطبيق أو يشارك بيانات؟ | **نعم** |
+| هل كل البيانات مشفّرة أثناء النقل؟ | **نعم** (Firebase وAdMob يستخدمون HTTPS) |
 | هل يقدر المستخدم يطلب حذف بياناته؟ | **نعم** (عن طريق البريد بسياسة الخصوصية) |
-| **معرّفات الجهاز** (Device or other IDs) | تُجمع وتُشارك، **للإعلانات**، عن طريق AdMob |
-| **معرّف المستخدم** (User IDs) | يُجمع، **لوظائف التطبيق**: رقم مجهول من Firebase للغرف الأونلاين، ومش مرتبط بهوية |
-| **محتوى داخل التطبيق** (Other user-generated content) | يُجمع **مؤقتاً**، لوظائف التطبيق: الأسماء المستعارة والأجوبة داخل الغرفة الأونلاين |
-| **التشخيص وأداء التطبيق** | لا (ما في Crashlytics ولا Analytics) |
-| الموقع، الصور، الصوت، جهات الاتصال، المالية | **لا** |
+
+**أنواع البيانات**
+
+| النوع بالنموذج | يُجمع؟ | يُشارك؟ | اختياري؟ | الغرض | من وين |
+|---|---|---|---|---|---|
+| Location → **Approximate location** | نعم | نعم | لا | Advertising، Analytics، Fraud prevention | AdMob وAnalytics بيستنتجوه من عنوان IP |
+| App activity → **App interactions** | نعم | نعم | لا | Advertising، Analytics، Fraud prevention | AdMob (فتح التطبيق والضغط على الإعلان)، وAnalytics (كم سهرة وأي فقرات) |
+| App info and performance → **Crash logs** | نعم | نعم | لا | Analytics، Advertising، Fraud prevention | Crashlytics وAdMob |
+| App info and performance → **Diagnostics** | نعم | نعم | لا | Analytics، Advertising، Fraud prevention | Crashlytics وAdMob |
+| Device or other IDs → **Device or other IDs** | نعم | نعم | لا | Advertising، Analytics، Fraud prevention | معرّف الإعلانات (AdMob)، ورقم عشوائي لنسخة التطبيق (Crashlytics وAnalytics) |
+| Personal info → **User IDs** | نعم | لا | نعم | App functionality | رقم مجهول من Firebase للغرف الأونلاين |
+| Personal info → **Name** | نعم | لا | نعم | App functionality | الاسم المستعار داخل الغرفة الأونلاين، وبينحذف مع الغرفة |
+| App activity → **Other user-generated content** | نعم | لا | نعم | App functionality | الأجوبة داخل الغرفة الأونلاين، وبتنحذف مع الغرفة |
+
+- «اختياري؟» مكتوب «لا» للخمسة الأولى لأن جزء الإعلانات (AdMob) ما بينطفي من جوّا اللعبة، مع إن تقارير Crashlytics وAnalytics إلها مفتاح بالإعدادات.
+- الأسماء والصور اللي بتنكتب للّعب على جوال واحد **ما بتنذكر هون**: بتضل على الجهاز، وGoogle ما بتعتبر هاد جمع.
+- الصور، الصوت، جهات الاتصال، الرسائل، المالية، الصحة، الملفات: **لا**.
+
+المصادر: [Mobile Ads SDK](https://developers.google.com/admob/android/privacy/play-data-disclosure) • [Firebase](https://firebase.google.com/docs/android/play-data-disclosure) • [Google Analytics for Firebase](https://support.google.com/analytics/answer/11582702)
 
 ## تصنيف المحتوى (IARC)
 

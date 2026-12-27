@@ -23,6 +23,7 @@ import '../../widgets/night_background.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../players/players_screen.dart';
+import '../settings/settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -118,6 +119,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const PositionedDirectional(top: 8, end: 8, child: _MuteButton()),
+              PositionedDirectional(
+                top: 8,
+                start: 8,
+                child: GameIconButton(
+                  icon: Icons.settings_rounded,
+                  tooltip: 'الإعدادات والخصوصية',
+                  size: 44,
+                  onPressed: () => pushScreen(context, const SettingsScreen()),
+                ).animate(delay: 1200.ms).fadeIn(),
+              ),
             ],
           ),
         ),

@@ -61,6 +61,23 @@ class Ads {
     }
   }
 
+  /// Whether the player is somewhere the law gives them a standing choice
+  /// about ads: the settings screen then offers the form again.
+  Future<bool> get hasPrivacyChoices async {
+    if (!_supported) return false;
+    await _asked.future;
+    try {
+      return await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() == PrivacyOptionsRequirementStatus.required;
+    } catch (e, st) {
+      Telemetry.error(e, st, where: 'ad choices');
+      return false;
+    }
+  }
+
+  Future<void> showPrivacyChoices() => ConsentForm.showPrivacyOptionsForm((e) {
+    if (e != null) Telemetry.error(StateError('consent form ${e.errorCode}'), null, where: 'ad choices');
+  });
+
   /// Google's consent form, only where the law asks for one (e.g. Europe).
   Future<void> _consent() {
     final done = Completer<void>();

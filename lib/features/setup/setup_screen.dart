@@ -22,6 +22,7 @@ import '../game/game_screen.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../../widgets/game_icon_button.dart';
+import '../../widgets/setting_rows.dart';
 
 /// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack, family mode.
 class SetupScreen extends ConsumerStatefulWidget {
@@ -253,7 +254,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         ),
                       const SizedBox(height: 12),
                       if (n >= RoundType.wheel.minPlayers)
-                        _SwitchRow(
+                        SwitchRow(
                           emoji: '🎡',
                           art: GameArt.wheel,
                           title: 'عجلة الحكم',
@@ -266,7 +267,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         ),
                       if (group) ...[
                         const SizedBox(height: 10),
-                        _SwitchRow(
+                        SwitchRow(
                           emoji: '⚔️',
                           art: GameArt.duel,
                           title: 'الثأر',
@@ -278,7 +279,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           },
                         ),
                         const SizedBox(height: 10),
-                        _SwitchRow(
+                        SwitchRow(
                           emoji: '💰',
                           art: GameArt.bet,
                           title: 'رهان الجولة الأخيرة',
@@ -320,7 +321,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         ],
                       ),
                       const SizedBox(height: 22),
-                      _SwitchRow(
+                      SwitchRow(
                         emoji: '👨‍👩‍👧',
                         title: 'وضع العائلة',
                         sub: 'محتوى يناسب الصغار والكبار',
@@ -611,54 +612,6 @@ class _RoundPicker extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({required this.emoji, this.art, required this.title, required this.sub, required this.value, required this.onChanged});
-  final String emoji;
-  final String? art;
-  final String title;
-  final String sub;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .07),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white24, width: 2),
-      ),
-      child: Row(
-        children: [
-          GameIcon(emoji: emoji, asset: art, size: 28),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
-                Text(sub, style: AppText.small),
-              ],
-            ),
-          ),
-          Switch(
-            value: value,
-            activeThumbColor: AppColors.cream,
-            activeTrackColor: AppColors.turquoise,
-            onChanged: (v) {
-              Sfx.instance
-                ..play(Sound.pop)
-                ..tap();
-              onChanged(v);
-            },
-          ),
-        ],
-      ),
     );
   }
 }
