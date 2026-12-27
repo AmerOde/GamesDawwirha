@@ -52,6 +52,16 @@ void must(bool ok, String otherwise) {
   if (!ok) throw FormatException(otherwise);
 }
 
+/// [text] without what may change between two spellings of it, to tell whether
+/// two texts say the same.
+String plain(String text) => text
+    .replaceAll(RegExp('[\u064B-\u0652\u0640]'), '')
+    .replaceAll(RegExp('[أإآ]'), 'ا')
+    .replaceAll('ة', 'ه')
+    .replaceAll('ى', 'ي')
+    .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+    .trim();
+
 /// Reads an item's fields as they have to be. (`as String` alone would let an
 /// empty question through, and a list's `cast` only fails later, in the middle
 /// of a game.)

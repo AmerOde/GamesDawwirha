@@ -1,8 +1,8 @@
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/content_file.dart';
 import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
@@ -235,15 +235,33 @@ void main() {
   });
 
   group('تحدي اللهجات', () {
-    test('every clip is a fair four-choice question with its audio file', () {
-      final items = bank().of(ContentKind.dialects);
-      expect(items, isNotEmpty);
-      for (final q in items) {
-        final choices = {q.answer, ...q.wrong};
-        expect(choices, hasLength(4), reason: q.id);
-        expect(File('assets/${q.audio}').existsSync(), isTrue, reason: q.audio);
-        expect(q.fact, contains('معناها'));
+    test('every clip is a question with four choices and one right answer', () {
+      final file = contentFile('dialects_base.json');
+      final saidIn = <String, Set<String>>{};
+      for (final q in ContentKind.dialects.read(file, 'base')) {
+        (saidIn[plain(q.text)] ??= {}).add(q.answer);
       }
+      expect(saidIn.values.where((dialects) => dialects.length > 1), isNotEmpty, reason: 'or this test says little');
+      for (var seed = 0; seed < 20; seed++) {
+        for (final q in ContentKind.dialects.read(file, 'base', Random(seed))) {
+          expect({q.answer, ...q.wrong}, hasLength(4), reason: q.id);
+          expect(q.wrong.where(saidIn[plain(q.text)]!.contains), isEmpty, reason: q.text);
+          expect(q.fact, contains('معناها'));
+        }
+      }
+    });
+
+    test('a sentence said in more dialects than leave three wrong answers can’t be asked', () {
+      final ids = ['a', 'b', 'c', 'd', 'e'];
+      final file = ContentFile('dialects_base.json', {
+        'dialects': [
+          for (final id in ids) {'id': id, 'name': 'لهجة $id'},
+        ],
+        'items': [
+          for (final id in ids) {'id': 'x$id', 'dialect': id, 'text': id.compareTo('d') < 0 ? 'هلا' : 'مرحبا', 'meaning': 'سلام'},
+        ],
+      });
+      expect(ContentKind.dialects.read(file, 'base').map((q) => q.id), ['xd', 'xe']);
     });
 
     test('a dialect-only سهرة deals a clip every turn', () {

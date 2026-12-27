@@ -64,7 +64,8 @@ class _Plain<T extends ContentItem> extends ContentKind<T> {
 }
 
 /// تحدي اللهجات: each clip becomes a four-choice question, its own dialect and
-/// three others from the list in the same file.
+/// three others from the list in the same file. A sentence that has a clip in
+/// two dialects never gets one of them as a wrong answer for the other.
 class DialectClips extends ContentKind<TriviaItem> {
   const DialectClips() : super('dialects', needed: false);
 
@@ -74,18 +75,24 @@ class DialectClips extends ContentKind<TriviaItem> {
   @override
   TriviaItem Function(Map<String, dynamic>) reader(ContentFile file, String pack, [Random? rnd]) {
     final names = {for (final d in file.json.objects('dialects')) d.text('id'): d.text('name')};
+    final saidIn = <String, Set<String?>>{};
+    for (final j in file.json['items'] as List) {
+      if (j case {'text': final String text, 'dialect': final dialect}) (saidIn[plain(text)] ??= {}).add(names[dialect]);
+    }
     final r = rnd ?? Random();
     return (j) {
+      final text = j.text('text');
       final answer = names[j['dialect']] ?? (throw FormatException('ما في لهجة اسمها "${j['dialect']}"'));
-      final others = names.values.where((n) => n != answer).toList()..shuffle(r);
+      final others = names.values.where((n) => !saidIn[plain(text)]!.contains(n)).toList()..shuffle(r);
+      must(others.length >= PartyNumbers.triviaOptions - 1, 'ما ضل لهجات تكفي للأجوبة الغلط');
       return TriviaItem(
         id: j.text('id'),
         category: 'dialect',
-        text: j.text('text'),
+        text: text,
         answer: answer,
         wrong: others.take(PartyNumbers.triviaOptions - 1).toList(),
         pack: pack,
-        fact: '«${j.text('text')}» معناها: ${j.text('meaning')}',
+        fact: '«$text» معناها: ${j.text('meaning')}',
         audio: j['audio'] as String?,
       );
     };

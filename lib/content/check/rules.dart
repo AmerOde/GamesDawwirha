@@ -10,6 +10,7 @@ import '../../harbouq/games/liar.dart';
 import '../../harbouq/games/memory.dart';
 import '../../harbouq/games/missing.dart';
 import '../../harbouq/games/trick.dart';
+import '../content_file.dart';
 import '../items.dart';
 
 /// The most letters a text may have, by where it is written and its field
@@ -59,15 +60,6 @@ String? sayingOf(Object item) => switch (item) {
   LiarPuzzle(:final story) => story,
   _ => null,
 };
-
-/// [text] without what may change between two spellings of it.
-String plain(String text) => text
-    .replaceAll(RegExp('[\u064B-\u0652\u0640]'), '')
-    .replaceAll(RegExp('[أإآ]'), 'ا')
-    .replaceAll('ة', 'ه')
-    .replaceAll('ى', 'ي')
-    .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
-    .trim();
 
 /// The words of [text], plain and without «ال», «وال», «بال» and «لل».
 Set<String> _words(String text) => {for (final w in plain(text).split(' ')) w.replaceFirst(RegExp('^(وال|بال|ال|لل)'), '')};
