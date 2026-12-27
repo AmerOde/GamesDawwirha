@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show StringCharacters;
 
 import '../cases/case_file.dart';
 import '../content/question_bank.dart';
+import '../core/numbers.dart';
 import '../game/models.dart';
 import 'room_state.dart';
 
@@ -41,31 +42,8 @@ class RoomEngine {
   final Random _rnd;
   RoomState state;
 
-  static const maxPlayers = 10;
-  static const minPlayers = 2;
-
-  static const triviaSeconds = 15;
-  static const proverbSeconds = 12;
-  static const whoSeconds = 20;
-  static const actSeconds = 60;
-  static const mysterySeconds = 180;
-
-  static const triviaQuestions = 5;
-  static const proverbQuestions = 5;
-  static const whoQuestions = 3;
-  static const maxActors = 6;
-
-  static const whoPoints = 100;
-  static const actPoints = 100;
-  static const mysteryPoints = 200;
-
-  /// Questions in a row a phone may stay silent before the others stop
-  /// waiting for it. A phone that is there but has no answer says so
-  /// (`here`), so only a lost one ever gets this far.
-  static const missesBeforeAway = 2;
-
-  /// Trivia and proverbs: 100, plus 10 for every second left.
-  static int speedPoints(int secondsLeft) => 100 + secondsLeft * 10;
+  /// Trivia and proverbs: a right answer, and more for every second left.
+  static int speedPoints(int secondsLeft) => OnlineNumbers.choicePoints + secondsLeft * OnlineNumbers.choicePerSecond;
 
   int _startedAt = 0;
   int? _pausedAt;
@@ -84,7 +62,7 @@ class RoomEngine {
   /// The case being played, for the culprit at the reveal.
   CaseFile? get currentCase => _case;
 
-  bool get canStart => state.phase == RoomPhase.lobby && state.players.length >= minPlayers;
+  bool get canStart => state.phase == RoomPhase.lobby && state.players.length >= OnlineNumbers.minPlayers;
 
   // Lobby ------------------------------------------------------------------
 
@@ -102,7 +80,7 @@ class RoomEngine {
       }
       return true;
     }
-    if (state.phase != RoomPhase.lobby || state.players.length >= maxPlayers) return false;
+    if (state.phase != RoomPhase.lobby || state.players.length >= OnlineNumbers.maxPlayers) return false;
     final used = state.players.map((p) => p.color).toSet();
     final color = List.generate(playerColors.length, (i) => i).firstWhere((i) => !used.contains(i), orElse: () => 0);
     state = state.copyWith(
@@ -124,7 +102,7 @@ class RoomEngine {
       return;
     }
     _left.add(id);
-    _missed[id] = missesBeforeAway;
+    _missed[id] = OnlineNumbers.missesBeforeAway;
     if (!state.away.contains(id)) state = state.copyWith(away: [...state.away, id]);
     if (state.phase == RoomPhase.act && state.prompt?.actor == id) {
       _finishStep();
@@ -164,10 +142,10 @@ class RoomEngine {
   void _intro() {
     final r = state.currentRound!;
     final steps = switch (r) {
-      OnlineRound.trivia => triviaQuestions,
-      OnlineRound.proverb => proverbQuestions,
-      OnlineRound.who => whoQuestions,
-      OnlineRound.act => min(maxActors, state.players.length),
+      OnlineRound.trivia => OnlineNumbers.triviaQuestions,
+      OnlineRound.proverb => OnlineNumbers.proverbQuestions,
+      OnlineRound.who => OnlineNumbers.whoQuestions,
+      OnlineRound.act => min(OnlineNumbers.maxActors, state.players.length),
       OnlineRound.mystery => 1,
     };
     if (r == OnlineRound.act) {
@@ -221,11 +199,11 @@ class RoomEngine {
       return;
     }
     final (prompt, seconds) = switch (r) {
-      OnlineRound.trivia => (_triviaPrompt(), triviaSeconds),
-      OnlineRound.proverb => (_proverbPrompt(), proverbSeconds),
-      OnlineRound.who => (Prompt(kind: 'vote', text: content.who.draw().text), whoSeconds),
-      OnlineRound.act => (_actPrompt(actor!), actSeconds),
-      OnlineRound.mystery => (Prompt(kind: 'mystery', caseId: (_case = content.pickCase()).id), mysterySeconds),
+      OnlineRound.trivia => (_triviaPrompt(), OnlineNumbers.triviaSeconds),
+      OnlineRound.proverb => (_proverbPrompt(), OnlineNumbers.proverbSeconds),
+      OnlineRound.who => (Prompt(kind: 'vote', text: content.who.draw().text), OnlineNumbers.whoSeconds),
+      OnlineRound.act => (_actPrompt(actor!), OnlineNumbers.actSeconds),
+      OnlineRound.mystery => (Prompt(kind: 'mystery', caseId: (_case = content.pickCase()).id), OnlineNumbers.mysterySeconds),
     };
     state = state.copyWith(
       phase: r == OnlineRound.act ? RoomPhase.act : RoomPhase.question,
@@ -249,14 +227,14 @@ class RoomEngine {
 
   Prompt _triviaPrompt() {
     final q = content.trivia.draw();
-    final options = [q.answer, ...q.wrong.take(3)]..shuffle(_rnd);
+    final options = [q.answer, ...q.wrong.take(OnlineNumbers.options - 1)]..shuffle(_rnd);
     return Prompt(kind: 'choice', text: q.text, label: q.categoryLabel, options: options, answer: options.indexOf(q.answer));
   }
 
   Prompt _proverbPrompt() {
     final p = content.proverbs.draw();
     final others = content.proverbEnds.where((e) => e != p.end).toList()..shuffle(_rnd);
-    final options = [p.end, ...others.take(3)]..shuffle(_rnd);
+    final options = [p.end, ...others.take(OnlineNumbers.options - 1)]..shuffle(_rnd);
     return Prompt(kind: 'choice', text: p.start, label: p.regionLabel, options: options, answer: options.indexOf(p.end));
   }
 
@@ -356,8 +334,8 @@ class RoomEngine {
     if (got != null && winner == null) return;
     var guessed = p.guessed;
     if (winner != null) {
-      _actGains[winner.id] = (_actGains[winner.id] ?? 0) + actPoints;
-      _actGains[from] = (_actGains[from] ?? 0) + actPoints;
+      _actGains[winner.id] = (_actGains[winner.id] ?? 0) + OnlineNumbers.actPoints;
+      _actGains[from] = (_actGains[from] ?? 0) + OnlineNumbers.actPoints;
       guessed = [...guessed, '${p.word} (${winner.name})'];
     }
     state = state.copyWith(prompt: _actPrompt(from, guessed), gains: Map.of(_actGains));
@@ -380,7 +358,7 @@ class RoomEngine {
       OnlineRound.act => Map.of(_actGains),
       OnlineRound.mystery => {
         for (final e in _picks.entries)
-          if (e.value == _case!.culprit) e.key: mysteryPoints,
+          if (e.value == _case!.culprit) e.key: OnlineNumbers.mysteryPoints,
       },
     };
     if (state.phase == RoomPhase.question && !cut) {
@@ -395,7 +373,7 @@ class RoomEngine {
       gains: gains,
       away: [
         for (final p in state.players)
-          if ((_missed[p.id] ?? 0) >= missesBeforeAway) p.id,
+          if ((_missed[p.id] ?? 0) >= OnlineNumbers.missesBeforeAway) p.id,
       ],
     );
   }
@@ -423,7 +401,7 @@ class RoomEngine {
     };
     return {
       for (final e in votes.entries)
-        if (chosen.contains(e.value)) e.key: whoPoints,
+        if (chosen.contains(e.value)) e.key: OnlineNumbers.whoPoints,
     };
   }
 }

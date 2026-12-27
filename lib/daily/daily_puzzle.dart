@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/numbers.dart';
 import '../core/save_slot.dart';
 
 /// 🔍 لغز اليوم: one puzzle a day, the same for everyone. سلّوم gives up to
@@ -69,7 +70,7 @@ List<String> tilesFor(DailyPuzzle p, int day, {int? count}) {
   // A stable seed: String.hashCode may differ between platforms.
   final rnd = Random(day * 7919 + p.id.codeUnits.fold(0, (a, c) => a * 31 + c) % 100000);
   final letters = p.letters;
-  final n = count ?? max(12, letters.length + 4);
+  final n = count ?? max(DailyNumbers.minTiles, letters.length + DailyNumbers.extraTiles);
   final tiles = [...letters];
   while (tiles.length < n) {
     tiles.add(_decoys[rnd.nextInt(_decoys.length)]);
@@ -92,10 +93,8 @@ class DailyAttempt {
   int wrong;
   DailyOutcome outcome;
 
-  static const maxClues = 5;
-
   bool get done => outcome != DailyOutcome.playing;
-  bool get canHint => !done && revealed < maxClues;
+  bool get canHint => !done && revealed < DailyNumbers.clues;
 
   /// Checks a full guess. A wrong one shows the next clue; a wrong one on
   /// the last clue loses.
@@ -106,7 +105,7 @@ class DailyAttempt {
       return true;
     }
     wrong++;
-    if (revealed == maxClues) {
+    if (revealed == DailyNumbers.clues) {
       outcome = DailyOutcome.lost;
     } else {
       revealed++;
@@ -122,7 +121,7 @@ class DailyAttempt {
   /// One square per clue: the clue it was solved on is green, the ones
   /// before it red, the rest empty. A loss is all red.
   String get squares => [
-    for (var i = 1; i <= maxClues; i++)
+    for (var i = 1; i <= DailyNumbers.clues; i++)
       if (outcome == DailyOutcome.lost || i < revealed) '🟥' else if (i == revealed && outcome == DailyOutcome.won) '🟩' else '⬜',
   ].join();
 }
@@ -149,7 +148,7 @@ class DailyStats {
     streak: j['streak'] as int? ?? 0,
     best: j['best'] as int? ?? 0,
     lastWonDay: j['lastWonDay'] as int? ?? -10,
-    dist: [for (var i = 0; i < 5; i++) (j['dist'] as List?)?[i] as int? ?? 0],
+    dist: [for (var i = 0; i < DailyNumbers.clues; i++) (j['dist'] as List?)?[i] as int? ?? 0],
     day: j['day'] as int? ?? -1,
     revealed: j['revealed'] as int? ?? 1,
     wrong: j['wrong'] as int? ?? 0,
@@ -207,7 +206,7 @@ class DailyStats {
       streak: s,
       best: max(best, s),
       lastWonDay: win ? today : lastWonDay,
-      dist: [for (var i = 0; i < 5; i++) dist[i] + (win && a.revealed == i + 1 ? 1 : 0)],
+      dist: [for (var i = 0; i < DailyNumbers.clues; i++) dist[i] + (win && a.revealed == i + 1 ? 1 : 0)],
       day: today,
       revealed: a.revealed,
       wrong: a.wrong,

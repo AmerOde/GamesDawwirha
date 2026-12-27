@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/numbers.dart';
 import '../../core/save_slot.dart';
 import '../harbouq_game.dart';
 import 'achievements.dart';
@@ -209,7 +210,7 @@ class HarbouqProgress {
   );
 
   // Player level: level n starts at 50·n·(n−1) XP (0, 100, 300, 600, 1000…).
-  static int xpToReach(int level) => 50 * level * (level - 1);
+  static int xpToReach(int level) => HarbouqNumbers.xpStep * level * (level - 1);
   int get playerLevel {
     var n = 1;
     while (xp >= xpToReach(n + 1)) {
@@ -299,6 +300,9 @@ class HarbouqProgress {
     );
   }
 
+  /// XP for the right answers themselves.
+  static int _answersXp(LevelResult r) => min(HarbouqNumbers.xpCorrectCap, HarbouqNumbers.xpPerCorrect * r.correct);
+
   /// Records [result] and works out the reward. Replaying only pays for real
   /// improvement, so farming an easy level earns little.
   (HarbouqProgress, LevelReward) finish(HarbouqGame g, int level, LevelResult result) {
@@ -306,7 +310,7 @@ class HarbouqProgress {
     final stars = result.stars;
     final gained = max(0, stars - old.stars);
     final firstClear = old.stars == 0 && stars > 0;
-    final xpGain = min(20, 2 * result.correct) + 15 * gained + (firstClear ? 25 : 0);
+    final xpGain = _answersXp(result) + HarbouqNumbers.xpPerNewStar * gained + (firstClear ? HarbouqNumbers.xpFirstClear : 0);
     final updated = LevelRecord(stars: max(old.stars, stars), best: max(old.best, result.score), plays: old.plays + 1);
     final allRight = result.outcomes.isNotEmpty && result.wrong == 0;
     return _reward(
@@ -331,7 +335,7 @@ class HarbouqProgress {
   (HarbouqProgress, LevelReward) solveCase({required int oldStars, required int stars}) {
     final gained = max(0, stars - oldStars);
     final firstClear = oldStars == 0 && stars > 0;
-    final xpGain = (stars > 0 ? 2 : 0) + 15 * gained + (firstClear ? 25 : 0);
+    final xpGain = (stars > 0 ? HarbouqNumbers.xpPerCorrect : 0) + HarbouqNumbers.xpPerNewStar * gained + (firstClear ? HarbouqNumbers.xpFirstClear : 0);
     final s = {...stats};
     if (firstClear) s[Stat.cases.name] = (s[Stat.cases.name] ?? 0) + 1;
     return _reward(
@@ -349,8 +353,7 @@ class HarbouqProgress {
   (HarbouqProgress, LevelReward) finishDaily(int day, int yesterday, LevelResult result) {
     if (dailyDoneOn(day)) return (this, const LevelReward(xp: 0, newStars: 0, firstClear: false, newBest: false, levelUp: null));
     final int streak = dailyDay == yesterday ? dailyStreak + 1 : 1;
-    final int answers = 2 * result.correct > 20 ? 20 : 2 * result.correct;
-    final int xpGain = 30 + answers + 5 * (streak > 7 ? 7 : streak);
+    final int xpGain = HarbouqNumbers.xpDaily + _answersXp(result) + HarbouqNumbers.xpDailyStreak * min(streak, HarbouqNumbers.dailyStreakCap);
     final s = _counted(result);
     s[Stat.dailies.name] = (s[Stat.dailies.name] ?? 0) + 1;
     s[Stat.bestDaily.name] = max(s[Stat.bestDaily.name] ?? 0, streak);
@@ -399,7 +402,12 @@ class HarbouqProgress {
     s[Stat.duels.name] = (s[Stat.duels.name] ?? 0) + 1;
     if (won) s[Stat.duelWins.name] = (s[Stat.duelWins.name] ?? 0) + 1;
     return _reward(
-      copyWith(xp: xp + 15 + (won ? 25 : 0), stats: s, friends: {...friends, friendId: updated}, seenCodes: {...seen.skip(max(0, seen.length - 200))}),
+      copyWith(
+        xp: xp + HarbouqNumbers.xpDuel + (won ? HarbouqNumbers.xpDuelWin : 0),
+        stats: s,
+        friends: {...friends, friendId: updated},
+        seenCodes: {...seen.skip(max(0, seen.length - 200))},
+      ),
     );
   }
 

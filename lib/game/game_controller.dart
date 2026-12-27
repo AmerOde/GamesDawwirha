@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/question_bank.dart';
 import '../content/seen_store.dart';
+import '../core/numbers.dart';
 import '../core/telemetry.dart';
 import 'models.dart';
 
@@ -104,7 +105,7 @@ class GameState {
   final Map<int, int> betBase;
 
   /// The last round counts double, so nobody is out of it until the end.
-  int get multiplier => isLastRound && plan.length > 1 ? 2 : 1;
+  int get multiplier => isLastRound && plan.length > 1 ? PartyNumbers.lastRoundTimes : 1;
 
   bool get isTeams => settings.mode == GameMode.teams;
   RoundType get round => plan[roundIndex];
@@ -196,38 +197,12 @@ class GameController extends Notifier<GameState?> {
   int _goldenTurn = -1;
   Stopwatch _played = clock.stopwatch();
 
-  // Scoring (GAME_DESIGN.md §4), all on the trivia scale of ~100 a hit.
-  static const whoPoints = 100;
-  static const actPoints = 100;
-  static const proverbPoints = 150;
-  static const skipDareCost = 100;
-
-  /// A word guessed under a مثّلها twist is worth this instead of [actPoints].
-  static const twistPoints = 150;
-  static const twistChance = .4;
-
-  /// Questions per مين فينا round and proverbs per كمّل المثل round.
-  static const whoQuestions = 3;
-  static const proverbsPerRound = 5;
-
-  /// ✋ challenges per round.
-  static const fingerChallenges = 4;
-
-  /// Turns per round for a player alone.
-  static const soloTurns = 5;
-
-  /// ⚔️ The duel's winner gets this, and the loser loses as much (not below 0).
-  static const duelSwing = 100;
-
-  /// 💰 A player with no points bets this for free.
-  static const freeBet = 100;
-
   @override
   GameState? build() => null;
 
   /// [seen] remembers played content across games, so fresh items come first.
   void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank, SeenStore? seen}) {
-    assert(roster.length >= minPlayers && roster.length <= maxPlayers);
+    assert(roster.length >= PartyNumbers.minPlayers && roster.length <= PartyNumbers.maxPlayers);
     settings = settings.fitTo(roster.length);
     _trivia = QuestionBank.deckFor(bank.trivia, settings, _rnd, seen);
     _who = QuestionBank.deckFor(bank.who, settings, _rnd, seen);
@@ -282,9 +257,9 @@ class GameController extends Notifier<GameState?> {
 
   // Dealing -------------------------------------------------------------
 
-  List<WhoItem> drawWho([int n = whoQuestions]) => _who!.drawMany(n);
+  List<WhoItem> drawWho([int n = PartyNumbers.whoQuestions]) => _who!.drawMany(n);
   ActWord drawWord() => _words!.draw();
-  List<ProverbItem> drawProverbs([int n = proverbsPerRound]) => _proverbs!.drawMany(n);
+  List<ProverbItem> drawProverbs([int n = PartyNumbers.proverbsPerRound]) => _proverbs!.drawMany(n);
   List<DareItem> drawDares(int n) => _dares!.drawMany(min(n, _dares!.size));
 
   /// A ✋ round: starts with ⚡ to teach the idea, then a mix.
@@ -335,7 +310,7 @@ class GameController extends Notifier<GameState?> {
 
   /// A twist on about 40% of مثّلها turns, never the same one twice running.
   ActTwist? _nextTwist(ActTwist? last) {
-    if (_rnd.nextDouble() >= twistChance) return null;
+    if (_rnd.nextDouble() >= PartyNumbers.twistChance) return null;
     final options = ActTwist.values.where((t) => t != last).toList();
     return options[_rnd.nextInt(options.length)];
   }
@@ -436,7 +411,7 @@ class GameController extends Notifier<GameState?> {
   /// Records a trivia answer. [secondsLeft] is null when time ran out.
   int recordTrivia({required bool correct, required int? secondsLeft, required int millis}) {
     final s = state!;
-    final points = correct ? triviaPoints(secondsLeft ?? 0) * s.multiplier * (s.golden ? 2 : 1) : 0;
+    final points = correct ? triviaPoints(secondsLeft ?? 0) * s.multiplier * (s.golden ? PartyNumbers.goldenTimes : 1) : 0;
     _update({state!.currentPlayer.id: (st) => st.add(points: points, correct: correct, millis: millis)});
     return points;
   }
@@ -444,7 +419,7 @@ class GameController extends Notifier<GameState?> {
   /// Records one مين فينا question. [votes] maps voter id → chosen id.
   VoteResult recordWho(Map<int, int> votes) {
     final r = tallyVotes(votes);
-    final points = whoPoints * state!.multiplier;
+    final points = PartyNumbers.whoPoints * state!.multiplier;
     _update({
       for (final p in state!.roster)
         p.id: (st) => st.copyWith(
@@ -459,7 +434,7 @@ class GameController extends Notifier<GameState?> {
   /// The current player guessed [guessed] words in their مثّلها turn.
   int recordAct(int guessed) {
     final s = state!;
-    final points = guessed * (s.twist == null ? actPoints : twistPoints) * s.multiplier;
+    final points = guessed * (s.twist == null ? PartyNumbers.actPoints : PartyNumbers.twistPoints) * s.multiplier;
     _update({state!.currentPlayer.id: (st) => st.copyWith(score: st.score + points, wordsGuessed: st.wordsGuessed + guessed)});
     return points;
   }
@@ -467,7 +442,7 @@ class GameController extends Notifier<GameState?> {
   /// [winner] shouted the proverb's end first (null: nobody got it).
   int recordProverb(Player? winner) {
     if (winner == null) return 0;
-    final points = proverbPoints * state!.multiplier;
+    final points = PartyNumbers.proverbPoints * state!.multiplier;
     _update({winner.id: (st) => st.copyWith(score: st.score + points, proverbsWon: st.proverbsWon + 1)});
     return points;
   }
@@ -481,36 +456,42 @@ class GameController extends Notifier<GameState?> {
   }
 
   /// [winner] answered the ⚔️ duel first (null: nobody did). The winner
-  /// gains [duelSwing]; the other loses as much, but never goes below zero.
+  /// gains [PartyNumbers.duelPoints]; the other loses as much, but never goes
+  /// below zero.
   void recordDuel(Player? winner) {
     final pair = state!.duel!;
     if (winner == null) return;
     final loser = winner == pair.$1 ? pair.$2 : pair.$1;
     _update({
-      winner.id: (st) => st.copyWith(score: st.score + duelSwing, duelsWon: st.duelsWon + 1),
-      loser.id: (st) => st.copyWith(score: max(0, st.score - duelSwing)),
+      winner.id: (st) => st.copyWith(score: st.score + PartyNumbers.duelPoints, duelsWon: st.duelsWon + 1),
+      loser.id: (st) => st.copyWith(score: max(0, st.score - PartyNumbers.duelPoints)),
     });
   }
 
   /// The wheel's dare was done, or skipped with "أعفيني" for a cost.
   void recordDare(Player p, {required bool skipped}) {
     _update({
-      p.id: (st) => skipped ? st.copyWith(score: max(0, st.score - skipDareCost), daresSkipped: st.daresSkipped + 1) : st.copyWith(daresDone: st.daresDone + 1),
+      p.id: (st) => skipped
+          ? st.copyWith(score: max(0, st.score - PartyNumbers.skipDareCost), daresSkipped: st.daresSkipped + 1)
+          : st.copyWith(daresDone: st.daresDone + 1),
     });
   }
 
   // Rules, exposed for tests -------------------------------------------
 
   /// Speed scoring (GAME_DESIGN.md §4): faster right answers earn more.
-  static int triviaPoints(int secondsLeft) => 100 + secondsLeft * 10;
+  static int triviaPoints(int secondsLeft) => PartyNumbers.triviaPoints + secondsLeft * PartyNumbers.triviaPerSecond;
 
-  /// عجلة الحكم comes after every second round, but never after the last:
-  /// the winner reveal ends the night.
-  static bool wheelDue(int roundIndex, int roundCount) => roundIndex.isOdd && roundIndex < roundCount - 1;
+  /// عجلة الحكم comes after every second round ([PartyNumbers.wheelEvery]), but
+  /// never after the last: the winner reveal ends the night.
+  static bool wheelDue(int roundIndex, int roundCount) => _wheelRound(roundIndex) && roundIndex < roundCount - 1;
 
-  /// ⚔️ comes after the even rounds the wheel skips: after round 1 of a
-  /// short night, then after rounds 3, 5 and 7. Never after the last.
-  static bool duelDue(int roundIndex, int roundCount) => roundIndex.isEven && roundIndex < roundCount - 1 && (roundIndex > 0 || roundCount <= 3);
+  /// ⚔️ comes after the rounds the wheel skips: after round 1 of a short
+  /// night, then after rounds 3, 5 and 7. Never after the last.
+  static bool duelDue(int roundIndex, int roundCount) =>
+      !_wheelRound(roundIndex) && roundIndex < roundCount - 1 && (roundIndex > 0 || roundCount <= PartyNumbers.shortRounds);
+
+  static bool _wheelRound(int roundIndex) => (roundIndex + 1) % PartyNumbers.wheelEvery == 0;
 
   /// The two closest scores face off. In team mode, one player from each
   /// team. Ties are broken at random.
@@ -583,10 +564,10 @@ class GameController extends Notifier<GameState?> {
   }
 
   /// The amounts a player can bet: nothing, a quarter, half, or everything,
-  /// rounded to tens. A player with no points gets a free [freeBet].
+  /// rounded to tens. A player with no points gets one free bet.
   static List<int> betChoices(int score) {
-    if (score <= 0) return const [freeBet];
-    int r(double v) => (v / 10).round() * 10;
+    if (score <= 0) return const [PartyNumbers.freeBet];
+    int r(double v) => (v / PartyNumbers.betStep).round() * PartyNumbers.betStep;
     return {0, r(score / 4), r(score / 2), score}.toList();
   }
 
@@ -653,11 +634,11 @@ class GameController extends Notifier<GameState?> {
   static List<Player> turnOrderFor(List<Player> roster, Map<int, Team> teams, int round) {
     List<Player> rotate(List<Player> l) => l.isEmpty ? l : [...l.skip(round % l.length), ...l.take(round % l.length)];
     if (teams.isEmpty) {
-      // A small group still gets a proper round: alone, [soloTurns] goes;
-      // two players take two turns each.
+      // A small group still gets a proper round: a player alone goes five
+      // times, and two take two turns each.
       final reps = switch (roster.length) {
-        1 => soloTurns,
-        2 => 2,
+        1 => PartyNumbers.soloTurns,
+        2 => PartyNumbers.pairTurns,
         _ => 1,
       };
       final order = rotate(roster);

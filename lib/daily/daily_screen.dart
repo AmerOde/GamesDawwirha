@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/numbers.dart';
 import '../core/sfx.dart';
 import '../core/telemetry.dart';
 import '../core/theme.dart';
@@ -250,7 +251,7 @@ class _ClueSteps extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        for (var i = 1; i <= DailyAttempt.maxClues; i++)
+        for (var i = 1; i <= DailyNumbers.clues; i++)
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             margin: const EdgeInsets.symmetric(horizontal: 3),

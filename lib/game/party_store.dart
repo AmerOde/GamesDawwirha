@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/numbers.dart';
 import '../core/save_slot.dart';
 import '../core/telemetry.dart';
 import 'models.dart';
@@ -20,7 +21,7 @@ class Party {
       final name = p['name'] as String;
       final emoji = p['emoji'] as String;
       final avatar = p['avatar'] as String?;
-      if (players.length == maxPlayers || name.trim().isEmpty || players.any((x) => x.name == name)) continue;
+      if (players.length == PartyNumbers.maxPlayers || name.trim().isEmpty || players.any((x) => x.name == name)) continue;
       players.add(
         Player(
           id: players.length + 1,

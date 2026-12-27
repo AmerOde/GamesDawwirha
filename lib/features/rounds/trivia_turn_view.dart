@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../content/question_bank.dart';
+import '../../core/numbers.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
@@ -25,8 +26,6 @@ enum _Phase { closed, answering, revealed }
 class TriviaTurnView extends ConsumerStatefulWidget {
   const TriviaTurnView({super.key, required this.game});
   final GameState game;
-
-  static const seconds = 15;
 
   @override
   ConsumerState<TriviaTurnView> createState() => _TriviaTurnViewState();
@@ -108,7 +107,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
       _picked = option;
       if (right) {
         _gained = points;
-        _fast = _timer.secondsLeft >= TriviaTurnView.seconds - 3;
+        _fast = _timer.secondsLeft >= PartyNumbers.triviaSeconds - PartyNumbers.triviaFast;
         _mood = HostMood.thumbsUp;
         _line = HostLines.pick(HostLines.correct);
       } else {
@@ -252,7 +251,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                             duration: const Duration(milliseconds: 250),
                             child: CountdownRing(
                               controller: _timer,
-                              seconds: TriviaTurnView.seconds,
+                              seconds: PartyNumbers.triviaSeconds,
                               onTimeUp: _timeUp,
                               size: 84,
                               onSecond: (left) {

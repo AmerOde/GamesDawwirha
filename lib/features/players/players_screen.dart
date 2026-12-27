@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/nav.dart';
+import '../../core/numbers.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/models.dart';
@@ -216,8 +217,8 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   @override
   Widget build(BuildContext context) {
     final roster = ref.watch(rosterProvider);
-    final ready = roster.length >= minPlayers;
-    final full = roster.length >= maxPlayers;
+    final ready = roster.length >= PartyNumbers.minPlayers;
+    final full = roster.length >= PartyNumbers.maxPlayers;
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: NightBackground(
@@ -243,7 +244,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                       GameIconButton(icon: Icons.delete_sweep_rounded, tooltip: 'امسح الكل', size: 40, onPressed: _clear),
                       const SizedBox(width: 8),
                     ],
-                    InfoChip(text: '${roster.length} من $maxPlayers', color: ready ? AppColors.turquoise : Colors.white24),
+                    InfoChip(text: '${roster.length} من ${PartyNumbers.maxPlayers}', color: ready ? AppColors.turquoise : Colors.white24),
                   ],
                 ),
                 const SizedBox(height: 8),

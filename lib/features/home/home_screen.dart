@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../cases/case_file.dart';
 
 import '../../core/nav.dart';
+import '../../core/numbers.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../daily/daily_puzzle.dart';
@@ -84,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         .animate(onPlay: (c) => c.repeat(reverse: true))
                         .scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut),
                     const SizedBox(height: 8),
-                    const Text('لحالك أو مع الشلّة لين 10 • جوال واحد يدور بينكم', style: AppText.small),
+                    const Text('لحالك أو مع الشلّة لين ${PartyNumbers.maxPlayers} • جوال واحد يدور بينكم', style: AppText.small),
                     // Online rooms need Firebase (or a dev build with rooms in memory).
                     if (onlineAvailable)
                       Padding(

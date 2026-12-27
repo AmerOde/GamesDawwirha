@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/core/numbers.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/online/room_engine.dart';
 import 'package:majlis/online/room_session.dart';
@@ -126,7 +127,7 @@ void main() {
     test('the eleventh player stays out', () {
       final e = room(players: 10);
       e.receive('p99', {'type': 'join', 'name': 'متأخر', 'emoji': '🐢'}, 0);
-      expect(e.state.players.length, RoomEngine.maxPlayers);
+      expect(e.state.players.length, OnlineNumbers.maxPlayers);
       expect(e.state.player('p99'), isNull);
     });
   });

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../content/question_bank.dart';
+import '../../core/numbers.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
@@ -414,7 +415,7 @@ class _RevealStageState extends State<_RevealStage> {
                       children: [
                         Text('🎯 فاهمين الجماعة', style: AppText.small.copyWith(color: AppColors.turquoise)),
                         Text(
-                          '+${GameController.whoPoints * widget.game.multiplier}',
+                          '+${PartyNumbers.whoPoints * widget.game.multiplier}',
                           textDirection: TextDirection.ltr,
                           style: AppText.small.copyWith(color: AppColors.gold),
                         ),

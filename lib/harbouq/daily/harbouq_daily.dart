@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/numbers.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../engine/scoring.dart';
@@ -22,9 +23,6 @@ int yesterdayOf(int day) {
 /// levels (the later ones need more time than a daily question gets).
 const dailyGames = {HarbouqGame.liar: 2, HarbouqGame.trick: 2, HarbouqGame.missing: 2, HarbouqGame.connect: 2, HarbouqGame.eagleEye: 1, HarbouqGame.memory: 1};
 
-const dailyCount = 5;
-const dailySeconds = 60;
-
 /// Builds the challenge of [day] from every game's content: five games, one
 /// challenge each, chosen by the date so every phone gets the same five.
 /// Each item is tagged with its game, as تحدي الداهية reads them.
@@ -32,12 +30,12 @@ HarbouqLevel buildDaily(int day, Map<HarbouqGame, List<HarbouqLevel>> content) {
   final rnd = Random(day);
   final games = [...dailyGames.keys]..shuffle(rnd);
   final items = <Map<String, dynamic>>[];
-  for (final g in games.take(dailyCount)) {
+  for (final g in games.take(HarbouqNumbers.dailyQuestions)) {
     final pool = [for (final l in (content[g] ?? const <HarbouqLevel>[]).take(dailyGames[g]!)) ...l.items];
     if (pool.isEmpty) continue;
     items.add({...pool[rnd.nextInt(pool.length)], 'type': g.id});
   }
-  return HarbouqLevel(title: 'تحدي اليوم', seconds: dailySeconds, items: items, hintBudget: 2);
+  return HarbouqLevel(title: 'تحدي اليوم', seconds: HarbouqNumbers.dailySeconds, items: items, hintBudget: HarbouqNumbers.dailyHints);
 }
 
 final harbouqDailyProvider = FutureProvider.family<HarbouqLevel, int>((ref, day) async {
@@ -63,6 +61,6 @@ Future<bool> settleOpenDaily(HarbouqStore store) async {
   final p = store.progress;
   if (!p.dailyLeftOpen) return false;
   final day = p.dailyStarted;
-  await store.finishDaily(day, yesterdayOf(day), LevelResult.cutShort(const [], dailyCount, dailySeconds * 1000));
+  await store.finishDaily(day, yesterdayOf(day), LevelResult.cutShort(const [], HarbouqNumbers.dailyQuestions, HarbouqNumbers.dailySeconds * 1000));
   return true;
 }

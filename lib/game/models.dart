@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/numbers.dart';
 import '../core/theme.dart';
 
 /// Emojis a player can pick to stand out on the shared phone.
@@ -21,10 +22,6 @@ const playerColors = [
   Color(0xFFF6DDB0),
   Color(0xFFB98CFF),
 ];
-
-/// One player can play alone (only the rounds that work solo show up).
-const minPlayers = 1;
-const maxPlayers = 10;
 
 /// Someone in the majlis. Scores live in the game state, not here, so the
 /// same roster can be reused for a new سهرة.
@@ -54,9 +51,9 @@ class Player {
 enum GameMode { solo, teams }
 
 enum GameLength {
-  short(3, 'قصيرة'),
-  normal(5, 'عادية'),
-  long(8, 'طويلة');
+  short(PartyNumbers.shortRounds, 'قصيرة'),
+  normal(PartyNumbers.normalRounds, 'عادية'),
+  long(PartyNumbers.longRounds, 'طويلة');
 
   const GameLength(this.rounds, this.label);
   final int rounds;
@@ -103,13 +100,13 @@ enum Team {
 /// [perTurn] rounds hand the phone to each player in turn; the others are
 /// played by the whole group around one phone.
 enum RoundType {
-  whoAmongUs('مين فينا؟', '🤭', minPlayers: 3),
-  actIt('مثّلها', '🎭', perTurn: true, minPlayers: 2),
+  whoAmongUs('مين فينا؟', '🤭', minPlayers: PartyNumbers.whoMinPlayers),
+  actIt('مثّلها', '🎭', perTurn: true, minPlayers: PartyNumbers.actMinPlayers),
   proverb('كمّل المثل', '📜'),
   trivia('تحدي المعلومات', '🧠', perTurn: true),
-  fingers('حطّ إصبعك', '✋', minPlayers: 2),
+  fingers('حطّ إصبعك', '✋', minPlayers: PartyNumbers.fingersMinPlayers),
   dialect('تحدي اللهجات', '🗣️', perTurn: true),
-  wheel('عجلة الحكم', '🎡', plannable: false, minPlayers: 2);
+  wheel('عجلة الحكم', '🎡', plannable: false, minPlayers: PartyNumbers.wheelMinPlayers);
 
   const RoundType(this.label, this.emoji, {this.perTurn = false, this.plannable = true, this.minPlayers = 1});
   final String label;
@@ -176,9 +173,6 @@ class GameSettings {
     duels: duels ?? this.duels,
   );
 
-  /// Teams, ⚔️ duels and 💰 bets need a real group.
-  static const groupExtrasMin = 3;
-
   /// The round types that work with [players] players. ✋ needs a finger from
   /// everyone on one screen, which may follow only so many [touches].
   static Set<RoundType> roundsFor(int players, {int? touches}) => {
@@ -191,7 +185,7 @@ class GameSettings {
   GameSettings fitTo(int players, {int? touches}) {
     final ok = roundsFor(players, touches: touches);
     final picked = rounds.intersection(ok);
-    final group = players >= groupExtrasMin;
+    final group = players >= PartyNumbers.groupMinPlayers;
     return copyWith(
       rounds: picked.isEmpty ? ok : picked,
       mode: group ? mode : GameMode.solo,
@@ -290,9 +284,9 @@ class PlayerStats {
 
 /// One ✋ challenge: everyone's finger on the screen at once.
 enum FingerGame {
-  reaction('⚡', 'أسرع واحد', 'لا تشيلون لين الشاشة تصير خضرا… بعدها أسرع واحد يشيل يفوز', 150),
-  bomb('💣', 'القنبلة', 'شيلوا قبل لا تنفجر! آخر واحد يشيل قبل الانفجار يفوز', 150),
-  luck('🍀', 'إصبع الحظ', 'خلّوا أصابعكم… والحظ يختار واحد منكم', 100);
+  reaction('⚡', 'أسرع واحد', 'لا تشيلون لين الشاشة تصير خضرا… بعدها أسرع واحد يشيل يفوز', PartyNumbers.fingerReactionPoints),
+  bomb('💣', 'القنبلة', 'شيلوا قبل لا تنفجر! آخر واحد يشيل قبل الانفجار يفوز', PartyNumbers.fingerBombPoints),
+  luck('🍀', 'إصبع الحظ', 'خلّوا أصابعكم… والحظ يختار واحد منكم', PartyNumbers.fingerLuckPoints);
 
   const FingerGame(this.emoji, this.label, this.rule, this.points);
   final String emoji;
@@ -316,7 +310,7 @@ class Bet {
 }
 
 /// A مثّلها twist: a rule for the whole turn that makes acting harder, and
-/// every word guessed under it worth more (GameController.twistPoints).
+/// every word guessed under it worth more ([PartyNumbers.twistPoints]).
 enum ActTwist {
   silent('🤐', 'بدون ولا صوت', 'تمثيل بالحركات بس، ممنوع أي صوت'),
   talkOnly('🗣️', 'كلام بس', 'الأيادي ورا الظهر، وصف بالكلام بس'),

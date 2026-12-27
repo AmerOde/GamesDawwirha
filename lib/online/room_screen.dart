@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import '../cases/case_file.dart';
 import '../cases/case_screen.dart';
 import '../core/nav.dart';
+import '../core/numbers.dart';
 import '../core/sfx.dart';
 import '../core/telemetry.dart';
 import '../core/theme.dart';
@@ -22,7 +23,6 @@ import '../widgets/keep_awake.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'room_backend.dart';
-import 'room_engine.dart';
 import 'room_session.dart';
 import 'room_state.dart';
 import '../widgets/game_icon_button.dart';
@@ -183,7 +183,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
   /// for whoever came too late, once the others are back in the lobby.
   void _ask() {
     final s = _s!;
-    if (s.phase != RoomPhase.lobby || s.players.length >= RoomEngine.maxPlayers) {
+    if (s.phase != RoomPhase.lobby || s.players.length >= OnlineNumbers.maxPlayers) {
       _askAgain?.cancel();
       _asks = 0;
       return;
@@ -438,7 +438,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
         s: s,
         isHost: _isHost,
         onStart: (plan) => widget.host!.start(plan),
-        onBot: widget.bots && widget.host != null && s.players.length < RoomEngine.maxPlayers ? () => setState(_addBot) : null,
+        onBot: widget.bots && widget.host != null && s.players.length < OnlineNumbers.maxPlayers ? () => setState(_addBot) : null,
       ),
       RoomPhase.intro => _IntroView(s: s, isHost: _isHost, onNext: onNext),
       RoomPhase.question => _question(s),
@@ -462,8 +462,8 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
     if (s.phase != RoomPhase.lobby) {
       return ('late', _Outside(mood: HostMood.cheeky, line: 'بدأوا قبل توصل 😅 خلّك هنا، وأول ما يخلصون هاللعبة ندخّلك معهم', onBack: back));
     }
-    if (s.players.length >= RoomEngine.maxPlayers) {
-      return ('full', _Outside(mood: HostMood.shocked, line: 'الغرفة مليانة! 😅 أكثر شي ${RoomEngine.maxPlayers} لاعبين', onBack: back));
+    if (s.players.length >= OnlineNumbers.maxPlayers) {
+      return ('full', _Outside(mood: HostMood.shocked, line: 'الغرفة مليانة! 😅 أكثر شي ${OnlineNumbers.maxPlayers} لاعبين', onBack: back));
     }
     return (
       'door-${_asks > 0}',
@@ -706,7 +706,7 @@ class _LobbyViewState extends State<_LobbyView> {
   @override
   Widget build(BuildContext context) {
     final s = widget.s;
-    final enough = s.players.length >= RoomEngine.minPlayers;
+    final enough = s.players.length >= OnlineNumbers.minPlayers;
     return Column(
       children: [
         Expanded(

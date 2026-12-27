@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/cases/case_file.dart';
+import 'package:majlis/core/numbers.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
 import 'package:majlis/features/players/players_screen.dart';
 import 'package:majlis/game/models.dart';
@@ -203,7 +204,7 @@ void main() {
           'off': ['karaoke', 'trivia'],
         },
       });
-      expect(p.players, hasLength(maxPlayers));
+      expect(p.players, hasLength(PartyNumbers.maxPlayers));
       expect((p.players.first.name, p.players.first.avatar, playerEmojis.contains(p.players.first.emoji)), ('فهد', null, true));
       expect((p.settings.mode, p.settings.length, p.settings.pack), (GameMode.solo, GameLength.normal, ContentPack.base));
       expect(p.settings.rounds, GameSettings.allRounds.difference({RoundType.trivia}));

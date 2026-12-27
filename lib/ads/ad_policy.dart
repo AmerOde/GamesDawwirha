@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/numbers.dart';
+
 /// When an ad may show. Pure rules, no SDK, so they can be tested.
 ///
 /// The rules (GAME_DESIGN.md §9): ads never interrupt play.
@@ -9,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   سهرة, never after the very first one.
 /// * عالم حربوق: one every third level, never in the first three. The daily
 ///   challenge and friends' challenges never count.
-/// * Never two within [gap] of each other, and none once ads were removed.
+/// * Never two within [AdNumbers.gap] of each other, and none once ads were removed.
 class AdPolicy {
   AdPolicy({this.parties = 0, this.levels = 0, this.lastShown, this.adsRemoved = false});
 
@@ -19,8 +21,6 @@ class AdPolicy {
     lastShown: j['last'] == null ? null : DateTime.fromMillisecondsSinceEpoch(j['last'] as int),
     adsRemoved: j['removed'] as bool? ?? false,
   );
-
-  static const gap = Duration(minutes: 10);
 
   /// سهرات finished on this phone.
   int parties;
@@ -44,19 +44,19 @@ class AdPolicy {
   /// A سهرة ended.
   void partyFinished() {
     parties++;
-    if (parties >= 2 && parties.isEven) _pending = true;
+    if (parties % AdNumbers.everyParties == 0) _pending = true;
   }
 
   /// A عالم حربوق level ended (not the daily, not a friend's challenge).
   void levelFinished() {
     levels++;
-    if (levels > 3 && levels % 3 == 0) _pending = true;
+    if (levels > AdNumbers.freeLevels && levels % AdNumbers.everyLevels == 0) _pending = true;
   }
 
   /// Whether to show an interstitial now, on the way out of a result screen.
   /// Asking clears the turn either way: a skipped ad is not owed later.
   bool takeTurn(DateTime now) {
-    final due = _pending && !adsRemoved && (lastShown == null || now.difference(lastShown!) >= gap);
+    final due = _pending && !adsRemoved && (lastShown == null || now.difference(lastShown!) >= AdNumbers.gap);
     _pending = false;
     return due;
   }

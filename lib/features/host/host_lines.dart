@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../../core/numbers.dart';
+
 /// سلّوم's lines, in white Gulf dialect.
 ///
 /// GAME_DESIGN.md §5 asks for 20+ per situation that comes up every turn,
@@ -257,7 +259,7 @@ abstract final class HostLines {
   ];
 
   static const actTwist = [
-    'هالدور فيه تحدّي! كل كلمة بـ150 🎲',
+    'هالدور فيه تحدّي! كل كلمة بـ${PartyNumbers.twistPoints} 🎲',
     'وش رأيكم نصعّبها شوي؟ 😈',
     'تحدّي! خلونا نشوف إبداعكم',
     'هالمرة بشرط… واللي يكسر الشرط يستحي 😂',

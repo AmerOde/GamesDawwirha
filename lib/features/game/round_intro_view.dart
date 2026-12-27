@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/numbers.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
@@ -56,34 +57,36 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
     super.dispose();
   }
 
+  static const _fourChoices = '${PartyNumbers.triviaOptions} خيارات و${PartyNumbers.triviaSeconds} ثانية، والأسرع ياخذ أكثر';
+
   /// Point values follow the last round's ×2, so the rules match the banner.
   static List<String> _rules(RoundType t, int x, {bool solo = false}) => switch (t) {
-    RoundType.dialect when solo => const [
-      'تسمع جملة بلهجة، وتخمّن من وين',
-      '4 خيارات و15 ثانية، والأسرع ياخذ أكثر',
-      '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع',
-    ],
-    RoundType.trivia when solo => const ['${GameController.soloTurns} أسئلة ورا بعض', '4 خيارات و15 ثانية، والأسرع ياخذ أكثر', '⭐ واحد منهم سؤال ذهبي: دبل'],
+    RoundType.dialect when solo => const ['تسمع جملة بلهجة، وتخمّن من وين', _fourChoices, '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع'],
+    RoundType.trivia when solo => const ['${PartyNumbers.soloTurns} أسئلة ورا بعض', _fourChoices, '⭐ واحد منهم سؤال ذهبي: دبل'],
     RoundType.proverb when solo => [
       'سلّوم يقول أول المثل',
       'كمّله بصوت عالي، وبعدها اكشف الجواب',
-      'عرفته؟ اكبس على صورتك: ${GameController.proverbPoints * x} نقطة',
+      'عرفته؟ اكبس على صورتك: ${PartyNumbers.proverbPoints * x} نقطة',
     ],
-    RoundType.dialect => const ['كل واحد يسمع جملة بلهجة، والجوال يلفّ', 'خمّن من وين: 4 خيارات و15 ثانية', '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع'],
-    RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', '4 خيارات و15 ثانية، والأسرع ياخذ أكثر', '⭐ واحد منكم يجيه السؤال الذهبي: دبل'],
+    RoundType.dialect => const [
+      'كل واحد يسمع جملة بلهجة، والجوال يلفّ',
+      'خمّن من وين: ${PartyNumbers.triviaOptions} خيارات و${PartyNumbers.triviaSeconds} ثانية',
+      '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع',
+    ],
+    RoundType.trivia => const ['كل واحد يجيه سؤال، والجوال يلفّ', _fourChoices, '⭐ واحد منكم يجيه السؤال الذهبي: دبل'],
     RoundType.whoAmongUs => [
       'سؤال للكل، والجوال يلفّ للتصويت',
       'كل واحد يصوّت سرّاً لواحد من القعدة',
-      'اللي يصوّت مع الأغلبية ياخذ ${GameController.whoPoints * x}',
+      'اللي يصوّت مع الأغلبية ياخذ ${PartyNumbers.whoPoints * x}',
     ],
     RoundType.actIt => [
       'اللي معه الجوال يحطه على جبينه',
       'الباقين يمثّلون الكلمة بدون ما يقولونها',
       'ميّل لتحت = صح  •  لفوق = تخطّي',
-      '60 ثانية، وكل كلمة بـ${GameController.actPoints * x}',
-      '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ${GameController.twistPoints * x}',
+      '${PartyNumbers.actSeconds} ثانية، وكل كلمة بـ${PartyNumbers.actPoints * x}',
+      '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ${PartyNumbers.twistPoints * x}',
     ],
-    RoundType.proverb => ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: ${GameController.proverbPoints * x} نقطة'],
+    RoundType.proverb => ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: ${PartyNumbers.proverbPoints * x} نقطة'],
     RoundType.fingers => const [
       'حطّوا الجوال بالنص، وكل واحد يحط إصبع وحدة',
       '⚡ أسرع واحد • 💣 القنبلة • 🍀 إصبع الحظ',

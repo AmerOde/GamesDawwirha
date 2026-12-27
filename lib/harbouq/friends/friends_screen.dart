@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../cases/case_file.dart';
 
 import '../../core/nav.dart';
+import '../../core/numbers.dart';
 import '../../core/share.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
@@ -361,8 +362,8 @@ class _Rewards extends StatelessWidget {
           Text('🎁 مكافآت الأصدقاء', style: AppText.button.copyWith(fontSize: 18, color: AppColors.gold)),
           const SizedBox(height: 4),
           for (final line in const [
-            'كل تحدي تلعبه: \u2066+15 XP\u2069',
-            'إذا غلبت صاحبك: \u2066+25 XP\u2069 زيادة',
+            'كل تحدي تلعبه: \u2066+${HarbouqNumbers.xpDuel} XP\u2069',
+            'إذا غلبت صاحبك: \u2066+${HarbouqNumbers.xpDuelWin} XP\u2069 زيادة',
             'إنجاز «غلبت صاحبك» و«الشلّة» لما تتحدى ٥ أصحاب',
           ])
             Padding(

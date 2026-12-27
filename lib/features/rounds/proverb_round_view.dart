@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../content/question_bank.dart';
+import '../../core/numbers.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
@@ -174,7 +175,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
                   Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 36, color: _winner!.color)),
                   const SizedBox(width: 12),
                   Text(
-                    '+${GameController.proverbPoints * widget.game.multiplier}',
+                    '+${PartyNumbers.proverbPoints * widget.game.multiplier}',
                     textDirection: TextDirection.ltr,
                     style: AppText.logo.copyWith(fontSize: 36, color: AppColors.gold),
                   ),

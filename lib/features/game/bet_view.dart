@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/numbers.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
@@ -44,7 +45,7 @@ class _BetViewState extends ConsumerState<BetView> {
   bool get _picked => _pickPlayer != null || _pickTeam != null;
 
   void _confirm() {
-    final amount = _free ? GameController.freeBet : _amount!;
+    final amount = _free ? PartyNumbers.freeBet : _amount!;
     _bets[_p.id] = Bet(amount: amount, player: _pickPlayer, team: _pickTeam, free: _free);
     Sfx.instance
       ..play(Sound.whoosh)
@@ -92,7 +93,7 @@ class _BetViewState extends ConsumerState<BetView> {
       'كل واحد يراهن سرّاً: مين بيجيب أكثر نقاط بالجولة الأخيرة؟',
       'تقدر تراهن على نفسك أو على غيرك',
       'رهانك صح؟ تكسب قدّه • غلط؟ يروح عليك',
-      '🎁 اللي ما عنده نقاط ياخذ رهان مجاني بـ100',
+      '🎁 اللي ما عنده نقاط ياخذ رهان مجاني بـ${PartyNumbers.freeBet}',
     ];
     return Column(
       children: [
@@ -158,7 +159,7 @@ class _BetViewState extends ConsumerState<BetView> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .2), borderRadius: BorderRadius.circular(18)),
-            child: Text('🎁 رهان مجاني بـ${GameController.freeBet}: تكسب وما تخسر', style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
+            child: Text('🎁 رهان مجاني بـ${PartyNumbers.freeBet}: تكسب وما تخسر', style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
           )
         else ...[
           Text('كم تراهن؟ (عندك $score)', style: AppText.body.copyWith(color: AppColors.sand)),

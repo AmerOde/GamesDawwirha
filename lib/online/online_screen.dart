@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../cases/case_file.dart';
 import '../content/question_bank.dart';
 import '../core/nav.dart';
+import '../core/numbers.dart';
 import '../core/telemetry.dart';
 import '../core/theme.dart';
 import '../features/host/salloum.dart';
@@ -232,7 +233,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
               ),
               const SizedBox(height: 18),
               Text(
-                'الجولات عن بعد: ${OnlineRound.values.map((r) => r.emoji).join(' ')}\nمن ${RoomEngine.minPlayers} لـ${RoomEngine.maxPlayers} لاعبين',
+                'الجولات عن بعد: ${OnlineRound.values.map((r) => r.emoji).join(' ')}\nمن ${OnlineNumbers.minPlayers} لـ${OnlineNumbers.maxPlayers} لاعبين',
                 style: AppText.small,
                 textAlign: TextAlign.center,
               ),

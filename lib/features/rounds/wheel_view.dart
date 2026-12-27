@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../content/question_bank.dart';
+import '../../core/numbers.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
@@ -26,15 +27,13 @@ class WheelView extends ConsumerStatefulWidget {
   const WheelView({super.key, required this.game});
   final GameState game;
 
-  static const segments = 8;
-
   @override
   ConsumerState<WheelView> createState() => _WheelViewState();
 }
 
 class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProviderStateMixin {
   late final Player _player = widget.game.wheelPlayer!;
-  late final List<DareItem> _dares = ref.read(gameProvider.notifier).drawDares(WheelView.segments);
+  late final List<DareItem> _dares = ref.read(gameProvider.notifier).drawDares(PartyNumbers.wheelDares);
   late final _spin = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
   final _confetti = ConfettiController(duration: const Duration(milliseconds: 1200));
   final _rnd = Random();
@@ -184,7 +183,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
         const SizedBox(width: 12),
         Expanded(
           child: BigButton(
-            label: 'أعفيني (−${GameController.skipDareCost})',
+            label: 'أعفيني (−${PartyNumbers.skipDareCost})',
             color: const Color(0xFF5A4B7A),
             height: 60,
             onPressed: () => _decide(skipped: true),

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/numbers.dart';
 import 'game_controller.dart';
 import 'models.dart';
 import 'party_store.dart';
@@ -34,7 +35,7 @@ class RosterController extends Notifier<List<Player>> {
     ];
   }
 
-  bool get isFull => state.length >= maxPlayers;
+  bool get isFull => state.length >= PartyNumbers.maxPlayers;
 
   /// The look the next player gets unless they pick one.
   ({String emoji, String? avatar, Color color}) get nextLook {
@@ -55,7 +56,7 @@ class RosterController extends Notifier<List<Player>> {
     final name = rawName.trim();
     if (name.isEmpty) return 'اكتب الاسم أول';
     if (name.length > 14) return 'الاسم طويل شوي، اختصره';
-    if (isFull) return 'الحد $maxPlayers لاعبين';
+    if (isFull) return 'الحد ${PartyNumbers.maxPlayers} لاعبين';
     if (state.any((p) => p.name == name)) return 'الاسم موجود، ميّزه بحرف';
     final look = nextLook;
     final taken = state.any((p) => (avatar != null && p.avatar == avatar) || (emoji != null && p.emoji == emoji));

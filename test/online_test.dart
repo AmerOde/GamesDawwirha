@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/core/numbers.dart';
 import 'package:majlis/online/room_backend.dart';
 import 'package:majlis/online/room_engine.dart';
 import 'package:majlis/online/room_screen.dart';
@@ -75,7 +76,7 @@ void main() {
       e.tick(15000);
       expect(e.state.phase, RoomPhase.reveal);
       expect(e.state.gains, isEmpty);
-      for (var i = 1; i < RoomEngine.triviaQuestions; i++) {
+      for (var i = 1; i < OnlineNumbers.triviaQuestions; i++) {
         e.next(0);
         expect(e.state.step, i);
         e.tick(99999);

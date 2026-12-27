@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../content/question_bank.dart';
 import '../../content/seen_store.dart';
 import '../../core/nav.dart';
+import '../../core/numbers.dart';
 import '../../core/sfx.dart';
 import '../../core/telemetry.dart';
 import '../../core/theme.dart';
@@ -73,7 +74,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     // What this group can play; the stored settings keep the rest for later.
     final s = _fit(ref.watch(settingsProvider));
     final ok = GameSettings.roundsFor(n, touches: _touches);
-    final group = n >= GameSettings.groupExtrasMin;
+    final group = n >= PartyNumbers.groupMinPlayers;
     final settings = ref.read(settingsProvider.notifier);
     final teams = ref.watch(teamsProvider);
     final teamsValid = s.mode == GameMode.solo || Team.values.every((t) => roster.any((p) => teams[p.id] == t));

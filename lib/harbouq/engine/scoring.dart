@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/numbers.dart';
+
 /// How one challenge went.
 @immutable
 class ChallengeOutcome {
@@ -14,16 +16,13 @@ class ChallengeOutcome {
   final int limitMs;
   final int hints;
 
-  static const base = 100;
-  static const maxSpeedBonus = 50;
-  static const hintCost = 25;
-
   /// 100 for a right answer, up to 50 more for speed, 25 less per hint (never
   /// below 40). A wrong answer scores nothing.
   int get score {
     if (!correct) return 0;
-    final speed = limitMs <= 0 ? maxSpeedBonus ~/ 2 : (maxSpeedBonus * (1 - ms / limitMs)).clamp(0, maxSpeedBonus).round();
-    return max(40, base + speed - hintCost * hints);
+    const most = HarbouqNumbers.speedPoints;
+    final speed = limitMs <= 0 ? most ~/ 2 : (most * (1 - ms / limitMs)).clamp(0, most).round();
+    return max(HarbouqNumbers.leastPoints, HarbouqNumbers.points + speed - HarbouqNumbers.hintCost * hints);
   }
 
   /// Answered right in the first third of the time, with no hint.
@@ -43,7 +42,7 @@ class LevelResult {
   final List<ChallengeOutcome> outcomes;
 
   int get score => outcomes.fold(0, (a, o) => a + o.score);
-  int get maxScore => outcomes.length * (ChallengeOutcome.base + ChallengeOutcome.maxSpeedBonus);
+  int get maxScore => outcomes.length * (HarbouqNumbers.points + HarbouqNumbers.speedPoints);
   int get correct => outcomes.where((o) => o.correct).length;
   int get wrong => outcomes.length - correct;
   int get hints => outcomes.fold(0, (a, o) => a + o.hints);
@@ -54,10 +53,10 @@ class LevelResult {
 
   /// No star under half right; then 1–3 by score.
   int get stars {
-    if (outcomes.isEmpty || accuracy < .5) return 0;
+    if (outcomes.isEmpty || accuracy < HarbouqNumbers.passShare) return 0;
     final r = score / maxScore;
-    if (r >= .8) return 3;
-    if (r >= .6) return 2;
+    if (r >= HarbouqNumbers.threeStarsShare) return 3;
+    if (r >= HarbouqNumbers.twoStarsShare) return 2;
     return 1;
   }
 

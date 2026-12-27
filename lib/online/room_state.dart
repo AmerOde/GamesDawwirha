@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../core/numbers.dart';
+
 /// 🌐 Online rooms: everyone plays from their own phone, talking over their
 /// own WhatsApp call. One phone (the host's) runs the game and publishes a
 /// [RoomState]; the others only read it and send messages back.
@@ -30,7 +32,7 @@ enum OnlineRound {
   who('مين فينا؟', '🤭', 'كل واحد يصوّت سرّاً. اللي صوّتوا مع الأغلبية ياخذون نقاط.'),
   proverb('كمّل المثل', '📜', 'سلّوم يقول أول المثل، وأنت اختار آخره. الأسرع ياخذ أكثر.'),
   act('مثّلها', '🎭', 'واحد يمثّل الكلمة قدام الكاميرا بالمكالمة، والباقين يصيحون! هو يختار مين عرفها.'),
-  mystery('قضية سلّوم', '🕵️', 'كل واحد يقرأ الأدلة على جواله ويتّهم سرّاً. اللي يكشف الكذّاب ياخذ 200.');
+  mystery('قضية سلّوم', '🕵️', 'كل واحد يقرأ الأدلة على جواله ويتّهم سرّاً. اللي يكشف الكذّاب ياخذ ${OnlineNumbers.mysteryPoints}.');
 
   const OnlineRound(this.label, this.emoji, this.rule);
   final String label;
@@ -240,7 +242,7 @@ class RoomState {
   final Map<String, int> gains;
 
   /// Players nobody waits for: they left, or their phone went quiet for
-  /// [RoomEngine.missesBeforeAway] questions. They are back with their next
+  /// [OnlineNumbers.missesBeforeAway] questions. They are back with their next
   /// message.
   final List<String> away;
 

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/numbers.dart';
 import '../core/save_slot.dart';
 
 /// 🕵️ قضايا سلّوم: something went missing at a gathering. Read the evidence
@@ -89,9 +90,6 @@ class CaseAttempt {
   final Set<String> wrong = {};
   CaseOutcome outcome = CaseOutcome.playing;
 
-  /// Two wrong accusations and the culprit gets away.
-  static const maxWrong = 2;
-
   bool get done => outcome != CaseOutcome.playing;
 
   void hint() {
@@ -106,14 +104,14 @@ class CaseAttempt {
       return true;
     }
     wrong.add(suspectId);
-    if (wrong.length >= maxWrong) outcome = CaseOutcome.failed;
+    if (wrong.length >= CaseNumbers.maxWrong) outcome = CaseOutcome.failed;
     return false;
   }
 
   /// 3 stars for a clean solve; the hint and each wrong accusation cost one.
   /// A solved case always gets at least one star.
   int get stars => switch (outcome) {
-    CaseOutcome.solved => max(1, 3 - (hintUsed ? 1 : 0) - wrong.length),
+    CaseOutcome.solved => max(1, CaseNumbers.stars - (hintUsed ? 1 : 0) - wrong.length),
     _ => 0,
   };
 }
@@ -135,7 +133,7 @@ class CaseProgress {
   int get total => stars.values.fold(0, (a, b) => a + b);
 
   /// Two cases are open at the start; each case finished opens one more.
-  bool isOpen(List<CaseFile> all, int index) => index < stars.length + 2 || isDone(all[index].id);
+  bool isOpen(List<CaseFile> all, int index) => index < stars.length + CaseNumbers.openAtStart || isDone(all[index].id);
 
   CaseProgress record(String id, int s) => CaseProgress({...stars, id: max(s, stars[id] ?? 0)});
 }

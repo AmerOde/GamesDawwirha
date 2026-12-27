@@ -9,6 +9,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../content/question_bank.dart';
+import '../../core/numbers.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../game/titles.dart' show count;
@@ -69,8 +70,6 @@ class TiltDetector {
 class ActTurnView extends ConsumerStatefulWidget {
   const ActTurnView({super.key, required this.game});
   final GameState game;
-
-  static const seconds = 60;
 
   @override
   ConsumerState<ActTurnView> createState() => _ActTurnViewState();
@@ -235,7 +234,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
         ),
         const Text('والشاشة لجهة الربع، لا تطالع فيها!', style: AppText.body, textAlign: TextAlign.center),
         const SizedBox(height: 22),
-        if (_twist != null) _TwistBanner(twist: _twist, points: GameController.twistPoints * g.multiplier) else const _TiltHint(),
+        if (_twist != null) _TwistBanner(twist: _twist, points: PartyNumbers.twistPoints * g.multiplier) else const _TiltHint(),
         const Spacer(),
         HostRow(mood: HostMood.happy, line: _readyLine),
         const SizedBox(height: 12),
@@ -253,7 +252,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
           children: [
             InfoChip(text: '✅ $_guessed', color: AppColors.turquoise),
             const Spacer(),
-            CountdownRing(controller: _timer, seconds: ActTurnView.seconds, urgentFrom: 10, onTimeUp: _timeUp, size: 78),
+            CountdownRing(controller: _timer, seconds: PartyNumbers.actSeconds, urgentFrom: 10, onTimeUp: _timeUp, size: 78),
             const Spacer(),
             InfoChip(text: '${_player.emoji} ${_player.name}', color: _player.color),
           ],

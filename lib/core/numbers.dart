@@ -1,0 +1,193 @@
+/// The numbers the game runs on: points, seconds, how many questions, how
+/// often. They are all here, so changing one is changing one line: the
+/// engines, the screens and the texts read them from this file.
+///
+/// Some texts say a number in words (سلّوم's «ستين ثانية من الجنون»). Those are
+/// listed in test/numbers_test.dart, which fails when a number changes and its
+/// words were left behind. A change to points or questions also changes the
+/// saved games in test/recordings: that is their job, see recording.dart.
+///
+/// Not here: how long an animation takes, and what each level of عالم حربوق
+/// allows (its seconds, hearts and hints are in its own content file).
+library;
+
+/// The سهرة: one phone, the whole majlis (GAME_DESIGN.md §4).
+abstract final class PartyNumbers {
+  /// One player can play alone (only the rounds that work solo show up).
+  static const minPlayers = 1;
+  static const maxPlayers = 10;
+
+  /// Teams, ⚔️ duels and 💰 bets need a real group.
+  static const groupMinPlayers = 3;
+
+  /// Rounds in a قصيرة, عادية and طويلة سهرة.
+  static const shortRounds = 3;
+  static const normalRounds = 5;
+  static const longRounds = 8;
+
+  /// Turns each in a per-turn round for a player alone, and for two.
+  static const soloTurns = 5;
+  static const pairTurns = 2;
+
+  // Points, all on the scale of ~100 a hit.
+
+  /// The last round counts this many times, so nobody is out until the end.
+  static const lastRoundTimes = 2;
+
+  /// تحدي المعلومات and تحدي اللهجات: a right answer, plus so much for every
+  /// second left. [triviaFast] is how soon an answer counts as a quick one.
+  static const triviaSeconds = 15;
+  static const triviaOptions = 4;
+  static const triviaPoints = 100;
+  static const triviaPerSecond = 10;
+  static const triviaFast = 3;
+
+  /// The ⭐ golden question counts this many times.
+  static const goldenTimes = 2;
+
+  /// مين فينا؟
+  static const whoMinPlayers = 3;
+  static const whoQuestions = 3;
+  static const whoPoints = 100;
+
+  /// مثّلها: points per word, more under a 🎲 twist, which comes up in this
+  /// share of the turns.
+  static const actMinPlayers = 2;
+  static const actSeconds = 60;
+  static const actPoints = 100;
+  static const twistPoints = 150;
+  static const twistChance = .4;
+
+  /// كمّل المثل
+  static const proverbsPerRound = 5;
+  static const proverbPoints = 150;
+
+  /// ✋ حطّ إصبعك: what each kind of challenge pays.
+  static const fingersMinPlayers = 2;
+  static const fingerReactionPoints = 150;
+  static const fingerBombPoints = 150;
+  static const fingerLuckPoints = 100;
+
+  /// عجلة الحكم comes after every so many rounds, with so many dares on it;
+  /// «أعفيني» costs [skipDareCost].
+  static const wheelMinPlayers = 2;
+  static const wheelEvery = 2;
+  static const wheelDares = 8;
+  static const skipDareCost = 100;
+
+  /// ⚔️ The duel's winner gets this, and the loser loses as much (not below 0).
+  static const duelSeconds = 20;
+  static const duelPoints = 100;
+
+  /// 💰 A player with no points bets this for free. The other amounts are
+  /// rounded to [betStep].
+  static const freeBet = 100;
+  static const betStep = 10;
+}
+
+/// Online rooms, a phone each. The room's rules (firestore.rules) hold the
+/// most players a room takes as well.
+abstract final class OnlineNumbers {
+  static const minPlayers = 2;
+  static const maxPlayers = 10;
+
+  /// Time for a question or a turn.
+  static const triviaSeconds = 15;
+  static const proverbSeconds = 12;
+  static const whoSeconds = 20;
+  static const actSeconds = 60;
+  static const mysterySeconds = 180;
+
+  /// Questions in a round, and how many players get to act in one.
+  static const triviaQuestions = 5;
+  static const proverbQuestions = 5;
+  static const whoQuestions = 3;
+  static const maxActors = 6;
+
+  static const options = 4;
+
+  /// Trivia and proverbs: a right answer, plus so much for every second left.
+  static const choicePoints = 100;
+  static const choicePerSecond = 10;
+  static const whoPoints = 100;
+  static const actPoints = 100;
+  static const mysteryPoints = 200;
+
+  /// Questions in a row a phone may stay silent before the others stop
+  /// waiting for it. A phone that is there but has no answer says so
+  /// (`here`), so only a lost one ever gets this far.
+  static const missesBeforeAway = 2;
+}
+
+/// القضية الغامضة, alone.
+abstract final class CaseNumbers {
+  /// Open from the start; each case finished opens one more.
+  static const openAtStart = 2;
+
+  /// This many wrong accusations and the culprit gets away.
+  static const maxWrong = 2;
+
+  /// For a clean solve; the hint and each wrong accusation cost one.
+  static const stars = 3;
+}
+
+/// لغز اليوم
+abstract final class DailyNumbers {
+  static const clues = 5;
+
+  /// Letters on the board: so many at least, and so many more than the answer.
+  static const minTiles = 12;
+  static const extraTiles = 4;
+}
+
+/// عالم حربوق
+abstract final class HarbouqNumbers {
+  /// A right answer: [points], up to [speedPoints] more for speed, [hintCost]
+  /// less per hint, and never below [leastPoints].
+  static const points = 100;
+  static const speedPoints = 50;
+  static const hintCost = 25;
+  static const leastPoints = 40;
+
+  /// Stars: none under [passShare] right answers; then by the share of the
+  /// highest score.
+  static const passShare = .5;
+  static const twoStarsShare = .6;
+  static const threeStarsShare = .8;
+
+  /// XP for a level or a daily: so much per right answer, up to a cap.
+  static const xpPerCorrect = 2;
+  static const xpCorrectCap = 20;
+  static const xpPerNewStar = 15;
+  static const xpFirstClear = 25;
+
+  /// The player's level n starts at [xpStep]·n·(n−1) XP: 0, 100, 300, 600…
+  static const xpStep = 50;
+
+  /// تحدي اليوم: five games, one question each.
+  static const dailyQuestions = 5;
+  static const dailySeconds = 60;
+  static const dailyHints = 2;
+  static const xpDaily = 30;
+
+  /// For each day in a row, up to a week of them.
+  static const xpDailyStreak = 5;
+  static const dailyStreakCap = 7;
+
+  /// A friend's challenge: for playing it, and for winning it on top.
+  static const xpDuel = 15;
+  static const xpDuelWin = 25;
+}
+
+/// Ads (GAME_DESIGN.md §9): they never interrupt play.
+abstract final class AdNumbers {
+  /// Never two within this time of each other.
+  static const gap = Duration(minutes: 10);
+
+  /// One on the way out of every so many سهرات.
+  static const everyParties = 2;
+
+  /// One every so many levels of عالم حربوق, and none in the first few.
+  static const everyLevels = 3;
+  static const freeLevels = 3;
+}

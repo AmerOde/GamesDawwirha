@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/core/numbers.dart';
 import 'package:majlis/harbouq/daily/harbouq_daily.dart';
 import 'package:majlis/harbouq/engine/achievements.dart';
 import 'package:majlis/harbouq/friends/challenge_code.dart';
@@ -359,10 +360,10 @@ void main() {
 
     test('same day, same five; another day, another five; every item parses', () {
       final a = buildDaily(20261210, content), b = buildDaily(20261210, content), c = buildDaily(20261211, content);
-      expect(a.items, hasLength(dailyCount));
+      expect(a.items, hasLength(HarbouqNumbers.dailyQuestions));
       expect(jsonEncode(a.items), jsonEncode(b.items));
       expect(jsonEncode(a.items), isNot(jsonEncode(c.items)));
-      expect(a.items.map((i) => i['type']).toSet(), hasLength(dailyCount), reason: 'five different games');
+      expect(a.items.map((i) => i['type']).toSet(), hasLength(HarbouqNumbers.dailyQuestions), reason: 'five different games');
       for (var day = 20260101; day < 20260131; day++) {
         for (final j in buildDaily(day, content).items) {
           expect(() => const GeniusSpec().parse(j), returnsNormally, reason: '${j['id']} on $day');
@@ -462,7 +463,7 @@ void main() {
     expect(p.dailyDoneOn(20261210), isTrue);
     expect(p.dailyLeftOpen, isFalse);
     expect(p.dailyScore, 0);
-    expect(p.dailyMarks, '❌' * dailyCount);
+    expect(p.dailyMarks, '❌' * HarbouqNumbers.dailyQuestions);
     expect(await settleOpenDaily(store), isFalse);
     // Starting again the same day changes nothing.
     expect(p.startDaily(20261210), same(p));

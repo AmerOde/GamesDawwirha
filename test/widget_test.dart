@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
+import 'package:majlis/core/numbers.dart';
 import 'package:majlis/features/rounds/act_turn_view.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
@@ -375,7 +376,7 @@ void main() {
       );
       final s = c.read(gameProvider)!;
       expect(GameSettings.roundsFor(1), containsAll(s.plan));
-      expect(s.turnOrder, hasLength(GameController.soloTurns));
+      expect(s.turnOrder, hasLength(PartyNumbers.soloTurns));
       if (s.round.perTurn) {
         game.beginRound();
         expect(c.read(gameProvider)!.phase, GamePhase.turn);
@@ -461,7 +462,7 @@ void main() {
         game.nextRound();
       }
       expect(c.read(gameProvider)!.multiplier, 2);
-      expect(game.recordProverb(players(3).first), GameController.proverbPoints * 2);
+      expect(game.recordProverb(players(3).first), PartyNumbers.proverbPoints * 2);
 
       var twists = 0;
       for (var round = 0; round < 40; round++) {
@@ -477,7 +478,7 @@ void main() {
         game.beginRound();
         game.beginTurn();
         final s = c.read(gameProvider)!;
-        final per = s.twist == null ? GameController.actPoints : GameController.twistPoints;
+        final per = s.twist == null ? PartyNumbers.actPoints : PartyNumbers.twistPoints;
         expect(game.recordAct(2), 2 * per * s.multiplier);
         if (s.twist != null) twists++;
       }
@@ -508,12 +509,12 @@ void main() {
       expect(duels, 3, reason: 'after rounds 3, 5 and 7');
       expect(bets, 1);
       expect(s.stats[1]!.betsWon, 1, reason: 'player 1 won the last round');
-      expect(s.stats[1]!.fingersWon, GameController.fingerChallenges * plan.where((t) => t == RoundType.fingers).length);
+      expect(s.stats[1]!.fingersWon, 4 * plan.where((t) => t == RoundType.fingers).length);
       expect(turns, 3 * plan.where((t) => t.perTurn).length);
       expect(s.standings.first.label, r[0].name, reason: 'player 1 wins every scripted round');
       final who = plan.where((t) => t == RoundType.whoAmongUs).length;
-      expect(s.stats[2]!.votesReceived, who * GameController.whoQuestions * 2);
-      expect(s.stats[3]!.majorityVotes, who * GameController.whoQuestions);
+      expect(s.stats[2]!.votesReceived, who * PartyNumbers.whoQuestions * 2);
+      expect(s.stats[3]!.majorityVotes, who * PartyNumbers.whoQuestions);
       expect(s.stats.values.fold(0, (a, b) => a + b.daresSkipped), 3);
       expect(s.stats.values.every((st) => st.score >= 0), isTrue);
     });
@@ -532,7 +533,7 @@ void main() {
       );
       game.recordProverb(r[2]);
       final s = c.read(gameProvider)!;
-      expect(s.standings.firstWhere((x) => x.label == Team.coffee.label).score, GameController.proverbPoints);
+      expect(s.standings.firstWhere((x) => x.label == Team.coffee.label).score, PartyNumbers.proverbPoints);
       expect(s.standings.firstWhere((x) => x.label == Team.tea.label).score, 0);
     });
 
@@ -549,7 +550,7 @@ void main() {
       game.recordDare(r[0], skipped: true);
       game.recordDare(r[1], skipped: true);
       final after = c.read(gameProvider)!;
-      expect(after.scoreOf(r[0]), GameController.proverbPoints - GameController.skipDareCost);
+      expect(after.scoreOf(r[0]), PartyNumbers.proverbPoints - PartyNumbers.skipDareCost);
       expect(after.scoreOf(r[1]), 0);
     });
   });
@@ -619,7 +620,7 @@ void main() {
     test('a ✋ round starts with ⚡ and has four challenges; points double in the last round', () {
       for (var seed = 0; seed < 10; seed++) {
         final g = GameController.fingerGamesFor(Random(seed));
-        expect(g, hasLength(GameController.fingerChallenges));
+        expect(g, hasLength(4));
         expect(g.first, FingerGame.reaction);
         expect(g, containsAll([FingerGame.bomb, FingerGame.luck]));
       }
@@ -683,13 +684,13 @@ void main() {
       final before = s.scoreOf(loser);
       game.recordDuel(winner);
       final after = c.read(gameProvider)!;
-      expect(after.scoreOf(winner), s.scoreOf(winner) + GameController.duelSwing);
-      expect(after.scoreOf(loser), max(0, before - GameController.duelSwing));
+      expect(after.scoreOf(winner), s.scoreOf(winner) + PartyNumbers.duelPoints);
+      expect(after.scoreOf(loser), max(0, before - PartyNumbers.duelPoints));
       expect(after.stats[winner.id]!.duelsWon, 1);
     });
 
     test('💰 bet choices: none, a quarter, half or all; a free bet with no points', () {
-      expect(GameController.betChoices(0), [GameController.freeBet]);
+      expect(GameController.betChoices(0), [PartyNumbers.freeBet]);
       expect(GameController.betChoices(400), [0, 100, 200, 400]);
       expect(GameController.betChoices(150), [0, 40, 80, 150]);
     });
@@ -754,7 +755,7 @@ void main() {
         game.settleBets();
         final s = c.read(gameProvider)!;
         expect(s.phase, GamePhase.finished);
-        expect(s.scoreOf(r[0]), GameController.proverbPoints * 2 + 100);
+        expect(s.scoreOf(r[0]), PartyNumbers.proverbPoints * 2 + 100);
       }
     });
   });

@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../content/question_bank.dart';
+import '../../core/numbers.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
@@ -23,14 +24,11 @@ enum _Stage { intro, countdown, fight, result }
 
 /// ⚔️ الثأر: the two closest players face off over one question, the phone
 /// flat between them. Each has their own half of the screen; the first right
-/// answer takes [GameController.duelSwing] points from the other, and a
+/// answer takes [PartyNumbers.duelPoints] from the other, and a
 /// wrong one locks that half.
 class DuelView extends ConsumerStatefulWidget {
   const DuelView({super.key, required this.game});
   final GameState game;
-
-  /// Seconds before the duel ends with no winner.
-  static const seconds = 20;
 
   @override
   ConsumerState<DuelView> createState() => _DuelViewState();
@@ -44,7 +42,7 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
   final _picked = <int, int>{};
   Player? _winner;
   bool _over = false;
-  int _left = DuelView.seconds;
+  int _left = PartyNumbers.duelSeconds;
   Timer? _clock;
   Timer? _toResult;
   late String _line = HostLines.pick(HostLines.duelIntro);
@@ -142,7 +140,7 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
         ],
       ),
     );
-    const rules = ['حطّوا الجوال بينكم، كل واحد من جهته', 'سؤال واحد، وأول جواب صح ياخذ 100 من الثاني', 'جواب غلط؟ تنقفل جهتك 🔒'];
+    const rules = ['حطّوا الجوال بينكم، كل واحد من جهته', 'سؤال واحد، وأول جواب صح ياخذ ${PartyNumbers.duelPoints} من الثاني', 'جواب غلط؟ تنقفل جهتك 🔒'];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 22),
       child: Column(
@@ -328,7 +326,7 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
                 Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 44, color: _winner!.color)),
                 const SizedBox(width: 12),
                 Text(
-                  '+${GameController.duelSwing}',
+                  '+${PartyNumbers.duelPoints}',
                   textDirection: TextDirection.ltr,
                   style: AppText.logo.copyWith(fontSize: 44, color: AppColors.gold),
                 ),
@@ -343,7 +341,7 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
                 Text(loser.name, style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
                 const SizedBox(width: 8),
                 Text(
-                  '-${GameController.duelSwing}',
+                  '-${PartyNumbers.duelPoints}',
                   textDirection: TextDirection.ltr,
                   style: AppText.big.copyWith(fontSize: 24, color: AppColors.coral),
                 ),
