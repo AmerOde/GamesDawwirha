@@ -4,7 +4,7 @@
   "version": 2,
   "_note": "باقة الكورة: world, Gulf and Arab football. Trivia sourced. level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
   "items": [
-    {"id": "fbt01", "category": "football", "level": 3, "text": "أكثر لاعب سجّل أهداف بتاريخ كأس العالم؟", "answer": "ميروسلاف كلوزه", "wrong": ["بيليه", "رونالدو البرازيلي", "جيرد مولر"], "fact": "سجّل ١٦ هدف بكأس العالم.", "family": true, "source": "https://ar.wikipedia.org/wiki/ميروسلاف_كلوزه"},
+    {"id": "fbt01", "category": "football", "level": 3, "text": "أكثر لاعب سجّل أهداف بتاريخ كأس العالم؟", "answer": "كيليان مبابي", "wrong": ["ليونيل ميسي", "ميروسلاف كلوزه", "رونالدو البرازيلي"], "fact": "وصل ٢٢ هدف بكأس العالم ٢٠٢٦، وميسي وراه بـ٢١.", "family": true, "source": "https://africa.espn.com/football/story/_/id/49019838/who-scored-most-goals-men-world-cup-history"},
     {"id": "fbt02", "category": "football", "level": 2, "text": "ألمانيا فازت بكأس العالم كم مرة؟", "answer": "٤", "wrong": ["٣", "٥", "٢"], "fact": "آخرها سنة ٢٠١٤ بالبرازيل.", "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_ألمانيا_لكرة_القدم"},
     {"id": "fbt03", "category": "football", "level": 2, "text": "فرنسا فازت بكأس العالم ٢٠١٨ على مين بالنهائي؟", "answer": "كرواتيا", "wrong": ["بلجيكا", "الأرجنتين", "إنجلترا"], "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2018"},
     {"id": "fbt04", "category": "football", "level": 2, "text": "مين فاز بكأس العالم ٢٠١٤؟", "answer": "ألمانيا", "wrong": ["الأرجنتين", "البرازيل", "هولندا"], "family": true, "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2014"},
@@ -18,7 +18,7 @@
     {"id": "fbt12", "category": "football", "level": 1, "text": "«الهاتريك» يعني اللاعب سجّل كم هدف بالمباراة؟", "answer": "٣", "wrong": ["٢", "٤", "٥"], "family": true, "source": "https://ar.wikipedia.org/wiki/هاتريك"},
     {"id": "fbt13", "category": "football", "level": 1, "text": "«VAR» بالكورة وش هو؟", "answer": "حكم الفيديو المساعد", "wrong": ["وقت إضافي", "بطاقة تحذير", "ضربة حرة"], "fact": "انستخدم بكأس العالم أول مرة سنة ٢٠١٨.", "family": true, "source": "https://ar.wikipedia.org/wiki/حكم_الفيديو_المساعد"},
     {"id": "fbt14", "category": "football", "level": 2, "text": "نيمار انتقل لأي نادي سعودي؟", "answer": "الهلال", "wrong": ["النصر", "الاتحاد", "الأهلي"], "family": true, "source": "https://ar.wikipedia.org/wiki/نيمار"},
-    {"id": "fbt15", "category": "football", "level": 2, "text": "كريم بنزيما انتقل لأي نادي سعودي؟", "answer": "الاتحاد", "wrong": ["الهلال", "النصر", "الشباب"], "family": true, "source": "https://ar.wikipedia.org/wiki/كريم_بنزيما"},
+    {"id": "fbt15", "category": "football", "level": 2, "text": "أول نادي سعودي لعب فيه كريم بنزيما؟", "answer": "الاتحاد", "wrong": ["الهلال", "النصر", "الشباب"], "fact": "إجا سنة ٢٠٢٣، وانتقل للهلال سنة ٢٠٢٦.", "family": true, "source": "https://ar.wikipedia.org/wiki/كريم_بنزيما"},
     {"id": "fbt16", "category": "football", "level": 3, "text": "سامي الجابر أسطورة أي نادي؟", "answer": "الهلال", "wrong": ["النصر", "الاتحاد", "الأهلي"], "family": true, "source": "https://ar.wikipedia.org/wiki/سامي_الجابر"},
     {"id": "fbt17", "category": "football", "level": 3, "text": "السعودية شاركت بكأس العالم أول مرة سنة كم؟", "answer": "١٩٩٤", "wrong": ["١٩٩٠", "١٩٩٨", "١٩٨٦"], "family": true, "source": "https://ar.wikipedia.org/wiki/منتخب_السعودية_لكرة_القدم"},
     {"id": "fbt18", "category": "football", "level": 3, "text": "سعيد العويران اشتهر بهدف بكأس العالم ١٩٩٤ ضد مين؟", "answer": "بلجيكا", "wrong": ["هولندا", "المغرب", "السويد"], "family": true, "source": "https://ar.wikipedia.org/wiki/سعيد_العويران"},
@@ -34,6 +34,6 @@
     {"id": "fbt28", "category": "football", "level": 3, "text": "مين فاز بالكرة الذهبية ٢٠٢٤؟", "answer": "رودري", "wrong": ["فينيسيوس جونيور", "جود بيلينغهام", "كيليان مبابي"], "family": true, "source": "https://en.wikipedia.org/wiki/2024_Ballon_d%27Or"},
     {"id": "fbt29", "category": "football", "level": 1, "text": "ياسين بونو حارس أي منتخب؟", "answer": "المغرب", "wrong": ["الجزائر", "تونس", "مصر"], "family": true, "source": "https://ar.wikipedia.org/wiki/ياسين_بونو"},
     {"id": "fbt30", "category": "football", "level": 1, "text": "الشوط الواحد بكرة القدم كم دقيقة؟", "answer": "٤٥", "wrong": ["٣٠", "٤٠", "٥٠"], "family": true, "source": "https://ar.wikipedia.org/wiki/كرة_القدم"},
-    {"id": "fbt31", "category": "football", "level": 2, "text": "أكثر نادي فاز بالدوري الإنجليزي؟", "answer": "مانشستر يونايتد", "wrong": ["ليفربول", "آرسنال", "تشيلسي"], "family": true, "source": "https://ar.wikipedia.org/wiki/الدوري_الإنجليزي_الممتاز"}
+    {"id": "fbt31", "category": "football", "level": 2, "text": "أكثر نادي فاز بالبريميرليغ من يوم بدا سنة ١٩٩٢؟", "answer": "مانشستر يونايتد", "wrong": ["ليفربول", "آرسنال", "تشيلسي"], "fact": "١٣ مرة، كلها مع المدرب أليكس فيرغسون.", "family": true, "source": "https://ar.wikipedia.org/wiki/الدوري_الإنجليزي_الممتاز"}
   ]
 }
