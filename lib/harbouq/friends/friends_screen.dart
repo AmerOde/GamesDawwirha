@@ -9,12 +9,14 @@ import '../../core/nav.dart';
 import '../../core/numbers.dart';
 import '../../core/share.dart';
 import '../../core/sfx.dart';
+import '../../core/telemetry.dart';
 import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/gold_panel.dart';
+import '../../widgets/load_failed.dart';
 import '../../widgets/night_background.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
@@ -42,6 +44,19 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
     _line = line;
     _mood = mood;
   });
+
+  /// The levels of [g], or null once it is said that they didn't load.
+  Future<List<HarbouqLevel>?> _levels(HarbouqGame g) async {
+    try {
+      return await ref.read(harbouqLevelsProvider(g).future);
+    } catch (e, st) {
+      Telemetry.error(e, st, where: 'challenge levels');
+      if (!mounted) return null;
+      ref.invalidate(harbouqLevelsProvider(g));
+      _say(LoadFailed.line, HarbouqMood.shocked);
+      return null;
+    }
+  }
 
   /// Reads a pasted message and acts on the code inside it.
   Future<void> _openCode() async {
@@ -73,12 +88,13 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
       return;
     }
 
-    final levels = await ref.read(harbouqLevelsProvider(code.game).future);
-    if (!mounted) return;
-    if (code.level >= levels.length) return _say('هالتحدي من نسخة أحدث من اللعبة… حدّثها وارجع', HarbouqMood.shocked);
+    final levels = await _levels(code.game);
+    if (levels == null || !mounted) return;
+    final level = levels.byId(code.level);
+    if (level == null) return _say('هالتحدي من نسخة أحدث من اللعبة… حدّثها وارجع', HarbouqMood.shocked);
     final go = await showDialog<bool>(
       context: context,
-      builder: (_) => _ChallengeDialog(code: code),
+      builder: (_) => _ChallengeDialog(code: code, number: level.number),
     );
     if (go != true || !mounted) return;
     await pushScreen(context, HarbouqPlayScreen(game: code.game, level: code.level, challenge: code));
@@ -87,12 +103,16 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
 
   /// Challenges friends with the best score on the last level played.
   Future<void> _scoreChallenge(HarbouqProgress p) async {
+    const playFirst = 'العب أي مرحلة أول، وبعدين تحدّاهم بنتيجتك 😉';
     final g = p.lastGame == null ? null : HarbouqGame.byId(p.lastGame!);
-    final level = p.lastLevel;
-    if (g == null || level == null || p.record(g, level).best == 0) {
-      return _say('العب أي مرحلة أول، وبعدين تحدّاهم بنتيجتك 😉');
-    }
-    await shareChallenge(context, ref, game: g, level: level, score: p.record(g, level).best);
+    final last = p.lastLevel;
+    final best = g == null || last == null ? 0 : p.record(g, last).best;
+    if (g == null || last == null || best == 0) return _say(playFirst);
+    final levels = await _levels(g);
+    if (levels == null || !mounted) return;
+    final level = levels.byId(last);
+    if (level == null) return _say(playFirst);
+    await shareChallenge(context, ref, game: g, level: level, score: best);
   }
 
   Future<void> _invite() async {
@@ -446,8 +466,11 @@ class _PasteDialogState extends State<_PasteDialog> {
 }
 
 class _ChallengeDialog extends StatelessWidget {
-  const _ChallengeDialog({required this.code});
+  const _ChallengeDialog({required this.code, required this.number});
   final ChallengeCode code;
+
+  /// The level's, as this version counts them.
+  final int number;
 
   @override
   Widget build(BuildContext context) {
@@ -466,7 +489,7 @@ class _ChallengeDialog extends StatelessWidget {
             child: Image.asset(code.game.asset, width: 150, height: 110, fit: BoxFit.cover),
           ),
           const SizedBox(height: 8),
-          Text('${code.game.title} • المرحلة ${code.level + 1}', style: AppText.button.copyWith(fontSize: 18)),
+          Text('${code.game.title} • المرحلة $number', style: AppText.button.copyWith(fontSize: 18)),
           Text('نتيجته: ${code.score} نقطة', style: AppText.big.copyWith(fontSize: 24, color: AppColors.turquoise)),
         ],
       ),

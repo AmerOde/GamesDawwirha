@@ -4,6 +4,7 @@
   "_note": "ذاكرتك حديد؟ Each board holds two of every picture. misses = wrong flips allowed before the board is lost. Emoji for now; real item art comes later.",
   "levels": [
     {
+      "id": "lv1",
       "title": "تحمية",
       "seconds": 60,
       "items": [
@@ -49,6 +50,7 @@
       ]
     },
     {
+      "id": "lv2",
       "title": "ركّز زين",
       "seconds": 80,
       "items": [
@@ -100,6 +102,7 @@
       ]
     },
     {
+      "id": "lv3",
       "title": "ذاكرة حديد",
       "seconds": 90,
       "items": [

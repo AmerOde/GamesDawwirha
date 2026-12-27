@@ -4,6 +4,7 @@
   "_note": "خدعة حربوق: trick questions and riddles. 'answer' must match one of 'options' exactly. Options are shuffled at play time. Each was checked to have one defensible answer.",
   "levels": [
     {
+      "id": "lv1",
       "title": "تسخين",
       "seconds": 45,
       "items": [
@@ -89,6 +90,7 @@
       ]
     },
     {
+      "id": "lv2",
       "title": "لا تستعجل",
       "seconds": 45,
       "items": [
@@ -174,6 +176,7 @@
       ]
     },
     {
+      "id": "lv3",
       "title": "داهية بس يحلها",
       "seconds": 60,
       "items": [

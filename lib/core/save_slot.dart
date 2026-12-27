@@ -13,15 +13,17 @@ import 'telemetry.dart';
 /// text is put aside before anything is written over it.
 class SaveSlot<T> {
   /// No [_prefs]: nothing is kept (tests, or a phone without storage).
-  SaveSlot(this._prefs, this.key, {required this.parse, required this.toJson});
+  SaveSlot(this._prefs, this.key, {required this.parse, required this.toJson, this.before = const {}});
 
   final SharedPreferences? _prefs;
   final String key;
   final T Function(Map<String, dynamic>) parse;
   final Map<String, dynamic> Function(T) toJson;
 
-  String get _spare => '$key.bak';
-  String get _broken => '$key.broken';
+  /// Where older versions of the app kept it, newest first, and how to read it
+  /// from there. Looked at while there is nothing under [key], and never
+  /// written to, so an older version still finds its own.
+  final Map<String, T Function(Map<String, dynamic>)> before;
 
   /// The saves already copied since the app started: the copy stays a launch
   /// behind, so something wrong written today can still be undone.
@@ -29,30 +31,37 @@ class SaveSlot<T> {
 
   /// The save, or its spare copy when it cannot be read, or null.
   T? read() {
+    var value = _read(key, parse);
+    for (final MapEntry(key: old, value: parseOld) in before.entries) {
+      value ??= _read(old, parseOld);
+    }
+    return value;
+  }
+
+  T? _read(String key, T Function(Map<String, dynamic>) parse) {
     final prefs = _prefs;
     if (prefs == null) return null;
+    T parsed(Object text) => parse(jsonDecode(text as String) as Map<String, dynamic>);
     final main = prefs.get(key);
     if (main != null) {
       try {
-        final value = _parse(main);
-        if (_copied.add((prefs, key))) unawaited(_put(_spare, main as String));
+        final value = parsed(main);
+        if (_copied.add((prefs, key))) unawaited(_put('$key.bak', main as String));
         return value;
       } catch (e, st) {
         Telemetry.error(e, st, where: 'save $key');
-        unawaited(_put(_broken, '$main'));
+        unawaited(_put('$key.broken', '$main'));
       }
     }
-    final spare = prefs.get(_spare);
+    final spare = prefs.get('$key.bak');
     if (spare == null) return null;
     try {
-      return _parse(spare);
+      return parsed(spare);
     } catch (e, st) {
       Telemetry.error(e, st, where: 'spare save $key');
       return null;
     }
   }
-
-  T _parse(Object text) => parse(jsonDecode(text as String) as Map<String, dynamic>);
 
   /// Keeps [value]. A phone that cannot write (no space left) plays on without.
   Future<void> write(T value) => _put(key, jsonEncode(toJson(value)));

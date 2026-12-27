@@ -101,12 +101,10 @@ class HarbouqProgress {
     xp: j['xp'] as int? ?? 0,
     levels: {
       for (final MapEntry(:key, :value) in (j['levels'] as Map<String, dynamic>? ?? {}).entries)
-        key: {
-          for (final MapEntry(key: k, :value) in (value as Map<String, dynamic>).entries) int.parse(k): LevelRecord.fromJson(value as Map<String, dynamic>),
-        },
+        key: {for (final MapEntry(key: id, :value) in (value as Map<String, dynamic>).entries) id: LevelRecord.fromJson(value as Map<String, dynamic>)},
     },
     lastGame: j['lastGame'] as String?,
-    lastLevel: j['lastLevel'] as int?,
+    lastLevel: j['lastLevel'] as String?,
     stats: Map<String, int>.from(j['stats'] as Map? ?? const {}),
     earned: Set<String>.from(j['earned'] as List? ?? const []),
     name: j['name'] as String?,
@@ -122,12 +120,25 @@ class HarbouqProgress {
     seenCodes: Set<String>.from(j['seen'] as List? ?? const []),
   );
 
+  /// Reads a save from when levels went by their place (see [levelAt]).
+  factory HarbouqProgress.fromPlaces(Map<String, dynamic> j) => HarbouqProgress.fromJson({
+    ...j,
+    'levels': {
+      for (final MapEntry(:key, :value) in (j['levels'] as Map<String, dynamic>? ?? {}).entries)
+        key: {for (final MapEntry(key: place, :value) in (value as Map<String, dynamic>).entries) levelAt(int.parse(place)): value},
+    },
+    'lastLevel': switch (j['lastLevel']) {
+      final int place => levelAt(place),
+      _ => null,
+    },
+  });
+
   final int xp;
 
-  /// Game id → level index → best record.
-  final Map<String, Map<int, LevelRecord>> levels;
+  /// Game id → level id → best record.
+  final Map<String, Map<String, LevelRecord>> levels;
   final String? lastGame;
-  final int? lastLevel;
+  final String? lastLevel;
 
   /// Running counts for achievements and the stats page; see [Stat].
   final Map<String, int> stats;
@@ -161,7 +172,7 @@ class HarbouqProgress {
   Map<String, dynamic> toJson() => {
     'xp': xp,
     'levels': {
-      for (final MapEntry(:key, :value) in levels.entries) key: {for (final MapEntry(key: k, :value) in value.entries) '$k': value.toJson()},
+      for (final MapEntry(:key, :value) in levels.entries) key: {for (final MapEntry(key: id, :value) in value.entries) id: value.toJson()},
     },
     'lastGame': ?lastGame,
     'lastLevel': ?lastLevel,
@@ -177,9 +188,9 @@ class HarbouqProgress {
 
   HarbouqProgress copyWith({
     int? xp,
-    Map<String, Map<int, LevelRecord>>? levels,
+    Map<String, Map<String, LevelRecord>>? levels,
     String? lastGame,
-    int? lastLevel,
+    String? lastLevel,
     Map<String, int>? stats,
     Set<String>? earned,
     String? name,
@@ -227,7 +238,7 @@ class HarbouqProgress {
 
   int stat(Stat s) => stats[s.name] ?? 0;
 
-  LevelRecord record(HarbouqGame g, int level) => levels[g.id]?[level] ?? const LevelRecord();
+  LevelRecord record(HarbouqGame g, String level) => levels[g.id]?[level] ?? const LevelRecord();
   int starsIn(HarbouqGame g) => (levels[g.id] ?? const {}).values.fold(0, (a, r) => a + r.stars);
   int get totalStars => levels.values.expand((m) => m.values).fold(0, (a, r) => a + r.stars);
 
@@ -240,8 +251,9 @@ class HarbouqProgress {
   /// How many of the eight games have been played at least once.
   int get gamesPlayed => HarbouqGame.values.where((g) => levels.containsKey(g.id) || (g == HarbouqGame.mystery && stat(Stat.cases) > 0)).length;
 
-  /// The first level is always open; each one after needs a star on the one before.
-  bool isOpen(HarbouqGame g, int level) => level == 0 || record(g, level - 1).stars > 0;
+  /// The first level is always open; each one after needs a star on the one
+  /// [before] it. One already passed stays open, whatever comes before it later.
+  bool isOpen(HarbouqGame g, String level, {required String? before}) => before == null || record(g, before).stars > 0 || record(g, level).stars > 0;
 
   /// Counts [result]'s answers into the running stats: right, wrong, fast,
   /// hints, and the run of right answers in a row.
@@ -305,7 +317,7 @@ class HarbouqProgress {
 
   /// Records [result] and works out the reward. Replaying only pays for real
   /// improvement, so farming an easy level earns little.
-  (HarbouqProgress, LevelReward) finish(HarbouqGame g, int level, LevelResult result) {
+  (HarbouqProgress, LevelReward) finish(HarbouqGame g, String level, LevelResult result) {
     final old = record(g, level);
     final stars = result.stars;
     final gained = max(0, stars - old.stars);
@@ -434,7 +446,14 @@ enum Stat { correct, wrong, fast, hints, plays, ms, streak, bestStreak, cleanLev
 
 /// Saves [HarbouqProgress] in shared preferences.
 class HarbouqStore {
-  HarbouqStore(SharedPreferences? prefs) : _slot = SaveSlot(prefs, 'harbouq_v1', parse: HarbouqProgress.fromJson, toJson: (p) => p.toJson());
+  HarbouqStore(SharedPreferences? prefs)
+    : _slot = SaveSlot(
+        prefs,
+        'harbouq_v2',
+        parse: HarbouqProgress.fromJson,
+        toJson: (p) => p.toJson(),
+        before: const {'harbouq_v1': HarbouqProgress.fromPlaces},
+      );
 
   /// For tests: nothing is written anywhere.
   HarbouqStore.memory() : this(null);
@@ -454,7 +473,7 @@ class HarbouqStore {
     return _cache = caughtUp;
   }
 
-  Future<LevelReward> finish(HarbouqGame g, int level, LevelResult result) => _save(progress.finish(g, level, result));
+  Future<LevelReward> finish(HarbouqGame g, String level, LevelResult result) => _save(progress.finish(g, level, result));
 
   Future<LevelReward> solveCase({required int oldStars, required int stars}) => _save(progress.solveCase(oldStars: oldStars, stars: stars));
 

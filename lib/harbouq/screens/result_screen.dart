@@ -44,7 +44,7 @@ class HarbouqResultScreen extends ConsumerStatefulWidget {
     this.duel,
   });
   final HarbouqGame game;
-  final int level;
+  final HarbouqLevel level;
   final LevelResult result;
   final LevelReward reward;
 
@@ -97,7 +97,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
     if (_plain) Ads.instance.levelFinished();
     Telemetry.event('harbouq_level_done', {
       'game': widget.game.id,
-      'level': widget.level + 1,
+      if (widget.daily == null) 'level': widget.level.id,
       'stars': widget.result.stars,
       'kind': _plain ? 'plain' : (widget.daily != null ? 'daily' : 'challenge'),
     });
@@ -170,7 +170,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
     final daily = widget.daily;
     final challenge = widget.challenge;
     final plain = daily == null && challenge == null;
-    final hasNext = plain && levels != null && widget.level + 1 < levels.length;
+    final next = plain && r.passed ? levels?.after(widget.level.id) : null;
     final duel = widget.duel;
     final doubled = _doubled;
     final xp = widget.reward.xp + (duel?.xp ?? 0) + (doubled?.xp ?? 0);
@@ -194,7 +194,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            daily != null ? 'تحدي حربوق اليومي' : '${widget.game.title} • المرحلة ${widget.level + 1}',
+                            daily != null ? 'تحدي حربوق اليومي' : '${widget.game.title} • المرحلة ${widget.level.number}',
                             style: AppText.button.copyWith(fontSize: 18, color: AppColors.cream),
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -322,12 +322,12 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                       ),
                       const SizedBox(height: 14),
                     ],
-                    if (r.passed && hasNext)
+                    if (next != null)
                       BigButton(
                         label: 'المرحلة الجاية',
                         icon: Icons.fast_forward_rounded,
                         color: const Color(0xFF3FBF6B),
-                        onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level + 1))),
+                        onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: next.id))),
                       ),
                     const SizedBox(height: 8),
                     if (plain)
@@ -337,9 +337,9 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                             child: BigButton(
                               label: 'إعادة',
                               icon: Icons.replay_rounded,
-                              color: r.passed && hasNext ? const Color(0xFF5A3274) : AppColors.orange,
+                              color: next != null ? const Color(0xFF5A3274) : AppColors.orange,
                               height: 56,
-                              onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level))),
+                              onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level.id))),
                             ),
                           ),
                           if (r.score > 0) ...[

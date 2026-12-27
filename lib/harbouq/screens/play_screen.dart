@@ -37,10 +37,12 @@ class HarbouqPlayScreen extends ConsumerStatefulWidget {
   const HarbouqPlayScreen({super.key, required this.game, required this.level, this.challenge}) : daily = null;
 
   /// Today's challenge: five questions from different games.
-  const HarbouqPlayScreen.daily({super.key, required int this.daily}) : game = HarbouqGame.genius, level = 0, challenge = null;
+  const HarbouqPlayScreen.daily({super.key, required int this.daily}) : game = HarbouqGame.genius, level = '', challenge = null;
 
   final HarbouqGame game;
-  final int level;
+
+  /// The level's id.
+  final String level;
 
   /// The day (yyyymmdd) when playing the daily challenge.
   final int? daily;
@@ -205,17 +207,14 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
     }
     ref.invalidate(harbouqStoreProvider);
     if (!mounted) return;
-    replaceScreen(
-      context,
-      HarbouqResultScreen(game: widget.game, level: widget.level, result: result, reward: reward, daily: day, challenge: challenge, duel: duel),
-    );
+    replaceScreen(context, HarbouqResultScreen(game: widget.game, level: level, result: result, reward: reward, daily: day, challenge: challenge, duel: duel));
   }
 
   @override
   Widget build(BuildContext context) {
     final level = widget.daily != null
         ? ref.watch(harbouqDailyProvider(widget.daily!))
-        : ref.watch(harbouqLevelsProvider(widget.game)).whenData((all) => all[widget.level]);
+        : ref.watch(harbouqLevelsProvider(widget.game)).whenData((all) => all.byId(widget.level)!);
     final dailyLevel = level.value;
     final guard = widget.daily != null && _phase != _Phase.intro && !_saving && dailyLevel != null;
     return PopScope(
@@ -274,7 +273,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
                           ? 'نفس الأسئلة للكل اليوم'
                           : widget.challenge != null
                           ? '⚔️ ضد ${widget.challenge!.name}: ${widget.challenge!.score} نقطة'
-                          : 'المرحلة ${widget.level + 1} • ${level.title}',
+                          : 'المرحلة ${level.number} • ${level.title}',
                       style: AppText.small,
                     ),
                   ],

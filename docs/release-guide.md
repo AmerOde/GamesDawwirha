@@ -81,7 +81,7 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 | `party_quit` | طلعوا بالنص | `round`, `number`, `rounds`, `at`, `minutes` |
 | `daily_done` | خلص لغز اليوم | `won`, `clues`, `streak` |
 | `case_done` | خلصت قضية | `case`, `solved`, `stars`, `detectives` |
-| `harbouq_level_done` | خلصت مرحلة بعالم حربوق | `game`, `level`, `stars`, `kind` |
+| `harbouq_level_done` | خلصت مرحلة بعالم حربوق | `game`, `level` (اسمها الثابت: `lv1`، `lv2`…)، `stars`, `kind` |
 | `room_open`, `room_start`, `room_finish` | غرفة أونلاين (بس من جوال المضيف) | `players`, `rounds` |
 | `share` | ضغط «شارك» | `content_type` |
 

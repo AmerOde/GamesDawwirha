@@ -19,9 +19,18 @@ int yesterdayOf(int day) {
   return dayKey(d);
 }
 
-/// The games the daily challenge draws from, and from how many of their first
-/// levels (the later ones need more time than a daily question gets).
-const dailyGames = {HarbouqGame.liar: 2, HarbouqGame.trick: 2, HarbouqGame.missing: 2, HarbouqGame.connect: 2, HarbouqGame.eagleEye: 1, HarbouqGame.memory: 1};
+/// The games the daily challenge draws from, and from which of their levels
+/// (the harder ones need more time than a daily question gets). To change this,
+/// or what is in these levels, is to change the days to come: phones with
+/// another version of the game get other questions.
+const dailyGames = {
+  HarbouqGame.liar: ['lv1', 'lv2'],
+  HarbouqGame.trick: ['lv1', 'lv2'],
+  HarbouqGame.missing: ['lv1', 'lv2'],
+  HarbouqGame.connect: ['lv1', 'lv2'],
+  HarbouqGame.eagleEye: ['lv1'],
+  HarbouqGame.memory: ['lv1'],
+};
 
 /// Builds the challenge of [day] from every game's content: five games, one
 /// challenge each, chosen by the date so every phone gets the same five.
@@ -31,11 +40,11 @@ HarbouqLevel buildDaily(int day, Map<HarbouqGame, List<HarbouqLevel>> content) {
   final games = [...dailyGames.keys]..shuffle(rnd);
   final items = <Map<String, dynamic>>[];
   for (final g in games.take(HarbouqNumbers.dailyQuestions)) {
-    final pool = [for (final l in (content[g] ?? const <HarbouqLevel>[]).take(dailyGames[g]!)) ...l.items];
+    final pool = [for (final id in dailyGames[g]!) ...?content[g]?.byId(id)?.items];
     if (pool.isEmpty) continue;
     items.add({...pool[rnd.nextInt(pool.length)], 'type': g.id});
   }
-  return HarbouqLevel(title: 'تحدي اليوم', seconds: HarbouqNumbers.dailySeconds, items: items, hintBudget: HarbouqNumbers.dailyHints);
+  return HarbouqLevel(id: 'daily', title: 'تحدي اليوم', seconds: HarbouqNumbers.dailySeconds, items: items, hintBudget: HarbouqNumbers.dailyHints);
 }
 
 final harbouqDailyProvider = FutureProvider.family<HarbouqLevel, int>((ref, day) async {

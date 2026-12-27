@@ -10,9 +10,10 @@ import '../harbouq_game.dart';
 /// Each game parses its own [items]; this layer only knows levels and time.
 @immutable
 class HarbouqLevel {
-  const HarbouqLevel({required this.title, required this.seconds, required this.items, this.lives = 0, this.hintBudget});
+  const HarbouqLevel({required this.id, this.number = 0, required this.title, required this.seconds, required this.items, this.lives = 0, this.hintBudget});
 
   factory HarbouqLevel.fromJson(Map<String, dynamic> j) => HarbouqLevel(
+    id: j.text('id'),
     title: j.text('title'),
     seconds: j['seconds'] as int? ?? 0,
     items: j.objects('items'),
@@ -20,6 +21,12 @@ class HarbouqLevel {
     hintBudget: j['hintBudget'] as int?,
   );
 
+  /// What saves and challenge codes know it by: unlike its place in the file,
+  /// it never changes. Every game has its own.
+  final String id;
+
+  /// Its place among the levels that can be played, from 1.
+  final int number;
   final String title;
 
   /// Time for each challenge in seconds; 0 means untimed.
@@ -38,17 +45,44 @@ class HarbouqLevel {
 Future<List<HarbouqLevel>> loadHarbouqLevels(AssetBundle bundle, HarbouqGame game) async {
   final file = await ContentFile.read(bundle, 'harbouq/${game.id}.json');
   final spec = gameSpecs[game]!;
+  final ids = <String>{};
+  var number = 0;
   final levels = file.list('levels', (j) {
     final level = HarbouqLevel.fromJson(j);
+    must(ids.add(level.id), 'two levels called "${level.id}"');
     final good = ContentFile.readEach(level.items, (item) {
       spec.parse(item);
       return item;
-    }, where: '${file.name} «${level.title}» item').nonNulls.toList();
+    }, where: '${file.name} ${level.id} item').nonNulls.toList();
     must(good.isNotEmpty, 'nothing in it can be played');
-    return HarbouqLevel(title: level.title, seconds: level.seconds, items: good, lives: level.lives, hintBudget: level.hintBudget);
+    return HarbouqLevel(
+      id: level.id,
+      number: ++number,
+      title: level.title,
+      seconds: level.seconds,
+      items: good,
+      lives: level.lives,
+      hintBudget: level.hintBudget,
+    );
   });
   must(levels.isNotEmpty, 'no level can be played');
   return levels;
+}
+
+extension HarbouqLevels on List<HarbouqLevel> {
+  /// The level [id], or null when this version of the game doesn't have it.
+  HarbouqLevel? byId(String id) {
+    for (final l in this) {
+      if (l.id == id) return l;
+    }
+    return null;
+  }
+
+  /// The one after the level [id], or null after the last.
+  HarbouqLevel? after(String id) {
+    final next = indexWhere((l) => l.id == id) + 1;
+    return next > 0 && next < length ? this[next] : null;
+  }
 }
 
 final harbouqLevelsProvider = FutureProvider.family<List<HarbouqLevel>, HarbouqGame>((ref, game) => loadHarbouqLevels(rootBundle, game));

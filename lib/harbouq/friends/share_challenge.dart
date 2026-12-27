@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/share.dart';
 import '../../core/theme.dart';
+import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../harbouq_game.dart';
 import 'challenge_code.dart';
@@ -32,7 +33,7 @@ Future<void> shareChallenge(
   BuildContext context,
   WidgetRef ref, {
   required HarbouqGame game,
-  required int level,
+  required HarbouqLevel level,
   required int score,
   ChallengeCode? answering,
 }) async {
@@ -41,14 +42,14 @@ Future<void> shareChallenge(
   if (p == null) return;
   final code = ChallengeCode(
     game: game,
-    level: level,
+    level: level.id,
     score: score,
     name: p.name!,
     playerId: p.playerId!,
     replyTo: answering?.playerId,
     answering: answering?.score,
   );
-  await shareOut('harbouq_challenge', ShareParams(text: challengeText(code), sharePositionOrigin: origin));
+  await shareOut('harbouq_challenge', ShareParams(text: challengeText(code, level.number), sharePositionOrigin: origin));
 }
 
 class _NameDialog extends StatefulWidget {

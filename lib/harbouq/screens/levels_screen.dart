@@ -71,11 +71,12 @@ class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
                           itemCount: levels.length,
                           separatorBuilder: (_, _) => const SizedBox(height: 10),
                           itemBuilder: (_, i) {
-                            final open = p.isOpen(g, i);
-                            final rec = p.record(g, i);
+                            final level = levels[i];
+                            final open = p.isOpen(g, level.id, before: i == 0 ? null : levels[i - 1].id);
+                            final rec = p.record(g, level.id);
                             return _LevelTile(
-                              index: i,
-                              title: levels[i].title,
+                              number: level.number,
+                              title: level.title,
                               stars: rec.stars,
                               best: rec.best,
                               open: open,
@@ -86,7 +87,7 @@ class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
                                   setState(() => _line = HarbouqLines.line(HarbouqEvent.locked));
                                   return;
                                 }
-                                pushScreen(context, HarbouqPlayScreen(game: g, level: i));
+                                pushScreen(context, HarbouqPlayScreen(game: g, level: level.id));
                               },
                             ).animate(delay: (100 * i).ms).fadeIn().slideX(begin: .2);
                           },
@@ -111,7 +112,7 @@ class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
 
 class _LevelTile extends StatelessWidget {
   const _LevelTile({
-    required this.index,
+    required this.number,
     required this.title,
     required this.stars,
     required this.best,
@@ -119,7 +120,7 @@ class _LevelTile extends StatelessWidget {
     required this.color,
     required this.onTap,
   });
-  final int index;
+  final int number;
   final String title;
   final int stars;
   final int best;
@@ -152,7 +153,7 @@ class _LevelTile extends StatelessWidget {
                   border: Border.all(color: AppColors.gold, width: 2.5),
                 ),
                 child: open
-                    ? Text('${index + 1}', style: AppText.big.copyWith(fontSize: 26, height: 1.2, color: AppColors.ink))
+                    ? Text('$number', style: AppText.big.copyWith(fontSize: 26, height: 1.2, color: AppColors.ink))
                     : const Icon(Icons.lock_rounded, color: AppColors.sand),
               ),
               const SizedBox(width: 12),

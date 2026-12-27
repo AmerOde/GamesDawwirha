@@ -15,6 +15,8 @@ class LoadFailed extends StatelessWidget {
   /// Off where the screen still shows its own way back.
   final bool back;
 
+  static const line = kIsWeb ? 'ما قدرت أجيبها 😕 شيّك على النت وجرّب مرة ثانية' : 'ما قدرت أفتحها 😕 جرّب مرة ثانية';
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -23,7 +25,7 @@ class LoadFailed extends StatelessWidget {
         children: [
           if (back) Align(alignment: AlignmentDirectional.centerStart, child: GameIconButton.back(context)),
           const Spacer(),
-          const HostRow(mood: HostMood.sad, line: kIsWeb ? 'ما قدرت أجيبها 😕 شيّك على النت وجرّب مرة ثانية' : 'ما قدرت أفتحها 😕 جرّب مرة ثانية'),
+          const HostRow(mood: HostMood.sad, line: line),
           const SizedBox(height: 20),
           BigButton(label: 'جرّب مرة ثانية', icon: Icons.refresh_rounded, onPressed: onRetry),
           const Spacer(flex: 2),

@@ -30,6 +30,13 @@ const harbouqSave =
     '"lastGame":"liar","lastLevel":1,"stats":{"streak":4,"bestStreak":9,"correct":31,"wrong":8,"plays":7,"ms":412000,"cases":2},'
     '"earned":["first_clear","perfect_1"],"name":"عامر","pid":"k3x9","dDay":20261226,"dStreak":3,"dScore":420,"dMarks":"✅✅❌✅✅","dStart":20261226,'
     '"friends":{"q1w2":{"n":"سارة","w":2,"l":1,"d":0,"s":380}},"seen":["liar-0-q1w2-380"]}';
+
+/// The same, as it is kept since the levels have names.
+const harbouqSaveNow =
+    '{"xp":735,"levels":{"liar":{"lv1":{"s":3,"b":560,"p":2},"lv2":{"s":2,"b":410,"p":1}},"eagle_eye":{"lv1":{"s":1,"b":120,"p":4}}},'
+    '"lastGame":"liar","lastLevel":"lv2","stats":{"streak":4,"bestStreak":9,"correct":31,"wrong":8,"plays":7,"ms":412000,"cases":2},'
+    '"earned":["first_clear","perfect_1"],"name":"عامر","pid":"k3x9","dDay":20261226,"dStreak":3,"dScore":420,"dMarks":"✅✅❌✅✅","dStart":20261226,'
+    '"friends":{"q1w2":{"n":"سارة","w":2,"l":1,"d":0,"s":380}},"seen":["liar-0-q1w2-380"]}';
 const dailySave = '{"played":14,"won":12,"streak":5,"best":8,"lastWonDay":25,"dist":[1,4,3,3,1],"day":25,"revealed":2,"wrong":1,"outcome":1}';
 const casesSave = '{"c01":3,"c02":2,"c03":0}';
 
@@ -59,7 +66,8 @@ void main() {
     test('are read in full', () async {
       final prefs = await launch({'harbouq_v1': harbouqSave, 'daily_v1': dailySave, 'cases_v1': casesSave});
       final p = HarbouqStore(prefs).progress;
-      expect((p.record(HarbouqGame.liar, 0).stars, p.record(HarbouqGame.liar, 1).best), (3, 410));
+      expect((p.record(HarbouqGame.liar, 'lv1').stars, p.record(HarbouqGame.liar, 'lv2').best, p.record(HarbouqGame.eagleEye, 'lv1').plays), (3, 410, 4));
+      expect((p.lastGame, p.lastLevel), ('liar', 'lv2'));
       expect((p.stat(Stat.correct), p.stat(Stat.bestStreak), p.stat(Stat.cases)), (31, 9, 2));
       expect((p.name, p.playerId, p.dailyDay, p.dailyStreak, p.dailyMarks), ('عامر', 'k3x9', 20261226, 3, '✅✅❌✅✅'));
       expect((p.friends['q1w2']!.name, p.friends['q1w2']!.wins, p.seenCodes.length), ('سارة', 2, 1));
@@ -72,39 +80,68 @@ void main() {
 
     test('are written back in the same form', () {
       Map<String, dynamic> j(String s) => jsonDecode(s) as Map<String, dynamic>;
-      expect(HarbouqProgress.fromJson(j(harbouqSave)).toJson(), j(harbouqSave));
+      expect(HarbouqProgress.fromPlaces(j(harbouqSave)).toJson(), j(harbouqSaveNow));
+      expect(HarbouqProgress.fromJson(j(harbouqSaveNow)).toJson(), j(harbouqSaveNow));
+      expect(HarbouqProgress.fromPlaces(const {}).toJson(), const HarbouqProgress().toJson());
       expect(DailyStats.fromJson(j(dailySave)).toJson(), j(dailySave));
+    });
+  });
+
+  group('عالم حربوق from before its levels had names', () {
+    test('goes on from there, and the old save stays for the older version', () async {
+      var prefs = await launch({'harbouq_v1': harbouqSave});
+      await HarbouqStore(prefs).finish(HarbouqGame.liar, 'lv3', aRightAnswer);
+      expect(prefs.getString('harbouq_v1'), harbouqSave);
+      prefs = await launch(kept(prefs));
+      final p = HarbouqStore(prefs).progress;
+      expect(
+        [
+          for (final l in ['lv1', 'lv2', 'lv3']) p.record(HarbouqGame.liar, l).stars,
+        ],
+        [3, 2, 3],
+      );
+      expect((p.name, p.lastLevel, p.friends.length), ('عامر', 'lv3', 1));
+    });
+
+    test('a new save that cannot be read is worth no less than the old one', () async {
+      final prefs = await launch({'harbouq_v1': harbouqSave, 'harbouq_v2': '{oops'});
+      expect(HarbouqStore(prefs).progress.record(HarbouqGame.liar, 'lv1').stars, 3);
+    });
+
+    test('its own spare copy counts too', () async {
+      final prefs = await launch({'harbouq_v1': '{oops', 'harbouq_v1.bak': harbouqSave});
+      expect(HarbouqStore(prefs).progress.record(HarbouqGame.liar, 'lv1').stars, 3);
     });
   });
 
   group('a damaged save', () {
     test('comes back from its spare copy, and the damaged text is put aside', () async {
       // A good launch, then a level, then something goes wrong with the text.
-      var prefs = await launch({'harbouq_v1': harbouqSave});
+      var prefs = await launch({'harbouq_v2': harbouqSaveNow});
       final xp = HarbouqStore(prefs).progress.xp;
-      await HarbouqStore(prefs).finish(HarbouqGame.liar, 2, aRightAnswer);
-      prefs = await launch({...kept(prefs), 'harbouq_v1': '{"xp": 5400, "levels": "oops"'});
+      await HarbouqStore(prefs).finish(HarbouqGame.liar, 'lv3', aRightAnswer);
+      prefs = await launch({...kept(prefs), 'harbouq_v2': '{"xp": 5400, "levels": "oops"'});
       final store = HarbouqStore(prefs);
       expect(store.progress.xp, xp, reason: 'as at the start of the last good launch');
       expect(store.progress.name, 'عامر');
-      await store.finish(HarbouqGame.liar, 2, aRightAnswer);
-      expect(prefs.getString('harbouq_v1.broken'), contains('5400'));
+      await store.finish(HarbouqGame.liar, 'lv3', aRightAnswer);
+      expect(prefs.getString('harbouq_v2.broken'), contains('5400'));
 
       // From here on everything is in order again.
       prefs = await launch(kept(prefs));
-      expect(HarbouqStore(prefs).progress.record(HarbouqGame.liar, 2).stars, greaterThan(0));
-      expect(HarbouqStore(prefs).progress.record(HarbouqGame.liar, 0).stars, 3);
+      expect(HarbouqStore(prefs).progress.record(HarbouqGame.liar, 'lv3').stars, greaterThan(0));
+      expect(HarbouqStore(prefs).progress.record(HarbouqGame.liar, 'lv1').stars, 3);
     });
 
     test('without a spare copy starts over, and still loses nothing for good', () async {
-      final prefs = await launch({'harbouq_v1': '{"xp": 5400, "levels": "oops"', 'daily_v1': '{oops', 'cases_v1': '[1]'});
+      final prefs = await launch({'harbouq_v2': '{"xp": 5400, "levels": "oops"', 'daily_v1': '{oops', 'cases_v1': '[1]'});
       expect(HarbouqStore(prefs).progress.xp, 0);
       expect(DailyStore(prefs).stats.played, 0);
       expect(CaseStore(prefs).progress.total, 0);
       await HarbouqStore(prefs).bonus(10);
       await DailyStore(prefs).save(const DailyStats(played: 1));
       await CaseStore(prefs).record('c01', 2);
-      expect(prefs.getString('harbouq_v1.broken'), contains('5400'));
+      expect(prefs.getString('harbouq_v2.broken'), contains('5400'));
       expect(prefs.getString('daily_v1.broken'), '{oops');
       expect(prefs.getString('cases_v1.broken'), '[1]');
       final next = await launch(kept(prefs));
@@ -113,9 +150,10 @@ void main() {
 
     test('is noticed on reading, not later on some screen', () async {
       for (final (key, text) in [
-        ('harbouq_v1', '{"xp":5,"stats":{"correct":"many"}}'),
-        ('harbouq_v1', '{"xp":5,"earned":[1]}'),
-        ('harbouq_v1', '{"xp":5,"seen":[null]}'),
+        ('harbouq_v2', '{"xp":5,"stats":{"correct":"many"}}'),
+        ('harbouq_v2', '{"xp":5,"earned":[1]}'),
+        ('harbouq_v2', '{"xp":5,"seen":[null]}'),
+        ('harbouq_v2', '{"xp":5,"levels":{"liar":{"lv1":3}}}'),
         ('daily_v1', '{"played":5,"dist":[1,2]}'),
         ('daily_v1', '{"played":5,"dist":["a","b","c","d","e"]}'),
         ('daily_v1', '{"played":5,"outcome":9}'),
@@ -124,7 +162,7 @@ void main() {
       ]) {
         final prefs = await launch({key: text});
         switch (key) {
-          case 'harbouq_v1':
+          case 'harbouq_v2':
             expect(HarbouqStore(prefs).progress.xp, 0, reason: text);
           case 'daily_v1':
             expect(DailyStore(prefs).stats.played, 0, reason: text);
@@ -154,9 +192,9 @@ void main() {
     SharedPreferences.resetStatic();
     SharedPreferencesStorePlatform.instance = _Full();
     final store = HarbouqStore(await SharedPreferences.getInstance());
-    final r = await store.finish(HarbouqGame.liar, 0, aRightAnswer);
+    final r = await store.finish(HarbouqGame.liar, 'lv1', aRightAnswer);
     expect(r.xp, greaterThan(0));
-    expect(store.progress.record(HarbouqGame.liar, 0).stars, 3);
+    expect(store.progress.record(HarbouqGame.liar, 'lv1').stars, 3);
   });
 
   group('the group', () {

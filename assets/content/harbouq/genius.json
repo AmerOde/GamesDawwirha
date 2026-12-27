@@ -4,6 +4,7 @@
   "_note": "تحدي الداهية: mixed challenges; 'type' names the game that draws each item (liar, trick). Lives end the level early; hintBudget is shared by the whole level. Liar items were checked case by case for a single consistent liar.",
   "levels": [
     {
+      "id": "lv1",
       "title": "امتحان الدهاء",
       "seconds": 60,
       "lives": 3,
@@ -78,6 +79,7 @@
       ]
     },
     {
+      "id": "lv2",
       "title": "الداهية الأكبر",
       "seconds": 75,
       "lives": 3,

@@ -4,6 +4,7 @@
   "_note": "وش الناقص؟ things are shown for look seconds, then missing is taken away. decoys were never shown. reshuffle = the rest come back in a new order.",
   "levels": [
     {
+      "id": "lv1",
       "title": "تحمية",
       "seconds": 30,
       "items": [
@@ -78,6 +79,7 @@
       ]
     },
     {
+      "id": "lv2",
       "title": "خربطناها",
       "seconds": 30,
       "items": [
@@ -164,6 +166,7 @@
       ]
     },
     {
+      "id": "lv3",
       "title": "عين ما تغفل",
       "seconds": 30,
       "items": [

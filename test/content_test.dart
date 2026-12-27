@@ -106,13 +106,35 @@ void main() {
     test('${game.id}, $what: the challenge is left out and reported, its level still plays', () async {
       final whole = await loadHarbouqLevels(Files(), game);
       final levels = await loadHarbouqLevels(Files({'$dir/harbouq/${game.id}.json': spoiledGame(game, slip)}), game);
-      expect(errors.where, ['harbouq/${game.id}.json «${whole.first.title}» item 2']);
+      expect(errors.where, ['harbouq/${game.id}.json lv1 item 2']);
       expect([for (final l in levels) l.items.length], [whole.first.items.length - 1, for (final l in whole.skip(1)) l.items.length]);
       for (final l in levels) {
         l.items.forEach(gameSpecs[game]!.parse);
       }
     });
   }
+
+  test('a level that is broken or has the name of another is left out, and the rest count on from one', () async {
+    final j = contentFile('harbouq/liar.json').json;
+    final [first, second, third] = j.objects('levels');
+    final levels = await loadHarbouqLevels(
+      Files({
+        '$dir/harbouq/liar.json': jsonEncode({
+          'levels': [
+            {...first}..remove('id'),
+            {...third, 'id': 'new'},
+            {...second, 'id': 'new'},
+            {...second, 'items': <Object>[]},
+            first,
+          ],
+        }),
+      }),
+      HarbouqGame.liar,
+    );
+    expect([for (final l in levels) (l.number, l.id, l.title)], [(1, 'new', third['title']), (2, 'lv1', first['title'])]);
+    expect(errors.where, ['harbouq/liar.json item 1', 'harbouq/liar.json item 3', 'harbouq/liar.json item 4']);
+    expect((levels.byId('lv1')!.number, levels.byId('lv9'), levels.after('new')!.id, levels.after('lv1'), levels.after('lv9')), (2, null, 'lv1', null, null));
+  });
 
   test('a pack file that is broken leaves its pack out and is reported', () async {
     final bank = await QuestionBank.loadBundled(Files({'$dir/trivia_ramadan.json': '<!DOCTYPE html>'}));

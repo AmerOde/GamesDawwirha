@@ -4,6 +4,7 @@
   "_note": "مين الكذّاب؟ Exactly one suspect lies in every puzzle. 'who' is one of abu_salem, abu_rashid, abu_nasser, abu_faisal. Every puzzle was checked case by case: only the listed liar leaves the story consistent.",
   "levels": [
     {
+      "id": "lv1",
       "title": "تحمية",
       "seconds": 60,
       "items": [
@@ -58,6 +59,7 @@
       ]
     },
     {
+      "id": "lv2",
       "title": "شهود وتناقض",
       "seconds": 75,
       "items": [
@@ -116,6 +118,7 @@
       ]
     },
     {
+      "id": "lv3",
       "title": "منطق الدواهي",
       "seconds": 90,
       "items": [

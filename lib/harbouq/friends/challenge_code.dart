@@ -12,7 +12,9 @@ class ChallengeCode {
   const ChallengeCode({required this.game, required this.level, required this.score, required this.name, required this.playerId, this.replyTo, this.answering});
 
   final HarbouqGame game;
-  final int level;
+
+  /// The level's id.
+  final String level;
   final int score;
 
   /// Who sent it.
@@ -28,8 +30,12 @@ class ChallengeCode {
 
   static const prefix = 'HRB-';
 
+  /// Older versions of the game find a level by its place ('l'). One that they
+  /// never had gets a place no game has, so they say that they are too old for
+  /// it, and its id ('i') for the versions that know levels by theirs.
   String encode() {
-    final j = {'g': game.id, 'l': level, 's': score, 'n': name, 'p': playerId, 'r': ?replyTo, 'o': ?answering};
+    final place = oldPlaceOf(level);
+    final j = {'g': game.id, 'l': place ?? 999, 's': score, 'n': name, 'p': playerId, 'r': ?replyTo, 'o': ?answering, if (place == null) 'i': level};
     return prefix + base64Url.encode(utf8.encode(jsonEncode(j))).replaceAll('=', '');
   }
 
@@ -48,7 +54,7 @@ class ChallengeCode {
       if (name.isEmpty) return null;
       return ChallengeCode(
         game: game,
-        level: j['l'] as int,
+        level: j['i'] as String? ?? levelAt(j['l'] as int),
         score: j['s'] as int,
         name: name.length > 20 ? name.substring(0, 20) : name,
         playerId: j['p'] as String,
@@ -60,14 +66,15 @@ class ChallengeCode {
     }
   }
 
-  /// The same code always gives the same key: used so one code pays once.
-  String get key => '$playerId:${game.id}:$level:$score:${replyTo ?? ''}';
+  /// The same code always gives the same key, and the one older versions gave
+  /// it: used so one code pays once.
+  String get key => '$playerId:${game.id}:${oldPlaceOf(level) ?? level}:$score:${replyTo ?? ''}';
 }
 
-/// The message sent with a challenge.
-String challengeText(ChallengeCode c) {
+/// The message sent with a challenge on the level that is [number]th in its game.
+String challengeText(ChallengeCode c, int number) {
   final head = c.isReply
-      ? '⚔️ ${c.name} ردّ على تحدّيك في «${c.game.title}» – المرحلة ${c.level + 1}: جاب ${c.score} نقطة!'
-      : '⚔️ ${c.name} يتحدّاك في «${c.game.title}» – المرحلة ${c.level + 1}: جاب ${c.score} نقطة. تقدر تغلبه؟';
+      ? '⚔️ ${c.name} ردّ على تحدّيك في «${c.game.title}» – المرحلة $number: جاب ${c.score} نقطة!'
+      : '⚔️ ${c.name} يتحدّاك في «${c.game.title}» – المرحلة $number: جاب ${c.score} نقطة. تقدر تغلبه؟';
   return '$head\nافتح دوّرها ← عالم حربوق ← تحدي الأصدقاء، والصق هالرسالة:\n${c.encode()}';
 }

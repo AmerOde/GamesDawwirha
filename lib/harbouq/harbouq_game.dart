@@ -107,3 +107,15 @@ enum HarbouqGame {
     return null;
   }
 }
+
+/// Levels used to go by their place in their game, from 0, and saves and
+/// challenge codes from then still do. So the levels of that time are named
+/// after it (lv1, lv2, lv3…), wherever they stand today.
+String levelAt(int place) => 'lv${place + 1}';
+
+/// The place an older version of the game knows [level] by, or null when it
+/// never had it.
+int? oldPlaceOf(String level) {
+  final n = RegExp(r'^lv([1-9]\d?)$').firstMatch(level)?.group(1);
+  return n == null ? null : int.parse(n) - 1;
+}

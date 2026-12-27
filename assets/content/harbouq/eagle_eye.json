@@ -4,6 +4,7 @@
   "_note": "عين الصقر: things are placed on a background (x, y = centre as fractions; s = width as a fraction of the scene's width; scene is 1.6:1). 't' is an emoji for now, or an image file in assets/images/harbouq/eye/ (*.webp) once drawn. diffs: gone / swap (to) / big / flip; only flip things that are not symmetric.",
   "levels": [
     {
+      "id": "lv1",
       "title": "تحمية",
       "seconds": 60,
       "items": [
@@ -226,6 +227,7 @@
       ]
     },
     {
+      "id": "lv2",
       "title": "دقّق زين",
       "seconds": 75,
       "items": [
@@ -472,6 +474,7 @@
       ]
     },
     {
+      "id": "lv3",
       "title": "عين الصقر",
       "seconds": 90,
       "items": [

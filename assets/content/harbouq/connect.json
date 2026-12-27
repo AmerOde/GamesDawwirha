@@ -4,6 +4,7 @@
   "_note": "اربطها ببعض: pairs [a, b]; the b side is shuffled at play time. Every pair was checked to have only one sensible partner on the board. mistakes = wrong links allowed (default 2).",
   "levels": [
     {
+      "id": "lv1",
       "title": "تحمية",
       "seconds": 60,
       "items": [
@@ -79,6 +80,7 @@
       ]
     },
     {
+      "id": "lv2",
       "title": "اربط وفكّر",
       "seconds": 60,
       "items": [
@@ -166,6 +168,7 @@
       ]
     },
     {
+      "id": "lv3",
       "title": "ربط الدواهي",
       "seconds": 75,
       "items": [

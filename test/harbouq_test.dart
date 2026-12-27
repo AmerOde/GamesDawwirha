@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/content_file.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/harbouq/daily/harbouq_daily.dart';
 import 'package:majlis/harbouq/engine/achievements.dart';
@@ -20,10 +21,20 @@ import 'package:majlis/harbouq/games/trick.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
 import 'package:majlis/harbouq/host/harbouq_lines.dart';
 
+import 'content_helpers.dart';
+
 ChallengeOutcome right({int ms = 10000, int hints = 0}) => ChallengeOutcome(correct: true, ms: ms, limitMs: 60000, hints: hints);
 const wrong = ChallengeOutcome(correct: false, ms: 60000, limitMs: 60000);
 
+List<HarbouqLevel> levelsOf(String game) => [for (final j in contentFile('harbouq/$game.json').json.objects('levels')) HarbouqLevel.fromJson(j)];
+
 void main() {
+  test('the levels keep their names: saves and challenge codes go by them', () {
+    for (final (game, levels) in [('liar', 3), ('trick', 3), ('memory', 3), ('missing', 3), ('connect', 3), ('eagle_eye', 3), ('genius', 2)]) {
+      expect([for (final l in levelsOf(game)) l.id], containsAll([for (var i = 1; i <= levels; i++) 'lv$i']), reason: game);
+    }
+  });
+
   group('scoring', () {
     test('a fast right answer earns the speed bonus, a wrong one nothing', () {
       expect(const ChallengeOutcome(correct: true, ms: 0, limitMs: 60000).score, 150);
@@ -56,51 +67,55 @@ void main() {
 
     test('the next level opens only after a star', () {
       var p = const HarbouqProgress();
-      expect(p.isOpen(HarbouqGame.liar, 0), isTrue);
-      expect(p.isOpen(HarbouqGame.liar, 1), isFalse);
-      (p, _) = p.finish(HarbouqGame.liar, 0, LevelResult([right(), wrong, wrong, wrong]));
-      expect(p.isOpen(HarbouqGame.liar, 1), isFalse);
-      (p, _) = p.finish(HarbouqGame.liar, 0, LevelResult([right(), right(), wrong, wrong]));
-      expect(p.isOpen(HarbouqGame.liar, 1), isTrue);
+      expect(p.isOpen(HarbouqGame.liar, 'lv1', before: null), isTrue);
+      expect(p.isOpen(HarbouqGame.liar, 'lv2', before: 'lv1'), isFalse);
+      (p, _) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([right(), wrong, wrong, wrong]));
+      expect(p.isOpen(HarbouqGame.liar, 'lv2', before: 'lv1'), isFalse);
+      (p, _) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right(), wrong, wrong]));
+      expect(p.isOpen(HarbouqGame.liar, 'lv2', before: 'lv1'), isTrue);
+    });
+
+    test('a level once passed stays open, whatever is put before it', () {
+      final (p, _) = const HarbouqProgress().finish(HarbouqGame.liar, 'lv2', LevelResult([right(), right()]));
+      expect(p.isOpen(HarbouqGame.liar, 'lv2', before: 'a_new_one'), isTrue);
+      expect(p.isOpen(HarbouqGame.liar, 'a_new_one', before: 'lv1'), isFalse);
     });
 
     test('replaying a cleared level pays little: no farming', () {
       final perfect = LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]);
       var p = const HarbouqProgress();
       final LevelReward first;
-      (p, first) = p.finish(HarbouqGame.liar, 0, perfect);
+      (p, first) = p.finish(HarbouqGame.liar, 'lv1', perfect);
       expect(first.firstClear, isTrue);
       expect(first.baseXp, 8 + 45 + 25);
       final LevelReward again;
-      (p, again) = p.finish(HarbouqGame.liar, 0, perfect);
+      (p, again) = p.finish(HarbouqGame.liar, 'lv1', perfect);
       expect(again.baseXp, 8);
       expect(again.newStars, 0);
-      expect(p.record(HarbouqGame.liar, 0).plays, 2);
+      expect(p.record(HarbouqGame.liar, 'lv1').plays, 2);
       expect(p.totalStars, 3);
     });
 
     test('best stars and score are kept, never lowered', () {
       var p = const HarbouqProgress();
-      (p, _) = p.finish(HarbouqGame.liar, 0, LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]));
-      (p, _) = p.finish(HarbouqGame.liar, 0, LevelResult([right(), right(), wrong, wrong]));
-      expect(p.record(HarbouqGame.liar, 0).stars, 3);
-      expect(p.record(HarbouqGame.liar, 0).best, greaterThan(500));
+      (p, _) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]));
+      (p, _) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right(), wrong, wrong]));
+      expect(p.record(HarbouqGame.liar, 'lv1').stars, 3);
+      expect(p.record(HarbouqGame.liar, 'lv1').best, greaterThan(500));
     });
 
     test('progress survives a save and reload', () async {
       var p = const HarbouqProgress();
-      (p, _) = p.finish(HarbouqGame.liar, 1, LevelResult([right(), right()]));
+      (p, _) = p.finish(HarbouqGame.liar, 'lv2', LevelResult([right(), right()]));
       final back = HarbouqProgress.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);
       expect(back.xp, p.xp);
-      expect(back.record(HarbouqGame.liar, 1).stars, p.record(HarbouqGame.liar, 1).stars);
-      expect(back.lastGame, 'liar');
-      expect(back.lastLevel, 1);
+      expect(back.record(HarbouqGame.liar, 'lv2').stars, 3);
+      expect((back.lastGame, back.lastLevel), ('liar', 'lv2'));
     });
   });
 
   group('مين الكذّاب content', () {
-    final raw = jsonDecode(File('assets/content/harbouq/liar.json').readAsStringSync()) as Map<String, dynamic>;
-    final levels = [for (final l in (raw['levels'] as List).cast<Map<String, dynamic>>()) HarbouqLevel.fromJson(l)];
+    final levels = levelsOf('liar');
 
     test('every puzzle parses, names a liar among its suspects, and explains itself', () {
       expect(levels, hasLength(greaterThanOrEqualTo(3)));
@@ -157,19 +172,19 @@ void main() {
     });
 
     test('a first clean, perfect level unlocks its achievements once, with their XP', () {
-      final (p, r) = const HarbouqProgress().finish(HarbouqGame.liar, 0, LevelResult([right(), right(), right(), right()]));
+      final (p, r) = const HarbouqProgress().finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right(), right(), right()]));
       final ids = r.achievements.map((a) => a.id);
       expect(ids, containsAll(['first_clear', 'perfect_1', 'no_hints']));
       expect(r.xp, r.baseXp + r.achievements.fold(0, (s, a) => s + a.xp));
       expect(p.earned, containsAll(ids));
-      final (_, again) = p.finish(HarbouqGame.liar, 0, LevelResult([right(), right(), right(), right()]));
+      final (_, again) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right(), right(), right()]));
       expect(again.achievements, isEmpty, reason: 'never unlocked twice');
     });
 
     test('the run of right answers carries across levels and breaks on a wrong one', () {
       var p = const HarbouqProgress();
-      (p, _) = p.finish(HarbouqGame.trick, 0, LevelResult([right(), right(), right()]));
-      (p, _) = p.finish(HarbouqGame.trick, 1, LevelResult([right(), right(), wrong, right()]));
+      (p, _) = p.finish(HarbouqGame.trick, 'lv1', LevelResult([right(), right(), right()]));
+      (p, _) = p.finish(HarbouqGame.trick, 'lv2', LevelResult([right(), right(), wrong, right()]));
       expect(p.stat(Stat.bestStreak), 5);
       expect(p.stat(Stat.streak), 1);
       expect(p.stat(Stat.correct), 6);
@@ -177,7 +192,7 @@ void main() {
     });
 
     test('stats and achievements survive a save', () {
-      final (p, _) = const HarbouqProgress().finish(HarbouqGame.liar, 0, LevelResult([right(), right()]));
+      final (p, _) = const HarbouqProgress().finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right()]));
       final back = HarbouqProgress.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);
       expect(back.stats, p.stats);
       expect(back.earned, p.earned);
@@ -191,11 +206,6 @@ void main() {
     expect(r.stars, 0);
     expect(r.ms, 10000 + 3 * 60000, reason: 'unplayed challenges add no time');
   });
-
-  List<HarbouqLevel> levelsOf(String game) {
-    final raw = jsonDecode(File('assets/content/harbouq/$game.json').readAsStringSync()) as Map<String, dynamic>;
-    return [for (final l in (raw['levels'] as List).cast<Map<String, dynamic>>()) HarbouqLevel.fromJson(l)];
-  }
 
   void checkChoice(ChoiceQuestion q) {
     expect(q.options.length, inInclusiveRange(2, 4), reason: q.id);
@@ -371,6 +381,16 @@ void main() {
       }
     });
 
+    test('new levels, or another order, change no day', () {
+      final more = {
+        for (final MapEntry(:key, :value) in content.entries)
+          key: [HarbouqLevel(id: 'new', title: 'new', seconds: 10, items: value.last.items), ...value.reversed],
+      };
+      for (var day = 20270101; day < 20270131; day++) {
+        expect(jsonEncode(buildDaily(day, more).items), jsonEncode(buildDaily(day, content).items), reason: '$day');
+      }
+    });
+
     test('dates: yesterday across months and years', () {
       expect(yesterdayOf(20261210), 20261209);
       expect(yesterdayOf(20260301), 20260228);
@@ -395,13 +415,14 @@ void main() {
   });
 
   group('friend challenges', () {
-    const code = ChallengeCode(game: HarbouqGame.liar, level: 1, score: 420, name: 'أبو سالم', playerId: 'abc123');
+    const code = ChallengeCode(game: HarbouqGame.liar, level: 'lv2', score: 420, name: 'أبو سالم', playerId: 'abc123');
 
     test('a code survives the trip inside a pasted message, Arabic name and all', () {
-      final msg = challengeText(code);
+      final msg = challengeText(code, 2);
+      expect(msg, contains('المرحلة 2:'));
       final back = ChallengeCode.find('شوف هذا 👇\n$msg\nيلا!')!;
       expect(back.game, HarbouqGame.liar);
-      expect(back.level, 1);
+      expect(back.level, 'lv2');
       expect(back.score, 420);
       expect(back.name, 'أبو سالم');
       expect(back.playerId, 'abc123');
@@ -409,8 +430,24 @@ void main() {
       expect(back.key, code.key);
     });
 
+    test('codes of the version in the store and of this one are the same', () {
+      // Made by the version of 27 December 2026, for the second level.
+      const old = 'HRB-eyJnIjoibGlhciIsImwiOjEsInMiOjQyMCwibiI6Itij2KjZiCDYs9in2YTZhSIsInAiOiJhYmMxMjMifQ';
+      expect(code.encode(), old);
+      final back = ChallengeCode.find(old)!;
+      expect((back.level, back.key), ('lv2', 'abc123:liar:1:420:'));
+    });
+
+    test('a level the older versions never had: this one finds it by its name, they say they are too old', () {
+      const fresh = ChallengeCode(game: HarbouqGame.liar, level: 'souq', score: 420, name: 'x', playerId: 'y');
+      final back = ChallengeCode.find(fresh.encode())!;
+      expect((back.level, back.key), ('souq', 'y:liar:souq:420:'));
+      final j = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(fresh.encode().substring(ChallengeCode.prefix.length))))) as Map;
+      expect(j['l'], greaterThan(100), reason: 'they look for a place in a list of three');
+    });
+
     test('an answer carries who it answers and the score it beat', () {
-      const reply = ChallengeCode(game: HarbouqGame.liar, level: 1, score: 500, name: 'فيصل', playerId: 'xyz', replyTo: 'abc123', answering: 420);
+      const reply = ChallengeCode(game: HarbouqGame.liar, level: 'lv2', score: 500, name: 'فيصل', playerId: 'xyz', replyTo: 'abc123', answering: 420);
       final back = ChallengeCode.find(reply.encode())!;
       expect(back.replyTo, 'abc123');
       expect(back.answering, 420);
@@ -420,7 +457,7 @@ void main() {
       expect(ChallengeCode.find('ما فيه كود'), isNull);
       expect(ChallengeCode.find('HRB-!!!'), isNull);
       expect(ChallengeCode.find('HRB-abcd'), isNull);
-      final mystery = ChallengeCode(game: HarbouqGame.mystery, level: 0, score: 1, name: 'x', playerId: 'y').encode();
+      final mystery = ChallengeCode(game: HarbouqGame.mystery, level: 'lv1', score: 1, name: 'x', playerId: 'y').encode();
       expect(ChallengeCode.find(mystery), isNull, reason: 'cases are not level games');
     });
 
