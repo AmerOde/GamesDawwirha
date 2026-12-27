@@ -3,11 +3,10 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../content/content_file.dart';
 import '../core/numbers.dart';
-import '../core/save_slot.dart';
+import '../core/saves.dart';
 
 /// 🕵️ قضايا سلّوم: something went missing at a gathering. Read the evidence
 /// and what each suspect says; one of them contradicts the facts.
@@ -147,12 +146,12 @@ class CaseProgress {
 }
 
 class CaseStore {
-  CaseStore(SharedPreferences? prefs) : _slot = SaveSlot(prefs, 'cases_v1', parse: (j) => CaseProgress(Map<String, int>.from(j)), toJson: (p) => p.stars);
+  CaseStore(Saves saves) : _slot = SaveSlot(saves, Save.cases, parse: (j) => CaseProgress(Map<String, int>.from(j)), toJson: (p) => p.stars);
 
   /// For tests: nothing is written anywhere.
-  CaseStore.memory() : this(null);
+  CaseStore.memory() : this(const Saves.nowhere());
 
-  static Future<CaseStore> load() async => CaseStore(await SharedPreferences.getInstance());
+  static Future<CaseStore> load() async => CaseStore(await Saves.open());
 
   final SaveSlot<CaseProgress> _slot;
   CaseProgress? _cache;

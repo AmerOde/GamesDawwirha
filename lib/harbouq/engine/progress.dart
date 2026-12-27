@@ -2,10 +2,9 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/numbers.dart';
-import '../../core/save_slot.dart';
+import '../../core/saves.dart';
 import '../harbouq_game.dart';
 import 'achievements.dart';
 import 'scoring.dart';
@@ -444,21 +443,21 @@ class HarbouqProgress {
 /// The running counts kept in [HarbouqProgress.stats].
 enum Stat { correct, wrong, fast, hints, plays, ms, streak, bestStreak, cleanLevels, geniusClean, cases, dailies, bestDaily, duels, duelWins }
 
-/// Saves [HarbouqProgress] in shared preferences.
+/// Keeps [HarbouqProgress] on the phone.
 class HarbouqStore {
-  HarbouqStore(SharedPreferences? prefs)
+  HarbouqStore(Saves saves)
     : _slot = SaveSlot(
-        prefs,
-        'harbouq_v2',
+        saves,
+        Save.harbouq,
         parse: HarbouqProgress.fromJson,
         toJson: (p) => p.toJson(),
-        before: const {'harbouq_v1': HarbouqProgress.fromPlaces},
+        before: const {Save.harbouqByPlace: HarbouqProgress.fromPlaces},
       );
 
   /// For tests: nothing is written anywhere.
-  HarbouqStore.memory() : this(null);
+  HarbouqStore.memory() : this(const Saves.nowhere());
 
-  static Future<HarbouqStore> load() async => HarbouqStore(await SharedPreferences.getInstance());
+  static Future<HarbouqStore> load() async => HarbouqStore(await Saves.open());
 
   final SaveSlot<HarbouqProgress> _slot;
   HarbouqProgress? _cache;

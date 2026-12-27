@@ -1,13 +1,12 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/firebase_start.dart';
+import '../core/saves.dart';
 import '../core/telemetry.dart';
 import 'firestore_backend.dart';
 import 'room_backend.dart';
@@ -74,13 +73,10 @@ Future<String> _signIn(FirebaseAuth auth) async {
 class _HostedRooms extends FirestoreRoomBackend {
   _HostedRooms(super.db, super.uid);
 
-  static const _key = 'open_room_v1';
-
   @override
   Future<String> create(Map<String, dynamic> state) async {
     final code = await super.create(state);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode({'code': code, 'at': DateTime.now().millisecondsSinceEpoch}));
+    await openRoomNote(await Saves.open()).write((code, DateTime.now()));
     return code;
   }
 
@@ -93,26 +89,26 @@ class _HostedRooms extends FirestoreRoomBackend {
       if (e.code != 'permission-denied') rethrow;
     }
     // By now another room may be open.
-    final prefs = await SharedPreferences.getInstance();
-    if (_left(prefs)?.$1 == code) await prefs.remove(_key);
-  }
-
-  static (String code, DateTime at)? _left(SharedPreferences prefs) {
-    try {
-      final j = jsonDecode(prefs.getString(_key) ?? 'null');
-      return j is Map ? (j['code'] as String, DateTime.fromMillisecondsSinceEpoch(j['at'] as int)) : null;
-    } catch (_) {
-      return null;
-    }
+    final note = openRoomNote(await Saves.open());
+    if (note.read()?.$1 == code) await note.clear();
   }
 }
+
+/// The room this phone has open, and since when.
+@visibleForTesting
+SaveSlot<(String code, DateTime at)> openRoomNote(Saves saves) => SaveSlot(
+  saves,
+  Save.openRoom,
+  parse: (j) => (j['code'] as String, DateTime.fromMillisecondsSinceEpoch(j['at'] as int)),
+  toJson: (note) => {'code': note.$1, 'at': note.$2.millisecondsSinceEpoch},
+);
 
 /// Closes the room this phone was hosting when the app was killed, so its
 /// names and scores don't stay online. Called once at launch; without such a
 /// room it does nothing at all.
 Future<void> closeLeftRoom() async {
   try {
-    final left = _HostedRooms._left(await SharedPreferences.getInstance());
+    final left = openRoomNote(await Saves.open()).read();
     if (left == null) return;
     // In a browser another tab may be playing it right now.
     if (kIsWeb && DateTime.now().difference(left.$2) < const Duration(hours: 6)) return;
@@ -128,16 +124,20 @@ class OnlineMe {
   final String name;
   final String emoji;
 
-  static const _key = 'online_me_v1';
+  static Future<SaveSlot<OnlineMe>> _slot() async => SaveSlot(
+    await Saves.open(),
+    Save.onlineMe,
+    parse: (j) => OnlineMe(j['name'] as String, j['emoji'] as String),
+    toJson: (me) => {'name': me.name, 'emoji': me.emoji},
+  );
 
   static Future<OnlineMe?> load() async {
     try {
-      final j = jsonDecode((await SharedPreferences.getInstance()).getString(_key) ?? 'null');
-      return j is Map ? OnlineMe(j['name'] as String, j['emoji'] as String) : null;
+      return (await _slot()).read();
     } catch (_) {
       return null;
     }
   }
 
-  Future<void> save() async => (await SharedPreferences.getInstance()).setString(_key, jsonEncode({'name': name, 'emoji': emoji}));
+  Future<void> save() async => (await _slot()).write(this);
 }

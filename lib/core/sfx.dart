@@ -1,7 +1,8 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'saves.dart';
 
 /// Sound effects and haptics in one place, so every screen feels the same.
 enum Sound { tick, tickUrgent, flip, pop, correct, wrong, timeup, drumroll, win, whoosh, star1, star2, star3, streak, slam, levelUp }
@@ -13,12 +14,11 @@ class Sfx {
   /// Sound off, kept between launches. Haptics still play.
   final mutedNotifier = ValueNotifier<bool>(false);
   bool get muted => mutedNotifier.value;
-  static const _mutedKey = 'sfx.muted';
 
   Future<void> setMuted(bool on) async {
     mutedNotifier.value = on;
     try {
-      (await SharedPreferences.getInstance()).setBool(_mutedKey, on);
+      await (await Saves.open()).keepFlag(Save.muted, on);
     } catch (_) {}
   }
 
@@ -45,7 +45,7 @@ class Sfx {
 
   Future<void> init() async {
     try {
-      mutedNotifier.value = (await SharedPreferences.getInstance()).getBool(_mutedKey) ?? false;
+      mutedNotifier.value = (await Saves.open()).flag(Save.muted) ?? false;
     } catch (_) {}
     // Effects should mix with whatever is playing, never steal audio focus.
     if (!kIsWeb) {

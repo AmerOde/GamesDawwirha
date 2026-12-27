@@ -1,10 +1,10 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../ads/ads.dart';
 import 'firebase_start.dart';
+import 'saves.dart';
 import 'telemetry.dart';
 
 /// Sends [Telemetry] to Firebase: crash reports to Crashlytics, counts to
@@ -36,20 +36,18 @@ class FirebaseTelemetry implements TelemetrySink {
 class UsageStats {
   UsageStats._();
 
-  static const _key = 'stats_v1';
-
   /// Null until decided: on platforms without reports, and before [start].
   static final on = ValueNotifier<bool?>(null);
 
   static Future<void> start() async {
     if (!FirebaseTelemetry.supported) return;
-    final chosen = (await SharedPreferences.getInstance()).getBool(_key);
+    final chosen = (await Saves.open()).flag(Save.stats);
     await _apply(chosen ?? await Ads.instance.noConsentNeeded);
   }
 
   /// The player's own choice, from the settings screen.
   static Future<void> choose(bool yes) async {
-    await (await SharedPreferences.getInstance()).setBool(_key, yes);
+    await (await Saves.open()).keepFlag(Save.stats, yes);
     await _apply(yes);
   }
 

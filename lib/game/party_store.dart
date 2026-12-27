@@ -1,9 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/numbers.dart';
-import '../core/save_slot.dart';
+import '../core/saves.dart';
 import '../core/telemetry.dart';
 import 'models.dart';
 
@@ -81,14 +80,14 @@ class Party {
 
 /// Keeps the [Party] on the phone.
 class PartyStore {
-  PartyStore(SharedPreferences? prefs) : _slot = SaveSlot(prefs, 'party_v1', parse: Party.fromJson, toJson: (p) => p.toJson());
+  PartyStore(Saves saves) : _slot = SaveSlot(saves, Save.party, parse: Party.fromJson, toJson: (p) => p.toJson());
 
   /// Nothing is written anywhere: for tests, or when storage is unavailable.
-  PartyStore.memory() : this(null);
+  PartyStore.memory() : this(const Saves.nowhere());
 
   static Future<PartyStore> load() async {
     try {
-      return PartyStore(await SharedPreferences.getInstance());
+      return PartyStore(await Saves.open());
     } catch (e, st) {
       Telemetry.error(e, st, where: 'party store');
       return PartyStore.memory();

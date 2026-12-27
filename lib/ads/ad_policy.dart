@@ -1,8 +1,5 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
-
 import '../core/numbers.dart';
+import '../core/saves.dart';
 
 /// When an ad may show. Pure rules, no SDK, so they can be tested.
 ///
@@ -66,12 +63,11 @@ class AdPolicy {
 
 /// Keeps [AdPolicy] across launches.
 class AdPolicyStore {
-  static const _key = 'ads_v1';
+  static Future<SaveSlot<AdPolicy>> _slot() async => SaveSlot(await Saves.open(), Save.ads, parse: AdPolicy.fromJson, toJson: (p) => p.toJson());
 
   static Future<AdPolicy> load() async {
     try {
-      final raw = (await SharedPreferences.getInstance()).getString(_key);
-      return raw == null ? AdPolicy() : AdPolicy.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      return (await _slot()).read() ?? AdPolicy();
     } catch (_) {
       return AdPolicy();
     }
@@ -79,7 +75,7 @@ class AdPolicyStore {
 
   static Future<void> save(AdPolicy p) async {
     try {
-      await (await SharedPreferences.getInstance()).setString(_key, jsonEncode(p.toJson()));
+      await (await _slot()).write(p);
     } catch (_) {
       // Losing a counter only means an ad may come a little sooner or later.
     }

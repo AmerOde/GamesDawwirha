@@ -3,11 +3,10 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../content/content_file.dart';
 import '../core/numbers.dart';
-import '../core/save_slot.dart';
+import '../core/saves.dart';
 
 /// 🔍 لغز اليوم: one puzzle a day, the same for everyone. سلّوم gives up to
 /// five clues, hardest first; the answer is spelled from letter tiles.
@@ -228,12 +227,12 @@ class DailyStats {
 
 /// Keeps [DailyStats] on the phone.
 class DailyStore {
-  DailyStore(SharedPreferences? prefs) : _slot = SaveSlot(prefs, 'daily_v1', parse: DailyStats.fromJson, toJson: (s) => s.toJson());
+  DailyStore(Saves saves) : _slot = SaveSlot(saves, Save.daily, parse: DailyStats.fromJson, toJson: (s) => s.toJson());
 
   /// For tests: nothing is written anywhere.
-  DailyStore.memory() : this(null);
+  DailyStore.memory() : this(const Saves.nowhere());
 
-  static Future<DailyStore> load() async => DailyStore(await SharedPreferences.getInstance());
+  static Future<DailyStore> load() async => DailyStore(await Saves.open());
 
   final SaveSlot<DailyStats> _slot;
   DailyStats? _cache;

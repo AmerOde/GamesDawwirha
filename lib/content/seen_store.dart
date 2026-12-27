@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/saves.dart';
 
 /// Remembers which content ids this phone has already played, across
 /// سهرات, so the next game deals what the group has not seen yet.
@@ -7,23 +8,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Once every item of a deck has been seen, that deck's ids are forgotten
 /// and the cycle starts over (see QuestionBank.deckFor).
 class SeenStore {
-  SeenStore._(this._prefs, this._ids);
+  SeenStore._(this._saves, this._ids);
 
   /// Not persisted: for tests, or when storage is unavailable.
-  SeenStore.memory([Iterable<String> ids = const []]) : _prefs = null, _ids = ids.toSet();
-
-  static const _key = 'seen_content_v1';
+  SeenStore.memory([Iterable<String> ids = const []]) : this._(const Saves.nowhere(), ids.toSet());
 
   static Future<SeenStore> load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      return SeenStore._(prefs, (prefs.getStringList(_key) ?? const []).toSet());
+      final saves = await Saves.open();
+      return SeenStore._(saves, saves.words(Save.seen));
     } catch (_) {
       return SeenStore.memory();
     }
   }
 
-  final SharedPreferences? _prefs;
+  final Saves _saves;
   final Set<String> _ids;
 
   bool seen(String id) => _ids.contains(id);
@@ -37,7 +36,7 @@ class SeenStore {
     _save();
   }
 
-  void _save() => _prefs?.setStringList(_key, _ids.toList());
+  void _save() => _saves.keepWords(Save.seen, _ids);
 }
 
 final seenStoreProvider = FutureProvider<SeenStore>((ref) => SeenStore.load());
