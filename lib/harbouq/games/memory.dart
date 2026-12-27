@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../engine/game_spec.dart';
@@ -15,9 +16,10 @@ class MemoryBoard extends HarbouqChallenge {
   MemoryBoard({required this.id, required this.pictures, required this.misses, required this.explanation});
 
   factory MemoryBoard.fromJson(Map<String, dynamic> j) {
-    final pictures = (j['pictures'] as List).cast<String>();
+    final pictures = j.texts('pictures');
+    must(pictures.length >= 2, '${pictures.length} pictures');
     return MemoryBoard(
-      id: j['id'] as String,
+      id: j.text('id'),
       pictures: pictures,
       misses: j['misses'] as int? ?? pictures.length + 2,
       explanation: j['explanation'] as String? ?? 'ذاكرتك حديد فعلاً!',

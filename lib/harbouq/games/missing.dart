@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../engine/game_spec.dart';
@@ -22,12 +23,16 @@ class MissingRound extends HarbouqChallenge {
   });
 
   factory MissingRound.fromJson(Map<String, dynamic> j) {
-    final missing = j['missing'] as String;
+    final missing = j.text('missing');
+    final things = j.texts('things');
+    final decoys = j.texts('decoys');
+    must(things.contains(missing), 'the missing thing was never shown');
+    must(decoys.isNotEmpty && !decoys.any(things.contains), 'a decoy was shown');
     return MissingRound(
-      id: j['id'] as String,
-      things: (j['things'] as List).cast<String>(),
+      id: j.text('id'),
+      things: things,
       missing: missing,
-      decoys: (j['decoys'] as List).cast<String>(),
+      decoys: decoys,
       look: j['look'] as int? ?? 5,
       reshuffle: j['reshuffle'] as bool? ?? false,
       explanation: j['explanation'] as String? ?? 'الناقص كان $missing',

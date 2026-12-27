@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/content_file.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
 import 'package:majlis/core/numbers.dart';
@@ -34,7 +35,7 @@ QuestionBank bank() => QuestionBank(
   words: load('act_base.json', ActWord.fromJson),
   proverbs: load('proverbs_base.json', ProverbItem.fromJson),
   dares: load('dares_base.json', DareItem.fromJson),
-  dialects: QuestionBank.parseDialects(File('assets/content/dialects_base.json').readAsStringSync(), Random(1)),
+  dialects: QuestionBank.readDialects(ContentFile('dialects_base.json', jsonDecode(File('assets/content/dialects_base.json').readAsStringSync())), Random(1)),
 );
 
 /// Plays a whole game with scripted moves; returns the turns played.

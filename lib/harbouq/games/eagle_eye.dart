@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../engine/game_spec.dart';
@@ -15,7 +16,7 @@ class SceneThing {
   const SceneThing(this.look, this.x, this.y, this.size);
 
   factory SceneThing.fromJson(Map<String, dynamic> j) =>
-      SceneThing(j['t'] as String, (j['x'] as num).toDouble(), (j['y'] as num).toDouble(), (j['s'] as num? ?? .12).toDouble());
+      SceneThing(j.text('t'), (j['x'] as num).toDouble(), (j['y'] as num).toDouble(), (j['s'] as num? ?? .12).toDouble());
 
   /// An emoji, or an image file name (`*.webp` in
   /// `assets/images/harbouq/eye/`). An emoji with drawn art ([eyeArt]) is
@@ -128,13 +129,15 @@ class SceneDiff {
 class EyeScene extends HarbouqChallenge {
   EyeScene({required this.id, required this.background, required this.things, required this.diffs, required this.mistakes});
 
-  factory EyeScene.fromJson(Map<String, dynamic> j) => EyeScene(
-    id: j['id'] as String,
-    background: j['scene'] as String,
-    things: [for (final t in (j['things'] as List).cast<Map<String, dynamic>>()) SceneThing.fromJson(t)],
-    diffs: [for (final d in (j['diffs'] as List).cast<Map<String, dynamic>>()) SceneDiff.fromJson(d)],
-    mistakes: j['mistakes'] as int? ?? 3,
-  );
+  factory EyeScene.fromJson(Map<String, dynamic> j) {
+    final things = [for (final t in j.objects('things')) SceneThing.fromJson(t)];
+    final diffs = [for (final d in j.objects('diffs')) SceneDiff.fromJson(d)];
+    must(diffs.isNotEmpty, 'no differences');
+    must(diffs.map((d) => d.thing).toSet().length == diffs.length, 'one thing changed twice');
+    must(diffs.every((d) => d.thing >= 0 && d.thing < things.length), 'a difference in a thing that is not there');
+    must(diffs.every((d) => d.kind != DiffKind.swap || d.to != null), 'a swap into nothing');
+    return EyeScene(id: j.text('id'), background: j.text('scene'), things: things, diffs: diffs, mistakes: j['mistakes'] as int? ?? 3);
+  }
 
   @override
   final String id;

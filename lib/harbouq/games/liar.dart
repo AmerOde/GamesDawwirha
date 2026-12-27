@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../engine/game_spec.dart';
@@ -22,15 +23,21 @@ class LiarPuzzle extends HarbouqChallenge {
     this.hard = false,
   });
 
-  factory LiarPuzzle.fromJson(Map<String, dynamic> j) => LiarPuzzle(
-    id: j['id'] as String,
-    story: j['story'] as String,
-    statements: [for (final s in (j['suspects'] as List).cast<Map<String, dynamic>>()) (who: Suspect.byId(s['who'] as String), says: s['says'] as String)],
-    liar: Suspect.byId(j['liar'] as String),
-    explanation: j['explanation'] as String,
-    hints: (j['hints'] as List? ?? const []).cast<String>(),
-    hard: j['hard'] as bool? ?? false,
-  );
+  factory LiarPuzzle.fromJson(Map<String, dynamic> j) {
+    final statements = [for (final s in j.objects('suspects')) (who: Suspect.byId(s.text('who')), says: s.text('says'))];
+    final liar = Suspect.byId(j.text('liar'));
+    must(statements.map((s) => s.who).toSet().length == statements.length, 'a suspect twice');
+    must(statements.length > 1 && statements.any((s) => s.who == liar), 'the liar says nothing');
+    return LiarPuzzle(
+      id: j.text('id'),
+      story: j.text('story'),
+      statements: statements,
+      liar: liar,
+      explanation: j.text('explanation'),
+      hints: j.containsKey('hints') ? j.texts('hints') : const [],
+      hard: j['hard'] as bool? ?? false,
+    );
+  }
 
   @override
   final String id;

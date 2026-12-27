@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../content/content_file.dart';
 import '../core/numbers.dart';
 import '../core/save_slot.dart';
 
@@ -15,13 +15,11 @@ import '../core/save_slot.dart';
 class DailyPuzzle {
   const DailyPuzzle({required this.id, required this.category, required this.answer, required this.clues, required this.fact});
 
-  factory DailyPuzzle.fromJson(Map<String, dynamic> j) => DailyPuzzle(
-    id: j['id'] as String,
-    category: j['category'] as String,
-    answer: j['answer'] as String,
-    clues: (j['clues'] as List).cast<String>(),
-    fact: j['fact'] as String? ?? '',
-  );
+  factory DailyPuzzle.fromJson(Map<String, dynamic> j) {
+    final clues = j.texts('clues');
+    must(clues.length == DailyNumbers.clues, '${clues.length} clues');
+    return DailyPuzzle(id: j.text('id'), category: j.text('category'), answer: j.text('answer'), clues: clues, fact: j['fact'] as String? ?? '');
+  }
 
   final String id;
   final String category;
@@ -254,9 +252,19 @@ String shareText(DailyAttempt a, int day, int streak) {
   return [head, a.squares, if (streak > 1) '🔥 $streak أيام ورا بعض', 'دوّرها 🎉'].join('\n');
 }
 
+/// A puzzle's place in the file is its day. One that can't be played keeps its
+/// day too: another puzzle, from half the file away, is played on it. (Left
+/// out, it would move every day after it.)
 Future<List<DailyPuzzle>> loadDailyPuzzles(AssetBundle bundle) async {
-  final raw = jsonDecode(await bundle.loadString('assets/content/daily_base.json', cache: false)) as Map<String, dynamic>;
-  return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) DailyPuzzle.fromJson(j)];
+  final read = (await ContentFile.read(bundle, 'daily_base.json')).each('items', DailyPuzzle.fromJson);
+  must(read.nonNulls.isNotEmpty, 'no daily puzzle can be played');
+  DailyPuzzle standIn(int day) {
+    for (var i = day + read.length ~/ 2; ; i++) {
+      if (read[i % read.length] case final p?) return p;
+    }
+  }
+
+  return [for (final (day, p) in read.indexed) p ?? standIn(day)];
 }
 
 final dailyPuzzlesProvider = FutureProvider<List<DailyPuzzle>>((ref) => loadDailyPuzzles(rootBundle));

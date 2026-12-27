@@ -1,12 +1,13 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/numbers.dart';
 import '../core/telemetry.dart';
 import '../game/models.dart';
+import 'content_file.dart';
 import 'seen_store.dart';
 
 /// Anything dealt from a deck: it belongs to a pack and may be family-safe.
@@ -33,18 +34,24 @@ class TriviaItem implements ContentItem {
     this.audio,
   });
 
-  factory TriviaItem.fromJson(Map<String, dynamic> j, ContentPack pack) => TriviaItem(
-    id: j['id'] as String,
-    category: j['category'] as String,
-    text: j['text'] as String,
-    answer: j['answer'] as String,
-    wrong: List.from(j['wrong'] as List),
-    familySafe: j['family'] as bool? ?? false,
-    pack: pack,
-    source: j['source'] as String?,
-    level: j['level'] as int? ?? 2,
-    fact: j['fact'] as String?,
-  );
+  factory TriviaItem.fromJson(Map<String, dynamic> j, ContentPack pack) {
+    final answer = j.text('answer');
+    final wrong = j.texts('wrong');
+    must(wrong.length == PartyNumbers.triviaOptions - 1, '${wrong.length} wrong answers');
+    must(!wrong.contains(answer), 'the answer is among the wrong ones');
+    return TriviaItem(
+      id: j.text('id'),
+      category: j.text('category'),
+      text: j.text('text'),
+      answer: answer,
+      wrong: wrong,
+      familySafe: j['family'] as bool? ?? false,
+      pack: pack,
+      source: j['source'] as String?,
+      level: j['level'] as int? ?? 2,
+      fact: j['fact'] as String?,
+    );
+  }
 
   @override
   final String id;
@@ -89,7 +96,7 @@ class WhoItem implements ContentItem {
   const WhoItem({required this.id, required this.text, required this.familySafe, required this.pack});
 
   factory WhoItem.fromJson(Map<String, dynamic> j, ContentPack pack) =>
-      WhoItem(id: j['id'] as String, text: j['text'] as String, familySafe: j['family'] as bool? ?? false, pack: pack);
+      WhoItem(id: j.text('id'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
 
   @override
   final String id;
@@ -106,7 +113,7 @@ class ActWord implements ContentItem {
   const ActWord({required this.id, required this.category, required this.text, required this.familySafe, required this.pack});
 
   factory ActWord.fromJson(Map<String, dynamic> j, ContentPack pack) =>
-      ActWord(id: j['id'] as String, category: j['category'] as String, text: j['text'] as String, familySafe: j['family'] as bool? ?? false, pack: pack);
+      ActWord(id: j.text('id'), category: j.text('category'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
 
   @override
   final String id;
@@ -143,11 +150,11 @@ class ProverbItem implements ContentItem {
   });
 
   factory ProverbItem.fromJson(Map<String, dynamic> j, ContentPack pack) => ProverbItem(
-    id: j['id'] as String,
-    region: j['region'] as String,
-    start: j['start'] as String,
-    end: j['end'] as String,
-    meaning: j['meaning'] as String,
+    id: j.text('id'),
+    region: j.text('region'),
+    start: j.text('start'),
+    end: j.text('end'),
+    meaning: j.text('meaning'),
     familySafe: j['family'] as bool? ?? false,
     pack: pack,
   );
@@ -176,7 +183,7 @@ class DareItem implements ContentItem {
   const DareItem({required this.id, required this.emoji, required this.text, required this.familySafe, required this.pack});
 
   factory DareItem.fromJson(Map<String, dynamic> j, ContentPack pack) =>
-      DareItem(id: j['id'] as String, emoji: j['emoji'] as String, text: j['text'] as String, familySafe: j['family'] as bool? ?? false, pack: pack);
+      DareItem(id: j.text('id'), emoji: j.text('emoji'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
 
   @override
   final String id;
@@ -207,25 +214,18 @@ class QuestionBank {
   /// pack may skip a kind (the base items fill in).
   static const bundledPacks = [ContentPack.ramadan, ContentPack.family, ContentPack.jordan, ContentPack.youth, ContentPack.football];
 
-  /// Read without the bundle's cache, here and for every content file: it
-  /// would remember a failed load, and trying again would never help.
   static Future<QuestionBank> loadBundled(AssetBundle bundle) async {
-    Future<List<T>> load<T>(String kind, T Function(Map<String, dynamic>, ContentPack) parse) async {
+    Future<List<T>> load<T extends Object>(String kind, T Function(Map<String, dynamic>, ContentPack) parse) async {
       final out = <T>[];
       for (final pack in [ContentPack.base, ...bundledPacks]) {
         final file = '${kind}_${pack.name}.json';
-        // A pack may not have every kind yet: skip a missing or unreadable file
-        // (on the web a missing file can come back as an HTML page).
-        final List<Object?> items;
         try {
-          final text = await bundle.loadString('assets/content/$file', cache: false);
-          items = (jsonDecode(text) as Map<String, dynamic>)['items'] as List;
+          out.addAll((await ContentFile.read(bundle, file)).list('items', (j) => parse(j, pack)));
         } catch (e, st) {
+          // A pack may not have every kind yet: skip a file that is not there.
           if (pack == ContentPack.base) rethrow;
           if (e is! FlutterError) Telemetry.error(e, st, where: file);
-          continue;
         }
-        out.addAll(parseItems(items, (j) => parse(j, pack), file: file));
       }
       return out;
     }
@@ -240,50 +240,36 @@ class QuestionBank {
     );
   }
 
-  /// Reads each item by itself: one that is wrong is left out and reported,
-  /// and the rest of the file still plays.
-  static List<T> parseItems<T>(List<Object?> items, T Function(Map<String, dynamic>) parse, {required String file}) {
-    final out = <T>[];
-    for (final (i, j) in items.indexed) {
-      try {
-        out.add(parse(j as Map<String, dynamic>));
-      } catch (e, st) {
-        Telemetry.error(e, st, where: '$file item ${i + 1}');
-      }
-    }
-    return out;
-  }
-
   /// Each clip becomes a question whose choices are its dialect and three
   /// others. A missing or broken file just leaves the round out.
   static Future<List<TriviaItem>> _loadDialects(AssetBundle bundle) async {
     try {
-      return parseDialects(await bundle.loadString('assets/content/dialects_base.json', cache: false));
+      return readDialects(await ContentFile.read(bundle, 'dialects_base.json'));
     } catch (e, st) {
-      Telemetry.error(e, st, where: 'dialects');
+      Telemetry.error(e, st, where: 'dialects_base.json');
       return const [];
     }
   }
 
   /// The questions in a dialects file (see [_loadDialects]).
-  static List<TriviaItem> parseDialects(String json, [Random? rnd]) {
-    final raw = jsonDecode(json) as Map<String, dynamic>;
-    final names = {for (final d in (raw['dialects'] as List).cast<Map<String, dynamic>>()) d['id'] as String: d['name'] as String};
+  static List<TriviaItem> readDialects(ContentFile file, [Random? rnd]) {
+    final names = {for (final d in file.json.objects('dialects')) d.text('id'): d.text('name')};
     final r = rnd ?? Random();
-    return parseItems(raw['items'] as List, (j) {
-      final answer = names[j['dialect']] ?? (throw StateError('no such dialect'));
+    return file.list('items', (j) {
+      final answer = names[j['dialect']] ?? (throw FormatException('no such dialect: ${j['dialect']}'));
+      final others = names.values.where((n) => n != answer).toList()..shuffle(r);
       return TriviaItem(
-        id: j['id'] as String,
+        id: j.text('id'),
         category: 'dialect',
-        text: j['text'] as String,
+        text: j.text('text'),
         answer: answer,
-        wrong: (names.values.where((n) => n != answer).toList()..shuffle(r)).take(3).toList(),
+        wrong: others.take(PartyNumbers.triviaOptions - 1).toList(),
         familySafe: true,
         pack: ContentPack.base,
-        fact: '«${j['text']}» معناها: ${j['meaning']}',
+        fact: '«${j.text('text')}» معناها: ${j.text('meaning')}',
         audio: j['audio'] as String?,
       );
-    }, file: 'dialects_base.json');
+    });
   }
 
   /// A shuffled deck for one game, honoring the pack and family mode. The

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../engine/game_spec.dart';
@@ -22,16 +23,22 @@ class ChoiceQuestion extends HarbouqChallenge {
     this.hard = false,
   });
 
-  factory ChoiceQuestion.fromJson(Map<String, dynamic> j) => ChoiceQuestion(
-    id: j['id'] as String,
-    question: j['question'] as String,
-    options: (j['options'] as List).cast<String>(),
-    answer: j['answer'] as String,
-    explanation: j['explanation'] as String,
-    hints: (j['hints'] as List? ?? const []).cast<String>(),
-    emoji: j['emoji'] as String? ?? '',
-    hard: j['hard'] as bool? ?? false,
-  );
+  factory ChoiceQuestion.fromJson(Map<String, dynamic> j) {
+    final options = j.texts('options');
+    final answer = j.text('answer');
+    must(options.length >= 2 && options.length <= 4, '${options.length} options');
+    must(options.contains(answer), 'the answer is not among the options');
+    return ChoiceQuestion(
+      id: j.text('id'),
+      question: j.text('question'),
+      options: options,
+      answer: answer,
+      explanation: j.text('explanation'),
+      hints: j.containsKey('hints') ? j.texts('hints') : const [],
+      emoji: j['emoji'] as String? ?? '',
+      hard: j['hard'] as bool? ?? false,
+    );
+  }
 
   @override
   final String id;

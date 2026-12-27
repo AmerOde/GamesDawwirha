@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../engine/game_spec.dart';
@@ -13,13 +14,12 @@ import '../harbouq_game.dart';
 class ConnectBoard extends HarbouqChallenge {
   ConnectBoard({required this.id, required this.title, required this.pairs, required this.mistakes, required this.explanation});
 
-  factory ConnectBoard.fromJson(Map<String, dynamic> j) => ConnectBoard(
-    id: j['id'] as String,
-    title: j['title'] as String,
-    pairs: [for (final p in (j['pairs'] as List).cast<List>()) (a: p[0] as String, b: p[1] as String)],
-    mistakes: j['mistakes'] as int? ?? 2,
-    explanation: j['explanation'] as String,
-  );
+  factory ConnectBoard.fromJson(Map<String, dynamic> j) {
+    final pairs = [for (final p in List<List>.from(j['pairs'] as List)) (a: p[0] as String, b: p[1] as String)];
+    must(pairs.length >= 2, '${pairs.length} pairs');
+    must({for (final p in pairs) p.a}.length == pairs.length && {for (final p in pairs) p.b}.length == pairs.length, 'a thing with two partners');
+    return ConnectBoard(id: j.text('id'), title: j.text('title'), pairs: pairs, mistakes: j['mistakes'] as int? ?? 2, explanation: j.text('explanation'));
+  }
 
   @override
   final String id;

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../content/content_file.dart';
 import '../core/numbers.dart';
 import '../core/save_slot.dart';
 
@@ -23,7 +23,7 @@ class Suspect {
   const Suspect({required this.id, required this.name, required this.emoji, required this.role, required this.statement});
 
   factory Suspect.fromJson(Map<String, dynamic> j) =>
-      Suspect(id: j['id'] as String, name: j['name'] as String, emoji: j['emoji'] as String, role: j['role'] as String, statement: j['statement'] as String);
+      Suspect(id: j.text('id'), name: j.text('name'), emoji: j.text('emoji'), role: j.text('role'), statement: j.text('statement'));
 
   final String id;
   final String name;
@@ -46,17 +46,25 @@ class CaseFile {
     required this.solution,
   });
 
-  factory CaseFile.fromJson(Map<String, dynamic> j) => CaseFile(
-    id: j['id'] as String,
-    emoji: j['emoji'] as String,
-    title: j['title'] as String,
-    intro: j['intro'] as String,
-    evidence: [for (final e in (j['evidence'] as List).cast<Map<String, dynamic>>()) Evidence(e['emoji'] as String, e['text'] as String)],
-    suspects: [for (final s in (j['suspects'] as List).cast<Map<String, dynamic>>()) Suspect.fromJson(s)],
-    culprit: j['culprit'] as String,
-    hint: j['hint'] as String,
-    solution: j['solution'] as String,
-  );
+  factory CaseFile.fromJson(Map<String, dynamic> j) {
+    final evidence = [for (final e in j.objects('evidence')) Evidence(e.text('emoji'), e.text('text'))];
+    final suspects = [for (final s in j.objects('suspects')) Suspect.fromJson(s)];
+    final culprit = j.text('culprit');
+    must(evidence.isNotEmpty, 'no evidence');
+    must(suspects.map((s) => s.id).toSet().length == suspects.length, 'a suspect twice');
+    must(suspects.length > 1 && suspects.any((s) => s.id == culprit), 'the culprit is not a suspect');
+    return CaseFile(
+      id: j.text('id'),
+      emoji: j.text('emoji'),
+      title: j.text('title'),
+      intro: j.text('intro'),
+      evidence: evidence,
+      suspects: suspects,
+      culprit: culprit,
+      hint: j.text('hint'),
+      solution: j.text('solution'),
+    );
+  }
 
   final String id;
   final String emoji;
@@ -158,8 +166,9 @@ class CaseStore {
 }
 
 Future<List<CaseFile>> loadCases(AssetBundle bundle) async {
-  final raw = jsonDecode(await bundle.loadString('assets/content/cases_base.json', cache: false)) as Map<String, dynamic>;
-  return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) CaseFile.fromJson(j)];
+  final cases = (await ContentFile.read(bundle, 'cases_base.json')).list('items', CaseFile.fromJson);
+  must(cases.isNotEmpty, 'no case can be played');
+  return cases;
 }
 
 final casesProvider = FutureProvider<List<CaseFile>>((ref) => loadCases(rootBundle));
