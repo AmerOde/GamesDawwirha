@@ -22,6 +22,10 @@
   <link rel="manifest" href="manifest.json">
   <style>
     html, body { margin: 0; height: 100%; background: #2A1050; }
+    /* Flutter places its parts from the left edge, whatever the page's
+       direction. Without this, screen readers find the buttons in the wrong
+       spots. The game itself is right-to-left either way. */
+    flutter-view { direction: ltr; }
   </style>
 </head>
 <body>
