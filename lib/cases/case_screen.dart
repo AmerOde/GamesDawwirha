@@ -7,6 +7,8 @@ import '../core/sfx.dart';
 import '../core/telemetry.dart';
 import '../core/theme.dart';
 import '../features/host/host_lines.dart';
+import '../features/rounds/round_widgets.dart';
+import '../game/models.dart';
 import '../game/setup_providers.dart';
 import '../widgets/big_button.dart';
 import '../widgets/game_icon.dart';
@@ -50,7 +52,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
   LevelReward? _reward;
 
   /// Group mode: the detectives and what each one picked.
-  List<(String, String)> _detectives = [];
+  List<Player> _detectives = [];
   final List<String> _picks = [];
   bool _revealed = false;
 
@@ -112,7 +114,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     if (mounted) setState(() => _reward = reward);
   }
 
-  void _startGroup(List<(String, String)> detectives) {
+  void _startGroup(List<Player> detectives) {
     _detectives = detectives;
     _picks.clear();
     _go(_Stage.pass);
@@ -192,7 +194,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     _Stage.intro => _IntroView(file: _c, line: _line, onSolo: () => _start(false), onGroup: () => _start(true)),
     _Stage.investigate => _investigate(),
     _Stage.accuse => _accuseView(),
-    _Stage.groupSetup => _GroupSetup(roster: [for (final p in ref.read(rosterProvider)) (p.name, p.emoji)], onStart: _startGroup),
+    _Stage.groupSetup => _GroupSetup(roster: ref.read(rosterProvider), onStart: _startGroup),
     _Stage.pass => _PassView(detective: _detectives[_picks.length], onReady: () => _go(_Stage.pick)),
     _Stage.pick => _pickView(),
     _Stage.reveal => _revealView(),
@@ -278,11 +280,16 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
   }
 
   Widget _pickView() {
-    final (name, emoji) = _detectives[_picks.length];
+    final detective = _detectives[_picks.length];
     return Column(
       children: [
-        Text(
-          '$emoji $name',
+        Text.rich(
+          TextSpan(
+            children: [
+              faceIn(detective, size: 38),
+              TextSpan(text: ' ${detective.name}'),
+            ],
+          ),
           style: AppText.title.copyWith(fontSize: 32, color: AppColors.gold),
           textAlign: TextAlign.center,
         ),
@@ -318,10 +325,9 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
             child: Text(right.isEmpty ? 'ولا واحد كشفه! 😂' : 'المحققين الشاطرين 🕵️', style: AppText.big.copyWith(fontSize: 26, color: AppColors.gold)),
           ),
           const SizedBox(height: 6),
-          for (final (i, (name, emoji)) in _detectives.indexed)
+          for (final (i, p) in _detectives.indexed)
             _DetectiveRow(
-              name: name,
-              emoji: emoji,
+              detective: p,
               picked: _c.suspects.firstWhere((s) => s.id == _picks[i]),
               right: right.contains(i),
             ).animate(delay: (300 + 120 * i).ms).fadeIn().slideX(begin: .2),
@@ -652,8 +658,8 @@ class _Stars extends StatelessWidget {
 /// any; otherwise just a number of detectives.
 class _GroupSetup extends StatefulWidget {
   const _GroupSetup({required this.roster, required this.onStart});
-  final List<(String, String)> roster;
-  final ValueChanged<List<(String, String)>> onStart;
+  final List<Player> roster;
+  final ValueChanged<List<Player>> onStart;
 
   @override
   State<_GroupSetup> createState() => _GroupSetupState();
@@ -666,7 +672,8 @@ class _GroupSetupState extends State<_GroupSetup> {
 
   bool get _useRoster => widget.roster.length >= 2;
 
-  List<(String, String)> get _detectives => _useRoster ? widget.roster : [for (var i = 0; i < _count; i++) ('محقق ${i + 1}', _emojis[i])];
+  List<Player> get _detectives =>
+      _useRoster ? widget.roster : [for (var i = 0; i < _count; i++) Player(id: i + 1, name: 'محقق ${i + 1}', emoji: _emojis[i], color: playerColors[i])];
 
   @override
   Widget build(BuildContext context) {
@@ -678,12 +685,7 @@ class _GroupSetupState extends State<_GroupSetup> {
           child: Middle(
             children: [
               if (_useRoster)
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [for (final (n, e) in widget.roster) InfoChip(text: '$e $n')],
-                )
+                Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [for (final p in widget.roster) PlayerChip(p)])
               else ...[
                 Text('كم محقق عندنا؟', style: AppText.title.copyWith(fontSize: 32)),
                 const SizedBox(height: 10),
@@ -741,12 +743,11 @@ class _RoundIcon extends StatelessWidget {
 
 class _PassView extends StatelessWidget {
   const _PassView({required this.detective, required this.onReady});
-  final (String, String) detective;
+  final Player detective;
   final VoidCallback onReady;
 
   @override
   Widget build(BuildContext context) {
-    final (name, emoji) = detective;
     return Column(
       children: [
         Expanded(
@@ -755,8 +756,13 @@ class _PassView extends StatelessWidget {
               const Text('📱', style: TextStyle(fontSize: 80)).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04),
               const SizedBox(height: 10),
               Text('عطوا الجوال لـ', style: AppText.big),
-              Text(
-                '$emoji $name',
+              Text.rich(
+                TextSpan(
+                  children: [
+                    faceIn(detective, size: 60),
+                    TextSpan(text: ' ${detective.name}'),
+                  ],
+                ),
                 style: AppText.logo.copyWith(fontSize: 56, color: AppColors.gold),
                 textAlign: TextAlign.center,
               ),
@@ -765,7 +771,7 @@ class _PassView extends StatelessWidget {
             ],
           ),
         ),
-        BigButton(label: 'أنا $name، جاهز', icon: Icons.visibility_rounded, onPressed: onReady),
+        BigButton(label: 'أنا ${detective.name}، جاهز', icon: Icons.visibility_rounded, onPressed: onReady),
         const SizedBox(height: 14),
       ],
     );
@@ -773,9 +779,8 @@ class _PassView extends StatelessWidget {
 }
 
 class _DetectiveRow extends StatelessWidget {
-  const _DetectiveRow({required this.name, required this.emoji, required this.picked, required this.right});
-  final String name;
-  final String emoji;
+  const _DetectiveRow({required this.detective, required this.picked, required this.right});
+  final Player detective;
   final Suspect picked;
   final bool right;
 
@@ -791,10 +796,10 @@ class _DetectiveRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 26)),
+          Text.rich(TextSpan(children: [faceIn(detective, size: 32)]), style: const TextStyle(fontSize: 26)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(name, style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
+            child: Text(detective.name, style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
           ),
           Text('اتّهم ${picked.name} ${picked.emoji}', style: AppText.small),
           const SizedBox(width: 8),

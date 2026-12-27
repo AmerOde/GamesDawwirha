@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/cases/case_file.dart';
+import 'package:majlis/cases/case_screen.dart';
+import 'package:majlis/content/content_file.dart';
 import 'package:majlis/features/result/result_card.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
+import 'package:majlis/game/setup_providers.dart';
 
+import 'content_helpers.dart';
 import 'fonts.dart';
 import 'party_helpers.dart';
 import 'party_walk.dart';
@@ -65,6 +71,30 @@ void main() {
     expect(seen, containsAll(['trivia question', 'scores', 'bet', 'bets shown', 'winner']));
   });
 
+  testWidgets('in a case they solve together', (tester) async {
+    final c = CaseFile.fromJson(contentFile('cases_base.json').json.objects('items').first);
+    final box = ProviderContainer(
+      overrides: [
+        rosterProvider.overrideWith(() => _Roster([for (var i = 0; i < 3; i++) player(i)])),
+      ],
+    );
+    final phone = phoneOf(tester);
+    await phone.use(box, CaseScreen(cases: [c], index: 0, store: CaseStore.memory()), () async {
+      await phone.press('مع الجماعة 👥');
+      await phone.press('اتّهموا سرّاً 🤫');
+      await phone.see('who is in');
+      await phone.press('يلا نتّهم!');
+      for (var i = 0; i < 3; i++) {
+        await phone.see('to detective ${i + 1}');
+        await phone.press('أنا لاعب ${i + 1}، جاهز');
+        await phone.see('detective ${i + 1}');
+        await phone.tap(find.byKey(ValueKey('suspect-${c.suspects[i].id}')));
+      }
+      await phone.wait(5);
+      await phone.seeAll('who was right');
+    });
+  });
+
   group('on the card that is shared', () {
     Future<Iterable<String>> card(WidgetTester tester, List<Player> winners) async {
       final roster = [...winners, player(3)];
@@ -106,4 +136,12 @@ void main() {
       expect(shown.where((t) => t == kept[1]), hasLength(2), reason: 'on top, and in the list');
     });
   });
+}
+
+class _Roster extends RosterController {
+  _Roster(this.players);
+  final List<Player> players;
+
+  @override
+  List<Player> build() => players;
 }
