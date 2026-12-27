@@ -11,6 +11,13 @@
 /// allows (its seconds, hearts and hints are in its own content file).
 library;
 
+/// The most letters in a name: a player's, in a سهرة and in an online room,
+/// and the one friends know the player by in عالم حربوق.
+abstract final class NameNumbers {
+  static const player = 14;
+  static const friend = 20;
+}
+
 /// The سهرة: one phone, the whole majlis (GAME_DESIGN.md §4).
 abstract final class PartyNumbers {
   /// One player can play alone (only the rounds that work solo show up).

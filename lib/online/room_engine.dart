@@ -407,9 +407,6 @@ class RoomEngine {
   }
 }
 
-/// The longest name a player can have, here and in the one-phone game.
-const maxNameLength = 14;
-
 // Line breaks, control marks, and the invisible marks that flip or hide text.
 // The joiners (200C, 200D) stay: Arabic and some emojis need them.
 final _hidden = RegExp(r'[\u0000-\u001F\u007F-\u009F\u200B\u200E\u200F\u2028-\u202E\u2060-\u206F\uFEFF]');
@@ -419,9 +416,9 @@ String cleanName(Object? raw) {
   if (raw is! String) return 'ضيف';
   final flat = (raw.length > 200 ? raw.substring(0, 200) : raw).replaceAll(_hidden, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   final out = StringBuffer();
-  for (final c in flat.characters.take(maxNameLength)) {
+  for (final c in flat.characters.take(NameNumbers.player)) {
     // One letter can carry endless marks: stop before they pile up.
-    if (out.length + c.length > maxNameLength * 2) break;
+    if (out.length + c.length > NameNumbers.player * 2) break;
     out.write(c);
   }
   final name = out.toString().trim();

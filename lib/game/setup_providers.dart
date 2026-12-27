@@ -55,7 +55,7 @@ class RosterController extends Notifier<List<Player>> {
   String? add(String rawName, {String? avatar, String? emoji}) {
     final name = rawName.trim();
     if (name.isEmpty) return 'اكتب الاسم أول';
-    if (name.length > 14) return 'الاسم طويل شوي، اختصره';
+    if (name.length > NameNumbers.player) return 'الاسم طويل شوي، اختصره';
     if (isFull) return 'الحد ${PartyNumbers.maxPlayers} لاعبين';
     if (state.any((p) => p.name == name)) return 'الاسم موجود، ميّزه بحرف';
     final look = nextLook;

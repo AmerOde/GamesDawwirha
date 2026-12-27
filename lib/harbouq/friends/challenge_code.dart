@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/numbers.dart';
 import '../harbouq_game.dart';
 
 /// A challenge to a friend, carried whole inside a code the player shares in
@@ -56,7 +57,7 @@ class ChallengeCode {
         game: game,
         level: j['i'] as String? ?? levelAt(j['l'] as int),
         score: j['s'] as int,
-        name: name.length > 20 ? name.substring(0, 20) : name,
+        name: name.length > NameNumbers.friend ? name.substring(0, NameNumbers.friend) : name,
         playerId: j['p'] as String,
         replyTo: j['r'] as String?,
         answering: j['o'] as int?,

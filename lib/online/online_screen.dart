@@ -73,7 +73,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
 
   bool _checkName() {
     final n = _name.text.trim();
-    final error = n.isEmpty ? 'اكتب اسمك أول' : (n.length > maxNameLength ? 'الاسم طويل شوي، اختصره' : null);
+    final error = n.isEmpty ? 'اكتب اسمك أول' : (n.length > NameNumbers.player ? 'الاسم طويل شوي، اختصره' : null);
     setState(() => _error = error);
     return error == null;
   }

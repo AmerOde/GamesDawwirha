@@ -108,8 +108,8 @@ void main() {
     test('names become one short line', () {
       expect(cleanName('  أبو   فهد\n'), 'أبو فهد');
       expect(cleanName('سارة\u202Eabc'), 'سارة abc');
-      expect(cleanName('x' * 500), 'x' * maxNameLength);
-      expect(cleanName('س${'\u064B' * 300}').length, lessThanOrEqualTo(maxNameLength * 2));
+      expect(cleanName('x' * 500), 'x' * NameNumbers.player);
+      expect(cleanName('س${'\u064B' * 300}').length, lessThanOrEqualTo(NameNumbers.player * 2));
       for (final empty in [null, 5, '', '   ', '\u200E\u200F', '\n\n']) {
         expect(cleanName(empty), 'ضيف', reason: '$empty');
       }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/numbers.dart';
 import '../../core/share.dart';
 import '../../core/theme.dart';
 import '../engine/content.dart';
@@ -86,7 +87,7 @@ class _NameDialogState extends State<_NameDialog> {
           TextField(
             controller: _c,
             autofocus: true,
-            maxLength: 20,
+            maxLength: NameNumbers.friend,
             style: AppText.body.copyWith(color: AppColors.ink),
             decoration: InputDecoration(
               filled: true,

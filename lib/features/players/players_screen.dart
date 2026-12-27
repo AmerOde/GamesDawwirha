@@ -372,7 +372,7 @@ class _NameField extends StatelessWidget {
             enabled: enabled,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => onSubmit(),
-            maxLength: 14,
+            maxLength: NameNumbers.player,
             style: AppText.body.copyWith(fontSize: 22, color: AppColors.ink),
             cursorColor: AppColors.orange,
             decoration: InputDecoration(
