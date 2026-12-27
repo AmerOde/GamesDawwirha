@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../content/packs.dart';
+import '../content/question_bank.dart';
 import '../core/numbers.dart';
 import '../core/theme.dart';
 
@@ -60,28 +62,6 @@ enum GameLength {
   final String label;
 }
 
-/// A content pack. Only the base pack ships in v1 of the structure; the paid
-/// packs are listed so the setup screen can show them as "coming soon".
-enum ContentPack {
-  base('الأساسية', '🎉', available: true),
-  ramadan('رمضان', '🌙', available: true),
-  family('العيلة', '👨‍👩‍👧', available: true),
-  youth('الشباب', '🔥', available: true),
-  football('الكورة', '⚽', available: true),
-  jordan('الأردن', '🇯🇴', available: true),
-
-  // Coming soon: shown locked on the setup screen.
-  nostalgia('الطيبين', '📼'),
-  travel('السفر', '✈️'),
-  food('الأكل', '🍽️'),
-  wedding('العرس', '💍');
-
-  const ContentPack(this.label, this.emoji, {this.available = false});
-  final String label;
-  final String emoji;
-  final bool available;
-}
-
 /// The two teams in team mode, with Gulf-flavored names.
 enum Team {
   coffee('فريق القهوة', '☕', AppColors.orange),
@@ -100,17 +80,20 @@ enum Team {
 /// [perTurn] rounds hand the phone to each player in turn; the others are
 /// played by the whole group around one phone.
 enum RoundType {
-  whoAmongUs('مين فينا؟', '🤭', minPlayers: PartyNumbers.whoMinPlayers),
-  actIt('مثّلها', '🎭', perTurn: true, minPlayers: PartyNumbers.actMinPlayers),
-  proverb('كمّل المثل', '📜'),
-  trivia('تحدي المعلومات', '🧠', perTurn: true),
+  whoAmongUs('مين فينا؟', '🤭', deals: ContentKind.who, minPlayers: PartyNumbers.whoMinPlayers),
+  actIt('مثّلها', '🎭', deals: ContentKind.act, perTurn: true, minPlayers: PartyNumbers.actMinPlayers),
+  proverb('كمّل المثل', '📜', deals: ContentKind.proverbs),
+  trivia('تحدي المعلومات', '🧠', deals: ContentKind.trivia, perTurn: true),
   fingers('حطّ إصبعك', '✋', minPlayers: PartyNumbers.fingersMinPlayers),
-  dialect('تحدي اللهجات', '🗣️', perTurn: true),
-  wheel('عجلة الحكم', '🎡', plannable: false, minPlayers: PartyNumbers.wheelMinPlayers);
+  dialect('تحدي اللهجات', '🗣️', deals: ContentKind.dialects, perTurn: true),
+  wheel('عجلة الحكم', '🎡', deals: ContentKind.dares, plannable: false, minPlayers: PartyNumbers.wheelMinPlayers);
 
-  const RoundType(this.label, this.emoji, {this.perTurn = false, this.plannable = true, this.minPlayers = 1});
+  const RoundType(this.label, this.emoji, {this.deals, this.perTurn = false, this.plannable = true, this.minPlayers = 1});
   final String label;
   final String emoji;
+
+  /// What it needs from the question bank; null for nothing.
+  final ContentKind? deals;
   final bool perTurn;
   final bool plannable;
 
@@ -125,7 +108,7 @@ class GameSettings {
   const GameSettings({
     this.mode = GameMode.solo,
     this.length = GameLength.normal,
-    this.pack = ContentPack.base,
+    this.pack = ContentPack.baseId,
     this.familyMode = false,
     this.rounds = allRounds,
     this.wheel = true,
@@ -138,7 +121,10 @@ class GameSettings {
 
   final GameMode mode;
   final GameLength length;
-  final ContentPack pack;
+
+  /// The id of the chosen pack. It is kept even while that pack is not to be
+  /// had: see [packToPlay].
+  final String pack;
   final bool familyMode;
 
   /// The round types this سهرة plays (never empty).
@@ -153,25 +139,17 @@ class GameSettings {
   /// ⚔️ الثأر: a head-to-head question between two close players.
   final bool duels;
 
-  GameSettings copyWith({
-    GameMode? mode,
-    GameLength? length,
-    ContentPack? pack,
-    bool? familyMode,
-    Set<RoundType>? rounds,
-    bool? wheel,
-    bool? bets,
-    bool? duels,
-  }) => GameSettings(
-    mode: mode ?? this.mode,
-    length: length ?? this.length,
-    pack: pack ?? this.pack,
-    familyMode: familyMode ?? this.familyMode,
-    rounds: rounds ?? this.rounds,
-    wheel: wheel ?? this.wheel,
-    bets: bets ?? this.bets,
-    duels: duels ?? this.duels,
-  );
+  GameSettings copyWith({GameMode? mode, GameLength? length, String? pack, bool? familyMode, Set<RoundType>? rounds, bool? wheel, bool? bets, bool? duels}) =>
+      GameSettings(
+        mode: mode ?? this.mode,
+        length: length ?? this.length,
+        pack: pack ?? this.pack,
+        familyMode: familyMode ?? this.familyMode,
+        rounds: rounds ?? this.rounds,
+        wheel: wheel ?? this.wheel,
+        bets: bets ?? this.bets,
+        duels: duels ?? this.duels,
+      );
 
   /// The round types that work with [players] players. ✋ needs a finger from
   /// everyone on one screen, which may follow only so many [touches].

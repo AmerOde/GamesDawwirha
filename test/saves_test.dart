@@ -4,9 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/cases/case_file.dart';
+import 'package:majlis/content/packs.dart';
+import 'package:majlis/content/question_bank.dart';
+import 'package:majlis/content/seen_store.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
 import 'package:majlis/features/players/players_screen.dart';
+import 'package:majlis/features/setup/setup_screen.dart';
+import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/game/party_store.dart';
 import 'package:majlis/game/setup_providers.dart';
@@ -16,6 +21,7 @@ import 'package:majlis/harbouq/harbouq_game.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
+import 'content_helpers.dart';
 import 'fonts.dart';
 
 /// Saves as the app wrote them in December 2026. They must stay readable.
@@ -175,14 +181,14 @@ void main() {
         ..add('هند');
       c
           .read(settingsProvider.notifier)
-          .update((s) => s.copyWith(length: GameLength.long, pack: ContentPack.ramadan, bets: false, mode: GameMode.teams).toggleRound(RoundType.fingers));
+          .update((s) => s.copyWith(length: GameLength.long, pack: 'ramadan', bets: false, mode: GameMode.teams).toggleRound(RoundType.fingers));
       final before = c.read(rosterProvider);
 
       final next = app(await launch(kept(prefs)));
       final after = next.read(rosterProvider);
       expect([for (final p in after) (p.name, p.emoji, p.avatar, p.color)], [for (final p in before) (p.name, p.emoji, p.avatar, p.color)]);
       final s = next.read(settingsProvider);
-      expect((s.length, s.pack, s.bets, s.duels, s.mode), (GameLength.long, ContentPack.ramadan, false, true, GameMode.teams));
+      expect((s.length, s.pack, s.bets, s.duels, s.mode), (GameLength.long, 'ramadan', false, true, GameMode.teams));
       expect(s.rounds, GameSettings.allRounds.difference({RoundType.fingers}));
 
       // New players never share an id with the returning ones.
@@ -200,13 +206,16 @@ void main() {
         'settings': {
           'mode': 'battle',
           'length': 'endless',
-          'pack': 'wedding',
+          'pack': 'space',
           'off': ['karaoke', 'trivia'],
         },
       });
       expect(p.players, hasLength(PartyNumbers.maxPlayers));
       expect((p.players.first.name, p.players.first.avatar, playerEmojis.contains(p.players.first.emoji)), ('فهد', null, true));
-      expect((p.settings.mode, p.settings.length, p.settings.pack), (GameMode.solo, GameLength.normal, ContentPack.base));
+      expect((p.settings.mode, p.settings.length), (GameMode.solo, GameLength.normal));
+      // The pack is for the cards to judge: it may be one that comes back.
+      expect(p.settings.pack, 'space');
+      expect(packToPlay(packCards, p.settings.pack).id, 'base');
       expect(p.settings.rounds, GameSettings.allRounds.difference({RoundType.trivia}));
       final none = Party.fromJson({
         'settings': {
@@ -214,6 +223,45 @@ void main() {
         },
       });
       expect(none.settings.rounds, GameSettings.allRounds, reason: 'never an empty سهرة');
+    });
+
+    testWidgets('whose pack is gone plays the base one, and finds its pack again when it is back', (tester) async {
+      final store = PartyStore.memory()
+        ..keep(
+          players: [for (var i = 0; i < 3; i++) Player(id: i + 1, name: 'P$i', emoji: playerEmojis[i], color: playerColors[i])],
+          settings: const GameSettings(pack: 'space'),
+        );
+      final c = ProviderContainer(
+        overrides: [
+          partyStoreProvider.overrideWithValue(store),
+          seenStoreProvider.overrideWith((_) async => SeenStore.memory()),
+          questionBankProvider.overrideWith((_) async => QuestionBank({for (final kind in ContentKind.values) kind: itemsOf(kind)})),
+        ],
+      );
+      addTearDown(c.dispose);
+      tester.view
+        ..physicalSize = const Size(400, 3000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: const MaterialApp(
+            home: Directionality(textDirection: TextDirection.rtl, child: SetupScreen()),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      for (final p in packCards) {
+        expect(find.text('${p.emoji} ${p.name}${p.on ? '' : ' 🔒'}'), findsOneWidget);
+      }
+      await tester.tap(find.text('يلا نبدأ'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(c.read(gameProvider)!.settings.pack, 'base');
+      expect(store.party.settings.pack, 'space');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 3));
     });
 
     test('a damaged one starts empty', () async {

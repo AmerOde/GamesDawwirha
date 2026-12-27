@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../content/packs.dart';
 import '../../content/question_bank.dart';
 import '../../content/seen_store.dart';
 import '../../core/nav.dart';
@@ -52,15 +53,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Future<void> _start() async {
     if (_starting) return;
     setState(() => _starting = true);
-    final settings = _fit(ref.read(settingsProvider));
+    final picked = _fit(ref.read(settingsProvider));
     try {
+      final packs = await ref.read(packsProvider.future);
+      final settings = picked.copyWith(pack: packToPlay(packs, picked.pack).id);
       final bank = await ref.read(questionBankProvider.future);
       final seen = await ref.read(seenStoreProvider.future);
       ref.read(gameProvider.notifier).start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, seen: seen);
       if (mounted) replaceScreen(context, const GameScreen());
     } catch (e, st) {
       Telemetry.error(e, st, where: 'party start');
-      ref.invalidate(questionBankProvider);
+      ref
+        ..invalidate(packsProvider)
+        ..invalidate(questionBankProvider);
       if (mounted) _say('ما قدرت أجهّز الأسئلة 😕 جرّبوا مرة ثانية');
     } finally {
       if (mounted) setState(() => _starting = false);
@@ -78,6 +83,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final settings = ref.read(settingsProvider.notifier);
     final teams = ref.watch(teamsProvider);
     final teamsValid = s.mode == GameMode.solo || Team.values.every((t) => roster.any((p) => teams[p.id] == t));
+    final packs = ref.watch(packsProvider).value ?? const <ContentPack>[];
 
     return Scaffold(
       body: NightBackground(
@@ -298,24 +304,17 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         spacing: 10,
                         runSpacing: 10,
                         children: [
-                          for (final p in ContentPack.values)
+                          for (final p in packs)
                             _PackChip(
                               pack: p,
-                              selected: s.pack == p,
+                              selected: p == packToPlay(packs, s.pack),
                               onTap: () {
-                                if (p.available) {
-                                  settings.update((x) => x.copyWith(pack: p));
-                                  _say(switch (p) {
-                                    ContentPack.ramadan => 'باقة رمضان 🌙 شغّالة… سحور وفطور وقرقيعان، وأسئلة على الريحة!',
-                                    ContentPack.family => 'باقة العيلة 👨‍👩‍👧… الكبير والصغير يلعبون، والجدّة حكَم!',
-                                    ContentPack.jordan => 'باقة الأردن 🇯🇴… يا هلا بالنشامى! منسف وبترا وأزمة الدوّار السابع',
-                                    ContentPack.youth => 'باقة الشباب 🔥… جوالات وقيمز وترندات، شدّوا حيلكم!',
-                                    ContentPack.football => 'باقة الكورة ⚽… المعلّقين جاهزين، والحكم أنا!',
-                                    _ => 'الباقة الأساسية… من كل شي شوي 🎉',
-                                  });
+                                if (p.on) {
+                                  settings.update((x) => x.copyWith(pack: p.id));
+                                  _say(p.line);
                                 } else {
                                   Sfx.instance.play(Sound.wrong);
-                                  _say('باقة ${p.label} ${p.emoji} جاية قريب… اصبروا علينا 😉');
+                                  _say('باقة ${p.name} ${p.emoji} جاية قريب… اصبروا علينا 😉');
                                 }
                               },
                             ),
@@ -532,7 +531,7 @@ class _PackChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Opacity(
-        opacity: pack.available ? 1 : .55,
+        opacity: pack.on ? 1 : .55,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
@@ -541,7 +540,7 @@ class _PackChip extends StatelessWidget {
             border: Border.all(color: selected ? AppColors.turquoise : Colors.white24, width: 2),
           ),
           child: Text(
-            '${pack.emoji} ${pack.label}${pack.available ? '' : ' 🔒'}',
+            '${pack.emoji} ${pack.name}${pack.on ? '' : ' 🔒'}',
             style: AppText.body.copyWith(fontSize: 17, color: selected ? AppColors.ink : AppColors.cream),
           ),
         ),

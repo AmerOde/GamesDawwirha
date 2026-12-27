@@ -188,12 +188,9 @@ class GameController extends Notifier<GameState?> {
   GameController({Random? random}) : _rnd = random ?? Random();
 
   final Random _rnd;
-  QuestionDeck<TriviaItem>? _trivia;
-  QuestionDeck<WhoItem>? _who;
-  QuestionDeck<ActWord>? _words;
-  QuestionDeck<ProverbItem>? _proverbs;
-  QuestionDeck<DareItem>? _dares;
-  QuestionDeck<TriviaItem>? _dialects;
+
+  /// What this سهرة deals from, by kind.
+  Map<ContentKind, QuestionDeck> _decks = const {};
   int _goldenTurn = -1;
   Stopwatch _played = clock.stopwatch();
 
@@ -204,12 +201,7 @@ class GameController extends Notifier<GameState?> {
   void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank, SeenStore? seen}) {
     assert(roster.length >= PartyNumbers.minPlayers && roster.length <= PartyNumbers.maxPlayers);
     settings = settings.fitTo(roster.length);
-    _trivia = QuestionBank.deckFor(bank.trivia, settings, _rnd, seen);
-    _who = QuestionBank.deckFor(bank.who, settings, _rnd, seen);
-    _words = QuestionBank.deckFor(bank.words, settings, _rnd, seen);
-    _proverbs = QuestionBank.deckFor(bank.proverbs, settings, _rnd, seen);
-    _dares = QuestionBank.deckFor(bank.dares, settings, _rnd, seen);
-    _dialects = QuestionBank.deckFor(bank.dialects, settings, _rnd, seen);
+    _decks = {for (final kind in ContentKind.values) kind: kind.deckFrom(bank, pack: settings.pack, familyOnly: settings.familyMode, rnd: _rnd, seen: seen)};
     var available = [
       for (final t in RoundType.values)
         if (t.plannable && _hasContent(t) && settings.rounds.contains(t)) t,
@@ -238,29 +230,21 @@ class GameController extends Notifier<GameState?> {
       'players': roster.length,
       'mode': settings.mode.name,
       'length': settings.length.name,
-      'pack': settings.pack.name,
+      'pack': settings.pack,
       'rounds': plan.length,
     });
   }
 
-  bool _hasContent(RoundType t) =>
-      switch (t) {
-        RoundType.trivia => _trivia!.size,
-        RoundType.whoAmongUs => _who!.size,
-        RoundType.actIt => _words!.size,
-        RoundType.proverb => _proverbs!.size,
-        RoundType.wheel => _dares!.size,
-        RoundType.fingers => 1,
-        RoundType.dialect => _dialects!.size,
-      } >
-      0;
+  QuestionDeck<T> _deck<T extends ContentItem>(ContentKind<T> kind) => _decks[kind]! as QuestionDeck<T>;
+
+  bool _hasContent(RoundType t) => t.deals == null || _decks[t.deals]!.size > 0;
 
   // Dealing -------------------------------------------------------------
 
-  List<WhoItem> drawWho([int n = PartyNumbers.whoQuestions]) => _who!.drawMany(n);
-  ActWord drawWord() => _words!.draw();
-  List<ProverbItem> drawProverbs([int n = PartyNumbers.proverbsPerRound]) => _proverbs!.drawMany(n);
-  List<DareItem> drawDares(int n) => _dares!.drawMany(min(n, _dares!.size));
+  List<WhoItem> drawWho([int n = PartyNumbers.whoQuestions]) => _deck(ContentKind.who).drawMany(n);
+  ActWord drawWord() => _deck(ContentKind.act).draw();
+  List<ProverbItem> drawProverbs([int n = PartyNumbers.proverbsPerRound]) => _deck(ContentKind.proverbs).drawMany(n);
+  List<DareItem> drawDares(int n) => _deck(ContentKind.dares).drawMany(min(n, _deck(ContentKind.dares).size));
 
   /// A ✋ round: starts with ⚡ to teach the idea, then a mix.
   List<FingerGame> drawFingerGames() => fingerGamesFor(_rnd);
@@ -299,9 +283,9 @@ class GameController extends Notifier<GameState?> {
     state = s.copyWith(
       phase: GamePhase.turn,
       trivia: trivia
-          ? _trivia!.draw(prefer: (q) => q.level == level)
+          ? _deck(ContentKind.trivia).draw(prefer: (q) => q.level == level)
           : dialect
-          ? _dialects!.draw()
+          ? _deck(ContentKind.dialects).draw()
           : null,
       golden: golden,
       twist: act ? _nextTwist(s.twist) : null,
@@ -351,8 +335,8 @@ class GameController extends Notifier<GameState?> {
     final s = state!;
     if (s.wheelAfterThisRound) {
       state = s.copyWith(phase: GamePhase.wheel, wheelPlayer: wheelSpinner(s, _rnd));
-    } else if (s.duelAfterThisRound && _trivia!.size > 0) {
-      state = s.copyWith(phase: GamePhase.duel, duel: duelPair(s, _rnd), trivia: _trivia!.draw());
+    } else if (s.duelAfterThisRound && _hasContent(RoundType.trivia)) {
+      state = s.copyWith(phase: GamePhase.duel, duel: duelPair(s, _rnd), trivia: _deck(ContentKind.trivia).draw());
     } else {
       nextRound();
     }

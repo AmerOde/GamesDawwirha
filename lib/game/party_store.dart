@@ -13,8 +13,8 @@ import 'models.dart';
 class Party {
   const Party({this.players = const [], this.settings = const GameSettings()});
 
-  /// Reads what it can: a portrait, a round or a pack that this version does
-  /// not have falls back to the usual, and the rest is kept.
+  /// Reads what it can: a portrait or a round that this version does not have
+  /// falls back to the usual, and the rest is kept.
   factory Party.fromJson(Map<String, dynamic> j) {
     final players = <Player>[];
     for (final p in (j['players'] as List? ?? const []).cast<Map<String, dynamic>>()) {
@@ -39,13 +39,12 @@ class Party {
       for (final t in GameSettings.allRounds)
         if (!off.contains(t.name)) t,
     };
-    final pack = ContentPack.values.asNameMap()[s['pack']] ?? usual.pack;
     return Party(
       players: players,
       settings: GameSettings(
         mode: GameMode.values.asNameMap()[s['mode']] ?? usual.mode,
         length: GameLength.values.asNameMap()[s['length']] ?? usual.length,
-        pack: pack.available ? pack : usual.pack,
+        pack: s['pack'] as String? ?? usual.pack,
         familyMode: s['family'] as bool? ?? usual.familyMode,
         rounds: rounds.isEmpty ? usual.rounds : rounds,
         wheel: s['wheel'] as bool? ?? usual.wheel,
@@ -66,7 +65,7 @@ class Party {
     'settings': {
       'mode': settings.mode.name,
       'length': settings.length.name,
-      'pack': settings.pack.name,
+      'pack': settings.pack,
       'family': settings.familyMode,
       // What was switched off, so a round added in an update starts on.
       'off': [

@@ -12,11 +12,12 @@ import 'room_state.dart';
 class RoomContent {
   RoomContent({required QuestionBank bank, required this.cases, GameSettings settings = const GameSettings(), Random? rnd})
     : _rnd = rnd ?? Random(),
-      proverbEnds = bank.proverbs.map((p) => p.end).toSet().toList() {
-    trivia = QuestionBank.deckFor(bank.trivia, settings, _rnd);
-    who = QuestionBank.deckFor(bank.who, settings, _rnd);
-    proverbs = QuestionBank.deckFor(bank.proverbs, settings, _rnd);
-    words = QuestionBank.deckFor(bank.words, settings, _rnd);
+      proverbEnds = bank.of(ContentKind.proverbs).map((p) => p.end).toSet().toList() {
+    QuestionDeck<T> deck<T extends ContentItem>(ContentKind<T> kind) => kind.deckFrom(bank, pack: settings.pack, familyOnly: settings.familyMode, rnd: _rnd);
+    trivia = deck(ContentKind.trivia);
+    who = deck(ContentKind.who);
+    proverbs = deck(ContentKind.proverbs);
+    words = deck(ContentKind.act);
   }
 
   final Random _rnd;

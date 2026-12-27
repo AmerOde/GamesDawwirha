@@ -202,25 +202,25 @@ const _all = GameSettings.allRounds;
 /// The groups kept in full.
 List<_Group> _known() => [
   _Group('alone', players: 1, settings: const GameSettings(length: GameLength.long), luck: 1),
-  _Group('two', players: 2, settings: GameSettings(pack: packOf('youth')), luck: 2),
+  _Group('two', players: 2, settings: GameSettings(pack: 'youth'), luck: 2),
   _Group(
     'three',
     players: 3,
-    settings: GameSettings(pack: packOf('ramadan'), length: GameLength.long),
+    settings: GameSettings(pack: 'ramadan', length: GameLength.long),
     luck: 3,
     seen: SeenStore.memory(),
   ),
   _Group(
     'teams',
     players: 5,
-    settings: GameSettings(mode: GameMode.teams, pack: packOf('jordan'), length: GameLength.long),
+    settings: GameSettings(mode: GameMode.teams, pack: 'jordan', length: GameLength.long),
     luck: 4,
   ),
-  _Group('crowd', players: 10, settings: GameSettings(pack: packOf('family')), luck: 5),
+  _Group('crowd', players: 10, settings: GameSettings(pack: 'family'), luck: 5),
   _Group(
     'plain',
     players: 4,
-    settings: GameSettings(pack: packOf('football'), length: GameLength.short, wheel: false, duels: false, bets: false),
+    settings: GameSettings(pack: 'football', length: GameLength.short, wheel: false, duels: false, bets: false),
     luck: 6,
   ),
   _Group(
@@ -251,11 +251,14 @@ List<_Group> _many() {
                   if (r.nextInt(5) < 2) t,
               };
         final bank = i % 13 == 12 ? empty : (i % 29 == 28 ? triviaOnly : (i % 7 == 6 ? _small : _usual));
-        final ids = [for (final q in bank.trivia) q.id, for (final q in bank.who) q.id, for (final q in bank.words) q.id, for (final q in bank.dares) q.id];
+        final ids = [
+          for (final kind in [ContentKind.trivia, ContentKind.who, ContentKind.act, ContentKind.dares])
+            for (final q in bank.of(kind)) q.id,
+        ];
         final settings = GameSettings(
           mode: one(GameMode.values),
           length: one(GameLength.values),
-          pack: packOf(pack),
+          pack: pack,
           rounds: rounds.isEmpty ? {one(_all.toList())} : rounds,
           wheel: r.nextInt(5) > 0,
           duels: r.nextInt(5) > 0,
@@ -296,7 +299,7 @@ List<_Group> _nights() => [
           _Group(
             'nights-$name-$night',
             players: players,
-            settings: GameSettings(pack: packOf(pack), length: GameLength.long),
+            settings: GameSettings(pack: pack, length: GameLength.long),
             luck: 500 + night,
             bank: bank,
             seen: seen,
@@ -322,7 +325,7 @@ void main() {
           'f${'$i'.padLeft(2, '0')}',
           players: 1 + i % 10,
           settings: GameSettings(
-            pack: packOf(packs[i % packs.length]),
+            pack: packs[i % packs.length],
             familyMode: true,
             length: GameLength.values[i % 3],
             mode: i.isEven ? GameMode.solo : GameMode.teams,

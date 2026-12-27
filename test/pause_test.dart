@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/features/game/game_screen.dart';
 import 'package:majlis/features/rounds/act_turn_view.dart';
 import 'package:majlis/features/rounds/round_widgets.dart';
@@ -202,7 +203,7 @@ void main() {
     p.box.read(gameProvider.notifier).state = p.state!.copyWith(
       phase: GamePhase.duel,
       duel: (p.state!.roster[0], p.state!.roster[1]),
-      trivia: bank.trivia.first,
+      trivia: bank.of(ContentKind.trivia).first,
     );
     await p.open();
     await p.tap(find.text('جاهزين ⚔️'));

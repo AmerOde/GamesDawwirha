@@ -1,0 +1,57 @@
+{
+  "about": "الباقات: a card for each pack, in the order the setup screen shows them. id: never changes (saved with every group, and in the names of the files). state: on = playable, soon = shown locked, hidden = not shown. has: the kinds it has items of its own for, each in <kind>_<id>.json next to this file; the base pack fills in the rest. line: what سلّوم says when it is picked.",
+  "items": [
+    {
+      "id": "base",
+      "name": "الأساسية",
+      "emoji": "🎉",
+      "state": "on",
+      "has": ["trivia", "who", "act", "proverbs", "dares", "dialects"],
+      "line": "الباقة الأساسية… من كل شي شوي 🎉"
+    },
+    {
+      "id": "ramadan",
+      "name": "رمضان",
+      "emoji": "🌙",
+      "state": "on",
+      "has": ["trivia", "who", "act", "dares"],
+      "line": "باقة رمضان 🌙 شغّالة… سحور وفطور وقرقيعان، وأسئلة على الريحة!"
+    },
+    {
+      "id": "family",
+      "name": "العيلة",
+      "emoji": "👨‍👩‍👧",
+      "state": "on",
+      "has": ["trivia", "who", "act", "proverbs", "dares"],
+      "line": "باقة العيلة 👨‍👩‍👧… الكبير والصغير يلعبون، والجدّة حكَم!"
+    },
+    {
+      "id": "youth",
+      "name": "الشباب",
+      "emoji": "🔥",
+      "state": "on",
+      "has": ["trivia", "who", "act", "dares"],
+      "line": "باقة الشباب 🔥… جوالات وقيمز وترندات، شدّوا حيلكم!"
+    },
+    {
+      "id": "football",
+      "name": "الكورة",
+      "emoji": "⚽",
+      "state": "on",
+      "has": ["trivia", "who", "act", "dares"],
+      "line": "باقة الكورة ⚽… المعلّقين جاهزين، والحكم أنا!"
+    },
+    {
+      "id": "jordan",
+      "name": "الأردن",
+      "emoji": "🇯🇴",
+      "state": "on",
+      "has": ["trivia", "who", "act", "dares"],
+      "line": "باقة الأردن 🇯🇴… يا هلا بالنشامى! منسف وبترا وأزمة الدوّار السابع"
+    },
+    { "id": "nostalgia", "name": "الطيبين", "emoji": "📼", "state": "soon" },
+    { "id": "travel", "name": "السفر", "emoji": "✈️", "state": "soon" },
+    { "id": "food", "name": "الأكل", "emoji": "🍽️", "state": "soon" },
+    { "id": "wedding", "name": "العرس", "emoji": "💍", "state": "soon" }
+  ]
+}

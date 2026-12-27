@@ -1,258 +1,64 @@
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/numbers.dart';
 import '../core/telemetry.dart';
-import '../game/models.dart';
 import 'content_file.dart';
+import 'items.dart';
+import 'packs.dart';
 import 'seen_store.dart';
 
-/// Anything dealt from a deck: it belongs to a pack and may be family-safe.
-abstract class ContentItem {
-  String get id;
-  ContentPack get pack;
-  bool get familySafe;
+export 'items.dart';
+
+/// A kind of content the rounds deal from. Its files are `<file>_<pack>.json`,
+/// and a pack's card says which kinds the pack has.
+abstract class ContentKind<T extends ContentItem> {
+  const ContentKind(this.file, {this.needed = true});
+
+  static const ContentKind<TriviaItem> trivia = _Plain('trivia', TriviaItem.fromJson);
+  static const ContentKind<WhoItem> who = _Plain('who', WhoItem.fromJson);
+  static const ContentKind<ActWord> act = _Plain('act', ActWord.fromJson);
+  static const ContentKind<ProverbItem> proverbs = _Plain('proverbs', ProverbItem.fromJson);
+  static const ContentKind<DareItem> dares = _Plain('dares', DareItem.fromJson);
+  static const dialects = DialectClips();
+
+  /// In the order a سهرة shuffles their decks.
+  static const List<ContentKind> values = [trivia, who, act, proverbs, dares, dialects];
+
+  final String file;
+
+  /// Whether a سهرة can't start without its base file. If not, a missing one
+  /// just leaves its round out.
+  final bool needed;
+
+  /// The items in one of its files, which belongs to [pack].
+  List<T> read(ContentFile file, String pack);
+
+  /// A shuffled deck of [bank]'s items of this kind (see [QuestionBank.deckFor]).
+  QuestionDeck<T> deckFrom(QuestionBank bank, {String pack = ContentPack.baseId, bool familyOnly = false, Random? rnd, SeenStore? seen}) =>
+      QuestionBank.deckFor(bank.of(this), pack: pack, familyOnly: familyOnly, rnd: rnd, seen: seen);
+
+  List<T> _own(List<ContentItem> items) => List<T>.from(items);
 }
 
-/// One multiple-choice trivia item (fields follow GAME_DESIGN.md §7).
-@immutable
-class TriviaItem implements ContentItem {
-  const TriviaItem({
-    required this.id,
-    required this.category,
-    required this.text,
-    required this.answer,
-    required this.wrong,
-    required this.familySafe,
-    required this.pack,
-    this.source,
-    this.level = 2,
-    this.fact,
-    this.audio,
-  });
-
-  factory TriviaItem.fromJson(Map<String, dynamic> j, ContentPack pack) {
-    final answer = j.text('answer');
-    final wrong = j.texts('wrong');
-    must(wrong.length == PartyNumbers.triviaOptions - 1, '${wrong.length} wrong answers');
-    must(!wrong.contains(answer), 'the answer is among the wrong ones');
-    return TriviaItem(
-      id: j.text('id'),
-      category: j.text('category'),
-      text: j.text('text'),
-      answer: answer,
-      wrong: wrong,
-      familySafe: j['family'] as bool? ?? false,
-      pack: pack,
-      source: j['source'] as String?,
-      level: j['level'] as int? ?? 2,
-      fact: j['fact'] as String?,
-    );
-  }
+/// Items that are played as they are written.
+class _Plain<T extends ContentItem> extends ContentKind<T> {
+  const _Plain(super.file, this._parse);
+  final T Function(Map<String, dynamic> json, String pack) _parse;
 
   @override
-  final String id;
-  final String category;
-  final String text;
-  final String answer;
-  final List<String> wrong;
-  @override
-  final bool familySafe;
-  @override
-  final ContentPack pack;
-  final String? source;
-
-  /// 1 easy, 2 medium, 3 hard.
-  final int level;
-
-  /// A short «تعرف؟» line shown once the answer is out.
-  final String? fact;
-
-  /// A clip to play instead of reading the question (تحدي اللهجات), under assets/.
-  final String? audio;
-
-  /// Quran, prophets, seerah: سلّوم never jokes about these.
-  bool get religious => category == 'deen';
-
-  String get categoryLabel => switch (category) {
-    'deen' => '📖 دين',
-    'geo' => '🗺️ جغرافيا',
-    'food' => '🍽️ أكل',
-    'football' => '⚽ كورة',
-    'heritage' => '🏛️ تراث',
-    'science' => '🔬 علوم',
-    'animals' => '🐾 حيوانات',
-    'dialect' => '🗣️ لهجات',
-    _ => '💡 معلومات عامة',
-  };
+  List<T> read(ContentFile file, String pack) => file.list('items', (j) => _parse(j, pack));
 }
 
-/// A "مين فينا أكثر واحد…؟" question.
-@immutable
-class WhoItem implements ContentItem {
-  const WhoItem({required this.id, required this.text, required this.familySafe, required this.pack});
-
-  factory WhoItem.fromJson(Map<String, dynamic> j, ContentPack pack) =>
-      WhoItem(id: j.text('id'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
+/// تحدي اللهجات: each clip becomes a four-choice question, its own dialect and
+/// three others from the list in the same file.
+class DialectClips extends ContentKind<TriviaItem> {
+  const DialectClips() : super('dialects', needed: false);
 
   @override
-  final String id;
-  final String text;
-  @override
-  final bool familySafe;
-  @override
-  final ContentPack pack;
-}
-
-/// A word for مثّلها.
-@immutable
-class ActWord implements ContentItem {
-  const ActWord({required this.id, required this.category, required this.text, required this.familySafe, required this.pack});
-
-  factory ActWord.fromJson(Map<String, dynamic> j, ContentPack pack) =>
-      ActWord(id: j.text('id'), category: j.text('category'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
-
-  @override
-  final String id;
-  final String category;
-  final String text;
-  @override
-  final bool familySafe;
-  @override
-  final ContentPack pack;
-
-  String get categoryLabel => switch (category) {
-    'food' => '🍽️ أكل',
-    'places' => '📍 مكان',
-    'activities' => '🏕️ طلعة',
-    'things' => '🧺 شي',
-    'jobs' => '👷 مهنة',
-    'sports' => '⚽ رياضة',
-    'animals' => '🐾 حيوان',
-    _ => '✨ من الحياة',
-  };
-}
-
-/// A proverb split in two: سلّوم reads [start], the majlis shouts [end].
-@immutable
-class ProverbItem implements ContentItem {
-  const ProverbItem({
-    required this.id,
-    required this.region,
-    required this.start,
-    required this.end,
-    required this.meaning,
-    required this.familySafe,
-    required this.pack,
-  });
-
-  factory ProverbItem.fromJson(Map<String, dynamic> j, ContentPack pack) => ProverbItem(
-    id: j.text('id'),
-    region: j.text('region'),
-    start: j.text('start'),
-    end: j.text('end'),
-    meaning: j.text('meaning'),
-    familySafe: j['family'] as bool? ?? false,
-    pack: pack,
-  );
-
-  @override
-  final String id;
-  final String region;
-  final String start;
-  final String end;
-  final String meaning;
-  @override
-  final bool familySafe;
-  @override
-  final ContentPack pack;
-
-  String get regionLabel => switch (region) {
-    'gulf' => '🏜️ مثل خليجي',
-    'levant' => '🌿 مثل شامي',
-    _ => '📜 مثل عربي',
-  };
-}
-
-/// A light dare for عجلة الحكم.
-@immutable
-class DareItem implements ContentItem {
-  const DareItem({required this.id, required this.emoji, required this.text, required this.familySafe, required this.pack});
-
-  factory DareItem.fromJson(Map<String, dynamic> j, ContentPack pack) =>
-      DareItem(id: j.text('id'), emoji: j.text('emoji'), text: j.text('text'), familySafe: j['family'] as bool? ?? false, pack: pack);
-
-  @override
-  final String id;
-  final String emoji;
-  final String text;
-  @override
-  final bool familySafe;
-  @override
-  final ContentPack pack;
-}
-
-/// All content bundled with the app (offline-first). Packs downloaded from
-/// Firestore will be merged in here later (build step 6).
-class QuestionBank {
-  QuestionBank({required this.trivia, this.who = const [], this.words = const [], this.proverbs = const [], this.dares = const [], this.dialects = const []});
-
-  final List<TriviaItem> trivia;
-  final List<WhoItem> who;
-  final List<ActWord> words;
-  final List<ProverbItem> proverbs;
-  final List<DareItem> dares;
-
-  /// تحدي اللهجات clips, as four-choice questions: the answer is the dialect.
-  final List<TriviaItem> dialects;
-
-  /// The packs whose files ship inside the app, besides [ContentPack.base].
-  /// A pack's file for one kind is `assets/content/<kind>_<pack>.json`; a
-  /// pack may skip a kind (the base items fill in).
-  static const bundledPacks = [ContentPack.ramadan, ContentPack.family, ContentPack.jordan, ContentPack.youth, ContentPack.football];
-
-  static Future<QuestionBank> loadBundled(AssetBundle bundle) async {
-    Future<List<T>> load<T extends Object>(String kind, T Function(Map<String, dynamic>, ContentPack) parse) async {
-      final out = <T>[];
-      for (final pack in [ContentPack.base, ...bundledPacks]) {
-        final file = '${kind}_${pack.name}.json';
-        try {
-          out.addAll((await ContentFile.read(bundle, file)).list('items', (j) => parse(j, pack)));
-        } catch (e, st) {
-          // A pack may not have every kind yet: skip a file that is not there.
-          if (pack == ContentPack.base) rethrow;
-          if (e is! FlutterError) Telemetry.error(e, st, where: file);
-        }
-      }
-      return out;
-    }
-
-    return QuestionBank(
-      trivia: await load('trivia', TriviaItem.fromJson),
-      who: await load('who', WhoItem.fromJson),
-      words: await load('act', ActWord.fromJson),
-      proverbs: await load('proverbs', ProverbItem.fromJson),
-      dares: await load('dares', DareItem.fromJson),
-      dialects: await _loadDialects(bundle),
-    );
-  }
-
-  /// Each clip becomes a question whose choices are its dialect and three
-  /// others. A missing or broken file just leaves the round out.
-  static Future<List<TriviaItem>> _loadDialects(AssetBundle bundle) async {
-    try {
-      return readDialects(await ContentFile.read(bundle, 'dialects_base.json'));
-    } catch (e, st) {
-      Telemetry.error(e, st, where: 'dialects_base.json');
-      return const [];
-    }
-  }
-
-  /// The questions in a dialects file (see [_loadDialects]).
-  static List<TriviaItem> readDialects(ContentFile file, [Random? rnd]) {
+  List<TriviaItem> read(ContentFile file, String pack, [Random? rnd]) {
     final names = {for (final d in file.json.objects('dialects')) d.text('id'): d.text('name')};
     final r = rnd ?? Random();
     return file.list('items', (j) {
@@ -265,27 +71,66 @@ class QuestionBank {
         answer: answer,
         wrong: others.take(PartyNumbers.triviaOptions - 1).toList(),
         familySafe: true,
-        pack: ContentPack.base,
+        pack: pack,
         fact: '«${j.text('text')}» معناها: ${j.text('meaning')}',
         audio: j['audio'] as String?,
       );
     });
   }
+}
 
-  /// A shuffled deck for one game, honoring the pack and family mode. The
-  /// chosen pack's own items are dealt before the base ones that fill in.
-  /// With [seen], items this phone has not played yet come first, and every
-  /// item dealt is remembered. When everything was seen, the cycle starts over.
-  static QuestionDeck<T> deckFor<T extends ContentItem>(List<T> items, GameSettings s, [Random? rnd, SeenStore? seen]) {
-    final pool = items.where((q) => q.pack == s.pack || q.pack == ContentPack.base).where((q) => !s.familyMode || q.familySafe).toList();
-    final themed = s.pack != ContentPack.base;
-    int packRank(T q) => themed && q.pack == s.pack ? 1 : 0;
+/// All the content a سهرة deals from, by kind: the base pack's items, and
+/// every other pack's.
+class QuestionBank {
+  QuestionBank(Map<ContentKind, List<ContentItem>> items) : _items = {for (final MapEntry(key: kind, :value) in items.entries) kind: kind._own(value)};
+
+  final Map<ContentKind, List<ContentItem>> _items;
+
+  List<T> of<T extends ContentItem>(ContentKind<T> kind) => _items[kind] as List<T>? ?? <T>[];
+
+  /// Reads the files of every pack that can be played. One that is missing or
+  /// broken leaves its items out and is reported; only the base files of the
+  /// kinds a سهرة needs have to be there.
+  static Future<QuestionBank> loadBundled(AssetBundle bundle, [List<ContentPack>? cards]) async {
+    final packs = (cards ?? await loadPacks(bundle)).where((p) => p.on).toList();
+    Future<List<ContentItem>> load(ContentKind kind) async {
+      final out = <ContentItem>[];
+      for (final pack in packs.where((p) => p.has.contains(kind.file))) {
+        final file = '${kind.file}_${pack.id}.json';
+        try {
+          out.addAll(kind.read(await ContentFile.read(bundle, file), pack.id));
+        } catch (e, st) {
+          if (kind.needed && pack.id == ContentPack.baseId) rethrow;
+          Telemetry.error(e, st, where: file);
+        }
+      }
+      return out;
+    }
+
+    return QuestionBank({for (final kind in ContentKind.values) kind: await load(kind)});
+  }
+
+  /// A shuffled deck for one game. The chosen [pack]'s own items are dealt
+  /// before the base ones that fill in. With [seen], items this phone has not
+  /// played yet come first, and every item dealt is remembered. When everything
+  /// was seen, the cycle starts over.
+  static QuestionDeck<T> deckFor<T extends ContentItem>(
+    List<T> items, {
+    String pack = ContentPack.baseId,
+    bool familyOnly = false,
+    Random? rnd,
+    SeenStore? seen,
+  }) {
+    Iterable<T> from(String id) => items.where((q) => q.pack == id && (!familyOnly || q.familySafe));
+    final themed = pack != ContentPack.baseId;
+    // The base items first, wherever their card is: what is dealt must not
+    // depend on the order of the cards.
+    final pool = [...from(ContentPack.baseId), if (themed) ...from(pack)];
+    int packRank(T q) => themed && q.pack == pack ? 1 : 0;
     if (seen == null) return QuestionDeck(pool, rnd, rank: themed ? packRank : null);
     if (pool.isNotEmpty && pool.every((q) => seen.seen(q.id))) seen.forget(pool.map((q) => q.id));
     return QuestionDeck(pool, rnd, rank: (q) => (seen.seen(q.id) ? 0 : 2) + packRank(q), onDraw: (q) => seen.mark(q.id));
   }
-
-  QuestionDeck<TriviaItem> triviaDeck(GameSettings s, [Random? rnd]) => deckFor(trivia, s, rnd);
 }
 
 /// Deals items without repeats until the deck runs out, then reshuffles.
@@ -345,4 +190,4 @@ class QuestionDeck<T> {
   List<T> drawMany(int n) => [for (var i = 0; i < n; i++) draw()];
 }
 
-final questionBankProvider = FutureProvider<QuestionBank>((ref) => QuestionBank.loadBundled(rootBundle));
+final questionBankProvider = FutureProvider<QuestionBank>((ref) async => QuestionBank.loadBundled(rootBundle, await ref.watch(packsProvider.future)));

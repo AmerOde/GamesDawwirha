@@ -5,27 +5,21 @@ import 'dart:math';
 
 import 'package:majlis/cases/case_file.dart';
 import 'package:majlis/content/question_bank.dart';
-import 'package:majlis/game/models.dart';
 import 'package:majlis/online/room_backend.dart';
 import 'package:majlis/online/room_engine.dart';
 import 'package:majlis/online/room_state.dart';
 
-List<T> load<T>(String file, T Function(Map<String, dynamic>, ContentPack) parse) {
-  final raw = jsonDecode(File('assets/content/$file').readAsStringSync()) as Map<String, dynamic>;
-  return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) parse(j, ContentPack.base)];
-}
+import 'content_helpers.dart';
 
 final cases = () {
   final raw = jsonDecode(File('assets/content/cases_base.json').readAsStringSync()) as Map<String, dynamic>;
   return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) CaseFile.fromJson(j)];
 }();
 
-final bank = QuestionBank(
-  trivia: load('trivia_base.json', TriviaItem.fromJson),
-  who: load('who_base.json', WhoItem.fromJson),
-  words: load('act_base.json', ActWord.fromJson),
-  proverbs: load('proverbs_base.json', ProverbItem.fromJson),
-);
+final bank = QuestionBank({
+  for (final kind in [ContentKind.trivia, ContentKind.who, ContentKind.act, ContentKind.proverbs])
+    kind: kind.read(contentFile('${kind.file}_base.json'), 'base'),
+});
 
 RoomContent content([int seed = 1]) => RoomContent(bank: bank, cases: cases, rnd: Random(seed));
 

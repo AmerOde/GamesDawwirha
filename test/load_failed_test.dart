@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/cases/case_file.dart';
 import 'package:majlis/cases/cases_screen.dart';
+import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
@@ -21,6 +22,7 @@ import 'package:majlis/harbouq/harbouq_game.dart';
 import 'package:majlis/harbouq/screens/levels_screen.dart';
 import 'package:majlis/harbouq/screens/play_screen.dart';
 
+import 'content_helpers.dart';
 import 'fonts.dart';
 import 'online_helpers.dart';
 
@@ -68,9 +70,10 @@ void main() {
       HarbouqLevel.fromJson(j as Map<String, dynamic>),
   ];
 
-  /// Shows [screen] with a load that fails once.
-  Future<void> open(WidgetTester tester, Widget screen) async {
-    final daily = secondTry(puzzles), files = secondTry(cases), liar = secondTry(levels), questions = secondTry(bank);
+  /// Shows [screen] with a load that fails once; with [noPacks], that is the
+  /// packs' cards instead of the questions.
+  Future<void> open(WidgetTester tester, Widget screen, {bool noPacks = false}) async {
+    final daily = secondTry(puzzles), files = secondTry(cases), liar = secondTry(levels), questions = secondTry(bank), packs = secondTry(packCards);
     await tester.binding.setSurfaceSize(const Size(360, 640));
     await tester.pumpWidget(
       ProviderScope(
@@ -81,7 +84,7 @@ void main() {
           caseStoreProvider.overrideWith((_) async => CaseStore.memory()),
           harbouqLevelsProvider.overrideWith((_, _) => liar()),
           harbouqStoreProvider.overrideWith((_) async => HarbouqStore.memory()),
-          questionBankProvider.overrideWith((_) => questions()),
+          if (noPacks) packsProvider.overrideWith((_) => packs()) else questionBankProvider.overrideWith((_) => questions()),
           seenStoreProvider.overrideWith((_) async => SeenStore.memory()),
         ],
         child: MaterialApp(
@@ -121,6 +124,7 @@ void main() {
 
   testWidgets('a سهرة whose questions did not load can be started again', (tester) async {
     await open(tester, const SetupScreen());
+    expect(find.textContaining(packCards.first.name), findsOneWidget);
     final box = ProviderScope.containerOf(tester.element(find.byType(SetupScreen)));
     box.read(rosterProvider.notifier)
       ..add('Ali')
@@ -136,6 +140,17 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(GameScreen), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('the packs whose cards did not load are there after another try', (tester) async {
+    await open(tester, const SetupScreen(), noPacks: true);
+    expect(find.textContaining(packCards.first.name), findsNothing);
+    await tester.tap(find.text('يلا نبدأ'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('ما قدرت أجهّز الأسئلة'), findsWidgets);
+    expect(find.textContaining(packCards.first.name), findsOneWidget);
     await close(tester);
   });
 

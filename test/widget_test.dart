@@ -1,10 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:majlis/content/content_file.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
 import 'package:majlis/core/numbers.dart';
@@ -14,29 +12,15 @@ import 'package:majlis/game/models.dart';
 import 'package:majlis/game/setup_providers.dart';
 import 'package:majlis/game/titles.dart';
 
+import 'content_helpers.dart';
+
 List<Player> players(int n) => [for (var i = 0; i < n; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])];
 
-/// Every bundled pack's items of one kind, like QuestionBank.loadBundled.
-List<T> load<T>(String file, T Function(Map<String, dynamic>, ContentPack) parse) {
-  final kind = file.replaceAll('_base.json', '');
-  return [
-    for (final pack in [ContentPack.base, ...QuestionBank.bundledPacks])
-      if (File('assets/content/${kind}_${pack.name}.json').existsSync())
-        for (final j
-            in ((jsonDecode(File('assets/content/${kind}_${pack.name}.json').readAsStringSync()) as Map<String, dynamic>)['items'] as List)
-                .cast<Map<String, dynamic>>())
-          parse(j, pack),
-  ];
-}
-
-QuestionBank bank() => QuestionBank(
-  trivia: load('trivia_base.json', TriviaItem.fromJson),
-  who: load('who_base.json', WhoItem.fromJson),
-  words: load('act_base.json', ActWord.fromJson),
-  proverbs: load('proverbs_base.json', ProverbItem.fromJson),
-  dares: load('dares_base.json', DareItem.fromJson),
-  dialects: QuestionBank.readDialects(ContentFile('dialects_base.json', jsonDecode(File('assets/content/dialects_base.json').readAsStringSync())), Random(1)),
-);
+/// The app's own content, like QuestionBank.loadBundled.
+QuestionBank bank() => QuestionBank({
+  for (final kind in ContentKind.values) kind: itemsOf(kind),
+  ContentKind.dialects: ContentKind.dialects.read(contentFile('dialects_base.json'), 'base', Random(1)),
+});
 
 /// Plays a whole game with scripted moves; returns the turns played.
 int playThrough(ProviderContainer c, {void Function(GameState)? onWheel, void Function(GameState)? onDuel, void Function(GameState)? onBet}) {
@@ -194,11 +178,11 @@ void main() {
 
   group('content', () {
     test('every trivia item is well formed and sourced', () {
-      final b = bank();
-      expect(b.trivia.length, greaterThanOrEqualTo(200));
-      expect(b.trivia.map((q) => q.text).toSet(), hasLength(b.trivia.length), reason: 'questions are unique');
-      expect(b.trivia.map((q) => q.id).toSet(), hasLength(b.trivia.length), reason: 'ids are unique');
-      for (final q in b.trivia) {
+      final trivia = bank().of(ContentKind.trivia);
+      expect(trivia.length, greaterThanOrEqualTo(200));
+      expect(trivia.map((q) => q.text).toSet(), hasLength(trivia.length), reason: 'questions are unique');
+      expect(trivia.map((q) => q.id).toSet(), hasLength(trivia.length), reason: 'ids are unique');
+      for (final q in trivia) {
         expect(q.wrong, hasLength(3), reason: q.id);
         expect(q.wrong, isNot(contains(q.answer)), reason: q.id);
         expect(q.source, startsWith('https://'), reason: q.id);
@@ -207,7 +191,7 @@ void main() {
     });
 
     test('religious questions are sourced, family-safe and leveled', () {
-      final deen = bank().trivia.where((q) => q.religious).toList();
+      final deen = bank().of(ContentKind.trivia).where((q) => q.religious).toList();
       expect(deen.length, greaterThanOrEqualTo(40));
       for (final q in deen) {
         expect(q.familySafe, isTrue, reason: q.id);
@@ -219,37 +203,38 @@ void main() {
 
     test('a chosen pack deals its own items before the base ones', () {
       final b = bank();
-      final ramadan = b.trivia.where((q) => q.pack == ContentPack.ramadan).length;
+      int own(ContentKind kind, String pack) => b.of(kind).where((i) => i.pack == pack).length;
+      final ramadan = own(ContentKind.trivia, 'ramadan');
       expect(ramadan, greaterThanOrEqualTo(30));
       for (final kind in ['who', 'act', 'dares']) {
         expect(File('assets/content/${kind}_ramadan.json').existsSync(), isTrue, reason: kind);
       }
-      final deck = QuestionBank.deckFor(b.trivia, const GameSettings(pack: ContentPack.ramadan), Random(3));
+      final deck = ContentKind.trivia.deckFrom(b, pack: 'ramadan', rnd: Random(3));
       final first = deck.drawMany(ramadan);
-      expect(first.every((q) => q.pack == ContentPack.ramadan), isTrue);
-      expect(deck.draw().pack, ContentPack.base);
+      expect(first.every((q) => q.pack == 'ramadan'), isTrue);
+      expect(deck.draw().pack, 'base');
       // The family pack brings proverbs too, and deals them first.
-      final family = b.proverbs.where((p) => p.pack == ContentPack.family).length;
+      final family = own(ContentKind.proverbs, 'family');
       expect(family, greaterThanOrEqualTo(10));
-      final proverbs = QuestionBank.deckFor(b.proverbs, const GameSettings(pack: ContentPack.family), Random(5));
-      expect(proverbs.drawMany(family).every((p) => p.pack == ContentPack.family), isTrue);
-      expect(b.trivia.where((q) => q.pack == ContentPack.family).length, greaterThanOrEqualTo(25));
-      for (final pack in [ContentPack.jordan, ContentPack.youth, ContentPack.football]) {
-        final own = b.trivia.where((q) => q.pack == pack).length;
-        expect(own, greaterThanOrEqualTo(20), reason: pack.name);
-        expect(b.who.where((w) => w.pack == pack).length, greaterThanOrEqualTo(30), reason: pack.name);
-        expect(b.words.where((w) => w.pack == pack).length, greaterThanOrEqualTo(40), reason: pack.name);
-        expect(b.dares.where((d) => d.pack == pack).length, greaterThanOrEqualTo(12), reason: pack.name);
-        final d = QuestionBank.deckFor(b.trivia, GameSettings(pack: pack), Random(7));
-        expect(d.drawMany(own).every((q) => q.pack == pack), isTrue, reason: pack.name);
+      final proverbs = ContentKind.proverbs.deckFrom(b, pack: 'family', rnd: Random(5));
+      expect(proverbs.drawMany(family).every((p) => p.pack == 'family'), isTrue);
+      expect(own(ContentKind.trivia, 'family'), greaterThanOrEqualTo(25));
+      for (final pack in ['jordan', 'youth', 'football']) {
+        final trivia = own(ContentKind.trivia, pack);
+        expect(trivia, greaterThanOrEqualTo(20), reason: pack);
+        expect(own(ContentKind.who, pack), greaterThanOrEqualTo(30), reason: pack);
+        expect(own(ContentKind.act, pack), greaterThanOrEqualTo(40), reason: pack);
+        expect(own(ContentKind.dares, pack), greaterThanOrEqualTo(12), reason: pack);
+        final d = ContentKind.trivia.deckFrom(b, pack: pack, rnd: Random(7));
+        expect(d.drawMany(trivia).every((q) => q.pack == pack), isTrue, reason: pack);
       }
-      expect(ContentPack.values.where((p) => !p.available), hasLength(4), reason: 'four packs stay locked for later');
-      final plain = QuestionBank.deckFor(b.trivia, const GameSettings(), Random(3));
-      expect(plain.size, b.trivia.where((q) => q.pack == ContentPack.base).length, reason: 'the base game never deals pack items');
+      final plain = ContentKind.trivia.deckFrom(b, rnd: Random(3));
+      expect(plain.size, own(ContentKind.trivia, 'base'), reason: 'the base game never deals pack items');
     });
 
     test('every round has enough unique, non-empty content', () {
       final b = bank();
+      final who = b.of(ContentKind.who), words = b.of(ContentKind.act), proverbs = b.of(ContentKind.proverbs), dares = b.of(ContentKind.dares);
       void check(String name, List<ContentItem> items, int min, Iterable<String> Function() texts) {
         expect(items.length, greaterThanOrEqualTo(min), reason: name);
         expect(items.map((i) => i.id).toSet(), hasLength(items.length), reason: '$name ids are unique');
@@ -257,16 +242,16 @@ void main() {
         expect(texts().every((t) => t.trim().isNotEmpty), isTrue, reason: name);
       }
 
-      check('who', b.who, 150, () => b.who.map((w) => w.text));
-      check('words', b.words, 200, () => b.words.map((w) => w.text));
-      check('proverbs', b.proverbs, 100, () => b.proverbs.map((p) => p.start));
-      check('dares', b.dares, 40, () => b.dares.map((d) => d.text));
-      for (final p in b.proverbs) {
+      check('who', who, 150, () => who.map((w) => w.text));
+      check('words', words, 200, () => words.map((w) => w.text));
+      check('proverbs', proverbs, 100, () => proverbs.map((p) => p.start));
+      check('dares', dares, 40, () => dares.map((d) => d.text));
+      for (final p in proverbs) {
         expect(p.end.trim(), isNotEmpty, reason: p.id);
         expect(p.meaning.trim(), isNotEmpty, reason: p.id);
         expect(['gulf', 'levant', 'common'], contains(p.region), reason: p.id);
       }
-      for (final w in b.who) {
+      for (final w in who) {
         expect(w.text, endsWith('؟'), reason: w.id);
       }
     });
@@ -279,7 +264,7 @@ void main() {
     });
 
     test('act words all have a category label', () {
-      for (final w in bank().words) {
+      for (final w in bank().of(ContentKind.act)) {
         if (w.category != 'life') expect(w.categoryLabel, isNot(contains('من الحياة')), reason: 'category ${w.category}');
       }
     });
@@ -321,7 +306,7 @@ void main() {
 
   group('تحدي اللهجات', () {
     test('every clip is a fair four-choice question with its audio file', () {
-      final items = bank().dialects;
+      final items = bank().of(ContentKind.dialects);
       expect(items, isNotEmpty);
       for (final q in items) {
         final choices = {q.answer, ...q.wrong};
@@ -410,15 +395,15 @@ void main() {
 
   group('never boring', () {
     test('content not seen on this phone comes first, and is remembered', () {
-      final items = bank().who.where((w) => w.pack == ContentPack.base).toList();
+      final items = bank().of(ContentKind.who).where((w) => w.pack == 'base').toList();
       final old = items.take(items.length - 10).toList();
       final seen = SeenStore.memory(old.map((w) => w.id));
-      final deck = QuestionBank.deckFor(items, const GameSettings(), Random(4), seen);
+      final deck = QuestionBank.deckFor(items, rnd: Random(4), seen: seen);
       final first = deck.drawMany(10);
       expect(first.every((w) => !old.contains(w)), isTrue, reason: 'the 10 unseen come first');
       expect(items.every((w) => seen.seen(w.id)), isTrue);
       // Everything seen: the next game starts a fresh cycle.
-      QuestionBank.deckFor(items, const GameSettings(), Random(4), seen);
+      QuestionBank.deckFor(items, rnd: Random(4), seen: seen);
       expect(items.any((w) => seen.seen(w.id)), isFalse);
     });
 

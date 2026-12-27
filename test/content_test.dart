@@ -1,53 +1,29 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/cases/case_file.dart';
+import 'package:majlis/content/content_file.dart';
+import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/core/telemetry.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
-import 'package:majlis/game/models.dart';
 import 'package:majlis/harbouq/engine/content.dart';
 import 'package:majlis/harbouq/games/registry.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
 
-/// The app's own content files, some of them changed.
-class Files extends CachingAssetBundle {
-  Files([this.changed = const {}]);
-  final Map<String, String> changed;
-
-  @override
-  Future<ByteData> load(String key) async {
-    final file = File(key);
-    final text = changed[key] ?? (file.existsSync() ? file.readAsStringSync() : throw FlutterError('Unable to load asset: "$key".'));
-    return ByteData.sublistView(Uint8List.fromList(utf8.encode(text)));
-  }
-}
-
-class Errors implements TelemetrySink {
-  final where = <String?>[];
-
-  @override
-  void error(Object error, StackTrace? stack, {required bool fatal, String? where}) => this.where.add(where);
-
-  @override
-  void event(String name, Map<String, Object> params) {}
-}
+import 'content_helpers.dart';
 
 void main() {
   late Errors errors;
   setUp(() => Telemetry.plug(errors = Errors()));
   tearDown(Telemetry.unplug);
 
-  const dir = 'assets/content';
-  List<dynamic> itemsOf(String file) => (jsonDecode(File('$dir/$file').readAsStringSync()) as Map<String, dynamic>)['items'] as List;
+  const dir = contentDir;
 
   /// [file] with [spoil] done to its fourth item.
   String spoiled(String file, void Function(Map<String, dynamic> item) spoil) {
-    final j = jsonDecode(File('$dir/$file').readAsStringSync()) as Map<String, dynamic>;
+    final j = contentFile(file).json;
     spoil((j['items'] as List)[3] as Map<String, dynamic>);
     return jsonEncode(j);
   }
@@ -55,20 +31,14 @@ void main() {
   test('every item in the files is in the game', () async {
     final bank = await QuestionBank.loadBundled(Files());
     expect(errors.where, isEmpty);
-    int inFiles(String kind) => [
-      for (final pack in ContentPack.values)
-        if (File('$dir/${kind}_${pack.name}.json').existsSync()) itemsOf('${kind}_${pack.name}.json').length,
-    ].fold(0, (a, b) => a + b);
-    for (final (kind, items) in [
-      ('trivia', bank.trivia),
-      ('who', bank.who),
-      ('act', bank.words),
-      ('proverbs', bank.proverbs),
-      ('dares', bank.dares),
-      ('dialects', bank.dialects),
-    ]) {
-      expect(items.length, inFiles(kind), reason: kind);
-      expect(items, isNotEmpty, reason: kind);
+    for (final kind in ContentKind.values) {
+      final ids = [
+        for (final name in contentFiles())
+          if (name.startsWith('${kind.file}_'))
+            for (final j in contentFile(name).json.objects('items')) j['id'],
+      ];
+      expect(ids, isNotEmpty, reason: kind.file);
+      expect([for (final i in bank.of(kind)) i.id], unorderedEquals(ids), reason: kind.file);
     }
   });
 
@@ -94,7 +64,7 @@ void main() {
       Future<int> playable(Files files) async {
         final b = await QuestionBank.loadBundled(files);
         final cases = await loadCases(files);
-        return [b.trivia, b.who, b.words, b.proverbs, b.dares, b.dialects, cases].fold<int>(0, (n, items) => n + items.length);
+        return [for (final kind in ContentKind.values) b.of(kind), cases].fold<int>(0, (n, items) => n + items.length);
       }
 
       final whole = await playable(Files());
@@ -119,7 +89,7 @@ void main() {
 
   /// A game's file with [spoil] done to the second challenge of its first level.
   String spoiledGame(HarbouqGame g, void Function(Map<String, dynamic> item) spoil) {
-    final j = jsonDecode(File('$dir/harbouq/${g.id}.json').readAsStringSync()) as Map<String, dynamic>;
+    final j = contentFile('harbouq/${g.id}.json').json;
     spoil((((j['levels'] as List)[0] as Map)['items'] as List)[1] as Map<String, dynamic>);
     return jsonEncode(j);
   }
@@ -147,16 +117,97 @@ void main() {
   test('a pack file that is broken leaves its pack out and is reported', () async {
     final bank = await QuestionBank.loadBundled(Files({'$dir/trivia_ramadan.json': '<!DOCTYPE html>'}));
     expect(errors.where, ['trivia_ramadan.json']);
-    expect(bank.trivia.where((q) => q.pack == ContentPack.ramadan), isEmpty);
-    expect(bank.trivia.where((q) => q.pack == ContentPack.base), isNotEmpty);
+    final packs = {for (final q in bank.of(ContentKind.trivia)) q.pack};
+    expect(packs, isNot(contains('ramadan')));
+    expect(packs, containsAll(['base', 'family']));
+  });
+
+  group('the cards of the packs', () {
+    Map<String, dynamic> card(String id, {String state = 'on', List<String> has = const ['trivia']}) => {
+      'id': id,
+      'name': id,
+      'emoji': '🎲',
+      'state': state,
+      'has': has,
+      'line': 'hi',
+    };
+    Files withCards(List<Map<String, dynamic>> cards, [Map<String, String?> more = const {}]) => Files({
+      '$dir/packs.json': jsonEncode({'items': cards}),
+      ...more,
+    });
+    final base = card('base', has: [for (final kind in ContentKind.values) kind.file]);
+
+    test('are shown in their order: on, locked, or not at all', () async {
+      final packs = await loadPacks(
+        withCards([card('ramadan'), card('travel', state: 'soon'), base, card('camping', state: 'hidden'), card('moon', state: 'orbiting')]),
+      );
+      expect([for (final p in packs) (p.id, p.on)], [('ramadan', true), ('travel', false), ('base', true)]);
+      expect(errors.where, isEmpty);
+    });
+
+    test('one that is broken, or there twice, is left out and reported', () async {
+      final packs = await loadPacks(withCards([base, card('ramadan')..remove('line'), card('youth'), card('youth')]));
+      expect([for (final p in packs) p.id], ['base', 'youth']);
+      expect(errors.where, ['packs.json item 2', 'packs.json item 4']);
+    });
+
+    test('without the base one there is no game', () async {
+      for (final cards in [
+        [card('ramadan')],
+        [card('base', state: 'soon')],
+        [card('base')..remove('has')],
+      ]) {
+        await expectLater(loadPacks(withCards(cards)), throwsFormatException);
+      }
+    });
+
+    test('say which files are read, and one that is not there is reported', () async {
+      final bank = await QuestionBank.loadBundled(
+        withCards([
+          base,
+          card('ramadan', has: ['who', 'proverbs']),
+        ]),
+      );
+      Set<String> packs(ContentKind kind) => {for (final i in bank.of(kind)) i.pack};
+      expect(packs(ContentKind.trivia), {'base'});
+      expect(packs(ContentKind.who), {'base', 'ramadan'});
+      expect(packs(ContentKind.proverbs), {'base'});
+      expect(errors.where, ['proverbs_ramadan.json']);
+    });
+
+    test('a سهرة starts without the dialects, but not without its questions', () async {
+      final bank = await QuestionBank.loadBundled(withCards([base], {'$dir/dialects_base.json': null}));
+      expect(bank.of(ContentKind.dialects), isEmpty);
+      expect(errors.where, ['dialects_base.json']);
+      await expectLater(QuestionBank.loadBundled(withCards([base], {'$dir/who_base.json': null})), throwsFlutterError);
+    });
+
+    test('their order changes nothing in what is dealt', () async {
+      Future<List<String>> dealt(List<Map<String, dynamic>> cards) async {
+        final bank = await QuestionBank.loadBundled(withCards(cards));
+        return [for (final q in ContentKind.trivia.deckFrom(bank, pack: 'family', rnd: Random(4)).drawMany(60)) q.id];
+      }
+
+      expect(await dealt([card('family'), card('youth'), base]), await dealt([base, card('youth'), card('family')]));
+    });
+
+    test('a pack that is locked or gone hands over to the base one', () async {
+      final packs = await loadPacks(withCards([card('travel', state: 'soon'), base, card('ramadan')]));
+      expect(
+        [
+          for (final id in ['ramadan', 'base', 'travel', 'space']) packToPlay(packs, id).id,
+        ],
+        ['ramadan', 'base', 'base', 'base'],
+      );
+    });
   });
 
   test('family mode deals only what is family-safe', () {
     TriviaItem q(String id, {required bool safe}) =>
-        TriviaItem(id: id, category: 'geo', text: id, answer: 'a', wrong: const ['b', 'c', 'd'], familySafe: safe, pack: ContentPack.base);
+        TriviaItem(id: id, category: 'geo', text: id, answer: 'a', wrong: const ['b', 'c', 'd'], familySafe: safe, pack: 'base');
     final items = [for (var i = 0; i < 10; i++) q('q$i', safe: i.isEven)];
-    final all = QuestionBank.deckFor(items, const GameSettings(), Random(1));
-    final family = QuestionBank.deckFor(items, const GameSettings(familyMode: true), Random(1));
+    final all = QuestionBank.deckFor(items, rnd: Random(1));
+    final family = QuestionBank.deckFor(items, familyOnly: true, rnd: Random(1));
     expect(all.size, 10);
     expect({for (var i = 0; i < 5; i++) family.draw().id}, {'q0', 'q2', 'q4', 'q6', 'q8'});
   });
