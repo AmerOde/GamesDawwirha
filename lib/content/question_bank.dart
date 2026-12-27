@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/telemetry.dart';
 import '../game/models.dart';
 import 'seen_store.dart';
 
@@ -37,7 +38,7 @@ class TriviaItem implements ContentItem {
     category: j['category'] as String,
     text: j['text'] as String,
     answer: j['answer'] as String,
-    wrong: (j['wrong'] as List).cast<String>(),
+    wrong: List.from(j['wrong'] as List),
     familySafe: j['family'] as bool? ?? false,
     pack: pack,
     source: j['source'] as String?,
@@ -212,18 +213,19 @@ class QuestionBank {
     Future<List<T>> load<T>(String kind, T Function(Map<String, dynamic>, ContentPack) parse) async {
       final out = <T>[];
       for (final pack in [ContentPack.base, ...bundledPacks]) {
+        final file = '${kind}_${pack.name}.json';
         // A pack may not have every kind yet: skip a missing or unreadable file
         // (on the web a missing file can come back as an HTML page).
-        final List<T> items;
+        final List<Object?> items;
         try {
-          final text = await bundle.loadString('assets/content/${kind}_${pack.name}.json', cache: false);
-          final raw = jsonDecode(text) as Map<String, dynamic>;
-          items = (raw['items'] as List).cast<Map<String, dynamic>>().map((j) => parse(j, pack)).toList();
-        } catch (_) {
+          final text = await bundle.loadString('assets/content/$file', cache: false);
+          items = (jsonDecode(text) as Map<String, dynamic>)['items'] as List;
+        } catch (e, st) {
           if (pack == ContentPack.base) rethrow;
+          if (e is! FlutterError) Telemetry.error(e, st, where: file);
           continue;
         }
-        out.addAll(items);
+        out.addAll(parseItems(items, (j) => parse(j, pack), file: file));
       }
       return out;
     }
@@ -238,13 +240,27 @@ class QuestionBank {
     );
   }
 
+  /// Reads each item by itself: one that is wrong is left out and reported,
+  /// and the rest of the file still plays.
+  static List<T> parseItems<T>(List<Object?> items, T Function(Map<String, dynamic>) parse, {required String file}) {
+    final out = <T>[];
+    for (final (i, j) in items.indexed) {
+      try {
+        out.add(parse(j as Map<String, dynamic>));
+      } catch (e, st) {
+        Telemetry.error(e, st, where: '$file item ${i + 1}');
+      }
+    }
+    return out;
+  }
+
   /// Each clip becomes a question whose choices are its dialect and three
   /// others. A missing or broken file just leaves the round out.
   static Future<List<TriviaItem>> _loadDialects(AssetBundle bundle) async {
     try {
       return parseDialects(await bundle.loadString('assets/content/dialects_base.json', cache: false));
-    } catch (e) {
-      debugPrint('dialects not loaded: $e');
+    } catch (e, st) {
+      Telemetry.error(e, st, where: 'dialects');
       return const [];
     }
   }
@@ -254,21 +270,20 @@ class QuestionBank {
     final raw = jsonDecode(json) as Map<String, dynamic>;
     final names = {for (final d in (raw['dialects'] as List).cast<Map<String, dynamic>>()) d['id'] as String: d['name'] as String};
     final r = rnd ?? Random();
-    return [
-      for (final j in (raw['items'] as List).cast<Map<String, dynamic>>())
-        if (names.containsKey(j['dialect']))
-          TriviaItem(
-            id: j['id'] as String,
-            category: 'dialect',
-            text: j['text'] as String,
-            answer: names[j['dialect']]!,
-            wrong: (names.values.where((n) => n != names[j['dialect']]).toList()..shuffle(r)).take(3).toList(),
-            familySafe: true,
-            pack: ContentPack.base,
-            fact: '«${j['text']}» معناها: ${j['meaning']}',
-            audio: j['audio'] as String?,
-          ),
-    ];
+    return parseItems(raw['items'] as List, (j) {
+      final answer = names[j['dialect']] ?? (throw StateError('no such dialect'));
+      return TriviaItem(
+        id: j['id'] as String,
+        category: 'dialect',
+        text: j['text'] as String,
+        answer: answer,
+        wrong: (names.values.where((n) => n != answer).toList()..shuffle(r)).take(3).toList(),
+        familySafe: true,
+        pack: ContentPack.base,
+        fact: '«${j['text']}» معناها: ${j['meaning']}',
+        audio: j['audio'] as String?,
+      );
+    }, file: 'dialects_base.json');
   }
 
   /// A shuffled deck for one game, honoring the pack and family mode. The
