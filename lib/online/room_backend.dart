@@ -4,19 +4,21 @@ import 'dart:math';
 /// Where rooms live. The host publishes the room's state; every phone
 /// watches it, and sends messages that only the host reads.
 ///
-/// [MemoryRoomBackend] keeps rooms inside this app: for tests and the
-/// prototype. A Firestore backend will implement the same calls: a room
-/// document `rooms/{code}` and an `inbox` collection under it.
+/// [MemoryRoomBackend] keeps rooms inside this app: for tests and dev
+/// builds. FirestoreRoomBackend is the real one: a room document
+/// `rooms/{code}` and an `inbox` collection under it.
 abstract class RoomBackend {
   /// Creates a room with a fresh code and returns the code.
   Future<String> create(Map<String, dynamic> state);
 
-  Future<bool> exists(String code);
+  /// The room's state right now, or null when there is no such room.
+  Future<Map<String, dynamic>?> peek(String code);
 
   /// The host replaces the room's state.
   Future<void> publish(String code, Map<String, dynamic> state);
 
-  /// The room's state as it changes; null once the room is closed.
+  /// The room's state as it changes; null once the room is closed. An error
+  /// ends the stream: watch again to go on.
   Stream<Map<String, dynamic>?> watch(String code);
 
   /// A message to the host.
@@ -24,6 +26,9 @@ abstract class RoomBackend {
 
   /// The host's inbox: messages in the order they arrived.
   Stream<RoomMessage> inbox(String code);
+
+  /// Whether this phone hears from the room: false while it is offline.
+  Stream<bool> reachable(String code);
 
   Future<void> close(String code);
 }
@@ -53,7 +58,7 @@ class MemoryRoomBackend implements RoomBackend {
   }
 
   @override
-  Future<bool> exists(String code) async => _rooms.containsKey(code);
+  Future<Map<String, dynamic>?> peek(String code) async => _rooms[code]?.state;
 
   @override
   Future<void> publish(String code, Map<String, dynamic> state) async {
@@ -87,6 +92,9 @@ class MemoryRoomBackend implements RoomBackend {
     if (r == null) return const Stream.empty();
     return r.inbox.stream;
   }
+
+  @override
+  Stream<bool> reachable(String code) => Stream.value(true);
 
   @override
   Future<void> close(String code) async {

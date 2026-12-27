@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../core/telemetry.dart';
 import 'ad_policy.dart';
 
 /// The ad units. These are Google's public test units: they show real-looking
@@ -23,6 +24,7 @@ class Ads {
   static final instance = Ads._();
 
   bool _ready = false;
+  final _asked = Completer<bool>();
   AdPolicy _policy = AdPolicy();
   InterstitialAd? _interstitial;
   RewardedAd? _rewarded;
@@ -35,6 +37,10 @@ class Ads {
   // game is played by families, children included.
   static const _request = AdRequest(nonPersonalizedAds: true);
 
+  /// Whether this player is somewhere no consent has to be asked for. Known
+  /// once [init] has checked; without a connection the answer is no.
+  Future<bool> get noConsentNeeded => _asked.future;
+
   bool get _supported => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   Future<void> init() async {
@@ -42,14 +48,16 @@ class Ads {
     try {
       _policy = await AdPolicyStore.load();
       await _consent();
+      _asked.complete(await ConsentInformation.instance.getConsentStatus() == ConsentStatus.notRequired);
       if (!await ConsentInformation.instance.canRequestAds()) return;
       await MobileAds.instance.updateRequestConfiguration(RequestConfiguration(maxAdContentRating: MaxAdContentRating.g));
       await MobileAds.instance.initialize();
       _ready = true;
       _loadInterstitial();
       _loadRewarded();
-    } catch (e) {
-      debugPrint('Ads off: $e');
+    } catch (e, st) {
+      Telemetry.error(e, st, where: 'ads off');
+      if (!_asked.isCompleted) _asked.complete(false);
     }
   }
 

@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:share_plus/share_plus.dart';
@@ -8,6 +10,7 @@ import '../cases/case_file.dart';
 import '../cases/case_screen.dart';
 import '../core/nav.dart';
 import '../core/sfx.dart';
+import '../core/telemetry.dart';
 import '../core/theme.dart';
 import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
@@ -15,9 +18,11 @@ import '../game/models.dart';
 import '../widgets/big_button.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
+import '../widgets/keep_awake.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'room_backend.dart';
+import 'room_engine.dart';
 import 'room_session.dart';
 import 'room_state.dart';
 import '../widgets/game_icon_button.dart';
@@ -30,10 +35,14 @@ Player asPlayer(RoomPlayer p, int i) => Player(id: i, name: p.name, emoji: p.emo
 
 /// One phone in an online room. The host's phone also runs the game.
 class RoomScreen extends StatefulWidget {
-  const RoomScreen({super.key, required this.client, required this.cases, this.host, this.bots = false});
+  const RoomScreen({super.key, required this.client, required this.cases, this.name = '', this.emoji = '', this.host, this.bots = false});
   final RoomClient client;
   final RoomHost? host;
   final List<CaseFile> cases;
+
+  /// Who a guest comes in as. The host is in from the start.
+  final String name;
+  final String emoji;
 
   /// Rooms inside this app (dev builds): bots can join and be watched.
   final bool bots;
@@ -42,11 +51,30 @@ class RoomScreen extends StatefulWidget {
   State<RoomScreen> createState() => _RoomScreenState();
 }
 
-class _RoomScreenState extends State<RoomScreen> {
+class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
   RoomState? _s;
   bool _closed = false;
+  RoomUnreadable? _trouble;
+
   StreamSubscription<RoomState?>? _sub;
-  int _lastPhase = -1;
+  StreamSubscription<bool>? _reach;
+  Timer? _relisten;
+  int _fails = 0;
+
+  /// This phone has no connection (for more than a moment).
+  bool _offline = false;
+  Timer? _offlineSoon;
+
+  /// Time ran out and the host's phone still says nothing.
+  bool _hostSilent = false;
+  Timer? _silence;
+
+  /// The game is on this phone's screen, not behind another app.
+  bool _inFront = true;
+
+  /// Asking the host to be let in.
+  int _asks = 0;
+  Timer? _askAgain;
 
   /// Dev builds: bots, and whose phone this screen shows.
   final _bots = <RoomBot>[];
@@ -55,6 +83,9 @@ class _RoomScreenState extends State<RoomScreen> {
   /// What this phone picked, per question.
   final _mine = <String, Map<String, Object>>{};
 
+  /// The act word this phone already called, until the next one shows up.
+  String? _called;
+
   RoomBackend get _backend => widget.client.backend;
   bool get _isHost => widget.host != null && _viewAs == widget.client.id;
   RoomClient get _me => _viewAs == widget.client.id ? widget.client : RoomClient(_backend, widget.client.code, _viewAs);
@@ -62,18 +93,126 @@ class _RoomScreenState extends State<RoomScreen> {
   @override
   void initState() {
     super.initState();
-    _sub = widget.client.states.listen((s) {
-      if (!mounted) return;
+    WidgetsBinding.instance.addObserver(this);
+    _listen();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sub?.cancel();
+    _reach?.cancel();
+    for (final t in [_relisten, _offlineSoon, _silence, _askAgain]) {
+      t?.cancel();
+    }
+    for (final b in _bots) {
+      b.stop();
+    }
+    widget.host?.close();
+    super.dispose();
+  }
+
+  // What the room says -------------------------------------------------------
+
+  void _listen() {
+    _sub = widget.client.states.listen(_show, onError: _lost);
+    _reach = widget.client.reachable.listen(_reached, onError: (_) {});
+  }
+
+  void _show(RoomState? s) {
+    if (!mounted) return;
+    final before = _s;
+    _fails = 0;
+    _silence?.cancel();
+    setState(() {
+      _hostSilent = false;
+      _trouble = null;
       if (s == null) {
-        setState(() => _closed = true);
-        return;
+        _closed = true;
+      } else {
+        _s = s;
       }
-      if (s.phase.index != _lastPhase) {
-        _lastPhase = s.phase.index;
-        _sound(s.phase);
-      }
-      setState(() => _s = s);
     });
+    if (s == null) return;
+    final id = widget.client.id;
+    if (s.player(id) == null) {
+      _ask();
+      return;
+    }
+    _askAgain?.cancel();
+    if (s.phase != before?.phase || before?.player(id) == null) _sound(s.phase);
+    if (before == null) {
+      // Back in a room this phone was in before: tell the host.
+      if (widget.host == null) _quiet(widget.client.join(widget.name, widget.emoji), 'room rejoin');
+      return;
+    }
+    // A question went by without an answer from here, or the host gave up on
+    // this phone. Its player is right here, so say so.
+    final passed = before.phase == RoomPhase.question && s.phase == RoomPhase.reveal && s.picks[id] == null;
+    final givenUp = s.away.contains(id) && !before.away.contains(id);
+    if (_inFront && (passed || givenUp)) _quiet(widget.client.here(), 'room here');
+  }
+
+  void _lost(Object e, StackTrace st) {
+    if (!mounted) return;
+    if (e is RoomUnreadable) {
+      // Still listening: the next state may read fine.
+      setState(() => _trouble = e);
+      return;
+    }
+    if (_fails == 0) Telemetry.error(e, st, where: 'room watch');
+    _sub?.cancel();
+    _reach?.cancel();
+    _reached(false);
+    // Again in 1, 2, 4… seconds, at most 15.
+    _relisten = Timer(Duration(seconds: min(15, 1 << min(_fails++, 4))), _listen);
+  }
+
+  void _reached(bool ok) {
+    _offlineSoon?.cancel();
+    if (!mounted || ok == !_offline) return;
+    if (ok) {
+      setState(() => _offline = false);
+    } else {
+      // Not for a hiccup.
+      _offlineSoon = Timer(const Duration(seconds: 2), () => setState(() => _offline = true));
+    }
+  }
+
+  /// Asks to be let in, and again while nothing comes back. The same goes
+  /// for whoever came too late, once the others are back in the lobby.
+  void _ask() {
+    final s = _s!;
+    if (s.phase != RoomPhase.lobby || s.players.length >= RoomEngine.maxPlayers) {
+      _askAgain?.cancel();
+      _asks = 0;
+      return;
+    }
+    if (_askAgain?.isActive ?? false) return;
+    if (_asks < 4) _quiet(widget.client.join(widget.name, widget.emoji), 'room join');
+    _askAgain = Timer(const Duration(seconds: 10), () {
+      if (!mounted) return;
+      setState(() => _asks++);
+      _ask();
+    });
+  }
+
+  /// The countdown is over: the host's phone should show the answer any
+  /// moment now.
+  void _timeUp() {
+    if (widget.host != null) return;
+    _silence?.cancel();
+    _silence = Timer(const Duration(seconds: 8), () => setState(() => _hostSilent = true));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // "Inactive" is a call or a share sheet over the game: still here.
+    final front = state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
+    if (front == _inFront) return;
+    _inFront = front;
+    widget.host?.setAway(!front);
+    if (front && (_s?.away.contains(widget.client.id) ?? false)) _quiet(widget.client.here(), 'room here');
   }
 
   void _sound(RoomPhase p) {
@@ -89,93 +228,141 @@ class _RoomScreenState extends State<RoomScreen> {
     }
   }
 
-  @override
-  void dispose() {
-    _sub?.cancel();
-    for (final b in _bots) {
-      b.stop();
-    }
-    widget.host?.close();
-    super.dispose();
+  // What this phone says ------------------------------------------------------
+
+  /// Sends something the game can go on without.
+  void _quiet(Future<void> sending, String where) => sending.catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: where));
+
+  /// Sends something the player did; [undo] if it can't get there.
+  void _deliver(Future<void> sending, String where, VoidCallback undo) {
+    sending.catchError((Object e, StackTrace st) {
+      Telemetry.error(e, st, where: where);
+      if (!mounted) return;
+      setState(undo);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما وصلت 📶 جرّب مرة ثانية', style: AppText.body)));
+    });
   }
 
   void _answer(Object value) {
-    final s = _s!;
-    if (_mine[_viewAs]?[s.stepKey] != null) return;
+    final s = _s!, mine = _mine[_viewAs] ??= {};
+    if (mine[s.stepKey] != null) return;
     Sfx.instance
       ..play(Sound.pop)
       ..medium();
-    setState(() => (_mine[_viewAs] ??= {})[s.stepKey] = value);
-    _me.answer(s.stepKey, value);
+    setState(() => mine[s.stepKey] = value);
+    _deliver(_me.answer(s.stepKey, value), 'room answer', () => mine.remove(s.stepKey));
+  }
+
+  /// The actor's call on [word]: who got it, or null for another word.
+  void _call(RoomState s, String word, String? got) {
+    if (_called == word) return;
+    setState(() => _called = word);
+    _deliver(_me.act(s.stepKey, word, got), 'room act', () => _called = null);
+  }
+
+  /// The host moves on from [seen]. A second tap, meant for what is already
+  /// gone, does nothing.
+  void _next(RoomState seen) {
+    final s = _s;
+    if (s == null || s.phase != seen.phase || s.stepKey != seen.stepKey) return;
+    widget.host!.next();
   }
 
   void _addBot() {
     final i = _bots.length + 1;
-    final id = 'bot$i';
-    final client = RoomClient(_backend, widget.client.code, id);
-    _bots.add(RoomBot(client, widget.cases)..run());
+    final client = RoomClient(_backend, widget.client.code, 'bot$i');
+    _bots.add(RoomBot(client, widget.cases, rightAnswer: () => widget.host?.engine.state.prompt?.answer)..run());
     client.join('بوت $i', const ['🤖', '👾', '🦾', '🛸', '🎲', '🧩', '🪀', '🎈', '🪁'][(i - 1) % 9]);
   }
 
   Future<bool> _confirmLeave() async {
     final s = _s;
-    if (_closed || s == null || s.phase == RoomPhase.finished) return true;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: AppColors.cream,
-        title: Text(widget.host != null ? 'تسكّر الغرفة؟' : 'تطلع من الغرفة؟', style: AppText.big.copyWith(color: AppColors.ink)),
-        content: Text(widget.host != null ? 'اللعبة بتخلص عند الكل.' : 'تقدر ترجع بنفس الكود.', style: AppText.body.copyWith(color: AppColors.ink)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text('لا', style: AppText.button.copyWith(color: AppColors.ink)),
+    if (_closed || s?.player(widget.client.id) == null) return true;
+    if (_trouble == null && s!.phase != RoomPhase.finished) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: AppColors.cream,
+          title: Text(widget.host != null ? 'تسكّر الغرفة؟' : 'تطلع من الغرفة؟', style: AppText.big.copyWith(color: AppColors.ink)),
+          content: Text(
+            widget.host != null ? 'اللعبة بتخلص عند الكل.' : 'تقدر ترجع بنفس الكود.',
+            style: AppText.body.copyWith(color: AppColors.ink),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text('إي', style: AppText.button.copyWith(color: AppColors.coral)),
-          ),
-        ],
-      ),
-    );
-    if (ok == true && widget.host == null && s.phase == RoomPhase.lobby) await widget.client.leave();
-    return ok == true;
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text('لا', style: AppText.button.copyWith(color: AppColors.ink)),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text('إي', style: AppText.button.copyWith(color: AppColors.coral)),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return false;
+    }
+    // Nobody waits for this phone then. No need to wait for it to get there.
+    if (widget.host == null) _quiet(widget.client.leave(), 'room leave');
+    return true;
   }
+
+  // The screen -----------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
+    final (key, body) = _body();
+    final notice = _notice();
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         final nav = Navigator.of(context);
-        if (await _confirmLeave()) nav.pop();
+        if (await _confirmLeave() && nav.mounted) nav.pop();
       },
-      child: Scaffold(
-        body: NightBackground(
-          scene: GameScene.city,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Column(
-                children: [
-                  const SizedBox(height: 4),
-                  _topBar(),
-                  if (widget.bots && widget.host != null && _s != null && _bots.isNotEmpty) _viewBar(),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 350),
-                      transitionBuilder: zoomFadeTransition,
-                      child: KeyedSubtree(key: ValueKey('${_s?.phase}-${_s?.stepKey}-$_viewAs-$_closed'), child: _body()),
+      child: KeepAwake(
+        child: Scaffold(
+          body: NightBackground(
+            scene: GameScene.city,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 4),
+                    _topBar(),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 250),
+                      child: notice == null ? const SizedBox(width: double.infinity) : _Notice(text: notice),
                     ),
-                  ),
-                ],
+                    if (widget.bots && widget.host != null && _s != null && _bots.isNotEmpty) _viewBar(),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 350),
+                        transitionBuilder: zoomFadeTransition,
+                        child: KeyedSubtree(key: ValueKey('$key-$_viewAs'), child: body),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// What is holding things up, if anything.
+  String? _notice() {
+    final s = _s;
+    if (_closed || _trouble != null) return null;
+    if (_offline) return '📶 النت مقطوع عندك… نحاول نرجعك';
+    if (s == null || widget.host != null) return null;
+    final host = s.player(s.hostId)!.name;
+    if (s.hostAway) return '👑 $host طلع من اللعبة شوي… الوقت واقف ⏸';
+    if (_hostSilent) return '👑 جوال $host ما يرد… ننتظره يرجع';
+    return null;
   }
 
   Widget _topBar() {
@@ -194,7 +381,7 @@ class _RoomScreenState extends State<RoomScreen> {
           ),
         ),
         if (s != null && _isHost && (s.phase == RoomPhase.question || s.phase == RoomPhase.act))
-          GameIconButton(icon: Icons.skip_next_rounded, tooltip: 'خلّص الحين', onPressed: () => widget.host!.next()),
+          GameIconButton(icon: Icons.skip_next_rounded, tooltip: 'خلّص الحين', onPressed: () => _next(s)),
         if (s != null) InfoChip(text: '🔑 ${s.code}'),
       ],
     );
@@ -227,75 +414,165 @@ class _RoomScreenState extends State<RoomScreen> {
     );
   }
 
-  Widget _body() {
-    if (_closed) return _ClosedView(onBack: () => Navigator.of(context).pop());
+  /// The view for right now, and a key that changes when it becomes another.
+  (String, Widget) _body() {
+    void back() => Navigator.of(context).maybePop();
     final s = _s;
-    if (s == null) return const Center(child: CircularProgressIndicator(color: AppColors.gold));
-    return switch (s.phase) {
+    if (_closed) return ('closed', _Outside(mood: HostMood.sad, line: 'الغرفة تسكّرت… صاحبها طلع 😢', onBack: back));
+    if (_trouble case final t?) {
+      return (
+        'trouble',
+        _Outside(
+          mood: HostMood.puzzled,
+          line: switch (t.why) {
+            RoomTrouble.newerHost => 'صاحب الغرفة عنده نسخة أجدد. حدّث لعبتك وتعال! ⬆️',
+            RoomTrouble.olderHost => 'صاحب الغرفة عنده نسخة قديمة. خلّه يحدّث اللعبة ويفتح غرفة ثانية ⬆️',
+            RoomTrouble.garbled => 'هالغرفة فيها شي غلط 🤔 افتحوا غرفة جديدة',
+          },
+          onBack: back,
+        ),
+      );
+    }
+    if (s == null) return ('loading', const Center(child: CircularProgressIndicator(color: AppColors.gold)));
+    if (s.player(_viewAs) == null) return _doorstep(s, back);
+    final onNext = widget.host == null ? null : () => _next(s);
+    final view = switch (s.phase) {
       RoomPhase.lobby => _LobbyView(
         s: s,
         isHost: _isHost,
         onStart: (plan) => widget.host!.start(plan),
-        onBot: widget.bots && widget.host != null && s.players.length < 10 ? () => setState(_addBot) : null,
+        onBot: widget.bots && widget.host != null && s.players.length < RoomEngine.maxPlayers ? () => setState(_addBot) : null,
       ),
-      RoomPhase.intro => _IntroView(s: s, isHost: _isHost, onNext: widget.host?.next),
+      RoomPhase.intro => _IntroView(s: s, isHost: _isHost, onNext: onNext),
       RoomPhase.question => _question(s),
       RoomPhase.act => _ActView(
         s: s,
         me: _viewAs,
-        onGot: (id) => _me.act(s.stepKey, id),
-        timer: _Countdown(key: ValueKey(s.stepKey), seconds: s.seconds),
+        called: _called == s.prompt!.word,
+        onGot: (id) => _call(s, s.prompt!.word, id),
+        timer: _Countdown(key: ValueKey(s.stepKey), s: s, onEnd: _timeUp),
       ),
-      RoomPhase.reveal => _RevealView(s: s, me: _viewAs, isHost: _isHost, cases: widget.cases, onNext: widget.host?.next),
-      RoomPhase.scores => _ScoresView(s: s, isHost: _isHost, onNext: widget.host?.next),
-      RoomPhase.finished => _FinishedView(s: s, onBack: () => Navigator.of(context).pop()),
+      RoomPhase.reveal => _RevealView(s: s, me: _viewAs, isHost: _isHost, cases: widget.cases, onNext: onNext),
+      RoomPhase.scores => _ScoresView(s: s, isHost: _isHost, onNext: onNext),
+      RoomPhase.finished => _FinishedView(s: s, onBack: back, onAgain: _isHost ? widget.host!.again : null),
     };
+    return ('${s.phase.name}-${s.stepKey}', view);
+  }
+
+  /// This phone is watching the room but not in it (yet).
+  (String, Widget) _doorstep(RoomState s, VoidCallback back) {
+    final host = s.player(s.hostId)!.name;
+    if (s.phase != RoomPhase.lobby) {
+      return ('late', _Outside(mood: HostMood.cheeky, line: 'بدأوا قبل توصل 😅 خلّك هنا، وأول ما يخلصون هاللعبة ندخّلك معهم', onBack: back));
+    }
+    if (s.players.length >= RoomEngine.maxPlayers) {
+      return ('full', _Outside(mood: HostMood.shocked, line: 'الغرفة مليانة! 😅 أكثر شي ${RoomEngine.maxPlayers} لاعبين', onBack: back));
+    }
+    return (
+      'door-${_asks > 0}',
+      _Outside(
+        mood: HostMood.happy,
+        line: _asks == 0 ? 'ندقّ الباب… 🚪 لحظة وتدخل عند $host' : 'ما ردّ علينا… خلّ $host يفتح اللعبة على جواله، وتدخل على طول',
+        waiting: true,
+        onBack: back,
+      ),
+    );
   }
 
   Widget _question(RoomState s) {
     final p = s.prompt!;
     final mine = _mine[_viewAs]?[s.stepKey];
     final done = mine != null || s.answered.contains(_viewAs);
-    final timer = _Countdown(key: ValueKey(s.stepKey), seconds: s.seconds);
+    final timer = _Countdown(key: ValueKey(s.stepKey), s: s, onEnd: _timeUp);
     final status = _Waiting(s: s, done: done);
     return switch (p.kind) {
       'choice' => _ChoiceView(s: s, picked: mine as int?, done: done, onPick: _answer, timer: timer, status: status),
       'vote' => _VoteView(s: s, picked: mine as String?, done: done, onPick: _answer, timer: timer, status: status),
-      _ => _MysteryView(
-        file: widget.cases.firstWhere((c) => c.id == p.caseId),
-        picked: mine as String?,
-        done: done,
-        onPick: _answer,
-        timer: timer,
-        status: status,
-      ),
+      _ => switch (widget.cases.where((c) => c.id == p.caseId).firstOrNull) {
+        final file? => _MysteryView(file: file, picked: mine as String?, done: done, onPick: _answer, timer: timer, status: status),
+        // The host's app knows a case this one doesn't.
+        null => _NoCase(timer: timer, status: status),
+      },
     };
   }
 }
 
 // Shared bits ----------------------------------------------------------------
 
-/// Seconds left, counted on this phone from when the question showed up.
+/// A line on top about what everyone is waiting for.
+class _Notice extends StatelessWidget {
+  const _Notice({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppColors.gold,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(text, style: AppText.button.copyWith(fontSize: 16, color: AppColors.ink), textAlign: TextAlign.center),
+    );
+  }
+}
+
+/// Seconds left. Counted on this phone, and set by the host's clock whenever
+/// the two drift apart: after a lost connection, or coming in mid-question.
 class _Countdown extends StatefulWidget {
-  const _Countdown({super.key, required this.seconds});
-  final int seconds;
+  const _Countdown({super.key, required this.s, required this.onEnd});
+  final RoomState s;
+  final VoidCallback onEnd;
 
   @override
   State<_Countdown> createState() => _CountdownState();
 }
 
 class _CountdownState extends State<_Countdown> {
-  late int _left = widget.seconds;
+  /// What was left at [_since]; the clock stands still while that is null.
+  late Duration _rest;
+  DateTime? _since;
+  late int _shown;
   Timer? _t;
+
+  Duration get _left {
+    final since = _since;
+    final left = since == null ? _rest : _rest - clock.now().difference(since);
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  void _set(Duration left) {
+    _rest = left;
+    _since = widget.s.hostAway ? null : clock.now();
+    _shown = (left.inMilliseconds / 1000).round();
+  }
+
+  static Duration? _hosts(RoomState s) => s.left == null ? null : Duration(milliseconds: s.left!);
 
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (_left <= 0) return;
-      setState(() => _left--);
-      if (_left <= 5 && _left > 0) Sfx.instance.play(Sound.tickUrgent);
-    });
+    _set(_hosts(widget.s) ?? Duration(seconds: widget.s.seconds));
+    _t = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  @override
+  void didUpdateWidget(_Countdown old) {
+    super.didUpdateWidget(old);
+    if (widget.s.version == old.s.version) return;
+    final mine = _left, hosts = _hosts(widget.s) ?? mine;
+    // A second or so is only the news travelling.
+    _set((hosts - mine).inMilliseconds.abs() > 1500 ? hosts : mine);
+  }
+
+  void _tick() {
+    final now = (_left.inMilliseconds / 1000).round();
+    if (now == _shown) return;
+    setState(() => _shown = now);
+    if (now == 0) widget.onEnd();
+    if (now <= 5 && now > 0) Sfx.instance.play(Sound.tickUrgent);
   }
 
   @override
@@ -306,7 +583,7 @@ class _CountdownState extends State<_Countdown> {
 
   @override
   Widget build(BuildContext context) {
-    final urgent = _left <= 5;
+    final urgent = _shown <= 5;
     return SizedBox(
       width: 58,
       height: 58,
@@ -314,14 +591,14 @@ class _CountdownState extends State<_Countdown> {
         alignment: Alignment.center,
         children: [
           CircularProgressIndicator(
-            value: widget.seconds == 0 ? 0 : _left / widget.seconds,
+            value: widget.s.seconds == 0 ? 0 : (_shown / widget.s.seconds).clamp(0, 1),
             strokeWidth: 6,
             color: urgent ? AppColors.coral : AppColors.turquoise,
             backgroundColor: Colors.white12,
           ),
           Text(
-            '$_left',
-            style: AppText.big.copyWith(fontSize: _left >= 100 ? 17 : 24, color: urgent ? AppColors.coral : AppColors.cream),
+            '$_shown',
+            style: AppText.big.copyWith(fontSize: _shown >= 100 ? 17 : 24, color: urgent ? AppColors.coral : AppColors.cream),
           ),
         ],
       ),
@@ -337,12 +614,10 @@ class _Waiting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final of = s.players.where((p) => s.answered.contains(p.id) || !s.away.contains(p.id)).length;
     return Column(
       children: [
-        Text(
-          done ? 'تم ✅ ننتظر الباقين (${s.answered.length}/${s.players.length})' : 'جاوبوا ${s.answered.length} من ${s.players.length}',
-          style: AppText.small,
-        ),
+        Text(done ? 'تم ✅ ننتظر الباقين (${s.answered.length}/$of)' : 'جاوبوا ${s.answered.length} من $of', style: AppText.small),
         const SizedBox(height: 4),
         Wrap(
           spacing: 4,
@@ -350,7 +625,7 @@ class _Waiting extends StatelessWidget {
             for (final p in s.players)
               Opacity(
                 opacity: s.answered.contains(p.id) ? 1 : .25,
-                child: PlayerAvatar(emoji: p.emoji, color: colorOf(p), size: 30),
+                child: PlayerAvatar(emoji: s.away.contains(p.id) ? '💤' : p.emoji, color: colorOf(p), size: 30),
               ),
           ],
         ),
@@ -427,12 +702,13 @@ class _LobbyView extends StatefulWidget {
 }
 
 class _LobbyViewState extends State<_LobbyView> {
-  final _rounds = OnlineRound.values.toSet();
+  /// Last game's rounds, when this is not the first.
+  late final _rounds = (widget.s.plan.isEmpty ? OnlineRound.values : widget.s.plan).toSet();
 
   @override
   Widget build(BuildContext context) {
     final s = widget.s;
-    final enough = s.players.length >= 2;
+    final enough = s.players.length >= RoomEngine.minPlayers;
     return Column(
       children: [
         Expanded(
@@ -484,6 +760,7 @@ class _LobbyViewState extends State<_LobbyView> {
                           const SizedBox(width: 6),
                           Text(p.name, style: AppText.button.copyWith(fontSize: 18, color: AppColors.cream)),
                           if (p.id == s.hostId) const Text(' 👑', style: TextStyle(fontSize: 16)),
+                          if (s.away.contains(p.id)) const Text(' 💤', style: TextStyle(fontSize: 16)),
                         ],
                       ),
                     ).animate().fadeIn().scale(begin: const Offset(.7, .7), curve: Curves.easeOutBack),
@@ -769,9 +1046,12 @@ class _MysteryViewState extends State<_MysteryView> {
 }
 
 class _ActView extends StatelessWidget {
-  const _ActView({required this.s, required this.me, required this.onGot, required this.timer});
+  const _ActView({required this.s, required this.me, required this.called, required this.onGot, required this.timer});
   final RoomState s;
   final String me;
+
+  /// This word is done; the next one is on its way.
+  final bool called;
   final void Function(String?) onGot;
   final Widget timer;
 
@@ -806,35 +1086,41 @@ class _ActView extends StatelessWidget {
           const SizedBox(height: 14),
           Text('مين عرفها؟', style: AppText.big.copyWith(fontSize: 22)),
           const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final o in others)
-                GestureDetector(
-                  key: ValueKey('got-${o.id}'),
-                  onTap: () {
-                    Sfx.instance
-                      ..play(Sound.correct)
-                      ..medium();
-                    onGot(o.id);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
-                    decoration: BoxDecoration(color: colorOf(o), borderRadius: BorderRadius.circular(30)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(o.emoji, style: const TextStyle(fontSize: 24)),
-                        const SizedBox(width: 6),
-                        Text(o.name, style: AppText.button.copyWith(fontSize: 19, color: AppColors.ink)),
-                        const Text(' ✅', style: TextStyle(fontSize: 18)),
-                      ],
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 150),
+            opacity: called ? .4 : 1,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final o in others)
+                  GestureDetector(
+                    key: ValueKey('got-${o.id}'),
+                    onTap: called
+                        ? null
+                        : () {
+                            Sfx.instance
+                              ..play(Sound.correct)
+                              ..medium();
+                            onGot(o.id);
+                          },
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+                      decoration: BoxDecoration(color: colorOf(o), borderRadius: BorderRadius.circular(30)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(o.emoji, style: const TextStyle(fontSize: 24)),
+                          const SizedBox(width: 6),
+                          Text(o.name, style: AppText.button.copyWith(fontSize: 19, color: AppColors.ink)),
+                          const Text(' ✅', style: TextStyle(fontSize: 18)),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
           const Spacer(),
           BigButton(
@@ -842,10 +1128,12 @@ class _ActView extends StatelessWidget {
             icon: Icons.skip_next_rounded,
             color: AppColors.coral,
             height: 56,
-            onPressed: () {
-              Sfx.instance.play(Sound.flip);
-              onGot(null);
-            },
+            onPressed: called
+                ? null
+                : () {
+                    Sfx.instance.play(Sound.flip);
+                    onGot(null);
+                  },
           ),
         ] else ...[
           const Spacer(),
@@ -994,7 +1282,8 @@ class _RevealView extends StatelessWidget {
   ];
 
   List<Widget> _mystery(Prompt p) {
-    final c = cases.firstWhere((x) => x.id == p.caseId);
+    final c = cases.where((x) => x.id == p.caseId).firstOrNull;
+    if (c == null) return [const HostRow(mood: HostMood.sad, line: 'هالقضية ما عندك… حدّث اللعبة عشان تشوف الحل', size: 84), const SizedBox(height: 10), _gainsList()];
     final culprit = c.culpritSuspect;
     return [
       CulpritCard(suspect: culprit, color: AppColors.coral, solution: c.solution),
@@ -1071,7 +1360,7 @@ class _Standings extends StatelessWidget {
                 PlayerAvatar(emoji: p.emoji, color: colorOf(p), size: 42),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(p.name, style: AppText.button.copyWith(fontSize: 20, color: AppColors.cream)),
+                  child: Text('${p.name}${s.away.contains(p.id) ? ' 💤' : ''}', style: AppText.button.copyWith(fontSize: 20, color: AppColors.cream)),
                 ),
                 Text(
                   '${p.score}',
@@ -1113,9 +1402,12 @@ class _ScoresView extends StatelessWidget {
 }
 
 class _FinishedView extends StatelessWidget {
-  const _FinishedView({required this.s, required this.onBack});
+  const _FinishedView({required this.s, required this.onBack, this.onAgain});
   final RoomState s;
   final VoidCallback onBack;
+
+  /// Host only: everyone back to the lobby for another game.
+  final VoidCallback? onAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -1146,6 +1438,13 @@ class _FinishedView extends StatelessWidget {
             ],
           ),
         ),
+        if (onAgain != null) ...[
+          BigButton(label: 'لعبة ثانية', icon: Icons.replay_rounded, onPressed: onAgain),
+          const SizedBox(height: 10),
+        ] else ...[
+          Text('تبون بعد؟ خلّوا ${s.player(s.hostId)!.name} يضغط «لعبة ثانية»', style: AppText.small, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+        ],
         BigButton(label: 'ارجع للرئيسية', icon: Icons.home_rounded, color: AppColors.turquoise, textColor: AppColors.ink, onPressed: onBack),
         const SizedBox(height: 14),
       ],
@@ -1153,18 +1452,44 @@ class _FinishedView extends StatelessWidget {
   }
 }
 
-class _ClosedView extends StatelessWidget {
-  const _ClosedView({required this.onBack});
+/// Not in the game (yet, or any more): why, and the way back.
+class _Outside extends StatelessWidget {
+  const _Outside({required this.mood, required this.line, required this.onBack, this.waiting = false});
+  final HostMood mood;
+  final String line;
   final VoidCallback onBack;
+  final bool waiting;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         const Spacer(),
-        const HostRow(mood: HostMood.sad, line: 'الغرفة تسكّرت… صاحبها طلع 😢', size: 100),
+        HostRow(mood: mood, line: line, size: 100),
+        if (waiting) ...[const SizedBox(height: 26), const CircularProgressIndicator(color: AppColors.gold)],
         const Spacer(),
         BigButton(label: 'ارجع', icon: Icons.home_rounded, onPressed: onBack),
+        const SizedBox(height: 14),
+      ],
+    );
+  }
+}
+
+/// A case from a newer app: this phone sits the question out.
+class _NoCase extends StatelessWidget {
+  const _NoCase({required this.timer, required this.status});
+  final Widget timer;
+  final Widget status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Align(alignment: AlignmentDirectional.centerEnd, child: timer),
+        const Spacer(),
+        const HostRow(mood: HostMood.puzzled, line: 'هالقضية جديدة وما عندك ملفها. حدّث اللعبة، والحين اسمعها من أصحابك بالمكالمة 📞', size: 90),
+        const Spacer(),
+        status,
         const SizedBox(height: 14),
       ],
     );

@@ -1,27 +1,133 @@
 rules_version = '2';
 
 // دوّرها: online rooms. Everyone signs in anonymously; a room belongs to the
-// phone that opened it. Players only ever add messages to its inbox.
+// phone that opened it. Players only ever add messages to its inbox, and only
+// that phone reads them.
+//
+// Tests: tool/rules_test.mjs (see the top of that file for how to run them).
+// Any change here needs a test there.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function roomPath(code) {
+      return /databases/$(database)/documents/rooms/$(code);
+    }
+
+    // ---- Rooms ------------------------------------------------------------
+
+    // A room as its host may write it. What is inside `state` is the game's
+    // own business (the phones check it); this holds down what could hurt
+    // others: whose room it is, its code, and how big it gets.
+    function roomOk(d, code) {
+      return d.keys().hasOnly(['state', 'hostUid', 'openedAt'])
+        && d.hostUid == request.auth.uid
+        && d.state is map
+        && d.state.keys().size() <= 30
+        && d.state.code == code
+        && d.state.hostId == request.auth.uid
+        && d.state.players is list
+        && d.state.players.size() >= 1
+        && d.state.players.size() <= 10;
+    }
+
+    // A room lasts a day; then its code is free for someone else. The second
+    // half is for rooms opened by the first web version.
+    function expired(d) {
+      return 'openedAt' in d
+        ? d.openedAt + duration.value(1, 'd') < request.time
+        : d.get('expireAt', timestamp.value(0)) < request.time;
+    }
+
+    // One room per host: opening this one is noted under hosts/{uid} in the
+    // same commit (and the rules there want the last room gone).
+    function claimed(code) {
+      return getAfter(/databases/$(database)/documents/hosts/$(request.auth.uid)).data.code == code;
+    }
+
     match /rooms/{code} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null
-        && code.matches('[0-9]{4}')
-        && request.resource.data.hostUid == request.auth.uid;
-      // Taking over an expired room is allowed, as the app reuses codes.
-      allow update: if request.auth != null
-        && (resource.data.hostUid == request.auth.uid
-            || (resource.data.expireAt < request.time && request.resource.data.hostUid == request.auth.uid));
-      allow delete: if request.auth != null && resource.data.hostUid == request.auth.uid;
+      // With the code only. Nobody can list the open rooms.
+      allow get: if signedIn();
+
+      allow create: if signedIn()
+        && code.matches('^[0-9]{4}$')
+        && roomOk(request.resource.data, code)
+        && request.resource.data.openedAt == request.time
+        && claimed(code);
+
+      allow update: if signedIn()
+        && roomOk(request.resource.data, code)
+        && (
+          // The host plays on: same room, same opening time.
+          (resource.data.hostUid == request.auth.uid
+            && request.resource.data.openedAt == resource.data.openedAt)
+          // The code of an expired room is taken over.
+          || (expired(resource.data)
+            && request.resource.data.openedAt == request.time
+            && claimed(code))
+        );
+
+      // Closing a room that is already gone is fine.
+      allow delete: if signedIn() && (resource == null || resource.data.hostUid == request.auth.uid);
+
+      // ---- Messages to the host -------------------------------------------
+
+      function short(b, key, most) {
+        return !(key in b) || (b[key] is string && b[key].size() <= most);
+      }
+
+      function messageOk(b) {
+        return b is map
+          && b.keys().hasOnly(['type', 'name', 'emoji', 'step', 'value', 'got'])
+          && b.type in ['join', 'leave', 'here', 'answer', 'act']
+          && short(b, 'name', 60)
+          && short(b, 'emoji', 20)
+          && short(b, 'step', 20)
+          && (!('value' in b) || b.value is number || (b.value is string && b.value.size() <= 64))
+          && (!('got' in b) || b.got == null || (b.got is string && b.got.size() <= 64));
+      }
 
       match /inbox/{msg} {
-        allow create: if request.auth != null
+        // From yourself, to one reader, stamped by the server.
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['from', 'to', 'body', 'at'])
           && request.resource.data.from == request.auth.uid
-          && request.resource.data.keys().hasOnly(['from', 'body', 'at']);
-        allow read, delete: if request.auth != null
-          && get(/databases/$(database)/documents/rooms/$(code)).data.hostUid == request.auth.uid;
+          && request.resource.data.to is string
+          && request.resource.data.to.size() <= 64
+          && request.resource.data.at == request.time
+          && messageOk(request.resource.data.body);
+
+        // No lookup of the room here: every lookup would be billed as a read.
+        allow read, delete: if signedIn() && resource.data.to == request.auth.uid;
       }
+    }
+
+    // ---- Which room each host has open ------------------------------------
+
+    match /hosts/{uid} {
+      function mine() {
+        return signedIn() && request.auth.uid == uid;
+      }
+
+      function claimOk() {
+        return request.resource.data.keys().hasOnly(['code', 'at'])
+          && request.resource.data.code is string
+          && request.resource.data.code.matches('^[0-9]{4}$')
+          && request.resource.data.at == request.time;
+      }
+
+      // Whether this host would still have room [code] once this commit is in.
+      function stillOpen(code) {
+        return existsAfter(roomPath(code)) && getAfter(roomPath(code)).data.hostUid == uid;
+      }
+
+      allow get: if mine();
+      allow create: if mine() && claimOk();
+      allow update: if mine() && claimOk()
+        && (request.resource.data.code == resource.data.code || !stillOpen(resource.data.code));
+      allow delete: if mine() && (resource == null || !stillOpen(resource.data.code));
     }
 
     // Nothing else is open.

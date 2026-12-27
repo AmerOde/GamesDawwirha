@@ -1,38 +1,66 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'ads/ads.dart';
+import 'core/firebase_start.dart';
 import 'core/sfx.dart';
+import 'core/telemetry.dart';
+import 'core/telemetry_firebase.dart';
 import 'core/theme.dart';
 import 'features/home/home_screen.dart';
-import 'firebase_options.dart';
 import 'online/online_setup.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _catchErrors();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.light));
   // Load sounds in the background: the first frame never waits on audio.
-  Sfx.instance.init().catchError((Object e) => debugPrint('Sound init failed, playing silently: $e'));
-  // Firebase is only for online rooms, so the first frame never waits on
-  // it: rooms wait for [firebaseStart] instead. If it fails, the rest of
-  // the game still works.
-  firebaseStart = Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform).then(
-    (_) => true,
-    onError: (Object e) {
-      debugPrint('Firebase init failed, online rooms off: $e');
-      firebaseFailed = true;
-      return false;
-    },
-  );
+  // Without them the game plays silently.
+  Sfx.instance.init().catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
+  FirebaseStart.enabled = true;
+  unawaited(_startFirebase());
   runApp(const ProviderScope(child: DawwerhaApp()));
   // Ads load after the first frame and never hold the game up.
   unawaited(Ads.instance.init());
+}
+
+/// Firebase is for online rooms and crash reports; everything else plays
+/// without it. Online rooms try again themselves if this fails.
+Future<void> _startFirebase() async {
+  try {
+    await FirebaseStart.ready();
+    await UsageStats.start();
+  } catch (e, st) {
+    Telemetry.error(e, st, where: 'firebase start');
+  }
+  await closeLeftRoom();
+}
+
+/// Errors nothing else caught: reported, and shown as a friendly patch
+/// instead of a grey box.
+void _catchErrors() {
+  FlutterError.onError = (d) {
+    FlutterError.presentError(d);
+    if (!d.silent) Telemetry.error(d.exception, d.stack, fatal: true, where: d.context?.toDescription());
+  };
+  PlatformDispatcher.instance.onError = (e, st) {
+    Telemetry.error(e, st, fatal: true);
+    return true;
+  };
+  if (kReleaseMode) {
+    ErrorWidget.builder = (_) => Container(
+      color: AppColors.nightMid,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(12),
+      child: const Text('صار شي غلط هنا 🙈 ارجع وجرّب مرة ثانية', style: AppText.body, textAlign: TextAlign.center, textDirection: TextDirection.rtl),
+    );
+  }
 }
 
 class DawwerhaApp extends StatelessWidget {

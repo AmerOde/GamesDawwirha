@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../cases/case_file.dart';
 import '../content/question_bank.dart';
 import '../core/nav.dart';
+import '../core/telemetry.dart';
 import '../core/theme.dart';
 import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
@@ -36,6 +39,24 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   String? _error;
   bool _busy = false;
 
+  /// Which try [_busyWith] is on: one given up on must not open a room later.
+  int _try = 0;
+
+  /// The name or picture was changed here, so a saved one must not replace it.
+  bool _touched = false;
+
+  @override
+  void initState() {
+    super.initState();
+    OnlineMe.load().then((me) {
+      if (me == null || !mounted || _touched) return;
+      setState(() {
+        _name.text = me.name;
+        if (playerEmojis.contains(me.emoji)) _emoji = me.emoji;
+      });
+    });
+  }
+
   String _firstRosterName() {
     final r = ref.read(rosterProvider);
     return r.isEmpty ? '' : r.first.name;
@@ -50,47 +71,62 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
 
   bool _checkName() {
     final n = _name.text.trim();
-    final error = n.isEmpty ? 'اكتب اسمك أول' : (n.length > 14 ? 'الاسم طويل شوي، اختصره' : null);
+    final error = n.isEmpty ? 'اكتب اسمك أول' : (n.length > maxNameLength ? 'الاسم طويل شوي، اختصره' : null);
     setState(() => _error = error);
     return error == null;
   }
 
-  /// Runs [f] with the busy flag up; a network failure becomes a message.
-  Future<void> _busyWith(Future<void> Function() f) async {
+  /// Runs [f] with the busy flag up. It returns what to tell the player, if
+  /// anything; a failure becomes "no connection". [f] gets a check for
+  /// whether anyone still waits for it.
+  Future<void> _busyWith(Future<String?> Function(bool Function() wanted) f) async {
     if (!_checkName() || _busy) return;
     setState(() => _busy = true);
+    final me = ++_try;
+    String? error;
     try {
-      await f().timeout(const Duration(seconds: 15));
-    } catch (e) {
-      debugPrint('Online: $e');
-      if (mounted) setState(() => _error = 'ما قدرنا نتصل 📶 تأكد من النت وجرّب مرة ثانية');
-    } finally {
-      if (mounted) setState(() => _busy = false);
+      OnlineMe(_name.text.trim(), _emoji).save().ignore();
+      error = await f(() => mounted && me == _try).timeout(const Duration(seconds: 15));
+    } catch (e, st) {
+      Telemetry.error(e, st, where: 'online entry');
+      error = 'ما قدرنا نتصل 📶 تأكد من النت وجرّب مرة ثانية';
+      _try++;
+      if (mounted) ref.invalidate(onlineProvider);
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _error = error;
+      });
     }
   }
 
-  Future<void> _open() => _busyWith(() async {
-    final bank = await ref.read(questionBankProvider.future);
-    final cases = await ref.read(casesProvider.future);
+  Future<void> _open() => _busyWith((wanted) async {
+    final settings = ref.read(settingsProvider);
+    final name = _name.text.trim(), emoji = _emoji;
+    final bank = ref.read(questionBankProvider.future), cases = ref.read(casesProvider.future);
     final conn = await ref.read(onlineProvider.future);
-    final me = RoomPlayer(id: conn.uid, name: _name.text.trim(), emoji: _emoji);
-    final host = await RoomHost.open(conn.backend, me, RoomContent(bank: bank, cases: cases, settings: ref.read(settingsProvider)));
-    if (!mounted) return;
-    replaceScreen(context, RoomScreen(client: RoomClient(conn.backend, host.code, conn.uid), host: host, cases: cases, bots: conn.local));
+    final content = RoomContent(bank: await bank, cases: await cases, settings: settings);
+    final host = await RoomHost.open(conn.backend, RoomPlayer(id: conn.uid, name: name, emoji: emoji), content);
+    if (!wanted() || !mounted) {
+      unawaited(host.close());
+      return null;
+    }
+    replaceScreen(context, RoomScreen(client: host.seat, host: host, cases: content.cases, bots: conn.local));
+    return null;
   });
 
-  Future<void> _join() => _busyWith(() async {
-    final code = _code.text.trim();
+  Future<void> _join() => _busyWith((wanted) async {
+    final code = _code.text.trim(), name = _name.text.trim(), emoji = _emoji;
+    if (code.length != 4) return 'الكود أربع أرقام 🔢';
+    final cases = ref.read(casesProvider.future);
     final conn = await ref.read(onlineProvider.future);
-    if (code.length != 4 || !await conn.backend.exists(code)) {
-      if (mounted) setState(() => _error = 'ما لقينا غرفة بهالكود 🤔 تأكد منه');
-      return;
-    }
-    final cases = await ref.read(casesProvider.future);
-    final client = RoomClient(conn.backend, code, conn.uid);
-    await client.join(_name.text.trim(), _emoji);
-    if (!mounted) return;
-    replaceScreen(context, RoomScreen(client: client, cases: cases));
+    final json = await conn.backend.peek(code);
+    if (json == null) return 'ما لقينا غرفة بهالكود 🤔 تأكد منه';
+    // Full, started, or from another version: the room screen says so.
+    final screen = RoomScreen(client: RoomClient(conn.backend, code, conn.uid), cases: await cases, name: name, emoji: emoji);
+    if (wanted() && mounted) replaceScreen(context, screen);
+    return null;
   });
 
   @override
@@ -119,7 +155,10 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
                 textAlign: TextAlign.center,
                 style: AppText.big.copyWith(color: AppColors.ink, fontSize: 24),
                 decoration: _field('مثلاً: أبو فهد'),
-                onChanged: (_) => setState(() => _error = null),
+                onChanged: (_) => setState(() {
+                  _touched = true;
+                  _error = null;
+                }),
               ),
               const SizedBox(height: 10),
               SizedBox(
@@ -129,7 +168,10 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
                   children: [
                     for (final e in playerEmojis)
                       GestureDetector(
-                        onTap: () => setState(() => _emoji = e),
+                        onTap: () => setState(() {
+                          _touched = true;
+                          _emoji = e;
+                        }),
                         child: Container(
                           width: 50,
                           margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -152,7 +194,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
                 ),
               ],
               const SizedBox(height: 16),
-              BigButton(label: 'افتح غرفة', icon: Icons.add_home_rounded, onPressed: _busy ? null : _open),
+              BigButton(label: _busy ? 'لحظة… 📶' : 'افتح غرفة', icon: Icons.add_home_rounded, onPressed: _busy ? null : _open),
               const SizedBox(height: 18),
               Row(
                 children: [

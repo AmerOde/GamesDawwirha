@@ -1,48 +1,14 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:majlis/cases/case_file.dart';
-import 'package:majlis/content/question_bank.dart';
-import 'package:majlis/game/models.dart';
 import 'package:majlis/online/room_backend.dart';
 import 'package:majlis/online/room_engine.dart';
 import 'package:majlis/online/room_screen.dart';
 import 'package:majlis/online/room_session.dart';
 import 'package:majlis/online/room_state.dart';
 
-List<T> load<T>(String file, T Function(Map<String, dynamic>, ContentPack) parse) {
-  final raw = jsonDecode(File('assets/content/$file').readAsStringSync()) as Map<String, dynamic>;
-  return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) parse(j, ContentPack.base)];
-}
-
-List<CaseFile> cases() {
-  final raw = jsonDecode(File('assets/content/cases_base.json').readAsStringSync()) as Map<String, dynamic>;
-  return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) CaseFile.fromJson(j)];
-}
-
-RoomContent content([int seed = 1]) => RoomContent(
-  bank: QuestionBank(
-    trivia: load('trivia_base.json', TriviaItem.fromJson),
-    who: load('who_base.json', WhoItem.fromJson),
-    words: load('act_base.json', ActWord.fromJson),
-    proverbs: load('proverbs_base.json', ProverbItem.fromJson),
-  ),
-  cases: cases(),
-  rnd: Random(seed),
-);
-
-const host = RoomPlayer(id: 'h', name: 'سارة', emoji: '🌸');
-
-RoomEngine room({int players = 3}) {
-  final e = RoomEngine(code: '1234', host: host, content: content(), rnd: Random(2));
-  for (var i = 1; i < players; i++) {
-    e.join('p$i', 'لاعب $i', '😎');
-  }
-  return e;
-}
+import 'online_helpers.dart';
 
 void main() {
   group('lobby', () {
@@ -155,12 +121,15 @@ void main() {
     final actor = e.state.prompt!.actor!;
     final other = e.state.players.firstWhere((p) => p.id != actor).id;
     final word = e.state.prompt!.word;
-    e.receive(other, {'type': 'act', 'step': e.state.stepKey, 'got': other}, 10);
+    e.receive(other, {'type': 'act', 'step': e.state.stepKey, 'value': word, 'got': other}, 10);
     expect(e.state.prompt!.guessed, isEmpty);
-    e.receive(actor, {'type': 'act', 'step': e.state.stepKey, 'got': other}, 10);
+    e.receive(actor, {'type': 'act', 'step': e.state.stepKey, 'value': word, 'got': other}, 10);
     expect(e.state.prompt!.guessed.single, startsWith(word));
     expect(e.state.prompt!.word, isNot(word));
-    e.receive(actor, {'type': 'act', 'step': e.state.stepKey, 'got': null}, 20);
+    // A second tap on the same word counts for nothing.
+    e.receive(actor, {'type': 'act', 'step': e.state.stepKey, 'value': word, 'got': other}, 11);
+    expect(e.state.prompt!.guessed.length, 1);
+    e.receive(actor, {'type': 'act', 'step': e.state.stepKey, 'value': e.state.prompt!.word, 'got': null}, 20);
     expect(e.state.prompt!.guessed.length, 1);
     e.tick(60000);
     expect(e.state.phase, RoomPhase.reveal);
@@ -184,7 +153,8 @@ void main() {
   test('the state survives JSON, as it will in Firestore', () {
     final e = room()..start([OnlineRound.trivia, OnlineRound.who]);
     e.next(0);
-    final back = RoomState.fromJson(jsonDecode(jsonEncode(e.state.toJson())) as Map<String, dynamic>);
+    final back = RoomState.fromJson(wire(e.state, left: 14200));
+    expect(back.left, 14200);
     expect(back.toJson(), e.state.toJson());
   });
 
@@ -192,11 +162,11 @@ void main() {
     final backend = MemoryRoomBackend(rnd: Random(3));
     var clock = 0;
     final h = await RoomHost.open(backend, host, content(), clock: () => clock, tick: const Duration(milliseconds: 5));
-    final bots = [for (var i = 0; i < 3; i++) RoomBot(RoomClient(backend, h.code, 'b$i'), cases(), rnd: Random(i), speed: 0)..run()];
+    final bots = [for (var i = 0; i < 3; i++) RoomBot(RoomClient(backend, h.code, 'b$i'), cases, rnd: Random(i), speed: 0)..run()];
     for (final (i, b) in bots.indexed) {
       await b.client.join('بوت $i', '🤖');
     }
-    final me = RoomClient(backend, h.code, 'h');
+    final me = h.seat;
     final seen = <RoomPhase>{};
     final sub = me.states.listen((s) => seen.add(s!.phase));
     await pumpEventQueue();
@@ -206,7 +176,7 @@ void main() {
       if (h.engine.state.phase == RoomPhase.question) {
         // The host answers too, then waits for the bots.
         final s = h.engine.state;
-        await me.answer(s.stepKey, s.prompt!.kind == 'vote' ? 'b0' : (s.prompt!.kind == 'choice' ? 0 : 'x'));
+        await me.answer(s.stepKey, s.prompt!.kind == 'vote' ? 'b0' : (s.prompt!.kind == 'choice' ? 0 : h.engine.currentCase!.culprit));
         await Future<void>.delayed(const Duration(milliseconds: 20));
         clock += 200000;
         await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -221,7 +191,7 @@ void main() {
       b.stop();
     }
     await h.close();
-    expect(await backend.exists(h.code), isFalse);
+    expect(await backend.peek(h.code), isNull);
   });
   testWidgets('the host screen: lobby, a friend joins, a question, the reveal', (tester) async {
     final backend = MemoryRoomBackend(rnd: Random(4));
@@ -232,7 +202,7 @@ void main() {
       MaterialApp(
         home: Directionality(
           textDirection: TextDirection.rtl,
-          child: RoomScreen(client: RoomClient(backend, h.code, 'h'), host: h, cases: cases()),
+          child: RoomScreen(client: h.seat, host: h, cases: cases),
         ),
       ),
     );
@@ -260,6 +230,6 @@ void main() {
     expect(h.engine.state.player('h')!.score, greaterThan(100));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
-    expect(await backend.exists(h.code), isFalse);
+    expect(await backend.peek(h.code), isNull);
   });
 }

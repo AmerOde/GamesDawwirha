@@ -4,8 +4,25 @@ import 'package:flutter/foundation.dart';
 /// own WhatsApp call. One phone (the host's) runs the game and publishes a
 /// [RoomState]; the others only read it and send messages back.
 ///
-/// Everything here is plain JSON, so the same state can live in memory (tests
-/// and the prototype) or in a Firestore document later.
+/// Everything here is plain JSON, so the same state lives in memory (tests and
+/// dev builds) or in a Firestore document.
+
+/// Why this phone can't show a room: one side has to update its app, or the
+/// state makes no sense.
+enum RoomTrouble { newerHost, olderHost, garbled }
+
+/// A room this phone can't show.
+class RoomUnreadable implements Exception {
+  const RoomUnreadable(this.why);
+  final RoomTrouble why;
+
+  @override
+  String toString() => 'RoomUnreadable: ${why.name}';
+}
+
+/// Numbers come back as doubles from some platforms (the web, for one).
+int _int(Object? v, [int or = 0]) => v is num ? v.toInt() : or;
+Object? _noDouble(Object? v) => v is num ? v.toInt() : v;
 
 /// The rounds that work at a distance. حطّ إصبعك needs one shared screen.
 enum OnlineRound {
@@ -20,6 +37,14 @@ enum OnlineRound {
   final String emoji;
   final String rule;
 
+  /// The kind of [Prompt] it asks.
+  String get kind => switch (this) {
+    trivia || proverb => 'choice',
+    who => 'vote',
+    act => 'act',
+    mystery => 'mystery',
+  };
+
   String get title => '$emoji $label';
 }
 
@@ -30,7 +55,7 @@ class RoomPlayer {
   const RoomPlayer({required this.id, required this.name, required this.emoji, this.color = 0, this.score = 0});
 
   factory RoomPlayer.fromJson(Map<String, dynamic> j) =>
-      RoomPlayer(id: j['id'] as String, name: j['name'] as String, emoji: j['emoji'] as String, color: j['color'] as int? ?? 0, score: j['score'] as int? ?? 0);
+      RoomPlayer(id: j['id'] as String, name: j['name'] as String, emoji: j['emoji'] as String, color: _int(j['color']), score: _int(j['score']));
 
   final String id;
   final String name;
@@ -69,7 +94,7 @@ class Prompt {
     text: j['text'] as String? ?? '',
     label: j['label'] as String? ?? '',
     options: (j['options'] as List?)?.cast<String>() ?? const [],
-    answer: j['answer'] as int? ?? -1,
+    answer: _int(j['answer'], -1),
     actor: j['actor'] as String?,
     word: j['word'] as String? ?? '',
     caseId: j['caseId'] as String? ?? '',
@@ -83,7 +108,8 @@ class Prompt {
   final String label;
   final List<String> options;
 
-  /// The right option's index. The screens only show it at the reveal.
+  /// The right option's index. It is only sent to the phones at the reveal;
+  /// before that they get -1.
   final int answer;
 
   /// مثّلها: who is acting, the word only they see, and the words guessed.
@@ -93,24 +119,12 @@ class Prompt {
 
   final String caseId;
 
-  Prompt copyWith({String? word, String? label, List<String>? guessed}) => Prompt(
-    kind: kind,
-    text: text,
-    label: label ?? this.label,
-    options: options,
-    answer: answer,
-    actor: actor,
-    word: word ?? this.word,
-    caseId: caseId,
-    guessed: guessed ?? this.guessed,
-  );
-
-  Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson({bool hideAnswer = false}) => {
     'kind': kind,
     if (text.isNotEmpty) 'text': text,
     if (label.isNotEmpty) 'label': label,
     if (options.isNotEmpty) 'options': options,
-    if (answer >= 0) 'answer': answer,
+    if (answer >= 0 && !hideAnswer) 'answer': answer,
     'actor': ?actor,
     if (word.isNotEmpty) 'word': word,
     if (caseId.isNotEmpty) 'caseId': caseId,
@@ -134,25 +148,72 @@ class RoomState {
     this.answered = const [],
     this.picks = const {},
     this.gains = const {},
+    this.away = const [],
+    this.hostAway = false,
+    this.game = 0,
     this.version = 0,
+    this.left,
   });
 
-  factory RoomState.fromJson(Map<String, dynamic> j) => RoomState(
-    code: j['code'] as String,
-    hostId: j['hostId'] as String,
-    phase: RoomPhase.values.byName(j['phase'] as String),
-    players: [for (final p in (j['players'] as List? ?? const [])) RoomPlayer.fromJson((p as Map).cast())],
-    plan: [for (final r in (j['plan'] as List? ?? const [])) OnlineRound.values.byName(r as String)],
-    round: j['round'] as int? ?? 0,
-    step: j['step'] as int? ?? 0,
-    steps: j['steps'] as int? ?? 0,
-    prompt: j['prompt'] == null ? null : Prompt.fromJson((j['prompt'] as Map).cast()),
-    seconds: j['seconds'] as int? ?? 0,
-    answered: (j['answered'] as List?)?.cast<String>() ?? const [],
-    picks: (j['picks'] as Map?)?.cast<String, dynamic>() ?? const {},
-    gains: (j['gains'] as Map?)?.cast<String, int>() ?? const {},
-    version: j['version'] as int? ?? 0,
-  );
+  /// Reads a room as the host published it. Throws [RoomUnreadable], never
+  /// anything else, when this app can't make sense of it.
+  factory RoomState.fromJson(Map<String, dynamic> j) {
+    final proto = _int(j['proto'], 1);
+    if (proto > protocol) throw const RoomUnreadable(RoomTrouble.newerHost);
+    if (proto < oldest) throw const RoomUnreadable(RoomTrouble.olderHost);
+    final RoomState s;
+    try {
+      s = RoomState(
+        code: j['code'] as String,
+        hostId: j['hostId'] as String,
+        phase: RoomPhase.values.byName(j['phase'] as String),
+        players: [for (final p in (j['players'] as List? ?? const [])) RoomPlayer.fromJson((p as Map).cast())],
+        plan: [for (final r in (j['plan'] as List? ?? const [])) OnlineRound.values.byName(r as String)],
+        round: _int(j['round']),
+        step: _int(j['step']),
+        steps: _int(j['steps']),
+        prompt: j['prompt'] == null ? null : Prompt.fromJson((j['prompt'] as Map).cast()),
+        seconds: _int(j['seconds']),
+        answered: [...(j['answered'] as List? ?? const []).cast<String>()],
+        picks: {for (final e in (j['picks'] as Map? ?? const {}).entries) e.key as String: _noDouble(e.value)},
+        gains: {for (final e in (j['gains'] as Map? ?? const {}).entries) e.key as String: _int(e.value)},
+        away: [...(j['away'] as List? ?? const []).cast<String>()],
+        hostAway: j['hostAway'] == true,
+        game: _int(j['game']),
+        version: _int(j['version']),
+        left: j['left'] is num ? _int(j['left']) : null,
+      );
+    } catch (_) {
+      throw const RoomUnreadable(RoomTrouble.garbled);
+    }
+    if (!s._whole) throw const RoomUnreadable(RoomTrouble.garbled);
+    return s;
+  }
+
+  /// Whether everything the screens will reach for is there. Another phone
+  /// wrote this state, so nothing in it goes without saying.
+  bool get _whole {
+    if (player(hostId) == null) return false;
+    if (phase == RoomPhase.lobby || phase == RoomPhase.finished) return true;
+    final r = currentRound, p = prompt;
+    if (r == null || step < 0 || step >= steps) return false;
+    if (phase == RoomPhase.intro || phase == RoomPhase.scores) return true;
+    if (p == null || p.kind != r.kind || (phase == RoomPhase.act) != (phase != RoomPhase.reveal && p.kind == 'act')) return false;
+    bool option(Object? v) => v is int && v >= 0 && v < p.options.length;
+    return switch (p.kind) {
+      'choice' => p.options.length >= 2 && (phase != RoomPhase.reveal || option(p.answer)) && picks.values.every(option),
+      'act' => player(p.actor ?? '') != null,
+      _ => picks.values.every((v) => v is String),
+    };
+  }
+
+  /// Goes up when an older app could no longer follow a room: a new round
+  /// type, or a field whose meaning changed. New optional fields don't count.
+  /// An app that meets a higher number asks its player to update.
+  static const protocol = 2;
+
+  /// The oldest host this app can still follow.
+  static const oldest = 2;
 
   final String code;
   final String hostId;
@@ -178,13 +239,45 @@ class RoomState {
   /// Points won in the last question or turn, by player id.
   final Map<String, int> gains;
 
+  /// Players nobody waits for: they left, or their phone went quiet for
+  /// [RoomEngine.missesBeforeAway] questions. They are back with their next
+  /// message.
+  final List<String> away;
+
+  /// The host's phone is out of the game for a moment: the clock stands still.
+  final bool hostAway;
+
+  /// Which game this is in the same room («لعبة ثانية» starts the next).
+  final int game;
+
   /// Goes up with every change, so a phone knows a new question started.
   final int version;
 
-  OnlineRound? get currentRound => round < plan.length ? plan[round] : null;
+  /// Milliseconds left for the question or turn when the host sent this, so
+  /// every phone can set its countdown by the host's. Not on the host's own.
+  final int? left;
+
+  OnlineRound? get currentRound => round >= 0 && round < plan.length ? plan[round] : null;
 
   /// Names this exact question, so a late answer to an old one is ignored.
-  String get stepKey => '$round.$step';
+  String get stepKey => '$game.$round.$step';
+
+  /// The players the others wait for.
+  int get activeCount => players.where((p) => !away.contains(p.id)).length;
+
+  /// Whether the only news since [before] is who has answered: nothing the
+  /// phones need at once. Unchanged parts keep their identity in [copyWith].
+  bool onlyAnsweredSince(RoomState before) =>
+      phase == before.phase &&
+      stepKey == before.stepKey &&
+      hostAway == before.hostAway &&
+      identical(players, before.players) &&
+      identical(plan, before.plan) &&
+      identical(prompt, before.prompt) &&
+      identical(picks, before.picks) &&
+      identical(gains, before.gains) &&
+      identical(away, before.away) &&
+      !identical(answered, before.answered);
 
   RoomPlayer? player(String id) {
     for (final p in players) {
@@ -208,6 +301,8 @@ class RoomState {
     List<String>? answered,
     Map<String, dynamic>? picks,
     Map<String, int>? gains,
+    List<String>? away,
+    bool? hostAway,
   }) => RoomState(
     code: code,
     hostId: hostId,
@@ -222,10 +317,15 @@ class RoomState {
     answered: answered ?? this.answered,
     picks: picks ?? this.picks,
     gains: gains ?? this.gains,
+    away: away ?? this.away,
+    hostAway: hostAway ?? this.hostAway,
+    game: game,
     version: version + 1,
   );
 
-  Map<String, dynamic> toJson() => {
+  /// [left]: what the host's clock says, see [RoomState.left].
+  Map<String, dynamic> toJson({int? left}) => {
+    'proto': protocol,
     'code': code,
     'hostId': hostId,
     'phase': phase.name,
@@ -234,11 +334,16 @@ class RoomState {
     'round': round,
     'step': step,
     'steps': steps,
-    if (prompt != null) 'prompt': prompt!.toJson(),
+    // The right answer stays on the host's phone while people still pick.
+    if (prompt != null) 'prompt': prompt!.toJson(hideAnswer: phase == RoomPhase.question),
     'seconds': seconds,
     'answered': answered,
     'picks': picks,
     'gains': gains,
+    if (away.isNotEmpty) 'away': away,
+    if (hostAway) 'hostAway': true,
+    if (game > 0) 'game': game,
     'version': version,
+    'left': ?left,
   };
 }

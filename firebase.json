@@ -25,6 +25,12 @@
     "database": "(default)",
     "location": "me-central2"
   },
+  "emulators": {
+    "firestore": { "port": 8080 },
+    "auth": { "port": 9099 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  },
   "hosting": {
     "site": "dawwirha-game",
     "public": "build/web",
