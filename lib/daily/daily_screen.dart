@@ -14,6 +14,7 @@ import '../widgets/player_avatar.dart';
 import '../widgets/big_button.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
+import '../widgets/load_failed.dart';
 import '../widgets/night_background.dart';
 import 'daily_puzzle.dart';
 import '../widgets/game_icon_button.dart';
@@ -38,7 +39,11 @@ class DailyScreen extends ConsumerWidget {
         child: SafeArea(
           child: switch ((puzzles, store)) {
             (AsyncData(value: final p), AsyncData(value: final s)) => DailyBoard(puzzles: p, store: s, now: now ?? DateTime.now()),
-            (AsyncError(:final error), _) || (_, AsyncError(:final error)) => Center(child: Text('$error', style: AppText.body)),
+            (AsyncError(), _) || (_, AsyncError()) => LoadFailed(
+              onRetry: () => ref
+                ..invalidate(dailyPuzzlesProvider)
+                ..invalidate(dailyStoreProvider),
+            ),
             _ => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
           },
         ),

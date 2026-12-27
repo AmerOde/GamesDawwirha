@@ -1,10 +1,10 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/save_slot.dart';
 import '../harbouq_game.dart';
 import 'achievements.dart';
 import 'scoring.dart';
@@ -106,8 +106,8 @@ class HarbouqProgress {
     },
     lastGame: j['lastGame'] as String?,
     lastLevel: j['lastLevel'] as int?,
-    stats: (j['stats'] as Map<String, dynamic>? ?? {}).cast<String, int>(),
-    earned: {...(j['earned'] as List? ?? const []).cast<String>()},
+    stats: Map<String, int>.from(j['stats'] as Map? ?? const {}),
+    earned: Set<String>.from(j['earned'] as List? ?? const []),
     name: j['name'] as String?,
     playerId: j['pid'] as String?,
     dailyDay: j['dDay'] as int? ?? 0,
@@ -118,7 +118,7 @@ class HarbouqProgress {
     friends: {
       for (final MapEntry(:key, :value) in (j['friends'] as Map<String, dynamic>? ?? {}).entries) key: FriendRecord.fromJson(value as Map<String, dynamic>),
     },
-    seenCodes: {...(j['seen'] as List? ?? const []).cast<String>()},
+    seenCodes: Set<String>.from(j['seen'] as List? ?? const []),
   );
 
   final int xp;
@@ -426,31 +426,24 @@ enum Stat { correct, wrong, fast, hints, plays, ms, streak, bestStreak, cleanLev
 
 /// Saves [HarbouqProgress] in shared preferences.
 class HarbouqStore {
-  HarbouqStore(this._prefs);
-  final SharedPreferences? _prefs;
-  static const _key = 'harbouq_v1';
+  HarbouqStore(SharedPreferences? prefs) : _slot = SaveSlot(prefs, 'harbouq_v1', parse: HarbouqProgress.fromJson, toJson: (p) => p.toJson());
+
+  /// For tests: nothing is written anywhere.
+  HarbouqStore.memory() : this(null);
 
   static Future<HarbouqStore> load() async => HarbouqStore(await SharedPreferences.getInstance());
 
-  /// For tests: nothing is written anywhere.
-  HarbouqStore.memory() : _prefs = null;
-
+  final SaveSlot<HarbouqProgress> _slot;
   HarbouqProgress? _cache;
 
   HarbouqProgress get progress {
     if (_cache != null) return _cache!;
-    final raw = _prefs?.getString(_key);
-    if (raw == null) return _cache = const HarbouqProgress();
-    try {
-      final saved = HarbouqProgress.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      // Saves from before achievements existed: unlock what was already met.
-      final (caughtUp, got) = HarbouqProgress._unlock(saved);
-      if (got.isNotEmpty) _prefs?.setString(_key, jsonEncode(caughtUp.toJson()));
-      return _cache = caughtUp;
-    } catch (_) {
-      // A broken save must never lock the player out.
-      return _cache = const HarbouqProgress();
-    }
+    final saved = _slot.read();
+    if (saved == null) return _cache = const HarbouqProgress();
+    // Saves from before achievements existed: unlock what was already met.
+    final (caughtUp, got) = HarbouqProgress._unlock(saved);
+    if (got.isNotEmpty) _slot.write(caughtUp);
+    return _cache = caughtUp;
   }
 
   Future<LevelReward> finish(HarbouqGame g, int level, LevelResult result) => _save(progress.finish(g, level, result));
@@ -470,13 +463,13 @@ class HarbouqStore {
 
   Future<void> update(HarbouqProgress Function(HarbouqProgress) change) async {
     _cache = change(progress);
-    await _prefs?.setString(_key, jsonEncode(_cache!.toJson()));
+    await _slot.write(_cache!);
   }
 
   Future<LevelReward> _save((HarbouqProgress, LevelReward) r) async {
     final (next, reward) = r;
     _cache = next;
-    await _prefs?.setString(_key, jsonEncode(next.toJson()));
+    await _slot.write(next);
     return reward;
   }
 }

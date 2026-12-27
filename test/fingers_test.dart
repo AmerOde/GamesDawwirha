@@ -14,13 +14,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: FingerArena(
-            game: game,
-            random: Random(7),
-            onSay: (line, _) => lines.add(line),
-            onFinished: finished.add,
-            onClear: () => clear.add(1),
-          ),
+          body: FingerArena(game: game, random: Random(7), onSay: (line, _) => lines.add(line), onFinished: finished.add, onClear: () => clear.add(1)),
         ),
       ),
     );

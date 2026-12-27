@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'game_controller.dart';
 import 'models.dart';
+import 'party_store.dart';
 
-/// The players around the phone. Kept for the whole app session so
-/// "سهرة جديدة" can reuse the same group.
+/// The players around the phone, remembered from one سهرة to the next.
 class RosterController extends Notifier<List<Player>> {
   int _nextId = 1;
 
@@ -17,7 +17,15 @@ class RosterController extends Notifier<List<Player>> {
 
   @override
   List<Player> build() {
-    if (!_demo) return const [];
+    if (!_demo) {
+      final store = ref.watch(partyStoreProvider);
+      listenSelf((before, now) {
+        if (before != null) store.keep(players: now);
+      });
+      final saved = store.party.players;
+      _nextId = saved.length + 1;
+      return saved;
+    }
     const names = ['فهد', 'ناصر', 'تركي', 'سعد'];
     const portraits = [11, 9, 7, 5];
     return [
@@ -66,6 +74,11 @@ class RosterController extends Notifier<List<Player>> {
 
   void remove(Player p) => state = state.where((x) => x != p).toList();
 
+  void clear() => state = const [];
+
+  /// Undoes [clear].
+  void bringBack(List<Player> group) => state = group;
+
   /// Picking an emoji drops the portrait, so the emoji shows.
   void setEmoji(Player p, String emoji) => state = [for (final x in state) x == p ? x.copyWith(emoji: emoji, clearAvatar: true) : x];
 
@@ -76,7 +89,13 @@ final rosterProvider = NotifierProvider<RosterController, List<Player>>(RosterCo
 
 class SettingsController extends Notifier<GameSettings> {
   @override
-  GameSettings build() => const GameSettings();
+  GameSettings build() {
+    final store = ref.watch(partyStoreProvider);
+    listenSelf((before, now) {
+      if (before != null) store.keep(settings: now);
+    });
+    return store.party.settings;
+  }
 
   void update(GameSettings Function(GameSettings) f) => state = f(state);
 }

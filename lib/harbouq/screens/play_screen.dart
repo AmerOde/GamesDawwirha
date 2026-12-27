@@ -11,6 +11,7 @@ import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon_button.dart';
+import '../../widgets/load_failed.dart';
 import '../../widgets/gold_panel.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/night_background.dart';
@@ -232,7 +233,10 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
             child: SafeArea(
               child: level.when(
                 loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
-                error: (e, _) => Center(child: Text('ما قدرنا نحمّل المرحلة', style: AppText.body)),
+                error: (_, _) => LoadFailed(
+                  onRetry: () =>
+                      widget.daily != null ? ref.invalidate(harbouqDailyProvider(widget.daily!)) : ref.invalidate(harbouqLevelsProvider(widget.game)),
+                ),
                 data: _body,
               ),
             ),

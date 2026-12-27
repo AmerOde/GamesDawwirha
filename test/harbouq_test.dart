@@ -95,11 +95,6 @@ void main() {
       expect(back.lastGame, 'liar');
       expect(back.lastLevel, 1);
     });
-
-    test('a broken save starts fresh instead of crashing', () {
-      final store = HarbouqStore.memory();
-      expect(store.progress.xp, 0);
-    });
   });
 
   group('مين الكذّاب content', () {
@@ -414,15 +409,7 @@ void main() {
     });
 
     test('an answer carries who it answers and the score it beat', () {
-      const reply = ChallengeCode(
-        game: HarbouqGame.liar,
-        level: 1,
-        score: 500,
-        name: 'فيصل',
-        playerId: 'xyz',
-        replyTo: 'abc123',
-        answering: 420,
-      );
+      const reply = ChallengeCode(game: HarbouqGame.liar, level: 1, score: 500, name: 'فيصل', playerId: 'xyz', replyTo: 'abc123', answering: 420);
       final back = ChallengeCode.find(reply.encode())!;
       expect(back.replyTo, 'abc123');
       expect(back.answering, 420);

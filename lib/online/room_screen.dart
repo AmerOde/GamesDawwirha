@@ -284,10 +284,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
         builder: (c) => AlertDialog(
           backgroundColor: AppColors.cream,
           title: Text(widget.host != null ? 'تسكّر الغرفة؟' : 'تطلع من الغرفة؟', style: AppText.big.copyWith(color: AppColors.ink)),
-          content: Text(
-            widget.host != null ? 'اللعبة بتخلص عند الكل.' : 'تقدر ترجع بنفس الكود.',
-            style: AppText.body.copyWith(color: AppColors.ink),
-          ),
+          content: Text(widget.host != null ? 'اللعبة بتخلص عند الكل.' : 'تقدر ترجع بنفس الكود.', style: AppText.body.copyWith(color: AppColors.ink)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(c, false),
@@ -510,11 +507,12 @@ class _Notice extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.gold,
-        borderRadius: BorderRadius.circular(16),
+      decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(16)),
+      child: Text(
+        text,
+        style: AppText.button.copyWith(fontSize: 16, color: AppColors.ink),
+        textAlign: TextAlign.center,
       ),
-      child: Text(text, style: AppText.button.copyWith(fontSize: 16, color: AppColors.ink), textAlign: TextAlign.center),
     );
   }
 }
@@ -1283,7 +1281,9 @@ class _RevealView extends StatelessWidget {
 
   List<Widget> _mystery(Prompt p) {
     final c = cases.where((x) => x.id == p.caseId).firstOrNull;
-    if (c == null) return [const HostRow(mood: HostMood.sad, line: 'هالقضية ما عندك… حدّث اللعبة عشان تشوف الحل', size: 84), const SizedBox(height: 10), _gainsList()];
+    if (c == null) {
+      return [const HostRow(mood: HostMood.sad, line: 'هالقضية ما عندك… حدّث اللعبة عشان تشوف الحل', size: 84), const SizedBox(height: 10), _gainsList()];
+    }
     final culprit = c.culpritSuspect;
     return [
       CulpritCard(suspect: culprit, color: AppColors.coral, solution: c.solution),

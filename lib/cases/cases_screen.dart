@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
 import '../widgets/background_theme.dart';
+import '../widgets/load_failed.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'case_file.dart';
@@ -31,7 +32,11 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
         child: SafeArea(
           child: switch ((cases, store)) {
             (AsyncData(value: final c), AsyncData(value: final s)) => _list(c, s),
-            (AsyncError(:final error), _) || (_, AsyncError(:final error)) => Center(child: Text('$error', style: AppText.body)),
+            (AsyncError(), _) || (_, AsyncError()) => LoadFailed(
+              onRetry: () => ref
+                ..invalidate(casesProvider)
+                ..invalidate(caseStoreProvider),
+            ),
             _ => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
           },
         ),

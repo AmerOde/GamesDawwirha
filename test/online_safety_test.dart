@@ -12,8 +12,7 @@ import 'package:majlis/online/room_state.dart';
 import 'online_helpers.dart';
 
 /// Answers the running question for [who].
-void answer(RoomEngine e, String who, [Object value = 0, int now = 10]) =>
-    e.receive(who, {'type': 'answer', 'step': e.state.stepKey, 'value': value}, now);
+void answer(RoomEngine e, String who, [Object value = 0, int now = 10]) => e.receive(who, {'type': 'answer', 'step': e.state.stepKey, 'value': value}, now);
 
 /// Lets the running question's time run out and opens the next one.
 void letPass(RoomEngine e, {List<String> here = const []}) {

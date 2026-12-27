@@ -28,8 +28,15 @@ class PlayersScreen extends ConsumerStatefulWidget {
 class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   final _name = TextEditingController();
   final _focus = FocusNode();
-  late String _line = HostLines.pick(HostLines.addPlayers);
+  late String _line = switch (ref.read(rosterProvider)) {
+    [] => HostLines.pick(HostLines.addPlayers),
+    [final one] => 'هلا ${one.name}! لحالك اليوم؟ أو ضيف الشلّة 👋',
+    _ => 'نفس الشلّة؟ حيّاكم من جديد… زيدوا أو شيلوا اللي تبون 👇',
+  };
   HostMood _mood = HostMood.normal;
+
+  /// The group before «امسح الكل», until someone new is added.
+  List<Player>? _cleared;
 
   /// The look picked for the next player before adding them (null: the
   /// first free one).
@@ -54,6 +61,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
           ..light();
       } else {
         _name.clear();
+        _cleared = null;
         _newAvatar = null;
         _newEmoji = null;
         _mood = HostMood.happy;
@@ -70,6 +78,27 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       }
     });
     _focus.requestFocus();
+  }
+
+  void _clear() {
+    final roster = ref.read(rosterProvider);
+    ref.read(rosterProvider.notifier).clear();
+    Sfx.instance.play(Sound.whoosh);
+    setState(() {
+      _cleared = roster;
+      _line = 'بدينا من جديد… مين معنا الليلة؟';
+      _mood = HostMood.normal;
+    });
+  }
+
+  void _bringBack() {
+    ref.read(rosterProvider.notifier).bringBack(_cleared!);
+    Sfx.instance.play(Sound.pop);
+    setState(() {
+      _cleared = null;
+      _line = 'رجعوا كلهم 😄';
+      _mood = HostMood.happy;
+    });
   }
 
   // A picked portrait comes back prefixed, so it can't be mistaken for an emoji.
@@ -203,8 +232,17 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   children: [
                     GameIconButton.back(context),
                     const SizedBox(width: 4),
-                    const Text('مين معنا؟', style: AppText.title),
-                    const Spacer(),
+                    const Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text('مين معنا؟', style: AppText.title),
+                      ),
+                    ),
+                    if (roster.length > 1) ...[
+                      GameIconButton(icon: Icons.delete_sweep_rounded, tooltip: 'امسح الكل', size: 40, onPressed: _clear),
+                      const SizedBox(width: 8),
+                    ],
                     InfoChip(text: '${roster.length} من $maxPlayers', color: ready ? AppColors.turquoise : Colors.white24),
                   ],
                 ),
@@ -243,7 +281,24 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                 Expanded(
                   child: roster.isEmpty
                       ? Center(
-                          child: Text('ضيف نفسك وتلعب لحالك… أو الشلّة كلها 👥', style: AppText.body.copyWith(color: AppColors.sand)),
+                          // Scrolls in the sliver the keyboard leaves on small phones.
+                          child: SingleChildScrollView(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'ضيف نفسك وتلعب لحالك… أو الشلّة كلها 👥',
+                                  style: AppText.body.copyWith(color: AppColors.sand),
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (_cleared != null)
+                                  TextButton.icon(
+                                    onPressed: _bringBack,
+                                    icon: const Icon(Icons.undo_rounded, color: AppColors.turquoise),
+                                    label: Text('رجّع الأسماء', style: AppText.button.copyWith(fontSize: 18, color: AppColors.turquoise)),
+                                  ),
+                              ],
+                            ),
+                          ),
                         )
                       : FadeEdges(
                           child: ListView.separated(

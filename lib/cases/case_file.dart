@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/save_slot.dart';
+
 /// 🕵️ قضايا سلّوم: something went missing at a gathering. Read the evidence
 /// and what each suspect says; one of them contradicts the facts.
 @immutable
@@ -139,31 +141,26 @@ class CaseProgress {
 }
 
 class CaseStore {
-  CaseStore(this._prefs);
-  final SharedPreferences? _prefs;
-  static const _key = 'cases_v1';
+  CaseStore(SharedPreferences? prefs) : _slot = SaveSlot(prefs, 'cases_v1', parse: (j) => CaseProgress(Map<String, int>.from(j)), toJson: (p) => p.stars);
+
+  /// For tests: nothing is written anywhere.
+  CaseStore.memory() : this(null);
 
   static Future<CaseStore> load() async => CaseStore(await SharedPreferences.getInstance());
 
-  /// For tests: nothing is written anywhere.
-  CaseStore.memory() : _prefs = null;
-
+  final SaveSlot<CaseProgress> _slot;
   CaseProgress? _cache;
 
-  CaseProgress get progress {
-    if (_cache != null) return _cache!;
-    final raw = _prefs?.getString(_key);
-    return _cache = raw == null ? const CaseProgress() : CaseProgress((jsonDecode(raw) as Map<String, dynamic>).cast<String, int>());
-  }
+  CaseProgress get progress => _cache ??= _slot.read() ?? const CaseProgress();
 
   Future<void> record(String id, int stars) async {
     _cache = progress.record(id, stars);
-    await _prefs?.setString(_key, jsonEncode(_cache!.stars));
+    await _slot.write(_cache!);
   }
 }
 
 Future<List<CaseFile>> loadCases(AssetBundle bundle) async {
-  final raw = jsonDecode(await bundle.loadString('assets/content/cases_base.json')) as Map<String, dynamic>;
+  final raw = jsonDecode(await bundle.loadString('assets/content/cases_base.json', cache: false)) as Map<String, dynamic>;
   return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) CaseFile.fromJson(j)];
 }
 

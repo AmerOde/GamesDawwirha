@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import '../../content/question_bank.dart';
 import '../../content/seen_store.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
+import '../../core/telemetry.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
@@ -39,15 +41,25 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   void _say(String line) => setState(() => _line = line);
 
+  /// An iPhone follows five fingers at once; an iPad and Android phones ten.
+  int? get _touches => defaultTargetPlatform == TargetPlatform.iOS && MediaQuery.sizeOf(context).shortestSide < 600 ? 5 : null;
+
+  /// [s] with only what this group can play on this phone.
+  GameSettings _fit(GameSettings s) => s.fitTo(ref.read(rosterProvider).length, touches: _touches);
+
   Future<void> _start() async {
     if (_starting) return;
     setState(() => _starting = true);
+    final settings = _fit(ref.read(settingsProvider));
     try {
       final bank = await ref.read(questionBankProvider.future);
       final seen = await ref.read(seenStoreProvider.future);
-      final settings = ref.read(settingsProvider).fitTo(ref.read(rosterProvider).length);
       ref.read(gameProvider.notifier).start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, seen: seen);
       if (mounted) replaceScreen(context, const GameScreen());
+    } catch (e, st) {
+      Telemetry.error(e, st, where: 'party start');
+      ref.invalidate(questionBankProvider);
+      if (mounted) _say('ما قدرت أجهّز الأسئلة 😕 جرّبوا مرة ثانية');
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -58,8 +70,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final roster = ref.watch(rosterProvider);
     final n = roster.length;
     // What this group can play; the stored settings keep the rest for later.
-    final s = ref.watch(settingsProvider).fitTo(n);
-    final ok = GameSettings.roundsFor(n);
+    final s = _fit(ref.watch(settingsProvider));
+    final ok = GameSettings.roundsFor(n, touches: _touches);
     final group = n >= GameSettings.groupExtrasMin;
     final settings = ref.read(settingsProvider.notifier);
     final teams = ref.watch(teamsProvider);
@@ -219,8 +231,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             _say('لازم فقرة وحدة على الأقل… وإلا وش نلعب؟ 😅');
                             return;
                           }
-                          settings.update((x) => x.copyWith(rounds: x.fitTo(n).toggleRound(t).rounds));
-                          final picked = ref.read(settingsProvider).fitTo(n).rounds.length;
+                          settings.update((x) => x.copyWith(rounds: _fit(x).toggleRound(t).rounds));
+                          final picked = _fit(ref.read(settingsProvider)).rounds.length;
                           _say(
                             picked == 1
                                 ? 'فقرة وحدة بس؟ تمام… بس لا تملّون 😏'
@@ -230,6 +242,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           );
                         },
                       ),
+                      if (_touches case final t? when n > t)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            '${RoundType.fingers.emoji} «${RoundType.fingers.label}» على الآيفون لين $t لاعبين',
+                            style: AppText.small,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                       const SizedBox(height: 12),
                       if (n >= RoundType.wheel.minPlayers)
                         _SwitchRow(

@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
 import '../../widgets/game_icon_button.dart';
+import '../../widgets/load_failed.dart';
 import '../../widgets/night_background.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
@@ -32,7 +33,8 @@ class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
   @override
   Widget build(BuildContext context) {
     final g = widget.game;
-    final levels = ref.watch(harbouqLevelsProvider(g)).value ?? const [];
+    final loaded = ref.watch(harbouqLevelsProvider(g));
+    final levels = loaded.value ?? const [];
     final p = ref.watch(harbouqStoreProvider).value?.progress ?? const HarbouqProgress();
     return Scaffold(
       body: NightBackground(
@@ -63,30 +65,32 @@ class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
                 Text(g.tagline, style: AppText.small.copyWith(color: AppColors.cream)),
                 const SizedBox(height: 10),
                 Expanded(
-                  child: ListView.separated(
-                    itemCount: levels.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) {
-                      final open = p.isOpen(g, i);
-                      final rec = p.record(g, i);
-                      return _LevelTile(
-                        index: i,
-                        title: levels[i].title,
-                        stars: rec.stars,
-                        best: rec.best,
-                        open: open,
-                        color: g.color,
-                        onTap: () {
-                          if (!open) {
-                            Sfx.instance.play(Sound.wrong);
-                            setState(() => _line = HarbouqLines.line(HarbouqEvent.locked));
-                            return;
-                          }
-                          pushScreen(context, HarbouqPlayScreen(game: g, level: i));
-                        },
-                      ).animate(delay: (100 * i).ms).fadeIn().slideX(begin: .2);
-                    },
-                  ),
+                  child: loaded.hasError && levels.isEmpty
+                      ? LoadFailed(back: false, onRetry: () => ref.invalidate(harbouqLevelsProvider(g)))
+                      : ListView.separated(
+                          itemCount: levels.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          itemBuilder: (_, i) {
+                            final open = p.isOpen(g, i);
+                            final rec = p.record(g, i);
+                            return _LevelTile(
+                              index: i,
+                              title: levels[i].title,
+                              stars: rec.stars,
+                              best: rec.best,
+                              open: open,
+                              color: g.color,
+                              onTap: () {
+                                if (!open) {
+                                  Sfx.instance.play(Sound.wrong);
+                                  setState(() => _line = HarbouqLines.line(HarbouqEvent.locked));
+                                  return;
+                                }
+                                pushScreen(context, HarbouqPlayScreen(game: g, level: i));
+                              },
+                            ).animate(delay: (100 * i).ms).fadeIn().slideX(begin: .2);
+                          },
+                        ),
                 ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,

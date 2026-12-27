@@ -206,6 +206,8 @@ class QuestionBank {
   /// pack may skip a kind (the base items fill in).
   static const bundledPacks = [ContentPack.ramadan, ContentPack.family, ContentPack.jordan, ContentPack.youth, ContentPack.football];
 
+  /// Read without the bundle's cache, here and for every content file: it
+  /// would remember a failed load, and trying again would never help.
   static Future<QuestionBank> loadBundled(AssetBundle bundle) async {
     Future<List<T>> load<T>(String kind, T Function(Map<String, dynamic>, ContentPack) parse) async {
       final out = <T>[];
@@ -214,7 +216,7 @@ class QuestionBank {
         // (on the web a missing file can come back as an HTML page).
         final List<T> items;
         try {
-          final text = await bundle.loadString('assets/content/${kind}_${pack.name}.json');
+          final text = await bundle.loadString('assets/content/${kind}_${pack.name}.json', cache: false);
           final raw = jsonDecode(text) as Map<String, dynamic>;
           items = (raw['items'] as List).cast<Map<String, dynamic>>().map((j) => parse(j, pack)).toList();
         } catch (_) {
@@ -240,7 +242,7 @@ class QuestionBank {
   /// others. A missing or broken file just leaves the round out.
   static Future<List<TriviaItem>> _loadDialects(AssetBundle bundle) async {
     try {
-      return parseDialects(await bundle.loadString('assets/content/dialects_base.json'));
+      return parseDialects(await bundle.loadString('assets/content/dialects_base.json', cache: false));
     } catch (e) {
       debugPrint('dialects not loaded: $e');
       return const [];

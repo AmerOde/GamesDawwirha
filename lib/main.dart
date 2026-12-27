@@ -13,6 +13,7 @@ import 'core/telemetry.dart';
 import 'core/telemetry_firebase.dart';
 import 'core/theme.dart';
 import 'features/home/home_screen.dart';
+import 'game/party_store.dart';
 import 'online/online_setup.dart';
 
 Future<void> main() async {
@@ -25,7 +26,8 @@ Future<void> main() async {
   Sfx.instance.init().catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
   FirebaseStart.enabled = true;
   unawaited(_startFirebase());
-  runApp(const ProviderScope(child: DawwerhaApp()));
+  final party = await PartyStore.load();
+  runApp(ProviderScope(observers: [_LoadWatch()], overrides: [partyStoreProvider.overrideWithValue(party)], child: const DawwerhaApp()));
   // Ads load after the first frame and never hold the game up.
   unawaited(Ads.instance.init());
 }
@@ -40,6 +42,17 @@ Future<void> _startFirebase() async {
     Telemetry.error(e, st, where: 'firebase start');
   }
   await closeLeftRoom();
+}
+
+/// Reports what could not be loaded: a content file, a save. The library tries
+/// some of them again by itself, and one report is enough.
+final class _LoadWatch extends ProviderObserver {
+  final _told = <Object>{};
+
+  @override
+  void providerDidFail(ProviderObserverContext context, Object error, StackTrace stackTrace) {
+    if (_told.add(context.provider)) Telemetry.error(error, stackTrace, where: 'load ${context.provider}');
+  }
 }
 
 /// Errors nothing else caught: reported, and shown as a friendly patch

@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/save_slot.dart';
+
 /// 🔍 لغز اليوم: one puzzle a day, the same for everyone. سلّوم gives up to
 /// five clues, hardest first; the answer is spelled from letter tiles.
 @immutable
@@ -149,7 +151,7 @@ class DailyStats {
     streak: j['streak'] as int? ?? 0,
     best: j['best'] as int? ?? 0,
     lastWonDay: j['lastWonDay'] as int? ?? -10,
-    dist: (j['dist'] as List?)?.cast<int>() ?? const [0, 0, 0, 0, 0],
+    dist: [for (var i = 0; i < 5; i++) (j['dist'] as List?)?[i] as int? ?? 0],
     day: j['day'] as int? ?? -1,
     revealed: j['revealed'] as int? ?? 1,
     wrong: j['wrong'] as int? ?? 0,
@@ -231,26 +233,21 @@ class DailyStats {
 
 /// Keeps [DailyStats] on the phone.
 class DailyStore {
-  DailyStore(this._prefs);
-  final SharedPreferences? _prefs;
-  static const _key = 'daily_v1';
+  DailyStore(SharedPreferences? prefs) : _slot = SaveSlot(prefs, 'daily_v1', parse: DailyStats.fromJson, toJson: (s) => s.toJson());
+
+  /// For tests: nothing is written anywhere.
+  DailyStore.memory() : this(null);
 
   static Future<DailyStore> load() async => DailyStore(await SharedPreferences.getInstance());
 
-  /// For tests: nothing is written anywhere.
-  DailyStore.memory() : _prefs = null;
-
+  final SaveSlot<DailyStats> _slot;
   DailyStats? _cache;
 
-  DailyStats get stats {
-    if (_cache != null) return _cache!;
-    final raw = _prefs?.getString(_key);
-    return _cache = raw == null ? const DailyStats() : DailyStats.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-  }
+  DailyStats get stats => _cache ??= _slot.read() ?? const DailyStats();
 
   Future<void> save(DailyStats s) async {
     _cache = s;
-    await _prefs?.setString(_key, jsonEncode(s.toJson()));
+    await _slot.write(s);
   }
 }
 
@@ -261,7 +258,7 @@ String shareText(DailyAttempt a, int day, int streak) {
 }
 
 Future<List<DailyPuzzle>> loadDailyPuzzles(AssetBundle bundle) async {
-  final raw = jsonDecode(await bundle.loadString('assets/content/daily_base.json')) as Map<String, dynamic>;
+  final raw = jsonDecode(await bundle.loadString('assets/content/daily_base.json', cache: false)) as Map<String, dynamic>;
   return [for (final j in (raw['items'] as List).cast<Map<String, dynamic>>()) DailyPuzzle.fromJson(j)];
 }
 

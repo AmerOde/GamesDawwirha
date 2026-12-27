@@ -16,9 +16,7 @@ void main() {
   // Ten players use the compact card; four get the lantern frame.
   for (final count in [10, 4]) {
     testWidgets('the result card exports as a 1080×1920 story image without overflow ($count players)', (tester) async {
-      final r = [
-        for (var i = 0; i < count; i++) Player(id: i + 1, name: 'لاعب طويل الاسم ${i + 1}', emoji: playerEmojis[i], color: playerColors[i]),
-      ];
+      final r = [for (var i = 0; i < count; i++) Player(id: i + 1, name: 'لاعب طويل الاسم ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])];
       final game = GameState(
         settings: const GameSettings(),
         roster: r,

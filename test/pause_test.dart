@@ -199,7 +199,11 @@ void main() {
       ..beginRound()
       ..finishRound();
     // Straight to a duel, wherever the plan puts it.
-    p.box.read(gameProvider.notifier).state = p.state!.copyWith(phase: GamePhase.duel, duel: (p.state!.roster[0], p.state!.roster[1]), trivia: bank.trivia.first);
+    p.box.read(gameProvider.notifier).state = p.state!.copyWith(
+      phase: GamePhase.duel,
+      duel: (p.state!.roster[0], p.state!.roster[1]),
+      trivia: bank.trivia.first,
+    );
     await p.open();
     await p.tap(find.text('جاهزين ⚔️'));
     await wait(tester, 3);

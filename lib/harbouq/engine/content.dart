@@ -35,7 +35,7 @@ class HarbouqLevel {
 
 /// Reads a game's levels from its JSON file.
 Future<List<HarbouqLevel>> loadHarbouqLevels(AssetBundle bundle, HarbouqGame game) async {
-  final raw = jsonDecode(await bundle.loadString('assets/content/harbouq/${game.id}.json')) as Map<String, dynamic>;
+  final raw = jsonDecode(await bundle.loadString('assets/content/harbouq/${game.id}.json', cache: false)) as Map<String, dynamic>;
   return [for (final l in (raw['levels'] as List).cast<Map<String, dynamic>>()) HarbouqLevel.fromJson(l)];
 }
 

@@ -1,0 +1,164 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/cases/case_file.dart';
+import 'package:majlis/cases/cases_screen.dart';
+import 'package:majlis/content/question_bank.dart';
+import 'package:majlis/content/seen_store.dart';
+import 'package:majlis/daily/daily_puzzle.dart';
+import 'package:majlis/daily/daily_screen.dart';
+import 'package:majlis/features/game/game_screen.dart';
+import 'package:majlis/features/setup/setup_screen.dart';
+import 'package:majlis/game/setup_providers.dart';
+import 'package:majlis/harbouq/engine/content.dart';
+import 'package:majlis/harbouq/engine/progress.dart';
+import 'package:majlis/harbouq/harbouq_game.dart';
+import 'package:majlis/harbouq/screens/levels_screen.dart';
+import 'package:majlis/harbouq/screens/play_screen.dart';
+
+import 'fonts.dart';
+import 'online_helpers.dart';
+
+/// The app's files over a connection that is down at first.
+class Flaky extends CachingAssetBundle {
+  bool down = true;
+
+  @override
+  Future<ByteData> load(String key) async {
+    if (down) throw FlutterError('Unable to load asset: "$key".');
+    return ByteData.sublistView(Uint8List.fromList(File(key).readAsBytesSync()));
+  }
+}
+
+/// Fails the first time it is asked, then gives [value].
+Future<T> Function() secondTry<T>(T value) {
+  var tries = 0;
+  return () async => tries++ == 0 ? throw StateError('HTTP 503 https://example.com/x.json') : value;
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  test('another try loads for real, not the failure the bundle remembers', () async {
+    final files = Flaky();
+    for (final load in <Future<Object> Function()>[
+      () => QuestionBank.loadBundled(files),
+      () => loadDailyPuzzles(files),
+      () => loadCases(files),
+      () => loadHarbouqLevels(files, HarbouqGame.liar),
+    ]) {
+      files.down = true;
+      await expectLater(load(), throwsA(isA<FlutterError>()));
+      files.down = false;
+      await expectLater(load(), completes);
+    }
+  });
+
+  final puzzles = [
+    for (final j in ((jsonDecode(File('assets/content/daily_base.json').readAsStringSync()) as Map)['items'] as List))
+      DailyPuzzle.fromJson(j as Map<String, dynamic>),
+  ];
+  final levels = [
+    for (final j in ((jsonDecode(File('assets/content/harbouq/liar.json').readAsStringSync()) as Map)['levels'] as List))
+      HarbouqLevel.fromJson(j as Map<String, dynamic>),
+  ];
+
+  /// Shows [screen] with a load that fails once.
+  Future<void> open(WidgetTester tester, Widget screen) async {
+    final daily = secondTry(puzzles), files = secondTry(cases), liar = secondTry(levels), questions = secondTry(bank);
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          dailyPuzzlesProvider.overrideWith((_) => daily()),
+          dailyStoreProvider.overrideWith((_) async => DailyStore.memory()),
+          casesProvider.overrideWith((_) => files()),
+          caseStoreProvider.overrideWith((_) async => CaseStore.memory()),
+          harbouqLevelsProvider.overrideWith((_, _) => liar()),
+          harbouqStoreProvider.overrideWith((_) async => HarbouqStore.memory()),
+          questionBankProvider.overrideWith((_) => questions()),
+          seenStoreProvider.overrideWith((_) async => SeenStore.memory()),
+        ],
+        child: MaterialApp(
+          home: Directionality(textDirection: TextDirection.rtl, child: screen),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.takeException(), isNull);
+  }
+
+  for (final (name, screen, content) in [
+    ('the daily puzzle', const DailyScreen(), find.byType(DailyBoard)),
+    ('the cases', const CasesScreen(), find.byKey(ValueKey('case-${cases.first.id}'))),
+    ('the levels of a game', const HarbouqLevelsScreen(game: HarbouqGame.liar), find.text(levels.first.title)),
+    ('a level', const HarbouqPlayScreen(game: HarbouqGame.liar, level: 0), find.text('يلا نبدأ')),
+  ]) {
+    testWidgets('$name: says it in words, with another try and a way back', (tester) async {
+      await open(tester, screen);
+      expect(find.textContaining('503'), findsNothing);
+      expect(find.textContaining('جرّب مرة ثانية'), findsNWidgets(2));
+      expect(find.byTooltip('رجوع'), findsOneWidget);
+      expect(content, findsNothing);
+      await tester.tap(find.text('جرّب مرة ثانية'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(content, findsWidgets);
+      await close(tester);
+    });
+  }
+
+  testWidgets('a سهرة whose questions did not load can be started again', (tester) async {
+    await open(tester, const SetupScreen());
+    final box = ProviderScope.containerOf(tester.element(find.byType(SetupScreen)));
+    box.read(rosterProvider.notifier)
+      ..add('Ali')
+      ..add('Sara')
+      ..add('Omar');
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('يلا نبدأ'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.textContaining('ما قدرت أجهّز الأسئلة'), findsWidgets);
+    expect(find.byType(GameScreen), findsNothing);
+    await tester.tap(find.text('يلا نبدأ'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(GameScreen), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('✋ is left out on an iPhone with more than five players, and the screen says so', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    tester.view
+      ..physicalSize = const Size(390, 2000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await open(tester, const SetupScreen());
+    await tester.binding.setSurfaceSize(const Size(390, 2000));
+    final box = ProviderScope.containerOf(tester.element(find.byType(SetupScreen)));
+    final roster = box.read(rosterProvider.notifier);
+    for (final n in ['A', 'B', 'C', 'D', 'E']) {
+      roster.add(n);
+    }
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('حطّ إصبعك'), findsOneWidget);
+    roster.add('F');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('حطّ إصبعك'), findsNothing);
+    expect(find.textContaining('على الآيفون لين 5 لاعبين'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+    await close(tester);
+  });
+}

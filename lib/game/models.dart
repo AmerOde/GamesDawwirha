@@ -179,16 +179,17 @@ class GameSettings {
   /// Teams, ⚔️ duels and 💰 bets need a real group.
   static const groupExtrasMin = 3;
 
-  /// The round types that work with [players] players.
-  static Set<RoundType> roundsFor(int players) => {
+  /// The round types that work with [players] players. ✋ needs a finger from
+  /// everyone on one screen, which may follow only so many [touches].
+  static Set<RoundType> roundsFor(int players, {int? touches}) => {
     for (final t in allRounds)
-      if (t.minPlayers <= players) t,
+      if (t.minPlayers <= players && (t != RoundType.fingers || touches == null || players <= touches)) t,
   };
 
   /// These settings with whatever [players] can't play switched off. The
   /// stored settings keep the group's choices for when more people join.
-  GameSettings fitTo(int players) {
-    final ok = roundsFor(players);
+  GameSettings fitTo(int players, {int? touches}) {
+    final ok = roundsFor(players, touches: touches);
     final picked = rounds.intersection(ok);
     final group = players >= groupExtrasMin;
     return copyWith(
