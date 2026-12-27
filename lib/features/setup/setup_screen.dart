@@ -204,10 +204,20 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Row(
                           children: [
-                            Text('الفقرات', style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Row(
+                                  children: [
+                                    Text('الفقرات', style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
+                                    const SizedBox(width: 8),
+                                    Text('(${s.rounds.length} من ${ok.length})', style: AppText.small.copyWith(color: AppColors.turquoise)),
+                                  ],
+                                ),
+                              ),
+                            ),
                             const SizedBox(width: 8),
-                            Text('(${s.rounds.length} من ${ok.length})', style: AppText.small.copyWith(color: AppColors.turquoise)),
-                            const Spacer(),
                             _MiniToggle(
                               label: 'الكل',
                               icon: Icons.done_all_rounded,
@@ -482,7 +492,11 @@ class _TeamsEditor extends ConsumerWidget {
                                   PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 30),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: Text(p.name, style: AppText.body.copyWith(fontSize: 16), overflow: TextOverflow.ellipsis),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: AlignmentDirectional.centerStart,
+                                      child: Text(p.name, style: AppText.body.copyWith(fontSize: 16)),
+                                    ),
                                   ),
                                   Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.cream.withValues(alpha: .6)),
                                 ],

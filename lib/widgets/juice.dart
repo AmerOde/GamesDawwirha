@@ -309,8 +309,10 @@ class _ShakerState extends State<Shaker> with SingleTickerProviderStateMixin {
 // Bursts and flying points, drawn in the overlay above everything.
 // ---------------------------------------------------------------------------
 
+/// Every place here is one in that overlay, as [centerOf] gives it: on a small
+/// phone the app is drawn smaller, and a place on the glass is another one.
 abstract final class Juice {
-  /// Confetti-like sparks bursting out of [at] (global position).
+  /// Confetti-like sparks bursting out of [at].
   static void burst(BuildContext context, Offset at, {List<Color>? colors, int count = 18, double spread = 120}) {
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null || MediaQuery.disableAnimationsOf(context)) return;
@@ -338,11 +340,13 @@ abstract final class Juice {
     overlay.insert(entry);
   }
 
-  /// The global center of the widget [key] is attached to, if it is on screen.
+  /// The center of the widget [key] is attached to, if it is on screen.
   static Offset? centerOf(GlobalKey key) {
-    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    final context = key.currentContext;
+    final box = context?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize || !box.attached) return null;
-    return box.localToGlobal(box.size.center(Offset.zero));
+    final overlay = Overlay.maybeOf(context!, rootOverlay: true)?.context.findRenderObject();
+    return box.localToGlobal(box.size.center(Offset.zero), ancestor: overlay);
   }
 }
 

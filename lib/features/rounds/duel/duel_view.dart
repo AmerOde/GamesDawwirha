@@ -12,6 +12,7 @@ import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../widgets/background_theme.dart';
 import '../../../widgets/big_button.dart';
+import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/pause_scope.dart';
@@ -152,31 +153,35 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
             'الثأر!',
             style: AppText.logo.copyWith(fontSize: 64, color: AppColors.coral),
           ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms).then().shake(hz: 4, rotation: .05, duration: 500.ms),
-          const Spacer(),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              side(_pair.$1).animate().slideX(begin: .8, curve: Curves.easeOutBack, duration: 600.ms),
-              Text(
-                'VS',
-                style: AppText.logo.copyWith(fontSize: 44, color: AppColors.gold),
-              ).animate(delay: 500.ms).scale(begin: const Offset(3, 3), curve: Curves.easeOutBack),
-              side(_pair.$2).animate().slideX(begin: -.8, curve: Curves.easeOutBack, duration: 600.ms),
-            ],
+          Expanded(
+            child: Middle(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    side(_pair.$1).animate().slideX(begin: .8, curve: Curves.easeOutBack, duration: 600.ms),
+                    Text(
+                      'VS',
+                      style: AppText.logo.copyWith(fontSize: 44, color: AppColors.gold),
+                    ).animate(delay: 500.ms).scale(begin: const Offset(3, 3), curve: Curves.easeOutBack),
+                    side(_pair.$2).animate().slideX(begin: -.8, curve: Curves.easeOutBack, duration: 600.ms),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                for (final (i, r) in rules.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
+                        const SizedBox(width: 6),
+                        Expanded(child: Text(r, style: AppText.body.copyWith(fontSize: 18))),
+                      ],
+                    ),
+                  ).animate(delay: (700 + 120 * i).ms).fadeIn().slideX(begin: .2),
+              ],
+            ),
           ),
-          const SizedBox(height: 20),
-          for (final (i, r) in rules.indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(r, style: AppText.body.copyWith(fontSize: 18))),
-                ],
-              ),
-            ).animate(delay: (700 + 120 * i).ms).fadeIn().slideX(begin: .2),
-          const Spacer(),
           HostRow(mood: HostMood.angry, line: _line),
           const SizedBox(height: 12),
           BigButton(
@@ -231,10 +236,10 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
               PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 34),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  p.name,
-                  style: AppText.button.copyWith(fontSize: 20, color: p.color),
-                  overflow: TextOverflow.ellipsis,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(p.name, style: AppText.button.copyWith(fontSize: 20, color: p.color)),
                 ),
               ),
               if (locked) const Text('🔒', style: TextStyle(fontSize: 24)),
@@ -296,10 +301,7 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(_q.options[i], style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
-        ),
+        child: AnswerText(_q.options[i], style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
       ),
     );
   }
@@ -321,32 +323,38 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
               ring: AppColors.gold,
             ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
             const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 44, color: _winner!.color)),
-                const SizedBox(width: 12),
-                Text(
-                  '+${PartyNumbers.duelPoints}',
-                  textDirection: TextDirection.ltr,
-                  style: AppText.logo.copyWith(fontSize: 44, color: AppColors.gold),
-                ),
-              ],
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 44, color: _winner!.color)),
+                  const SizedBox(width: 12),
+                  Text(
+                    '+${PartyNumbers.duelPoints}',
+                    textDirection: TextDirection.ltr,
+                    style: AppText.logo.copyWith(fontSize: 44, color: AppColors.gold),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                PlayerAvatar(emoji: loser!.emoji, avatar: loser.avatar, color: loser.color, size: 40),
-                const SizedBox(width: 8),
-                Text(loser.name, style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
-                const SizedBox(width: 8),
-                Text(
-                  '-${PartyNumbers.duelPoints}',
-                  textDirection: TextDirection.ltr,
-                  style: AppText.big.copyWith(fontSize: 24, color: AppColors.coral),
-                ),
-              ],
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PlayerAvatar(emoji: loser!.emoji, avatar: loser.avatar, color: loser.color, size: 40),
+                  const SizedBox(width: 8),
+                  Text(loser.name, style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
+                  const SizedBox(width: 8),
+                  Text(
+                    '-${PartyNumbers.duelPoints}',
+                    textDirection: TextDirection.ltr,
+                    style: AppText.big.copyWith(fontSize: 24, color: AppColors.coral),
+                  ),
+                ],
+              ),
             ).animate(delay: 500.ms).fadeIn().slideY(begin: .4),
           ] else
             const Text('🤝', style: TextStyle(fontSize: 110)).animate().shake(),

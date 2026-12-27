@@ -15,6 +15,7 @@ import 'core/theme.dart';
 import 'features/home/home_screen.dart';
 import 'game/party_store.dart';
 import 'online/online_setup.dart';
+import 'widgets/fit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -85,7 +86,10 @@ void _catchErrors() {
 }
 
 class DawwerhaApp extends StatelessWidget {
-  const DawwerhaApp({super.key});
+  const DawwerhaApp({super.key, this.home = const HomeScreen()});
+
+  /// What it opens with. Tests open other screens in the same app.
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +101,8 @@ class DawwerhaApp extends StatelessWidget {
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const HomeScreen(),
+      builder: (_, screens) => FitPhone(child: screens!),
+      home: home,
     );
   }
 }

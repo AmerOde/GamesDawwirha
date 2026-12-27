@@ -12,6 +12,7 @@ import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
+import '../../widgets/fit.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
@@ -97,22 +98,26 @@ class _BetViewState extends ConsumerState<BetView> {
     ];
     return Column(
       children: [
-        const Spacer(),
-        const GameIcon(emoji: '💰', asset: GameArt.bet, size: 96).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
-        Text('وقت الرهان!', style: AppText.logo.copyWith(fontSize: 56, color: AppColors.gold)).animate(delay: 200.ms).fadeIn(),
-        const SizedBox(height: 14),
-        for (final (i, r) in rules.indexed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              children: [
-                const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
-                const SizedBox(width: 6),
-                Expanded(child: Text(r, style: AppText.body.copyWith(fontSize: 18))),
-              ],
-            ),
-          ).animate(delay: (400 + 120 * i).ms).fadeIn().slideX(begin: .2),
-        const Spacer(),
+        Expanded(
+          child: Middle(
+            children: [
+              const GameIcon(emoji: '💰', asset: GameArt.bet, size: 96).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
+              Text('وقت الرهان!', style: AppText.logo.copyWith(fontSize: 56, color: AppColors.gold)).animate(delay: 200.ms).fadeIn(),
+              const SizedBox(height: 14),
+              for (final (i, r) in rules.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(r, style: AppText.body.copyWith(fontSize: 18))),
+                    ],
+                  ),
+                ).animate(delay: (400 + 120 * i).ms).fadeIn().slideX(begin: .2),
+            ],
+          ),
+        ),
         HostRow(mood: HostMood.wink, line: _line),
         const SizedBox(height: 12),
         BigButton(label: 'يلا نراهن', color: AppColors.gold, textColor: AppColors.ink, onPressed: () => setState(() => _stage = _Stage.handOff)),
@@ -128,16 +133,23 @@ class _BetViewState extends ConsumerState<BetView> {
     return Column(
       children: [
         const SizedBox(height: 14),
-        Text.rich(
-          TextSpan(
-            children: [
-              faceIn(_p, size: 36),
-              TextSpan(text: ' ${_p.name}'),
-            ],
+        // One line each: the room is for the faces.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                faceIn(_p, size: 36),
+                TextSpan(text: ' ${_p.name}'),
+              ],
+            ),
+            style: AppText.big.copyWith(color: _p.color),
           ),
-          style: AppText.big.copyWith(color: _p.color),
         ),
-        Text('مين بيكسب الجولة الأخيرة؟', style: AppText.title.copyWith(fontSize: 30), textAlign: TextAlign.center),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text('مين بيكسب الجولة الأخيرة؟', style: AppText.title.copyWith(fontSize: 30)),
+        ),
         const SizedBox(height: 10),
         Expanded(
           child: g.isTeams
@@ -366,19 +378,25 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.name, style: AppText.body.copyWith(fontSize: 18), overflow: TextOverflow.ellipsis),
-                Text.rich(
-                  TextSpan(
-                    children: b.amount == 0
-                        ? const [TextSpan(text: 'ما راهن 🐔')]
-                        : [
-                            const TextSpan(text: 'راهن على '),
-                            if (pick != null) faceIn(pick, size: 20) else TextSpan(text: b.team?.emoji),
-                            TextSpan(text: ' ${pick?.name ?? b.team?.label ?? ''} بـ${b.amount}${b.free ? ' 🎁' : ''}'),
-                          ],
+                // All of both lines, the amount at the end above all.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(p.name, style: AppText.body.copyWith(fontSize: 18)),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(
+                    TextSpan(
+                      children: b.amount == 0
+                          ? const [TextSpan(text: 'ما راهن 🐔')]
+                          : [
+                              const TextSpan(text: 'راهن على '),
+                              if (pick != null) faceIn(pick, size: 20) else TextSpan(text: b.team?.emoji),
+                              TextSpan(text: ' ${pick?.name ?? b.team?.label ?? ''} بـ${b.amount}${b.free ? ' 🎁' : ''}'),
+                            ],
+                    ),
+                    style: AppText.small,
                   ),
-                  style: AppText.small,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

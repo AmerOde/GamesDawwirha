@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/fit.dart';
 
 /// The host's moods, as listed in GAME_DESIGN.md §5, plus the extra
 /// expressions from the character sheet.
@@ -566,7 +567,9 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
               painter: _BubblePainter(widget.tailOnRight),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
-                child: Text.rich(_spoken(widget.text, v, style), style: style, textAlign: TextAlign.center),
+                child: ShrinkToFit(
+                  child: Text.rich(_spoken(widget.text, v, style), style: style, textAlign: TextAlign.center),
+                ),
               ),
             ),
           );

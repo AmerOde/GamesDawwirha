@@ -193,10 +193,13 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                         GameIconButton(icon: Icons.home_rounded, tooltip: 'عالم حربوق', onPressed: () => _leave(() => Navigator.of(context).pop())),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
-                            daily != null ? 'تحدي حربوق اليومي' : '${widget.game.title} • المرحلة ${widget.level.number}',
-                            style: AppText.button.copyWith(fontSize: 18, color: AppColors.cream),
-                            overflow: TextOverflow.ellipsis,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              daily != null ? 'تحدي حربوق اليومي' : '${widget.game.title} • المرحلة ${widget.level.number}',
+                              style: AppText.button.copyWith(fontSize: 18, color: AppColors.cream),
+                            ),
                           ),
                         ),
                       ],
@@ -631,11 +634,9 @@ class _Versus extends StatelessWidget {
       child: Column(
         children: [
           if (winner) const Text('👑', style: TextStyle(fontSize: 26)) else const SizedBox(height: 34),
-          Text(
-            name,
-            style: AppText.button.copyWith(fontSize: 18, color: winner ? AppColors.gold : AppColors.cream),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(name, style: AppText.button.copyWith(fontSize: 18, color: winner ? AppColors.gold : AppColors.cream)),
           ),
           Text('$score', style: AppText.big.copyWith(fontSize: 30, color: winner ? AppColors.gold : AppColors.cream)),
         ],

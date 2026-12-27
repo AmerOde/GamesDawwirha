@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/fit.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
@@ -42,32 +43,34 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
               RoundProgress(current: g.roundIndex, total: g.roundCount),
               const SizedBox(height: 10),
               ScoreStrip(game: g),
-              const Spacer(flex: 2),
-              const Text('سلّم الجوال لـ', style: AppText.big).animate().fadeIn().slideY(begin: -.4),
-              const SizedBox(height: 18),
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  // The player's own color, shining out behind them.
-                  SizedBox.square(
-                    dimension: 150,
-                    child: OverflowBox(maxWidth: 320, maxHeight: 320, child: SunRays(size: 320, color: _player.color)),
-                  ).animate().fadeIn(duration: 500.ms).scale(begin: const Offset(.4, .4), curve: Curves.easeOutCubic, duration: 700.ms),
-                  PlayerAvatar(
-                    emoji: _player.emoji,
-                    avatar: _player.avatar,
-                    color: _player.color,
-                    size: 150,
-                    glow: true,
-                  ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms).then().shake(hz: 3, rotation: .05, duration: 600.ms),
-                ],
+              Expanded(
+                child: Middle(
+                  children: [
+                    const Text('سلّم الجوال لـ', style: AppText.big).animate().fadeIn().slideY(begin: -.4),
+                    const SizedBox(height: 18),
+                    Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // The player's own color, shining out behind them.
+                        SizedBox.square(
+                          dimension: 150,
+                          child: OverflowBox(maxWidth: 320, maxHeight: 320, child: SunRays(size: 320, color: _player.color)),
+                        ).animate().fadeIn(duration: 500.ms).scale(begin: const Offset(.4, .4), curve: Curves.easeOutCubic, duration: 700.ms),
+                        PlayerAvatar(emoji: _player.emoji, avatar: _player.avatar, color: _player.color, size: 150, glow: true)
+                            .animate()
+                            .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms)
+                            .then()
+                            .shake(hz: 3, rotation: .05, duration: 600.ms),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    FittedBox(
+                      child: Text(_player.name, style: AppText.logo.copyWith(fontSize: 64, color: _player.color)),
+                    ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
+                    if (team != null) InfoChip(text: '${team.emoji} ${team.label}', color: team.color).animate(delay: 400.ms).fadeIn(),
+                  ],
+                ),
               ),
-              const SizedBox(height: 10),
-              FittedBox(
-                child: Text(_player.name, style: AppText.logo.copyWith(fontSize: 64, color: _player.color)),
-              ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
-              if (team != null) InfoChip(text: '${team.emoji} ${team.label}', color: team.color).animate(delay: 400.ms).fadeIn(),
-              const Spacer(flex: 2),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -76,7 +79,7 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
                   Expanded(child: SpeechBubble(text: _line)),
                 ],
               ).animate(delay: 500.ms).fadeIn().slideX(begin: .2),
-              const Spacer(),
+              SizedBox(height: fitted(context, 16, 40)),
               BigButton(
                 label: 'أنا ${_player.name}، جاهز!',
                 color: AppColors.turquoise,

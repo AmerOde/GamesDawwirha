@@ -15,6 +15,7 @@ import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
+import '../rounds/round_widgets.dart';
 import '../setup/setup_screen.dart';
 import '../../widgets/game_icon_button.dart';
 
@@ -248,19 +249,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Salloum(mood: _mood, size: 84),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
-                      ),
-                    ),
-                  ],
-                ),
+                HostRow(mood: _mood, line: _line, size: 84),
                 const SizedBox(height: 14),
                 _NameField(
                   controller: _name,

@@ -10,6 +10,7 @@ import '../../../core/theme.dart';
 import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../widgets/big_button.dart';
+import '../../../widgets/fit.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../host/host_lines.dart';
@@ -91,7 +92,6 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
   @override
   Widget build(BuildContext context) {
     final g = ref.watch(gameProvider) ?? widget.game;
-    final compact = MediaQuery.sizeOf(context).height < 760;
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
@@ -115,7 +115,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
                 const SizedBox(height: 10),
                 Expanded(child: _body(g)),
                 const SizedBox(height: 8),
-                HostRow(mood: _mood, line: _line, size: compact ? 70 : 84),
+                HostRow(mood: _mood, line: _line, size: fitted(context, 70, 84)),
                 const SizedBox(height: 8),
                 SizedBox(height: 62, child: _button(g)),
                 const SizedBox(height: 10),
@@ -158,17 +158,20 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
                 ring: AppColors.gold,
               ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
               const SizedBox(height: 8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 40, color: _winner!.color)),
-                  const SizedBox(width: 12),
-                  Text(
-                    '+$_points',
-                    textDirection: TextDirection.ltr,
-                    style: AppText.logo.copyWith(fontSize: 40, color: AppColors.gold),
-                  ),
-                ],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 40, color: _winner!.color)),
+                    const SizedBox(width: 12),
+                    Text(
+                      '+$_points',
+                      textDirection: TextDirection.ltr,
+                      style: AppText.logo.copyWith(fontSize: 40, color: AppColors.gold),
+                    ),
+                  ],
+                ),
               ).animate().fadeIn().slideY(begin: .4),
             ] else
               const Text('🙈', style: TextStyle(fontSize: 90)).animate().shake(),

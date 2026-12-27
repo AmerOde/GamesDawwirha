@@ -83,12 +83,9 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
               const SizedBox(height: 6),
               RoundProgress(current: g.roundIndex, total: g.roundCount, allDone: true),
               const SizedBox(height: 14),
-              // Small phones skip the stat cards so the standings fit.
-              if (MediaQuery.sizeOf(context).height >= 700) ...[
-                // Alone, the one bar below says it all.
-                if (_rows.length > 1) _Stats(rows: _rows).animate(delay: 200.ms).fadeIn().slideY(begin: -.2),
-                const SizedBox(height: 14),
-              ],
+              // Alone, the one bar below says it all.
+              if (_rows.length > 1) _Stats(rows: _rows).animate(delay: 200.ms).fadeIn().slideY(begin: -.2),
+              const SizedBox(height: 14),
               Expanded(
                 child: FadeEdges(
                   child: ListView.separated(
@@ -232,17 +229,23 @@ class _Bar extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(row.label, style: AppText.body.copyWith(fontSize: 19), overflow: TextOverflow.ellipsis),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(row.label, style: AppText.body.copyWith(fontSize: 19)),
+                      ),
                     ),
+                    const SizedBox(width: 6),
                     if (climbed)
-                      const Padding(
-                        padding: EdgeInsetsDirectional.only(end: 6),
-                        child: Icon(Icons.arrow_upward_rounded, color: AppColors.turquoise, size: 22),
+                      const Icon(
+                        Icons.arrow_upward_rounded,
+                        color: AppColors.turquoise,
+                        size: 18,
                       ).animate(delay: (1000 + delay).ms).fadeIn().moveY(begin: 10, curve: Curves.easeOutBack),
                     if (row.score > from)
                       Container(
-                        margin: const EdgeInsetsDirectional.only(end: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                        margin: const EdgeInsetsDirectional.only(end: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                         decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .2), borderRadius: BorderRadius.circular(10)),
                         child: Text(
                           '+${row.score - from}',

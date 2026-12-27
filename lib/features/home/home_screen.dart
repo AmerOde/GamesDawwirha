@@ -271,7 +271,10 @@ class _ModeCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(title, style: AppText.button.copyWith(fontSize: 20, color: AppColors.cream)),
             ),
-            Text(subtitle, style: AppText.small.copyWith(fontSize: 14), maxLines: 1, overflow: TextOverflow.ellipsis),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(subtitle, style: AppText.small.copyWith(fontSize: 14)),
+            ),
           ],
         ),
       ),

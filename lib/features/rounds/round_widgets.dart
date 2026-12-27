@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -8,12 +9,15 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/fit.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/pause_scope.dart';
 import '../../widgets/player_avatar.dart';
 import '../host/salloum.dart';
 
 /// سلّوم with a speech bubble, the bubble animating when the line changes.
+/// It is never much taller than he is: a long line gets smaller letters
+/// instead of pushing the screen away.
 class HostRow extends StatelessWidget {
   const HostRow({super.key, required this.mood, required this.line, this.size = 100});
   final HostMood mood;
@@ -22,22 +26,26 @@ class HostRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Salloum(mood: mood, size: size),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.bottomStart,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              transitionBuilder: (c, a) => ScaleTransition(scale: a, alignment: Alignment.bottomRight, child: c),
-              child: SpeechBubble(key: ValueKey(line), text: line, maxWidth: 400),
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: size * 1.4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Salloum(mood: mood, size: size),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.bottomStart,
+              heightFactor: 1,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (c, a) => ScaleTransition(scale: a, alignment: Alignment.bottomRight, child: c),
+                child: SpeechBubble(key: ValueKey(line), text: line, maxWidth: 400),
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -102,40 +110,46 @@ class HandOffPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Spacer(flex: 2),
-        Text(title, style: AppText.big).animate().fadeIn().slideY(begin: -.4),
-        const SizedBox(height: 16),
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            // The player's own color, shining out behind them.
-            SizedBox.square(
-              dimension: 140,
-              child: OverflowBox(maxWidth: 280, maxHeight: 280, child: SunRays(size: 280, color: player.color)),
-            ).animate().fadeIn(duration: 500.ms),
-            PlayerAvatar(
-              emoji: player.emoji,
-              avatar: player.avatar,
-              color: player.color,
-              size: 140,
-              glow: true,
-            ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
-          ],
+        // A little above the middle, away from the button.
+        Expanded(
+          child: Middle(
+            alignment: const Alignment(0, -.2),
+            children: [
+              Text(title, style: AppText.big).animate().fadeIn().slideY(begin: -.4),
+              const SizedBox(height: 16),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  // The player's own color, shining out behind them.
+                  SizedBox.square(
+                    dimension: 140,
+                    child: OverflowBox(maxWidth: 280, maxHeight: 280, child: SunRays(size: 280, color: player.color)),
+                  ).animate().fadeIn(duration: 500.ms),
+                  PlayerAvatar(
+                    emoji: player.emoji,
+                    avatar: player.avatar,
+                    color: player.color,
+                    size: 140,
+                    glow: true,
+                  ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
+                ],
+              ),
+              const SizedBox(height: 8),
+              FittedBox(
+                child: Text(player.name, style: AppText.logo.copyWith(fontSize: 60, color: player.color)),
+              ).animate(delay: 200.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
+              if (team != null) InfoChip(text: '${team!.emoji} ${team!.label}', color: team!.color),
+              if (hint != null) ...[
+                const SizedBox(height: 14),
+                Text(
+                  hint!,
+                  style: AppText.body.copyWith(color: AppColors.sand),
+                  textAlign: TextAlign.center,
+                ).animate(delay: 400.ms).fadeIn(),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
-        FittedBox(
-          child: Text(player.name, style: AppText.logo.copyWith(fontSize: 60, color: player.color)),
-        ).animate(delay: 200.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
-        if (team != null) InfoChip(text: '${team!.emoji} ${team!.label}', color: team!.color),
-        if (hint != null) ...[
-          const SizedBox(height: 14),
-          Text(
-            hint!,
-            style: AppText.body.copyWith(color: AppColors.sand),
-            textAlign: TextAlign.center,
-          ).animate(delay: 400.ms).fadeIn(),
-        ],
-        const Spacer(flex: 3),
         BigButton(label: 'أنا ${player.name}، جاهز!', color: AppColors.turquoise, textColor: AppColors.ink, onPressed: onReady),
         const SizedBox(height: 24),
       ],
@@ -227,7 +241,7 @@ class PlayerPick extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           color: selected ? player.color.withValues(alpha: .35) : Colors.white.withValues(alpha: dim ? .03 : .08),
           borderRadius: BorderRadius.circular(22),
@@ -235,21 +249,50 @@ class PlayerPick extends StatelessWidget {
         ),
         child: Opacity(
           opacity: dim ? .35 : 1,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              PlayerAvatar(emoji: player.emoji, avatar: player.avatar, color: player.color, size: size, ring: selected ? AppColors.gold : null),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(player.name, style: AppText.body.copyWith(fontSize: 18)),
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (_, cell) {
+              // In a narrow cell a name of two words takes two lines.
+              final narrow = cell.maxWidth < 72;
+              return Center(
+                child: ShrinkToFit(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      PlayerAvatar(emoji: player.emoji, avatar: player.avatar, color: player.color, size: size, ring: selected ? AppColors.gold : null),
+                      const SizedBox(height: 6),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          narrow ? player.name.replaceFirst(' ', '\n') : player.name,
+                          style: AppText.body.copyWith(fontSize: 18, height: narrow ? 1.15 : null),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
+}
+
+/// An answer on its button. A long one takes two lines, not tiny letters.
+class AnswerText extends StatelessWidget {
+  const AnswerText(this.text, {super.key, required this.style});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => text.length > 14
+      ? FitText(text, style: style.copyWith(fontSize: style.fontSize! * .85, height: 1.2))
+      : FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text, style: style),
+        );
 }
 
 /// Lays player chips out in a grid that fits 2–10 players on short screens.
@@ -262,12 +305,18 @@ class PlayerGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        final cols = players.length <= 4 ? 2 : 3;
-        final rows = (players.length / cols).ceil();
         const gap = 10.0;
+        int rows(int cols) => (players.length / cols).ceil();
+        double high(int cols) => (c.maxHeight - gap * (rows(cols) - 1)) / rows(cols);
+        var cols = players.length <= 4 ? 2 : 3;
+        // A big group on a short screen: more to a row, before the rows get too
+        // low for a face and a name.
+        for (var more = cols + 1; more <= 5 && high(cols) < 76; more++) {
+          if (rows(more) < rows(cols)) cols = more;
+        }
         final cellW = (c.maxWidth - gap * (cols - 1)) / cols;
-        final cellH = ((c.maxHeight - gap * (rows - 1)) / rows).clamp(70.0, 150.0);
-        final avatar = (cellH - 52).clamp(30.0, 72.0);
+        final cellH = min(high(cols), 150.0);
+        final avatar = (cellH - 56).clamp(30.0, 72.0);
         return Center(
           child: Wrap(
             spacing: gap,

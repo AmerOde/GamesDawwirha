@@ -240,16 +240,16 @@ class _PlayerCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          // Side by side, or one under the other when the card is narrow.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
             children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text('المستوى ${p.playerLevel} • ${p.title}', style: AppText.button.copyWith(fontSize: 16, color: AppColors.gold)),
-                ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('المستوى ${p.playerLevel} • ${p.title}', style: AppText.button.copyWith(fontSize: 16, color: AppColors.gold)),
               ),
-              const SizedBox(width: 6),
               Text(
                 '${p.xpIntoLevel} / ${p.xpForNextLevel} XP',
                 textDirection: TextDirection.ltr,

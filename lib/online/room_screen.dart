@@ -17,6 +17,7 @@ import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
 import '../game/models.dart';
 import '../widgets/big_button.dart';
+import '../widgets/fit.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
 import '../widgets/keep_awake.dart';
@@ -617,15 +618,18 @@ class _Waiting extends StatelessWidget {
       children: [
         Text(done ? 'تم ✅ ننتظر الباقين (${s.answered.length}/$of)' : 'جاوبوا ${s.answered.length} من $of', style: AppText.small),
         const SizedBox(height: 4),
-        Wrap(
-          spacing: 4,
-          children: [
-            for (final p in s.players)
-              Opacity(
-                opacity: s.answered.contains(p.id) ? 1 : .25,
-                child: PlayerAvatar(emoji: s.away.contains(p.id) ? '💤' : p.emoji, color: colorOf(p), size: 30),
-              ),
-          ],
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            spacing: 4,
+            children: [
+              for (final p in s.players)
+                Opacity(
+                  opacity: s.answered.contains(p.id) ? 1 : .25,
+                  child: PlayerAvatar(emoji: s.away.contains(p.id) ? '💤' : p.emoji, color: colorOf(p), size: 30),
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -657,10 +661,20 @@ class _StepHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        if (label.isNotEmpty) InfoChip(text: label),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Row(
+              children: [
+                if (label.isNotEmpty) InfoChip(text: label),
+                const SizedBox(width: 6),
+                if (s.steps > 1) Text('${s.step + 1}/${s.steps}', style: AppText.big.copyWith(fontSize: 20, color: AppColors.sand)),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(width: 6),
-        if (s.steps > 1) Text('${s.step + 1}/${s.steps}', style: AppText.big.copyWith(fontSize: 20, color: AppColors.sand)),
-        const Spacer(),
         timer,
       ],
     );
@@ -826,13 +840,21 @@ class _IntroView extends StatelessWidget {
     final r = s.currentRound!;
     return Column(
       children: [
-        const Spacer(),
-        Text('الجولة ${s.round + 1} من ${s.plan.length}', style: AppText.big.copyWith(color: AppColors.sand, fontSize: 22)),
-        GameIcon(emoji: r.emoji, asset: r.art, size: 100).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 1.seconds),
-        Text(r.label, style: AppText.logo.copyWith(fontSize: 52, color: AppColors.gold)),
-        const SizedBox(height: 10),
-        HostRow(mood: HostMood.announcing, line: r.rule, size: 84),
-        const Spacer(),
+        Expanded(
+          child: Middle(
+            children: [
+              Text('الجولة ${s.round + 1} من ${s.plan.length}', style: AppText.big.copyWith(color: AppColors.sand, fontSize: 22)),
+              GameIcon(emoji: r.emoji, asset: r.art, size: 100).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 1.seconds),
+              Text(
+                r.label,
+                style: AppText.logo.copyWith(fontSize: 52, color: AppColors.gold),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+              HostRow(mood: HostMood.announcing, line: r.rule, size: 84),
+            ],
+          ),
+        ),
         if (isHost) BigButton(label: 'يلا!', icon: Icons.play_arrow_rounded, onPressed: onNext) else _HostWait(s: s),
         const SizedBox(height: 14),
       ],
@@ -859,21 +881,27 @@ class _ChoiceView extends StatelessWidget {
       children: [
         _StepHeader(s: s, timer: timer, label: p.label),
         const SizedBox(height: 10),
-        _QuestionCard(text: proverb ? '${p.text.replaceAll('…', '').trim()} …؟' : p.text),
-        const SizedBox(height: 14),
-        for (final (i, o) in p.options.indexed)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _OptionButton(
-              key: ValueKey('option-$i'),
-              text: o,
-              color: suspectColors[i % suspectColors.length],
-              selected: picked == i,
-              dim: done && picked != i,
-              onTap: done ? null : () => onPick(i),
-            ).animate(delay: (80 * i).ms).fadeIn().slideX(begin: .2),
+        Expanded(
+          child: Middle(
+            alignment: Alignment.topCenter,
+            children: [
+              _QuestionCard(text: proverb ? '${p.text.replaceAll('…', '').trim()} …؟' : p.text),
+              const SizedBox(height: 14),
+              for (final (i, o) in p.options.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _OptionButton(
+                    key: ValueKey('option-$i'),
+                    text: o,
+                    color: suspectColors[i % suspectColors.length],
+                    selected: picked == i,
+                    dim: done && picked != i,
+                    onTap: done ? null : () => onPick(i),
+                  ).animate(delay: (80 * i).ms).fadeIn().slideX(begin: .2),
+                ),
+            ],
           ),
-        const Spacer(),
+        ),
         status,
         const SizedBox(height: 14),
       ],
@@ -1003,7 +1031,11 @@ class _MysteryViewState extends State<_MysteryView> {
         Row(
           children: [
             Expanded(
-              child: Text('${c.emoji} ${c.title}', style: AppText.big.copyWith(fontSize: 24), overflow: TextOverflow.ellipsis),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('${c.emoji} ${c.title}', style: AppText.big.copyWith(fontSize: 24)),
+              ),
             ),
             widget.timer,
           ],
@@ -1065,63 +1097,70 @@ class _ActView extends StatelessWidget {
         _StepHeader(s: s, timer: timer, label: mine ? p.label : '🎭 دور ${actor.name}'),
         const SizedBox(height: 10),
         if (mine) ...[
-          Text('مثّل هالكلمة قدّام الكاميرا 🎥', style: AppText.body),
-          const SizedBox(height: 6),
-          Container(
-            key: ValueKey(p.word),
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 12),
-            decoration: BoxDecoration(
-              color: AppColors.cream,
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: AppColors.gold, width: 4),
-            ),
-            child: Text(
-              p.word,
-              textAlign: TextAlign.center,
-              style: AppText.logo.copyWith(fontSize: 46, color: AppColors.ink),
-            ),
-          ).animate(key: ValueKey(p.word)).flipH(duration: 350.ms),
-          const SizedBox(height: 14),
-          Text('مين عرفها؟', style: AppText.big.copyWith(fontSize: 22)),
-          const SizedBox(height: 6),
-          AnimatedOpacity(
-            duration: const Duration(milliseconds: 150),
-            opacity: called ? .4 : 1,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
+          Expanded(
+            child: Middle(
+              alignment: Alignment.topCenter,
               children: [
-                for (final o in others)
-                  GestureDetector(
-                    key: ValueKey('got-${o.id}'),
-                    onTap: called
-                        ? null
-                        : () {
-                            Sfx.instance
-                              ..play(Sound.correct)
-                              ..medium();
-                            onGot(o.id);
-                          },
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
-                      decoration: BoxDecoration(color: colorOf(o), borderRadius: BorderRadius.circular(30)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(o.emoji, style: const TextStyle(fontSize: 24)),
-                          const SizedBox(width: 6),
-                          Text(o.name, style: AppText.button.copyWith(fontSize: 19, color: AppColors.ink)),
-                          const Text(' ✅', style: TextStyle(fontSize: 18)),
-                        ],
-                      ),
-                    ),
+                Text('مثّل هالكلمة قدّام الكاميرا 🎥', style: AppText.body),
+                const SizedBox(height: 6),
+                Container(
+                  key: ValueKey(p.word),
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: AppColors.gold, width: 4),
                   ),
+                  child: Text(
+                    p.word,
+                    textAlign: TextAlign.center,
+                    style: AppText.logo.copyWith(fontSize: 46, color: AppColors.ink),
+                  ),
+                ).animate(key: ValueKey(p.word)).flipH(duration: 350.ms),
+                const SizedBox(height: 14),
+                Text('مين عرفها؟', style: AppText.big.copyWith(fontSize: 22)),
+                const SizedBox(height: 6),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 150),
+                  opacity: called ? .4 : 1,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final o in others)
+                        GestureDetector(
+                          key: ValueKey('got-${o.id}'),
+                          onTap: called
+                              ? null
+                              : () {
+                                  Sfx.instance
+                                    ..play(Sound.correct)
+                                    ..medium();
+                                  onGot(o.id);
+                                },
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
+                            decoration: BoxDecoration(color: colorOf(o), borderRadius: BorderRadius.circular(30)),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(o.emoji, style: const TextStyle(fontSize: 24)),
+                                const SizedBox(width: 6),
+                                Text(o.name, style: AppText.button.copyWith(fontSize: 19, color: AppColors.ink)),
+                                const Text(' ✅', style: TextStyle(fontSize: 18)),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-          const Spacer(),
+          const SizedBox(height: 8),
           BigButton(
             label: 'صعبة! كلمة ثانية',
             icon: Icons.skip_next_rounded,
@@ -1134,19 +1173,26 @@ class _ActView extends StatelessWidget {
                     onGot(null);
                   },
           ),
-        ] else ...[
-          const Spacer(),
-          PlayerAvatar(
-            emoji: actor.emoji,
-            color: colorOf(actor),
-            size: 110,
-            glow: true,
-          ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.03, end: .03, duration: 500.ms),
-          Text('${actor.name} يمثّل!', style: AppText.logo.copyWith(fontSize: 46, color: AppColors.gold)),
-          const SizedBox(height: 8),
-          const HostRow(mood: HostMood.happy, line: 'طالعوا الكاميرا وصيحوا الجواب بالمكالمة! 📞🔊', size: 76),
-          const Spacer(),
-        ],
+        ] else
+          Expanded(
+            child: Middle(
+              children: [
+                PlayerAvatar(
+                  emoji: actor.emoji,
+                  color: colorOf(actor),
+                  size: 110,
+                  glow: true,
+                ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.03, end: .03, duration: 500.ms),
+                Text(
+                  '${actor.name} يمثّل!',
+                  style: AppText.logo.copyWith(fontSize: 46, color: AppColors.gold),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                const HostRow(mood: HostMood.happy, line: 'طالعوا الكاميرا وصيحوا الجواب بالمكالمة! 📞🔊', size: 76),
+              ],
+            ),
+          ),
         const SizedBox(height: 10),
         if (p.guessed.isNotEmpty)
           Text('عرفوا ${p.guessed.length} ${p.guessed.length == 1 ? 'كلمة' : 'كلمات'} 🔥', style: AppText.body.copyWith(color: AppColors.turquoise)),

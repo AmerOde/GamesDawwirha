@@ -22,6 +22,7 @@ import '../widgets/night_background.dart';
 import 'daily_puzzle.dart';
 import '../widgets/game_icon_button.dart';
 import '../core/share.dart';
+import '../widgets/fit.dart';
 
 /// 🔍 لغز اليوم: read سلّوم's clues, spell the answer from the tiles. The
 /// fewer clues, the better; a wrong guess costs a clue.
@@ -142,7 +143,6 @@ class _DailyBoardState extends State<DailyBoard> {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).height < 760;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Column(
@@ -158,7 +158,7 @@ class _DailyBoardState extends State<DailyBoard> {
                   : LayoutBuilder(
                       key: const ValueKey('play'),
                       // On a short phone the clues need the room more than سلّوم does.
-                      builder: (_, box) => _playing(compact, host: box.maxHeight >= 600),
+                      builder: (_, box) => _playing(host: box.maxHeight >= 600),
                     ),
             ),
           ),
@@ -167,7 +167,7 @@ class _DailyBoardState extends State<DailyBoard> {
     );
   }
 
-  Widget _playing(bool compact, {required bool host}) {
+  Widget _playing({required bool host}) {
     return Column(
       children: [
         Row(
@@ -179,7 +179,7 @@ class _DailyBoardState extends State<DailyBoard> {
         ),
         const SizedBox(height: 10),
         Expanded(child: _ClueList(attempt: _a)),
-        if (host) ...[const SizedBox(height: 6), HostRow(mood: _mood, line: _line, size: compact ? 60 : 72)],
+        if (host) ...[const SizedBox(height: 6), HostRow(mood: _mood, line: _line, size: fitted(context, 60, 72))],
         const SizedBox(height: 10),
         _Slots(
           puzzle: _p,

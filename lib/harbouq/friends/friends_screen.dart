@@ -216,7 +216,10 @@ class _VersusCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(name, style: AppText.button.copyWith(fontSize: 18), maxLines: 1, overflow: TextOverflow.ellipsis),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(name, style: AppText.button.copyWith(fontSize: 18)),
+          ),
           Text(sub, style: AppText.small.copyWith(fontSize: 13, color: AppColors.gold)),
         ],
       ),
@@ -259,10 +262,10 @@ class _FriendsRow extends StatelessWidget {
             style: AppText.button.copyWith(fontSize: 18, color: AppColors.gold),
           ),
           const SizedBox(height: 6),
-          SizedBox(
-            height: 92,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _Bubble(
                   onTap: onAdd,
@@ -302,7 +305,7 @@ class _Bubble extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: 80,
+        width: 86,
         child: Column(
           children: [
             Container(
@@ -317,7 +320,13 @@ class _Bubble extends StatelessWidget {
               child: child,
             ),
             const SizedBox(height: 2),
-            Text(label, style: AppText.small.copyWith(fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, style: AppText.small.copyWith(fontSize: 12)),
+              ),
+            ),
             if (sub != null) Text(sub!, style: AppText.small.copyWith(fontSize: 11, color: AppColors.gold)),
           ],
         ),

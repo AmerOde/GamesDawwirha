@@ -15,6 +15,7 @@ import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import '../harbouq/engine/progress.dart';
 import '../harbouq/host/harbouq.dart';
+import '../widgets/fit.dart';
 import 'case_file.dart';
 import '../widgets/game_icon_button.dart';
 
@@ -199,7 +200,6 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
   };
 
   Widget _investigate() {
-    final compact = MediaQuery.sizeOf(context).height < 760;
     return Column(
       children: [
         Expanded(
@@ -216,7 +216,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        HarbouqRow(mood: _mood, line: _line, size: compact ? 58 : 70),
+        HarbouqRow(mood: _mood, line: _line, size: fitted(context, 58, 70)),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -559,8 +559,7 @@ class SuspectGrid extends StatelessWidget {
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: c, width: 3),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Middle(
                 children: [
                   Stack(
                     alignment: Alignment.center,
@@ -571,7 +570,7 @@ class SuspectGrid extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   FittedBox(child: Text(s.name, style: AppText.big.copyWith(fontSize: 26))),
-                  Text(s.role, style: AppText.small.copyWith(fontSize: 13), textAlign: TextAlign.center, maxLines: 1),
+                  FittedBox(child: Text(s.role, style: AppText.small.copyWith(fontSize: 13))),
                 ],
               ),
             ),
@@ -675,34 +674,38 @@ class _GroupSetupState extends State<_GroupSetup> {
       children: [
         const SizedBox(height: 10),
         HarbouqRow(mood: HarbouqMood.idea, line: _line, size: 84),
-        const Spacer(),
-        if (_useRoster)
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [for (final (n, e) in widget.roster) InfoChip(text: '$e $n')],
-          )
-        else ...[
-          Text('كم محقق عندنا؟', style: AppText.title.copyWith(fontSize: 32)),
-          const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+        Expanded(
+          child: Middle(
             children: [
-              _RoundIcon(icon: Icons.remove_rounded, onTap: _count > 2 ? () => setState(() => _count--) : null),
-              SizedBox(
-                width: 110,
-                child: Text(
-                  '$_count',
-                  textAlign: TextAlign.center,
-                  style: AppText.logo.copyWith(fontSize: 72, color: AppColors.gold),
+              if (_useRoster)
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [for (final (n, e) in widget.roster) InfoChip(text: '$e $n')],
+                )
+              else ...[
+                Text('كم محقق عندنا؟', style: AppText.title.copyWith(fontSize: 32)),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _RoundIcon(icon: Icons.remove_rounded, onTap: _count > 2 ? () => setState(() => _count--) : null),
+                    SizedBox(
+                      width: 110,
+                      child: Text(
+                        '$_count',
+                        textAlign: TextAlign.center,
+                        style: AppText.logo.copyWith(fontSize: 72, color: AppColors.gold),
+                      ),
+                    ),
+                    _RoundIcon(icon: Icons.add_rounded, onTap: _count < 10 ? () => setState(() => _count++) : null),
+                  ],
                 ),
-              ),
-              _RoundIcon(icon: Icons.add_rounded, onTap: _count < 10 ? () => setState(() => _count++) : null),
+              ],
             ],
           ),
-        ],
-        const Spacer(),
+        ),
         Text('كل واحد ياخذ الجوال بدوره ويتّهم بدون ما أحد يشوف', style: AppText.small, textAlign: TextAlign.center),
         const SizedBox(height: 10),
         BigButton(label: 'يلا نتّهم!', icon: Icons.gavel_rounded, color: AppColors.coral, onPressed: () => widget.onStart(_detectives)),
@@ -746,18 +749,22 @@ class _PassView extends StatelessWidget {
     final (name, emoji) = detective;
     return Column(
       children: [
-        const Spacer(),
-        const Text('📱', style: TextStyle(fontSize: 80)).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04),
-        const SizedBox(height: 10),
-        Text('عطوا الجوال لـ', style: AppText.big),
-        Text(
-          '$emoji $name',
-          style: AppText.logo.copyWith(fontSize: 56, color: AppColors.gold),
-          textAlign: TextAlign.center,
+        Expanded(
+          child: Middle(
+            children: [
+              const Text('📱', style: TextStyle(fontSize: 80)).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04),
+              const SizedBox(height: 10),
+              Text('عطوا الجوال لـ', style: AppText.big),
+              Text(
+                '$emoji $name',
+                style: AppText.logo.copyWith(fontSize: 56, color: AppColors.gold),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              Text('والباقين لا يطالعون 🙈', style: AppText.small),
+            ],
+          ),
         ),
-        const SizedBox(height: 6),
-        Text('والباقين لا يطالعون 🙈', style: AppText.small),
-        const Spacer(),
         BigButton(label: 'أنا $name، جاهز', icon: Icons.visibility_rounded, onPressed: onReady),
         const SizedBox(height: 14),
       ],

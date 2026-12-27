@@ -103,12 +103,18 @@ class _BigButtonState extends State<BigButton> {
                           ),
                         ),
                         Center(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(widget.label, style: AppText.button.copyWith(color: widget.textColor)),
-                              if (widget.icon != null) ...[const SizedBox(width: 10), Icon(widget.icon, color: widget.textColor, size: 26)],
-                            ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(widget.label, style: AppText.button.copyWith(color: widget.textColor)),
+                                  if (widget.icon != null) ...[const SizedBox(width: 10), Icon(widget.icon, color: widget.textColor, size: 26)],
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ],

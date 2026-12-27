@@ -14,6 +14,7 @@ import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../game/titles.dart' show count;
 import '../../../widgets/big_button.dart';
+import '../../../widgets/fit.dart';
 import '../../../widgets/countdown_ring.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/pause_scope.dart';
@@ -224,18 +225,22 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
             InfoChip(text: 'دور ${g.turnIndex + 1}/${g.turnOrder.length}'),
           ],
         ),
-        const Spacer(),
-        const Text('🤳', style: TextStyle(fontSize: 100)).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
-        const SizedBox(height: 8),
-        Text(
-          'حط الجوال على جبينك',
-          style: AppText.logo.copyWith(fontSize: 40, color: AppColors.gold),
-          textAlign: TextAlign.center,
+        Expanded(
+          child: Middle(
+            children: [
+              const Text('🤳', style: TextStyle(fontSize: 100)).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
+              const SizedBox(height: 8),
+              Text(
+                'حط الجوال على جبينك',
+                style: AppText.logo.copyWith(fontSize: 40, color: AppColors.gold),
+                textAlign: TextAlign.center,
+              ),
+              const Text('والشاشة لجهة الربع، لا تطالع فيها!', style: AppText.body, textAlign: TextAlign.center),
+              const SizedBox(height: 22),
+              if (_twist != null) _TwistBanner(twist: _twist, points: PartyNumbers.twistPoints * g.multiplier) else const _TiltHint(),
+            ],
+          ),
         ),
-        const Text('والشاشة لجهة الربع، لا تطالع فيها!', style: AppText.body, textAlign: TextAlign.center),
-        const SizedBox(height: 22),
-        if (_twist != null) _TwistBanner(twist: _twist, points: PartyNumbers.twistPoints * g.multiplier) else const _TiltHint(),
-        const Spacer(),
         HostRow(mood: HostMood.happy, line: _readyLine),
         const SizedBox(height: 12),
         BigButton(label: 'جاهز! ابدأ', icon: Icons.play_arrow_rounded, color: AppColors.turquoise, textColor: AppColors.ink, onPressed: _startCountdown),

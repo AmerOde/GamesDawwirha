@@ -7,6 +7,7 @@ import 'package:majlis/game/models.dart';
 import 'fonts.dart';
 import 'party_helpers.dart';
 import 'party_walk.dart';
+import 'phone.dart';
 
 /// Whoever has a portrait is known by it on every screen. The emoji kept for
 /// when they switch must never show: nobody would know who that is.
@@ -21,19 +22,24 @@ void main() {
   Iterable<String> texts(WidgetTester tester) =>
       tester.widgetList<Text>(find.byType(Text, skipOffstage: false)).map((t) => t.data ?? t.textSpan!.toPlainText());
 
+  /// A phone on which none of the kept emoji may ever show.
+  Phone phoneOf(WidgetTester tester) => Phone(
+    tester,
+    onScreen: (screen) {
+      for (final t in texts(tester)) {
+        expect(kept.any(t.contains), isFalse, reason: '«$t» on: $screen');
+      }
+    },
+  );
+
   for (final mode in GameMode.values) {
     for (final rounds in [GameSettings.allRounds.take(3).toSet(), GameSettings.allRounds.skip(3).toSet()]) {
       testWidgets('all through a سهرة (${mode.name}, ${rounds.map((r) => r.name).join(', ')})', (tester) async {
         await PartyWalk(
-          tester,
+          phoneOf(tester),
           roster: [for (var i = 0; i < 4; i++) player(i)],
           settings: GameSettings(rounds: rounds, mode: mode, length: GameLength.short),
           bank: wholeBank,
-          onScreen: (screen) {
-            for (final t in texts(tester)) {
-              expect(kept.any(t.contains), isFalse, reason: '«$t» on: $screen');
-            }
-          },
         ).play();
       });
     }
@@ -41,17 +47,20 @@ void main() {
 
   testWidgets('and whoever chose an emoji is known by that', (tester) async {
     final seen = <String>{};
-    await PartyWalk(
+    final phone = Phone(
       tester,
-      roster: [for (var i = 0; i < 4; i++) player(i, portrait: i != 0)],
-      settings: const GameSettings(rounds: {RoundType.trivia}, length: GameLength.short),
-      bank: wholeBank,
       onScreen: (screen) {
         for (final t in texts(tester)) {
           expect(kept.skip(1).any(t.contains), isFalse, reason: '«$t» on: $screen');
           if (t.contains(kept.first)) seen.add(screen);
         }
       },
+    );
+    await PartyWalk(
+      phone,
+      roster: [for (var i = 0; i < 4; i++) player(i, portrait: i != 0)],
+      settings: const GameSettings(rounds: {RoundType.trivia}, length: GameLength.short),
+      bank: wholeBank,
     ).play();
     expect(seen, containsAll(['trivia question', 'scores', 'bet', 'bets shown', 'winner']));
   });

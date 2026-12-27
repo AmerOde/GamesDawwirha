@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -12,6 +14,7 @@ import '../../../game/models.dart';
 import '../../../widgets/background_theme.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/countdown_ring.dart';
+import '../../../widgets/fit.dart';
 import '../../../widgets/flip_card.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/night_background.dart';
@@ -189,8 +192,6 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   @override
   Widget build(BuildContext context) {
     final g = widget.game;
-    // Short screens (e.g. 800dp tall) get a smaller card and host.
-    final compact = MediaQuery.sizeOf(context).height < 760;
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
@@ -225,15 +226,17 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      if (_golden)
-                        Text(
-                          '⭐ السؤال الذهبي • النقاط دبل',
-                          style: AppText.big.copyWith(color: AppColors.gold),
-                        ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1600.ms, color: AppColors.cream)
-                      else
-                        Text(g.round.title, style: AppText.big),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _golden
+                            ? Text(
+                                '⭐ السؤال الذهبي • النقاط دبل',
+                                style: AppText.big.copyWith(color: AppColors.gold),
+                              ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1600.ms, color: AppColors.cream)
+                            : Text(g.round.title, style: AppText.big),
+                      ),
                       if (g.multiplier > 1) Text('🔥 الجولة الأخيرة: النقاط دبل', style: AppText.small.copyWith(color: AppColors.orange)),
-                      SizedBox(height: compact ? 8 : 24),
+                      SizedBox(height: fitted(context, 8, 24)),
                       // The card, with the timer sitting on its top edge.
                       Stack(
                         clipBehavior: Clip.none,
@@ -244,7 +247,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                             child: _GoldenGlow(
                               on: _golden,
                               child: FlipCard(
-                                height: compact ? 205 : 250,
+                                height: fitted(context, 205, 250),
                                 onFlipped: _onFlipped,
                                 front: _CardFront(question: _q, golden: _golden, listen: _listen, revealed: _phase == _Phase.revealed, onReplay: _play),
                               ),
@@ -299,7 +302,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                             ),
                         ],
                       ),
-                      SizedBox(height: compact ? 14 : 22),
+                      SizedBox(height: fitted(context, 14, 22)),
                       Expanded(
                         child: _phase == _Phase.closed
                             ? const Center(
@@ -314,23 +317,8 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                                 keys: _tileKeys,
                               ),
                       ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Salloum(mood: _mood, size: compact ? 92 : 104),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Align(
-                              alignment: AlignmentDirectional.bottomStart,
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 300),
-                                transitionBuilder: (c, a) => ScaleTransition(scale: a, alignment: Alignment.bottomRight, child: c),
-                                child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      const SizedBox(height: 6),
+                      HostRow(mood: _mood, line: _line, size: fitted(context, 92, 104)),
                       const SizedBox(height: 8),
                       SizedBox(
                         height: 66,
@@ -391,7 +379,7 @@ class _CardFront extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 52, 22, 22),
+      padding: const EdgeInsets.fromLTRB(22, 52, 22, 14),
       child: Column(
         children: [
           Row(
@@ -416,14 +404,18 @@ class _CardFront extends StatelessWidget {
               ],
             ],
           ),
-          const Spacer(),
-          if (listen && !revealed)
-            _ReplayButton(onTap: onReplay)
-          else ...[
-            if (question.audio != null) Text('من وين هاللهجة؟', style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
-            Text(question.text, style: AppText.question, textAlign: TextAlign.center),
-          ],
-          const Spacer(),
+          Expanded(
+            child: Middle(
+              children: [
+                if (listen && !revealed)
+                  _ReplayButton(onTap: onReplay)
+                else ...[
+                  if (question.audio != null) Text('من وين هاللهجة؟', style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
+                  Text(question.text, style: AppText.question, textAlign: TextAlign.center),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -495,7 +487,7 @@ class _OptionsGrid extends StatelessWidget {
     // phones never clip the second row.
     return LayoutBuilder(
       builder: (context, c) {
-        final rowH = ((c.maxHeight - 12) / 2).clamp(44.0, 72.0);
+        final rowH = min((c.maxHeight - 12) / 2, 72.0);
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -545,10 +537,7 @@ class _OptionTile extends StatelessWidget {
           children: [
             if (icon != null) ...[Icon(icon, color: fg, size: 24), const SizedBox(width: 6)],
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(text, style: AppText.button.copyWith(color: fg, fontSize: 24)),
-              ),
+              child: AnswerText(text, style: AppText.button.copyWith(color: fg, fontSize: 24)),
             ),
           ],
         ),

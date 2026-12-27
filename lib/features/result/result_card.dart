@@ -283,7 +283,11 @@ class _RankLine extends StatelessWidget {
           PlayerAvatar(emoji: emoji, avatar: avatar, color: color, size: 21),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(name, style: style, overflow: TextOverflow.ellipsis),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(name, style: style),
+            ),
           ),
           Text('$score', style: style.copyWith(fontFamily: AppFonts.display, fontSize: 17)),
         ],
@@ -316,25 +320,29 @@ class _TitleLine extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: title.name,
-                        style: AppText.body.copyWith(fontSize: 15, height: 1.3, color: AppColors.gold),
-                      ),
-                      const TextSpan(text: '  '),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.middle,
-                        child: PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 18),
-                      ),
-                      TextSpan(text: ' ${p.name}', style: AppText.body.copyWith(fontSize: 15, height: 1.3)),
-                    ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: title.name,
+                          style: AppText.body.copyWith(fontSize: 15, height: 1.3, color: AppColors.gold),
+                        ),
+                        const TextSpan(text: '  '),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 18),
+                        ),
+                        TextSpan(text: ' ${p.name}', style: AppText.body.copyWith(fontSize: 15, height: 1.3)),
+                      ],
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-                Text(title.reason, style: AppText.small.copyWith(fontSize: 12, height: 1.2), maxLines: 1, overflow: TextOverflow.ellipsis),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(title.reason, style: AppText.small.copyWith(fontSize: 12, height: 1.2)),
+                ),
               ],
             ),
           ),

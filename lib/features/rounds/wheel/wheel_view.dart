@@ -12,6 +12,7 @@ import '../../../core/theme.dart';
 import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../widgets/big_button.dart';
+import '../../../widgets/fit.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../host/host_lines.dart';
@@ -118,8 +119,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final g = ref.watch(gameProvider) ?? widget.game;
-    final compact = MediaQuery.sizeOf(context).height < 760;
-    final wheelSize = min(MediaQuery.sizeOf(context).width - 70, compact ? 290.0 : 340.0);
+    final wheelSize = min(MediaQuery.sizeOf(context).width - 70, fitted(context, 290, 340));
     final dare = _stage.index >= _Stage.dare.index ? _dares[_target] : null;
     return Material(
       type: MaterialType.transparency,
@@ -141,10 +141,10 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
                         const InfoChip(text: '🎡 عجلة الحكم', color: AppColors.coral),
                       ],
                     ),
-                    SizedBox(height: compact ? 8 : 16),
+                    SizedBox(height: fitted(context, 8, 16)),
                     Text('عجلة الحكم', style: AppText.logo.copyWith(fontSize: 46, color: AppColors.gold)).animate().fadeIn().scale(),
                     Text('أقل نقاط يلفّ: ${_player.name}', style: AppText.body.copyWith(color: AppColors.sand)),
-                    SizedBox(height: compact ? 8 : 16),
+                    SizedBox(height: fitted(context, 8, 16)),
                     Expanded(
                       child: Center(
                         child: dare == null
@@ -152,7 +152,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
                             : _DareCard(dare: dare, done: _stage == _Stage.after),
                       ),
                     ),
-                    HostRow(mood: _mood, line: _line, size: compact ? 84 : 100),
+                    HostRow(mood: _mood, line: _line, size: fitted(context, 84, 100)),
                     const SizedBox(height: 10),
                     SizedBox(height: 66, child: _buttons(g)),
                     const SizedBox(height: 12),
@@ -173,7 +173,7 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
   }
 
   Widget? _buttons(GameState g) => switch (_stage) {
-    _Stage.intro => BigButton(label: 'لفّ العجلة!', color: AppColors.coral, onPressed: _go),
+    _Stage.intro => BigButton(label: 'لفّ العجلة!', color: AppColors.coral, height: 60, onPressed: _go),
     _Stage.spinning => null,
     _Stage.dare => Row(
       children: [
@@ -342,15 +342,17 @@ class _DareCard extends StatelessWidget {
         border: Border.all(color: AppColors.coral, width: 4),
         boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 22, offset: Offset(0, 10))],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(dare.emoji, style: const TextStyle(fontSize: 76)),
-          const SizedBox(height: 6),
-          Text('الحكم:', style: AppText.small.copyWith(color: const Color(0xFFB0412F))),
-          const SizedBox(height: 4),
-          Text(dare.text, style: AppText.question.copyWith(fontSize: 26), textAlign: TextAlign.center),
-        ],
+      child: ShrinkToFit(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(dare.emoji, style: const TextStyle(fontSize: 76)),
+            const SizedBox(height: 6),
+            Text('الحكم:', style: AppText.small.copyWith(color: const Color(0xFFB0412F))),
+            const SizedBox(height: 4),
+            Text(dare.text, style: AppText.question.copyWith(fontSize: 26), textAlign: TextAlign.center),
+          ],
+        ),
       ),
     ).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 1000.ms).rotate(begin: -.1, end: 0);
   }
