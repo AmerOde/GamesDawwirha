@@ -128,7 +128,15 @@ class _BetViewState extends ConsumerState<BetView> {
     return Column(
       children: [
         const SizedBox(height: 14),
-        Text('${_p.emoji} ${_p.name}', style: AppText.big.copyWith(color: _p.color)),
+        Text.rich(
+          TextSpan(
+            children: [
+              faceIn(_p, size: 36),
+              TextSpan(text: ' ${_p.name}'),
+            ],
+          ),
+          style: AppText.big.copyWith(color: _p.color),
+        ),
         Text('مين بيكسب الجولة الأخيرة؟', style: AppText.title.copyWith(fontSize: 30), textAlign: TextAlign.center),
         const SizedBox(height: 10),
         Expanded(
@@ -337,8 +345,7 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
   }
 
   Widget _row(Player p, Bet b, int delta) {
-    final pickEmoji = b.team?.emoji ?? (b.player == null ? '' : g.playerById(b.player!).emoji);
-    final pickName = b.team?.label ?? (b.player == null ? '' : g.playerById(b.player!).name);
+    final pick = b.player == null ? null : g.playerById(b.player!);
     final (chip, color) = switch (delta) {
       > 0 => ('✅ +$delta', AppColors.turquoise),
       < 0 => ('❌ $delta', AppColors.coral),
@@ -360,8 +367,16 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(p.name, style: AppText.body.copyWith(fontSize: 18), overflow: TextOverflow.ellipsis),
-                Text(
-                  b.amount == 0 ? 'ما راهن 🐔' : 'راهن على $pickEmoji $pickName بـ${b.amount}${b.free ? ' 🎁' : ''}',
+                Text.rich(
+                  TextSpan(
+                    children: b.amount == 0
+                        ? const [TextSpan(text: 'ما راهن 🐔')]
+                        : [
+                            const TextSpan(text: 'راهن على '),
+                            if (pick != null) faceIn(pick, size: 20) else TextSpan(text: b.team?.emoji),
+                            TextSpan(text: ' ${pick?.name ?? b.team?.label ?? ''} بـ${b.amount}${b.free ? ' 🎁' : ''}'),
+                          ],
+                  ),
                   style: AppText.small,
                   overflow: TextOverflow.ellipsis,
                 ),

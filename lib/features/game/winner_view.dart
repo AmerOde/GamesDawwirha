@@ -398,7 +398,7 @@ class _WinnerBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tie = avatar == null && group.length > 1 && group.every((s) => s.avatar != null);
+    final tie = avatar == null && group.length > 1 && group.any((s) => s.avatar != null);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

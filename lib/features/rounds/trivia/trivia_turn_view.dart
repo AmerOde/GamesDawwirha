@@ -19,6 +19,7 @@ import '../../../widgets/player_avatar.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../dialect/dialect_lines.dart';
+import '../round_widgets.dart';
 import 'trivia_lines.dart';
 import 'trivia_round.dart';
 
@@ -208,18 +209,18 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                   child: Column(
                     children: [
                       const SizedBox(height: 12),
-                      Row(
+                      TopBar(
                         children: [
                           KeyedSubtree(
                             key: _chipKey,
                             child: _landed
-                                ? InfoChip(
-                                    text: '${_player.emoji} ${_player.name} • ${g.scoreOf(_player)}',
+                                ? PlayerChip(
+                                    _player,
+                                    score: g.scoreOf(_player),
                                     color: AppColors.gold,
                                   ).animate().scaleXY(begin: 1.35, end: 1, curve: Curves.elasticOut, duration: 700.ms)
-                                : InfoChip(text: '${_player.emoji} ${_player.name} • $_scoreBefore', color: _player.color),
+                                : PlayerChip(_player, score: _scoreBefore),
                           ),
-                          const Spacer(),
                           InfoChip(text: 'جولة ${g.roundIndex + 1}/${g.roundCount} • دور ${g.turnIndex + 1}/${g.turnOrder.length}'),
                         ],
                       ),

@@ -42,6 +42,52 @@ class HostRow extends StatelessWidget {
   }
 }
 
+/// A player in the top bar: who it is and, with [score], their points.
+///
+/// Whoever has a portrait is known by it everywhere. The emoji they also have
+/// is only kept for when they switch, and shows nowhere: here as in [faceIn].
+class PlayerChip extends StatelessWidget {
+  const PlayerChip(this.player, {super.key, this.score, this.color});
+  final Player player;
+  final int? score;
+
+  /// The frame, when it is not in the player's own color.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = score == null ? player.name : '${player.name} • $score';
+    final frame = color ?? player.color;
+    return player.avatar == null
+        ? InfoChip(text: '${player.emoji} $text', color: frame)
+        : InfoChip(text: text, color: frame, picture: _face(player, InfoChip.pictureSize));
+  }
+}
+
+/// [player]'s face inside a line of text, a portrait [size] across.
+InlineSpan faceIn(Player player, {required double size}) =>
+    player.avatar == null ? TextSpan(text: player.emoji) : WidgetSpan(alignment: PlaceholderAlignment.middle, child: _face(player, size));
+
+Widget _face(Player p, double size) => PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: size);
+
+/// The row at the top of a turn. When it gets too wide, with a long name on a
+/// small phone, all of it gets smaller instead of running off the edge.
+class TopBar extends StatelessWidget {
+  const TopBar({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (_, c) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: c.maxWidth),
+        child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.spaceBetween, spacing: 8, children: children),
+      ),
+    ),
+  );
+}
+
 /// "سلّم الجوال لـ…" inside a group round (secret voting and the like).
 class HandOffPanel extends StatelessWidget {
   const HandOffPanel({super.key, required this.player, required this.onReady, this.team, this.hint, this.title = 'سلّم الجوال لـ'});

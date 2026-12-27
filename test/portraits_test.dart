@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/features/result/result_card.dart';
+import 'package:majlis/game/game_controller.dart';
+import 'package:majlis/game/models.dart';
+
+import 'fonts.dart';
+import 'party_helpers.dart';
+import 'party_walk.dart';
+
+/// Whoever has a portrait is known by it on every screen. The emoji kept for
+/// when they switch must never show: nobody would know who that is.
+void main() {
+  setUpAll(loadAppFonts);
+
+  /// Emoji that are nowhere else in the game.
+  const kept = ['🛸', '🧿', '🪐', '🦩'];
+  Player player(int i, {bool portrait = true}) =>
+      Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: kept[i], color: playerColors[i], avatar: portrait ? playerAvatars[i] : null);
+
+  Iterable<String> texts(WidgetTester tester) =>
+      tester.widgetList<Text>(find.byType(Text, skipOffstage: false)).map((t) => t.data ?? t.textSpan!.toPlainText());
+
+  for (final mode in GameMode.values) {
+    for (final rounds in [GameSettings.allRounds.take(3).toSet(), GameSettings.allRounds.skip(3).toSet()]) {
+      testWidgets('all through a سهرة (${mode.name}, ${rounds.map((r) => r.name).join(', ')})', (tester) async {
+        await PartyWalk(
+          tester,
+          roster: [for (var i = 0; i < 4; i++) player(i)],
+          settings: GameSettings(rounds: rounds, mode: mode, length: GameLength.short),
+          bank: wholeBank,
+          onScreen: (screen) {
+            for (final t in texts(tester)) {
+              expect(kept.any(t.contains), isFalse, reason: '«$t» on: $screen');
+            }
+          },
+        ).play();
+      });
+    }
+  }
+
+  testWidgets('and whoever chose an emoji is known by that', (tester) async {
+    final seen = <String>{};
+    await PartyWalk(
+      tester,
+      roster: [for (var i = 0; i < 4; i++) player(i, portrait: i != 0)],
+      settings: const GameSettings(rounds: {RoundType.trivia}, length: GameLength.short),
+      bank: wholeBank,
+      onScreen: (screen) {
+        for (final t in texts(tester)) {
+          expect(kept.skip(1).any(t.contains), isFalse, reason: '«$t» on: $screen');
+          if (t.contains(kept.first)) seen.add(screen);
+        }
+      },
+    ).play();
+    expect(seen, containsAll(['trivia question', 'scores', 'bet', 'bets shown', 'winner']));
+  });
+
+  group('on the card that is shared', () {
+    Future<Iterable<String>> card(WidgetTester tester, List<Player> winners) async {
+      final roster = [...winners, player(3)];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: ResultCard(
+              game: GameState(
+                settings: const GameSettings(),
+                roster: roster,
+                teams: const {},
+                stats: {for (final p in roster) p.id: PlayerStats(score: winners.contains(p) ? 300 : 100)},
+                plan: const [RoundType.trivia],
+                roundIndex: 0,
+                turnOrder: roster,
+                turnIndex: 0,
+                phase: GamePhase.finished,
+              ),
+              date: DateTime(2026, 12, 28),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      return texts(tester);
+    }
+
+    testWidgets('a tie shows every winner’s own face', (tester) async {
+      for (final n in [1, 2, 3]) {
+        final shown = await card(tester, [for (var i = 0; i < n; i++) player(i)]);
+        expect(shown.where((t) => kept.any(t.contains)), isEmpty, reason: '$n first');
+      }
+    });
+
+    testWidgets('a portrait and an emoji share first place, each as they are', (tester) async {
+      final shown = await card(tester, [player(0), player(1, portrait: false)]);
+      expect(shown.where((t) => t.contains(kept[0])), isEmpty);
+      expect(shown.where((t) => t == kept[1]), hasLength(2), reason: 'on top, and in the list');
+    });
+  });
+}

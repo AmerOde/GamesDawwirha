@@ -77,6 +77,7 @@ class ResultCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       // The winner.
                       _WinnerBlock(
+                        group: nobody ? const [] : winners,
                         compact: ranking.length > 4,
                         emoji: nobody ? '☕' : winners.map((w) => w.emoji).join(),
                         avatar: nobody || winners.length > 1 ? null : winners.single.avatar,
@@ -163,9 +164,13 @@ class _WinnerBlock extends StatelessWidget {
     required this.label,
     required this.score,
     required this.crown,
+    this.group = const [],
     this.compact = false,
   });
   final bool compact;
+
+  /// Everyone sharing first place: on a tie each shows their own face.
+  final List<Standing> group;
   final String emoji;
   final String? avatar;
   final Color color;
@@ -174,14 +179,20 @@ class _WinnerBlock extends StatelessWidget {
   final int score;
   final bool crown;
 
+  static const _width = 140.0;
+
   @override
   Widget build(BuildContext context) {
+    final ring = crown ? AppColors.gold : null;
+    final big = compact ? 68.0 : 84.0;
+    final faces = group.length > 1 && group.any((s) => s.avatar != null) ? group.take(4).toList() : const <Standing>[];
+    final size = faces.isEmpty ? big : min(big, _width / faces.length);
     return Column(
       children: [
         Text(label, style: AppText.body.copyWith(fontSize: 15, color: AppColors.sand)),
         SizedBox(
           height: compact ? 92 : 112,
-          width: 140,
+          width: _width,
           child: Stack(
             alignment: Alignment.bottomCenter,
             children: [
@@ -200,8 +211,13 @@ class _WinnerBlock extends StatelessWidget {
                 ),
               ),
               Positioned(
-                bottom: 4,
-                child: PlayerAvatar(emoji: emoji, avatar: avatar, color: color, size: compact ? 68 : 84, ring: crown ? AppColors.gold : null),
+                bottom: 4 + (big - size) / 2,
+                child: faces.isEmpty
+                    ? PlayerAvatar(emoji: emoji, avatar: avatar, color: color, size: big, ring: ring)
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [for (final s in faces) PlayerAvatar(emoji: s.emoji, avatar: s.avatar, color: s.color, size: size, ring: ring)],
+                      ),
               ),
               if (crown)
                 Positioned(

@@ -135,10 +135,9 @@ class _WheelViewState extends ConsumerState<WheelView> with SingleTickerProvider
                 child: Column(
                   children: [
                     const SizedBox(height: 12),
-                    Row(
+                    TopBar(
                       children: [
-                        InfoChip(text: '${_player.emoji} ${_player.name} • ${g.scoreOf(_player)}', color: _player.color),
-                        const Spacer(),
+                        PlayerChip(_player, score: g.scoreOf(_player)),
                         const InfoChip(text: '🎡 عجلة الحكم', color: AppColors.coral),
                       ],
                     ),

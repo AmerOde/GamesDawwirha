@@ -218,10 +218,9 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
     return Column(
       children: [
         const SizedBox(height: 12),
-        Row(
+        TopBar(
           children: [
-            InfoChip(text: '${_player.emoji} ${_player.name} • ${g.scoreOf(_player)}', color: _player.color),
-            const Spacer(),
+            PlayerChip(_player, score: g.scoreOf(_player)),
             InfoChip(text: 'دور ${g.turnIndex + 1}/${g.turnOrder.length}'),
           ],
         ),
@@ -249,13 +248,11 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
     return Column(
       children: [
         const SizedBox(height: 10),
-        Row(
+        TopBar(
           children: [
             InfoChip(text: '✅ $_guessed', color: AppColors.turquoise),
-            const Spacer(),
             CountdownRing(controller: _timer, seconds: PartyNumbers.actSeconds, urgentFrom: 10, onTimeUp: _timeUp, size: 78),
-            const Spacer(),
-            InfoChip(text: '${_player.emoji} ${_player.name}', color: _player.color),
+            PlayerChip(_player),
           ],
         ),
         if (_twist != null) ...[

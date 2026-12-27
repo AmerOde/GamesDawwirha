@@ -248,7 +248,15 @@ class _VoteStage extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 14),
-        Text('${voter.emoji} ${voter.name}، صوّت سرّاً:', style: AppText.body.copyWith(color: voter.color, fontSize: 20)),
+        Text.rich(
+          TextSpan(
+            children: [
+              faceIn(voter, size: 28),
+              TextSpan(text: ' ${voter.name}، صوّت سرّاً:'),
+            ],
+          ),
+          style: AppText.body.copyWith(color: voter.color, fontSize: 20),
+        ),
         const SizedBox(height: 8),
         _QuestionCard(text: question.text, small: true),
         const SizedBox(height: 14),

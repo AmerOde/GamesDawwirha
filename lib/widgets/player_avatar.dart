@@ -61,20 +61,25 @@ class PlayerAvatar extends StatelessWidget {
 
 /// Small rounded label used in top bars.
 class InfoChip extends StatelessWidget {
-  const InfoChip({super.key, required this.text, this.color = Colors.white24});
+  const InfoChip({super.key, required this.text, this.color = Colors.white24, this.picture});
   final String text;
   final Color color;
 
+  /// Something round at the start, [pictureSize] across.
+  final Widget? picture;
+  static const pictureSize = 28.0;
+
   @override
   Widget build(BuildContext context) {
+    final label = Text(text, style: AppText.small.copyWith(color: AppColors.cream, fontSize: 16));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: picture == null ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8) : const EdgeInsetsDirectional.fromSTEB(4, 4, 14, 4),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .08),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color, width: 2),
       ),
-      child: Text(text, style: AppText.small.copyWith(color: AppColors.cream, fontSize: 16)),
+      child: picture == null ? label : Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [picture!, label]),
     );
   }
 }
