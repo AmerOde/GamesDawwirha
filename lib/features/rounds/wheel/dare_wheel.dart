@@ -67,11 +67,13 @@ class DarePicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
+    // The picture takes the whole box, an emoji a bit less. It is always read
+    // in one size: with another size in every frame of its flight, it would be
+    // read again each time, and not be there meanwhile.
     child: FittedBox(
-      // The picture takes the whole box, an emoji a bit less.
       child: GameArt.dare(dare.kind) == null
           ? Text(dare.emoji, style: const TextStyle(fontSize: 100))
-          : GameIcon(emoji: dare.emoji, asset: GameArt.dare(dare.kind), size: size / 1.2),
+          : GameIcon(emoji: dare.emoji, asset: GameArt.dare(dare.kind), size: 110),
     ),
   );
 }

@@ -176,6 +176,27 @@ void main() {
     }
   });
 
+  testWidgets('the picture that flies to the scroll is the one from the wheel, ready to be shown all the way', (tester) async {
+    final w = _AtTheWheel(tester);
+    await w.open();
+    await w.tap(w.button('لفّ'));
+    await wait(tester, 5);
+    // Another width would be read from the file again, and not be there meanwhile.
+    final widths = <int?>{}, sizes = <double>{};
+    for (var ms = 0; ms < 2400; ms += 40) {
+      await tester.pump(const Duration(milliseconds: 40));
+      for (final e in find.byType(DarePicture).evaluate()) {
+        sizes.add((e.widget as DarePicture).size);
+        for (final i in tester.widgetList<Image>(find.descendant(of: find.byWidget(e.widget), matching: find.byType(Image)))) {
+          widths.add((i.image as ResizeImage).width);
+        }
+      }
+    }
+    expect(sizes.length, greaterThan(5), reason: 'it did fly');
+    expect(widths, hasLength(1));
+    await w.close();
+  });
+
   testWidgets('«أعفيني» costs its points, once', (tester) async {
     final w = _AtTheWheel(tester, dares: [for (var i = 0; i < 8; i++) _dare('sing', i)]);
     w.game.recordTrivia(correct: true, secondsLeft: 10, millis: 5000);
