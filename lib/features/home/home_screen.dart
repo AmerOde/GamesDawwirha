@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../cases/case_file.dart';
 import '../../content/release/content_control.dart';
+import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/numbers.dart';
 import '../../core/remote.dart';
@@ -67,6 +68,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
         _sparks();
       },
     ),
+    (_whole.round() - 100, Music.instance.begin),
   ]);
 
   @override
@@ -76,6 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
     if (MediaQuery.disableAnimationsOf(context)) {
       _cues.skipTo(_whole + 1);
       _clock.value = _whole;
+      Music.instance.begin();
     } else {
       // Nobody waits long for a picture.
       _late = Timer(const Duration(milliseconds: 500), _begin);

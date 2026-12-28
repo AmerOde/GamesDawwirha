@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../ads/ads.dart';
 import '../../content/release/content_control.dart';
+import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/telemetry_firebase.dart';
@@ -71,12 +72,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       ValueListenableBuilder(
                         valueListenable: Sfx.instance.mutedNotifier,
-                        builder: (_, muted, _) => SwitchRow(
-                          emoji: '🔊',
-                          title: 'أصوات اللعبة',
-                          sub: 'الاهتزاز يبقى شغّال',
-                          value: !muted,
-                          onChanged: (on) => Sfx.instance.setMuted(!on),
+                        builder: (_, muted, _) => Column(
+                          children: [
+                            SwitchRow(
+                              emoji: '🔊',
+                              title: 'أصوات اللعبة',
+                              sub: 'الاهتزاز يبقى شغّال',
+                              value: !muted,
+                              onChanged: (on) => Sfx.instance.setMuted(!on),
+                            ),
+                            const SizedBox(height: 10),
+                            ValueListenableBuilder(
+                              valueListenable: Music.instance.enabled,
+                              builder: (_, on, _) => SwitchRow(
+                                emoji: '🎵',
+                                title: 'الموسيقى',
+                                sub: 'هادية بين الأدوار، وتسكت وقت اللعب',
+                                value: on && !muted,
+                                onChanged: muted ? null : Music.instance.enable,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       ValueListenableBuilder(

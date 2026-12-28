@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/core/music.dart';
 import 'package:majlis/core/sfx.dart';
+import 'package:majlis/core/saves.dart';
 import 'package:majlis/core/telemetry_firebase.dart';
 import 'package:majlis/core/theme.dart';
 import 'package:majlis/features/settings/privacy_text.dart';
 import 'package:majlis/features/settings/settings_screen.dart';
+import 'package:majlis/widgets/setting_rows.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,7 +23,11 @@ void main() {
     PackageInfo.setMockInitialValues(appName: 'دوّرها', packageName: 'x', version: '1.2.3', buildNumber: '45', buildSignature: '');
     UsageStats.on.value = null;
     Sfx.instance.mutedNotifier.value = false;
+    Music.instance.enabled.value = true;
   });
+
+  /// The switch beside [title].
+  Finder switchOf(String title) => find.descendant(of: find.byWidgetPredicate((w) => w is SwitchRow && w.title == title), matching: find.byType(Switch));
 
   /// [size] in dp, with the letters [scale] times as big as the phone's usual.
   Future<void> open(WidgetTester tester, Widget screen, {Size size = const Size(390, 844), double scale = 1}) async {
@@ -49,13 +56,31 @@ void main() {
 
   testWidgets('the sound switch turns the sounds off and on, and it is remembered', (tester) async {
     await open(tester, const SettingsScreen());
-    await tester.tap(find.byType(Switch));
+    await tester.tap(switchOf('أصوات اللعبة'));
     await tester.pump();
     expect(Sfx.instance.mutedNotifier.value, isTrue);
     expect((await SharedPreferences.getInstance()).getKeys(), isNotEmpty);
-    await tester.tap(find.byType(Switch));
+    await tester.tap(switchOf('أصوات اللعبة'));
     await tester.pump();
     expect(Sfx.instance.mutedNotifier.value, isFalse);
+  });
+
+  testWidgets('the music has its own switch, which waits while all the sounds are off', (tester) async {
+    await open(tester, const SettingsScreen());
+    bool isOn() => tester.widget<Switch>(switchOf('الموسيقى')).value;
+    expect(isOn(), isTrue);
+    await tester.tap(switchOf('الموسيقى'));
+    await tester.pump();
+    expect((isOn(), Music.instance.enabled.value, Sfx.instance.mutedNotifier.value), (false, false, false));
+    expect((await SharedPreferences.getInstance()).getBool(Save.music.key), isFalse);
+    await tester.tap(switchOf('الموسيقى'));
+    await tester.pump();
+    expect(isOn(), isTrue);
+
+    await tester.tap(switchOf('أصوات اللعبة'));
+    await tester.pump();
+    expect((isOn(), tester.widget<Switch>(switchOf('الموسيقى')).onChanged), (false, null));
+    expect(Music.instance.enabled.value, isTrue, reason: 'what was chosen stays for when the sounds are back');
   });
 
   testWidgets('the reports switch is there only where reports are sent', (tester) async {
@@ -64,7 +89,7 @@ void main() {
     UsageStats.on.value = false;
     await tester.pump();
     expect(find.text('إحصائيات وتقارير أعطال'), findsOneWidget);
-    expect(tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value), [true, false]);
+    expect(tester.widget<Switch>(switchOf('إحصائيات وتقارير أعطال')).value, isFalse);
   });
 
   testWidgets('«راسلنا» copies the address', (tester) async {
@@ -91,6 +116,7 @@ void main() {
     UsageStats.on.value = true;
     await tester.pump();
     await tester.scrollUntilVisible(find.text('سياسة الخصوصية'), 80, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
     await tester.tap(find.text('سياسة الخصوصية'));
     await settle(tester);
     expect(find.text(privacyIntro), findsOneWidget);

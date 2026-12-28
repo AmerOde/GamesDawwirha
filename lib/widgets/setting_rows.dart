@@ -5,7 +5,8 @@ import '../core/theme.dart';
 import 'game_icon.dart';
 import 'lit_picture.dart';
 
-/// A setting with a picture, a line of explanation and a switch.
+/// A setting with a picture, a line of explanation and a switch. Without
+/// [onChanged] it is faded and cannot be switched.
 class SwitchRow extends StatelessWidget {
   const SwitchRow({super.key, this.emoji = '', this.picture, required this.title, required this.sub, required this.value, required this.onChanged});
   final String emoji;
@@ -16,35 +17,42 @@ class SwitchRow extends StatelessWidget {
   final String title;
   final String sub;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final change = onChanged;
     return MergeSemantics(
-      child: _Row(
-        start: switch (picture) {
-          null => GameIcon(emoji: emoji, size: 28),
-          final p => ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: SizedBox(
-              width: 84,
-              height: 56,
-              child: LitPicture(on: value, child: p),
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: change == null ? .45 : 1,
+        child: _Row(
+          start: switch (picture) {
+            null => GameIcon(emoji: emoji, size: 28),
+            final p => ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SizedBox(
+                width: 84,
+                height: 56,
+                child: LitPicture(on: value, child: p),
+              ),
             ),
-          ),
-        },
-        title: title,
-        sub: sub,
-        end: Switch(
-          value: value,
-          activeThumbColor: AppColors.cream,
-          activeTrackColor: AppColors.turquoise,
-          onChanged: (v) {
-            Sfx.instance
-              ..play(Sound.pop)
-              ..tap();
-            onChanged(v);
           },
+          title: title,
+          sub: sub,
+          end: Switch(
+            value: value,
+            activeThumbColor: AppColors.cream,
+            activeTrackColor: AppColors.turquoise,
+            onChanged: change == null
+                ? null
+                : (v) {
+                    Sfx.instance
+                      ..play(Sound.pop)
+                      ..tap();
+                    change(v);
+                  },
+          ),
         ),
       ),
     );

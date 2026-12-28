@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/music.dart';
 import '../core/nav.dart';
 import '../core/sfx.dart';
 import '../core/telemetry.dart';
@@ -13,6 +14,7 @@ import '../game/setup_providers.dart';
 import '../widgets/big_button.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
+import '../widgets/music_spot.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import '../harbouq/engine/progress.dart';
@@ -162,26 +164,29 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           _go(_Stage.investigate);
         }
       },
-      child: Scaffold(
-        body: NightBackground(
-          scene: GameScene.investigation,
-          veil: SceneVeil.strong,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: Column(
-                children: [
-                  const SizedBox(height: 6),
-                  _TopBar(file: _c, number: widget.index + 1),
-                  const SizedBox(height: 6),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 350),
-                      transitionBuilder: zoomFadeTransition,
-                      child: KeyedSubtree(key: ValueKey('$_stage-${_picks.length}'), child: _body()),
+      child: MusicSpot(
+        MusicLevel.none,
+        child: Scaffold(
+          body: NightBackground(
+            scene: GameScene.investigation,
+            veil: SceneVeil.strong,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 6),
+                    _TopBar(file: _c, number: widget.index + 1),
+                    const SizedBox(height: 6),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 350),
+                        transitionBuilder: zoomFadeTransition,
+                        child: KeyedSubtree(key: ValueKey('$_stage-${_picks.length}'), child: _body()),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

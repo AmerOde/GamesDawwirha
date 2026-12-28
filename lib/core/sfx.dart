@@ -59,6 +59,16 @@ class Sfx {
 
   final _players = <Sound, AudioPlayer>{};
 
+  /// The game mixes with whatever is playing and never steals the audio focus.
+  /// Its sounds are marked as a game's, so `Music` can ask the phone whether
+  /// someone else has music on.
+  static final context = () {
+    final mixed = AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
+    return mixed.copy(
+      android: mixed.android.copy(usageType: AndroidUsageType.game, contentType: AndroidContentType.sonification),
+    );
+  }();
+
   static const _files = {
     Sound.tick: 'tick',
     Sound.tickUrgent: 'tick_urgent',
@@ -92,10 +102,7 @@ class Sfx {
     try {
       mutedNotifier.value = (await Saves.open()).flag(Save.muted) ?? false;
     } catch (_) {}
-    // Effects should mix with whatever is playing, never steal audio focus.
-    if (!kIsWeb) {
-      await AudioPlayer.global.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build());
-    }
+    if (!kIsWeb) await AudioPlayer.global.setAudioContext(context);
     await Future.wait(
       Sound.values.map((s) async {
         // Nobody looks at how far a sound is. The library would ask the phone

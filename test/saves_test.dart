@@ -9,6 +9,7 @@ import 'package:majlis/cases/case_file.dart';
 import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
+import 'package:majlis/core/music.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/core/saves.dart';
 import 'package:majlis/core/sfx.dart';
@@ -48,6 +49,7 @@ const smallSaves = <String, Object>{
   'seen_content_v1': <String>['t001', 'p004'],
   'ads_v1': '{"parties":3,"levels":11,"last":1798300000000,"removed":true}',
   'sfx.muted': true,
+  'music_v1': false,
   'stats_v1': false,
   'online_me_v1': '{"name":"أبو فهد","emoji":"🦊"}',
   'open_room_v1': '{"code":"4821","at":1798300000000}',
@@ -93,6 +95,7 @@ void main() {
           'seen': 'seen_content_v1',
           'ads': 'ads_v1',
           'muted': 'sfx.muted',
+          'music': 'music_v1',
           'stats': 'stats_v1',
           'onlineMe': 'online_me_v1',
           'openRoom': 'open_room_v1',
@@ -161,18 +164,23 @@ void main() {
         [true, true, false],
       );
       expect((ads.parties, ads.levels, ads.lastShown, ads.adsRemoved), (3, 11, at, true));
-      expect((saves.flag(Save.muted), saves.flag(Save.stats)), (true, false));
+      expect((saves.flag(Save.muted), saves.flag(Save.music), saves.flag(Save.stats)), (true, false, false));
       expect((me!.name, me.emoji), ('أبو فهد', '🦊'));
       expect(openRoomNote(saves).read(), ('4821', at));
 
       saves = await launch({});
-      expect((saves.flag(Save.muted), saves.flag(Save.stats), await OnlineMe.load(), openRoomNote(saves).read()), (null, null, null, null));
+      expect(
+        (saves.flag(Save.muted), saves.flag(Save.music), saves.flag(Save.stats), await OnlineMe.load(), openRoomNote(saves).read()),
+        (null, null, null, null, null),
+      );
       (await SeenStore.load())
         ..mark('t001')
         ..mark('p004');
       await AdPolicyStore.save(ads);
       await Sfx.instance.setMuted(true);
       Sfx.instance.mutedNotifier.value = false;
+      await Music.instance.enable(false);
+      Music.instance.enabled.value = true;
       await saves.keepFlag(Save.stats, false);
       await me.save();
       await openRoomNote(saves).write(('4821', at));

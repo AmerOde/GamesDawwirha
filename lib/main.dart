@@ -13,6 +13,7 @@ import 'content/release/release_store.dart';
 import 'content/release/releases_firestore.dart';
 import 'content/release/shelf.dart';
 import 'core/firebase_start.dart';
+import 'core/music.dart';
 import 'core/nav.dart';
 import 'core/remote_control.dart';
 import 'core/remote_firebase.dart';
@@ -33,6 +34,7 @@ Future<void> main() async {
   // Load sounds in the background: the first frame never waits on audio.
   // Without them the game plays silently.
   Sfx.instance.init().catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
+  unawaited(Music.instance.init());
   LicenseRegistry.addLicense(_fontLicenses);
   final (party, remote, releases) = await (PartyStore.load(), RemoteStore.load(), ReleaseStore.load()).wait;
   final tried = kIsWeb ? int.tryParse(Uri.base.queryParameters['release'] ?? '') : null;

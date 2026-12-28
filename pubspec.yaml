@@ -81,6 +81,7 @@ flutter:
 
   assets:
     - assets/sfx/
+    - assets/music/
     - assets/content/
     - assets/images/salloum/
     - assets/images/rounds/

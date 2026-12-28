@@ -9,6 +9,7 @@ import '../../ads/ads.dart';
 import '../../content/packs.dart';
 import '../../content/question_bank.dart';
 import '../../content/seen_store.dart';
+import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
@@ -19,6 +20,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/fit.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
+import '../../widgets/music_spot.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/show_time.dart';
@@ -213,45 +215,50 @@ class _WinnerViewState extends ConsumerState<WinnerView> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      type: MaterialType.transparency,
-      child: NightBackground(
-        scene: GameScene.stage,
-        veil: SceneVeil.soft,
-        glow: _revealed && !_nobody ? AppColors.gold : null,
-        child: Stack(
-          children: [
-            SafeArea(
-              child: Column(
-                children: [
-                  const SizedBox(height: 6),
-                  _header(),
-                  Expanded(child: _stage()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                    child: Column(children: [_host(), const SizedBox(height: 12), _buttons(), const SizedBox(height: 18)]),
-                  ),
-                ],
+    return MusicSpot(
+      MusicLevel.low,
+      // The drum, the win and the cheering first.
+      after: Duration(milliseconds: _plan.all + 2000),
+      child: Material(
+        type: MaterialType.transparency,
+        child: NightBackground(
+          scene: GameScene.stage,
+          veil: SceneVeil.soft,
+          glow: _revealed && !_nobody ? AppColors.gold : null,
+          child: Stack(
+            children: [
+              SafeArea(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 6),
+                    _header(),
+                    Expanded(child: _stage()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      child: Column(children: [_host(), const SizedBox(height: 12), _buttons(), const SizedBox(height: 18)]),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            _Flash(clock: _c, at: _plan.reveal),
-            // Confetti: two cannons from the top corners and a burst behind the winner.
-            Align(alignment: Alignment.topLeft, child: _cannon(_confettiL, pi / 3)),
-            Align(alignment: Alignment.topRight, child: _cannon(_confettiR, 2 * pi / 3)),
-            Align(
-              alignment: const Alignment(0, -.35),
-              child: ConfettiWidget(
-                confettiController: _confettiC,
-                blastDirectionality: BlastDirectionality.explosive,
-                numberOfParticles: 40,
-                maxBlastForce: 45,
-                minBlastForce: 15,
-                gravity: .2,
-                colors: _colors,
-                createParticlePath: _star,
+              _Flash(clock: _c, at: _plan.reveal),
+              // Confetti: two cannons from the top corners and a burst behind the winner.
+              Align(alignment: Alignment.topLeft, child: _cannon(_confettiL, pi / 3)),
+              Align(alignment: Alignment.topRight, child: _cannon(_confettiR, 2 * pi / 3)),
+              Align(
+                alignment: const Alignment(0, -.35),
+                child: ConfettiWidget(
+                  confettiController: _confettiC,
+                  blastDirectionality: BlastDirectionality.explosive,
+                  numberOfParticles: 40,
+                  maxBlastForce: 45,
+                  minBlastForce: 15,
+                  gravity: .2,
+                  colors: _colors,
+                  createParticlePath: _star,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

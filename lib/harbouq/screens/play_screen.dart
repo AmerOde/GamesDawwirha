@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
@@ -14,6 +15,7 @@ import '../../widgets/game_icon_button.dart';
 import '../../widgets/load_failed.dart';
 import '../../widgets/gold_panel.dart';
 import '../../widgets/juice.dart';
+import '../../widgets/music_spot.dart';
 import '../../widgets/night_background.dart';
 import '../engine/content.dart';
 import '../engine/game_spec.dart';
@@ -222,21 +224,24 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && guard) _leaveDaily(dailyLevel.items.length, dailyLevel.seconds);
       },
-      child: Scaffold(
-        body: NightBackground(
-          scene: GameScene.investigation,
-          veil: SceneVeil.strong,
-          child: Shaker(
-            controller: _shake,
-            flash: AppColors.coral,
-            child: SafeArea(
-              child: level.when(
-                loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
-                error: (_, _) => LoadFailed(
-                  onRetry: () =>
-                      widget.daily != null ? ref.invalidate(harbouqDailyProvider(widget.daily!)) : ref.invalidate(harbouqLevelsProvider(widget.game)),
+      child: MusicSpot(
+        MusicLevel.none,
+        child: Scaffold(
+          body: NightBackground(
+            scene: GameScene.investigation,
+            veil: SceneVeil.strong,
+            child: Shaker(
+              controller: _shake,
+              flash: AppColors.coral,
+              child: SafeArea(
+                child: level.when(
+                  loading: () => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                  error: (_, _) => LoadFailed(
+                    onRetry: () =>
+                        widget.daily != null ? ref.invalidate(harbouqDailyProvider(widget.daily!)) : ref.invalidate(harbouqLevelsProvider(widget.game)),
+                  ),
+                  data: _body,
                 ),
-                data: _body,
               ),
             ),
           ),

@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../cases/case_file.dart';
 import '../cases/case_screen.dart';
+import '../core/music.dart';
 import '../core/nav.dart';
 import '../core/numbers.dart';
 import '../core/remote_control.dart';
@@ -23,6 +24,7 @@ import '../widgets/fit.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
 import '../widgets/keep_awake.dart';
+import '../widgets/music_spot.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import '../widgets/round_poster.dart';
@@ -322,30 +324,34 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
         final nav = Navigator.of(context);
         if (await _confirmLeave() && nav.mounted) nav.pop();
       },
-      child: KeepAwake(
-        child: Scaffold(
-          body: NightBackground(
-            scene: GameScene.city,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 4),
-                    _topBar(),
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 250),
-                      child: notice == null ? const SizedBox(width: double.infinity) : _Notice(text: notice),
-                    ),
-                    if (widget.bots && widget.host != null && _s != null && _bots.isNotEmpty) _viewBar(),
-                    Expanded(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 350),
-                        transitionBuilder: zoomFadeTransition,
-                        child: KeyedSubtree(key: ValueKey('$key-$_viewAs'), child: body),
+      // They are all on a call while they play.
+      child: MusicSpot(
+        MusicLevel.none,
+        child: KeepAwake(
+          child: Scaffold(
+            body: NightBackground(
+              scene: GameScene.city,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 4),
+                      _topBar(),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 250),
+                        child: notice == null ? const SizedBox(width: double.infinity) : _Notice(text: notice),
                       ),
-                    ),
-                  ],
+                      if (widget.bots && widget.host != null && _s != null && _bots.isNotEmpty) _viewBar(),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 350),
+                          transitionBuilder: zoomFadeTransition,
+                          child: KeyedSubtree(key: ValueKey('$key-$_viewAs'), child: body),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

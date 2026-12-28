@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/music.dart';
 import '../core/numbers.dart';
 import '../core/sfx.dart';
 import '../core/telemetry.dart';
@@ -18,6 +19,7 @@ import '../widgets/big_button.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
 import '../widgets/load_failed.dart';
+import '../widgets/music_spot.dart';
 import '../widgets/night_background.dart';
 import 'daily_puzzle.dart';
 import '../widgets/game_icon_button.dart';
@@ -37,20 +39,23 @@ class DailyScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final puzzles = ref.watch(dailyPuzzlesProvider);
     final store = ref.watch(dailyStoreProvider);
-    return Scaffold(
-      body: NightBackground(
-        scene: GameScene.city,
-        veil: SceneVeil.strong,
-        child: SafeArea(
-          child: switch ((puzzles, store)) {
-            (AsyncData(value: final p), AsyncData(value: final s)) => DailyBoard(puzzles: p, store: s, now: now ?? DateTime.now()),
-            (AsyncError(), _) || (_, AsyncError()) => LoadFailed(
-              onRetry: () => ref
-                ..invalidate(dailyPuzzlesProvider)
-                ..invalidate(dailyStoreProvider),
-            ),
-            _ => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
-          },
+    return MusicSpot(
+      MusicLevel.low,
+      child: Scaffold(
+        body: NightBackground(
+          scene: GameScene.city,
+          veil: SceneVeil.strong,
+          child: SafeArea(
+            child: switch ((puzzles, store)) {
+              (AsyncData(value: final p), AsyncData(value: final s)) => DailyBoard(puzzles: p, store: s, now: now ?? DateTime.now()),
+              (AsyncError(), _) || (_, AsyncError()) => LoadFailed(
+                onRetry: () => ref
+                  ..invalidate(dailyPuzzlesProvider)
+                  ..invalidate(dailyStoreProvider),
+              ),
+              _ => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+            },
+          ),
         ),
       ),
     );

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/keep_awake.dart';
+import '../../widgets/music_spot.dart';
 import '../../widgets/pause_scope.dart';
 import '../../widgets/wheel_wipe.dart';
 import '../host/host_lines.dart';
@@ -63,19 +65,27 @@ class _Game extends ConsumerWidget {
           Navigator.of(context).pop();
         }
       },
-      child: Scaffold(
-        body: WheelWipe(
-          part: switch (game.phase) {
-            GamePhase.wheel || GamePhase.duel || GamePhase.bet || GamePhase.betReveal || GamePhase.finished => game.phase,
-            _ => game.roundIndex,
-          },
-          softly: (view) => AnimatedSwitcher(
-            duration: const Duration(milliseconds: 420),
-            switchInCurve: Curves.easeOutCubic,
-            transitionBuilder: zoomFadeTransition,
+      child: MusicSpot(
+        // Where the phone goes round and people talk. The rest is for thinking,
+        // or has sounds of its own.
+        switch (game.phase) {
+          GamePhase.roundIntro || GamePhase.passPhone || GamePhase.roundScores || GamePhase.bet => MusicLevel.low,
+          _ => MusicLevel.none,
+        },
+        child: Scaffold(
+          body: WheelWipe(
+            part: switch (game.phase) {
+              GamePhase.wheel || GamePhase.duel || GamePhase.bet || GamePhase.betReveal || GamePhase.finished => game.phase,
+              _ => game.roundIndex,
+            },
+            softly: (view) => AnimatedSwitcher(
+              duration: const Duration(milliseconds: 420),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: zoomFadeTransition,
+              child: view,
+            ),
             child: view,
           ),
-          child: view,
         ),
       ),
     );

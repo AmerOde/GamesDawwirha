@@ -38,6 +38,9 @@ enum Save {
   /// The sound is off: `Sfx`.
   muted('sfx.muted'),
 
+  /// «الموسيقى», once the player has chosen: `Music`.
+  music('music_v1'),
+
   /// «إحصائيات الاستخدام», once the player has chosen: `UsageStats`.
   stats('stats_v1'),
 
