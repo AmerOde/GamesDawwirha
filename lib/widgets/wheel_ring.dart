@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import 'game_icon.dart';
 import 'show_time.dart';
+import 'still_picture.dart';
 
 /// What the bulbs around the wheel do.
 enum WheelLights { off, waiting, spinning, landed, party, low }
@@ -45,7 +46,7 @@ class WheelMotion extends ChangeNotifier {
 ///
 /// Every place on it is in the units of its painted frame, [size].
 class WheelRing extends StatelessWidget {
-  const WheelRing({super.key, required this.width, required this.pictures, required this.motion, this.front = const []});
+  const WheelRing({super.key, required this.width, required this.pictures, required this.motion, this.front = const [], this.after, this.zoom = 1});
 
   final double width;
 
@@ -55,6 +56,10 @@ class WheelRing extends StatelessWidget {
 
   /// What stands in front of it.
   final List<Widget> front;
+
+  /// What brings it on, and how close it is ever looked at: see [StillPicture].
+  final Animation<double>? after;
+  final double zoom;
 
   static const size = Size(974, 1325);
   static const aspect = 1325 / 974;
@@ -97,7 +102,7 @@ class WheelRing extends StatelessWidget {
               child: AnimatedBuilder(
                 animation: motion,
                 // One picture that turns: nothing on it is painted again.
-                child: RepaintBoundary(child: _Slices(pictures)),
+                child: StillPicture(after: after, zoom: zoom, child: _Slices(pictures)),
                 builder: (_, child) => Transform.rotate(angle: motion.turned, child: child),
               ),
             ),

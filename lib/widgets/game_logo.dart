@@ -6,6 +6,7 @@ import '../core/theme.dart';
 import 'game_icon.dart';
 import 'show_time.dart';
 import 'show_title.dart';
+import 'still_picture.dart';
 
 /// «دوّرها» as on the icon of the app: golden letters on a plaque, under a
 /// crown. The letters are one picture, so nothing can take them apart.
@@ -77,14 +78,7 @@ class _GameLogoState extends State<GameLogo> with SingleTickerProviderStateMixin
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
-                  child: _moved(
-                    const CustomPaint(painter: _PlaquePainter()),
-                    (t, child) => Transform.scale(
-                      scaleX: max(0, Curves.easeOutBack.transform(span(t, 0, 300))),
-                      scaleY: (.5 + .5 * span(t, 0, 220, Curves.easeOut)) * (1 - .06 * swing(t, GameLogo.hits)),
-                      child: t <= 0 ? const SizedBox() : child,
-                    ),
-                  ),
+                  child: StillPicture(after: widget.clock, child: _plaque()),
                 ),
                 Positioned.fromRect(
                   rect: GameLogo._word,
@@ -109,16 +103,6 @@ class _GameLogoState extends State<GameLogo> with SingleTickerProviderStateMixin
                     );
                   }),
                 ),
-                Positioned(
-                  left: 200,
-                  right: 200,
-                  bottom: 0,
-                  height: 92,
-                  child: _moved(
-                    const ShowTitle.cream('ألعاب الجمعات', size: 66),
-                    (t, child) => Transform.scale(scale: Curves.easeOutBack.transform(span(t, 620, 900)), child: t < 620 ? const SizedBox() : child),
-                  ),
-                ),
               ],
             ),
           ),
@@ -126,6 +110,31 @@ class _GameLogoState extends State<GameLogo> with SingleTickerProviderStateMixin
       ),
     );
   }
+
+  /// Behind the word, and under it.
+  Widget _plaque() => Stack(
+    fit: StackFit.expand,
+    children: [
+      _moved(
+        const CustomPaint(painter: _PlaquePainter()),
+        (t, child) => Transform.scale(
+          scaleX: max(0, Curves.easeOutBack.transform(span(t, 0, 300))),
+          scaleY: (.5 + .5 * span(t, 0, 220, Curves.easeOut)) * (1 - .06 * swing(t, GameLogo.hits)),
+          child: t <= 0 ? const SizedBox() : child,
+        ),
+      ),
+      Positioned(
+        left: 200,
+        right: 200,
+        bottom: 0,
+        height: 92,
+        child: _moved(
+          const ShowTitle.cream('ألعاب الجمعات', size: 66),
+          (t, child) => Transform.scale(scale: Curves.easeOutBack.transform(span(t, 620, 900)), child: t < 620 ? const SizedBox() : child),
+        ),
+      ),
+    ],
+  );
 
   /// Turns the picture of the word into its letters alone, in white: nothing is
   /// left of the ink around them.

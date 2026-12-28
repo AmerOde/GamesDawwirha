@@ -98,101 +98,114 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
     super.dispose();
   }
 
+  /// This much always fits. What a screen has more of is above it, or on its
+  /// sides.
+  static const _least = Size(372, 452);
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      // This much always fits. What a screen has more of is above it, or on
-      // its sides.
-      const least = Size(372, 452);
-      final k = min(box.maxWidth / least.width, box.maxHeight / least.height);
+      final k = min(box.maxWidth / _least.width, box.maxHeight / _least.height);
       if (k <= 0) return const SizedBox();
-      final size = Size(box.maxWidth / k, box.maxHeight / k), glass = k * MediaQuery.devicePixelRatioOf(context);
-      final more = size.height - least.height, middle = size.width / 2;
-      final tall = min(400 + .55 * more, 480.0), top = size.height - 118 - .535 * tall, wide = tall * _Welcome.aspect;
-      const wheel = 384.0;
-      final hub = Offset(middle, top + 122 + .1 * more);
-      final body = ResizeImage.resizeIfNeeded((wide * glass).round(), null, const AssetImage(GameArt.welcome));
-      _pictures = [body, WheelArt.picture(context, GameArt.wheelFrame, wide: WheelRing.size.width, wheel: wheel)];
-      return FittedBox(
-        child: SizedBox.fromSize(
-          size: size,
-          child: AnimatedBuilder(
-            animation: widget.clock,
-            // The word hits all of it.
-            builder: (_, child) => Transform.translate(offset: Offset(0, 5 * swing(widget.clock.value, HomeStage.hit, fast: 40)), child: child),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
+      final size = Size(box.maxWidth / k, box.maxHeight / k), phone = MediaQuery.of(context);
+      // Every picture is read as big as it is seen here, but not once more for
+      // each step of a window that changes its size.
+      final glass = (4 * k * phone.devicePixelRatio).ceil() / 4;
+      return MediaQuery(
+        data: phone.copyWith(devicePixelRatio: glass),
+        child: Builder(builder: (context) => _show(context, size, glass)),
+      );
+    },
+  );
+
+  /// All of it, in a box of [size]. There are [glass] pixels to a unit.
+  Widget _show(BuildContext context, Size size, double glass) {
+    final more = size.height - _least.height, middle = size.width / 2;
+    final tall = min(400 + .55 * more, 480.0), top = size.height - 118 - .535 * tall, wide = tall * _Welcome.aspect;
+    const wheel = 384.0;
+    final hub = Offset(middle, top + 122 + .1 * more);
+    final body = ResizeImage.resizeIfNeeded((wide * glass).round(), null, const AssetImage(GameArt.welcome));
+    _pictures = [body, WheelArt.picture(context, GameArt.wheelFrame, wide: WheelRing.size.width, wheel: wheel)];
+    return FittedBox(
+      child: SizedBox.fromSize(
+        size: size,
+        child: AnimatedBuilder(
+          animation: widget.clock,
+          // The word hits all of it.
+          builder: (_, child) => Transform.translate(offset: Offset(0, 5 * swing(widget.clock.value, HomeStage.hit, fast: 40)), child: child),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: hub.dx - WheelRing.hub.dx / WheelRing.size.width * wheel,
+                top: hub.dy - WheelRing.hub.dy / WheelRing.size.width * wheel,
+                child: _wheel(wheel),
+              ),
+              if (widget.mood case final mood?)
                 Positioned(
-                  left: hub.dx - WheelRing.hub.dx / WheelRing.size.width * wheel,
-                  top: hub.dy - WheelRing.hub.dy / WheelRing.size.width * wheel,
-                  child: _wheel(wheel),
+                  left: middle - 125,
+                  bottom: 118,
+                  child: Salloum(mood: mood, size: 250),
+                )
+              else
+                Positioned(
+                  left: middle - wide / 2,
+                  top: top,
+                  width: wide,
+                  height: tall,
+                  child: _salloum(_Welcome(picture: body, motion: _motion)),
                 ),
-                if (widget.mood case final mood?)
-                  Positioned(
-                    left: middle - 125,
-                    bottom: 118,
-                    child: Salloum(mood: mood, size: 250),
-                  )
-                else
-                  Positioned(
-                    left: middle - wide / 2,
-                    top: top,
-                    width: wide,
-                    height: tall,
-                    child: _salloum(_Welcome(picture: body, motion: _motion)),
-                  ),
-                // His feet and those of the wheel are in the dark.
-                Positioned(
-                  left: -400,
-                  right: -400,
-                  bottom: -130,
-                  height: 330,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            BackgroundTheme.overlay.withValues(alpha: 0),
-                            BackgroundTheme.overlay.withValues(alpha: .92),
-                            BackgroundTheme.overlay.withValues(alpha: .92),
-                            BackgroundTheme.overlay.withValues(alpha: 0),
-                          ],
-                          stops: const [0, .5, .76, 1],
-                        ),
+              // His feet and those of the wheel are in the dark.
+              Positioned(
+                left: -400,
+                right: -400,
+                bottom: -130,
+                height: 330,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          BackgroundTheme.overlay.withValues(alpha: 0),
+                          BackgroundTheme.overlay.withValues(alpha: .92),
+                          BackgroundTheme.overlay.withValues(alpha: .92),
+                          BackgroundTheme.overlay.withValues(alpha: 0),
+                        ],
+                        stops: const [0, .5, .76, 1],
                       ),
                     ),
                   ),
                 ),
-                Positioned(
-                  left: middle - 154,
-                  bottom: 0,
-                  child: IgnorePointer(
-                    child: GameLogo(width: 308, clock: widget.clock, starts: HomeStage._logo),
-                  ),
+              ),
+              Positioned(
+                left: middle - 154,
+                bottom: 0,
+                child: IgnorePointer(
+                  child: GameLogo(width: 308, clock: widget.clock, starts: HomeStage._logo),
                 ),
-                Positioned(
-                  left: middle - 176,
-                  top: top - 58,
-                  width: 160,
-                  height: 98,
-                  child: IgnorePointer(child: _bubble()),
-                ),
-              ],
-            ),
+              ),
+              Positioned(
+                left: middle - 176,
+                top: top - 58,
+                width: 160,
+                height: 98,
+                child: IgnorePointer(child: _bubble()),
+              ),
+            ],
           ),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 
   Widget _wheel(double wide) => AnimatedBuilder(
     animation: widget.clock,
     child: WheelRing(
       width: wide,
       motion: _motion,
+      after: widget.clock,
       pictures: [for (final game in _games) GameIcon(emoji: '', asset: game, size: WheelRing.pictureSize / 1.2)],
     ),
     builder: (_, child) {

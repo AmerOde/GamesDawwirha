@@ -77,6 +77,8 @@ class DareWheel extends StatelessWidget {
   Widget build(BuildContext context) => WheelRing(
     width: width,
     motion: motion,
+    // The camera goes up to it.
+    zoom: 1.5,
     pictures: [for (final d in dares) DarePicture(d, size: pictureSize)],
     front: [
       _pointer(),

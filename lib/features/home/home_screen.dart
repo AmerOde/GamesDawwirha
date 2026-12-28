@@ -156,15 +156,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: Column(
-                      children: closed != null
-                          ? [_comes(640, ClosedNotice(closed))]
-                          : old
-                          ? [_comes(640, UpdateNotice(remote.updateLink))]
-                          : _play(remote),
+                  RepaintBoundary(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: Column(
+                        children: closed != null
+                            ? [_comes(640, ClosedNotice(closed))]
+                            : old
+                            ? [_comes(640, UpdateNotice(remote.updateLink))]
+                            : _play(remote),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -199,14 +201,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
       if (remote.event case final event?) ...[_comes(600, EventCard(event)), const SizedBox(height: 12)],
       _comes(
         640,
-        BigButton(
-          label: 'ابدأ السهرة',
-          icon: Icons.local_fire_department_rounded,
-          height: 74,
-          title: true,
-          shine: true,
-          onPressed: () => pushScreen(context, const PlayersScreen()),
-        ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut),
+        // It never stands still. What is around it does.
+        RepaintBoundary(
+          child: BigButton(
+            label: 'ابدأ السهرة',
+            icon: Icons.local_fire_department_rounded,
+            height: 74,
+            title: true,
+            shine: true,
+            onPressed: () => pushScreen(context, const PlayersScreen()),
+          ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut),
+        ),
       ),
       const SizedBox(height: 8),
       _comes(
