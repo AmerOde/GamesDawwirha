@@ -115,6 +115,17 @@ void main() {
     });
   });
 
+  test('trying the game out touches nothing that is kept', () async {
+    SharedPreferences.setMockInitialValues({'daily_v1': dailySave});
+    final phone = SharedPreferencesStorePlatform.instance, before = await phone.getAll();
+    Saves.onlyForNow();
+    expect((await DailyStore.load()).stats.played, 0);
+    await (await Saves.open()).keepFlag(Save.muted, true);
+    expect((await Saves.open()).flag(Save.muted), isTrue);
+    expect(before, hasLength(1));
+    expect(await phone.getAll(), before);
+  });
+
   group('saves of the version in the store', () {
     test('are read in full', () async {
       final saves = await launch({'harbouq_v1': harbouqSave, 'daily_v1': dailySave, 'cases_v1': casesSave});

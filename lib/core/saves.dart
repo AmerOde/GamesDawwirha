@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'telemetry.dart';
 
@@ -72,6 +73,10 @@ class Saves {
 
   /// Fails when the phone will not open its storage (a browser that blocks it).
   static Future<Saves> open() async => Saves._(await SharedPreferences.getInstance());
+
+  /// From now on whoever opens it finds it empty, and what is written is gone
+  /// with the app. For trying the game out without touching what is kept.
+  static void onlyForNow() => SharedPreferencesStorePlatform.instance = InMemorySharedPreferencesStore.empty();
 
   final SharedPreferences? _prefs;
 

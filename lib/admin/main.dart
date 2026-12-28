@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../content/release/shelf.dart';
 import '../core/firebase_start.dart';
 import '../core/remote_control.dart';
 import '../core/remote_firebase.dart';
+import '../core/saves.dart';
 import '../core/sfx.dart';
 import '../core/telemetry.dart';
 import 'desk.dart';
@@ -22,7 +22,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   // The game that is tried out here must not touch what its owner has played in
   // this same browser.
-  SharedPreferencesStorePlatform.instance = InMemorySharedPreferencesStore.empty();
+  Saves.onlyForNow();
   FirebaseStart.enabled = true;
   final box = ProviderContainer(overrides: [deskProvider.overrideWithValue(FirebaseDesk()), pageShelfProvider.overrideWithValue(openShelf('content_page'))]);
   unawaited(box.read(remoteProvider.notifier).follow(FirebaseStart.emulator.isEmpty ? FirebaseRemote(every: const Duration(minutes: 1)) : EmulatedRemote()));
