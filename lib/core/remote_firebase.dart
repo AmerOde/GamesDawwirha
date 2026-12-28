@@ -1,10 +1,12 @@
 import 'dart:convert';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/services.dart';
 
 import 'firebase_start.dart';
 import 'remote_control.dart';
+import 'telemetry.dart';
 
 /// The values from Firebase Remote Config. It costs nothing however often it
 /// is asked: within the hour it answers from its own copy, and a change in the
@@ -24,10 +26,19 @@ class FirebaseRemote implements RemoteSource {
     }
   }();
 
+  /// The server was there and said no: that is for us to hear about, unlike a
+  /// phone without a signal.
+  static const _refused = {'forbidden', 'remote-config-server-error', 'fetch-status'};
+
   @override
   Future<Map<String, String>> fetch() async {
     final config = await _config();
-    await config.fetchAndActivate();
+    try {
+      await config.fetchAndActivate();
+    } on FirebaseException catch (e, st) {
+      if (_refused.contains(e.code)) Telemetry.error(e, st, where: 'remote config');
+      rethrow;
+    }
     return {
       for (final MapEntry(:key, :value) in config.getAll().entries)
         if (value.source == ValueSource.valueRemote) key: value.asString(),

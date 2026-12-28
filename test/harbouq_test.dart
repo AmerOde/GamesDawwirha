@@ -1,9 +1,12 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/content_file.dart';
 import 'package:majlis/core/numbers.dart';
+import 'package:majlis/core/remote.dart';
+import 'package:majlis/core/saves.dart';
 import 'package:majlis/harbouq/daily/harbouq_daily.dart';
 import 'package:majlis/harbouq/engine/achievements.dart';
 import 'package:majlis/harbouq/friends/challenge_code.dart';
@@ -257,6 +260,23 @@ void main() {
       }
     });
 
+    test('another game stands in for one that is off, and the rest stay as they were', () {
+      final off = Remote.read({HarbouqGame.liar.switchName: 'false'});
+      var without = 0;
+      for (var day = 20270101; day < 20270131; day++) {
+        final usual = buildDaily(day, content).items, now = buildDaily(day, content, remote: off).items;
+        expect(now, hasLength(HarbouqNumbers.dailyQuestions), reason: '$day');
+        expect(now.map((i) => i['type']), isNot(contains('liar')));
+        final kept = [
+          for (final i in usual)
+            if (i['type'] != 'liar') jsonEncode(i),
+        ];
+        expect(now.take(kept.length).map(jsonEncode), kept, reason: '$day');
+        if (kept.length == usual.length) without++;
+      }
+      expect(without, inExclusiveRange(0, 30), reason: 'or this test says little');
+    });
+
     test('dates: yesterday across months and years', () {
       expect(yesterdayOf(20261210), 20261209);
       expect(yesterdayOf(20260301), 20260228);
@@ -277,6 +297,61 @@ void main() {
       expect(p.dailyStreak, 1);
       expect(p.stat(Stat.bestDaily), 2);
       expect(dailyShareText(day: 20261210, marks: '✅✅❌', score: 300, streak: 2), contains('✅✅❌'));
+    });
+  });
+
+  group('what is paid, when the console says otherwise', () {
+    final good = LevelResult([right(), right(), right()]);
+    final dials = Remote.read({
+      'xp_per_correct': '3',
+      'xp_correct_cap': '8',
+      'xp_new_star': '10',
+      'xp_first_clear': '50',
+      'xp_daily': '70',
+      'xp_daily_streak': '1',
+      'xp_duel': '5',
+      'xp_duel_win': '6',
+    });
+    final from = DateTime.utc(2027, 2, 8), to = DateTime.utc(2027, 3, 10);
+    final triple = Remote.read({
+      'event': jsonEncode({'title': 'x', 'emoji': '🌙', 'line': 'x', 'from': from.toIso8601String(), 'to': to.toIso8601String(), 'xp': 3}),
+    });
+
+    /// The XP of each way to earn it, without the achievements'.
+    List<int> paid(Remote remote) {
+      const p = HarbouqProgress();
+      return [
+        p.finish(HarbouqGame.liar, 'lv1', good, remote: remote).$2.baseXp,
+        p.finishDaily(20270210, 20270209, good, remote: remote).$2.baseXp,
+        p.solveCase(oldStars: 0, stars: 3, remote: remote).$2.baseXp,
+        p.duel(code: 'a', friendId: 'b', friendName: 'c', mine: 2, theirs: 1, remote: remote).$2.baseXp,
+      ];
+    }
+
+    test('every number is the console’s', () {
+      final stars = good.stars;
+      expect(paid(const Remote()), [6 + 15 * stars + 25, 30 + 6 + 5, 2 + 45 + 25, 15 + 25]);
+      expect(paid(dials), [8 + 10 * stars + 50, 70 + 8 + 1, 3 + 30 + 50, 5 + 6]);
+    });
+
+    test('an event pays so many times as much while it lasts, achievements aside', () {
+      final usual = paid(const Remote());
+      withClock(Clock.fixed(DateTime.utc(2027, 2, 20)), () {
+        expect(paid(triple), [for (final xp in usual) xp * 3]);
+        final (p, r) = const HarbouqProgress().finish(HarbouqGame.liar, 'lv1', good, remote: triple);
+        expect((r.times, r.achievements.isNotEmpty), (3, true));
+        expect(p.xp, r.baseXp + r.achievements.fold(0, (s, a) => s + a.xp));
+        expect(p.bonus(r.baseXp).$2.baseXp, r.baseXp, reason: 'an ad doubles what was paid, not three times that');
+      });
+      withClock(Clock.fixed(DateTime.utc(2027, 3, 11)), () => expect(paid(triple), usual));
+    });
+
+    test('a store asks what is paid at the moment something is earned', () async {
+      var now = const Remote();
+      final store = HarbouqStore(const Saves.nowhere(), remote: () => now);
+      expect((await store.duel(code: '1', friendId: 'b', friendName: 'c', mine: 1, theirs: 2)).baseXp, 15);
+      now = dials;
+      expect((await store.duel(code: '2', friendId: 'b', friendName: 'c', mine: 1, theirs: 2)).baseXp, 5);
     });
   });
 

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -595,10 +597,19 @@ class _RoundPicker extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(t.label, style: AppText.button.copyWith(fontSize: 18, color: on ? AppColors.cream : AppColors.cream.withValues(alpha: .5))),
+                  // On two lines before it gets too small to read.
+                  child: LayoutBuilder(
+                    builder: (context, room) => FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: max(room.maxWidth, MediaQuery.textScalerOf(context).scale(92))),
+                        child: Text(
+                          t.label,
+                          style: AppText.button.copyWith(fontSize: 18, height: 1.15, color: on ? AppColors.cream : AppColors.cream.withValues(alpha: .5)),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),

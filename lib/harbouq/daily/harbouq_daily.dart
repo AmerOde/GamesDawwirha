@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/numbers.dart';
+import '../../core/remote.dart';
+import '../../core/remote_control.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../engine/scoring.dart';
@@ -35,21 +37,29 @@ const dailyGames = {
 /// Builds the challenge of [day] from every game's content: five games, one
 /// challenge each, chosen by the date so every phone gets the same five.
 /// Each item is tagged with its game, as تحدي الداهية reads them.
-HarbouqLevel buildDaily(int day, Map<HarbouqGame, List<HarbouqLevel>> content) {
+///
+/// Another game takes the place of one that [remote] switched off, and the
+/// questions of the others stay the same.
+HarbouqLevel buildDaily(int day, Map<HarbouqGame, List<HarbouqLevel>> content, {Remote remote = const Remote()}) {
   final rnd = Random(day);
   final games = [...dailyGames.keys]..shuffle(rnd);
   final items = <Map<String, dynamic>>[];
-  for (final g in games.take(HarbouqNumbers.dailyQuestions)) {
+  for (final g in games) {
+    if (items.length == HarbouqNumbers.dailyQuestions) break;
     final pool = [for (final id in dailyGames[g]!) ...?content[g]?.byId(id)?.items];
     if (pool.isEmpty) continue;
-    items.add({...pool[rnd.nextInt(pool.length)], 'type': g.id});
+    final item = pool[rnd.nextInt(pool.length)];
+    if (remote.isOn(g)) items.add({...item, 'type': g.id});
   }
   return HarbouqLevel(id: 'daily', title: 'تحدي اليوم', seconds: HarbouqNumbers.dailySeconds, items: items, hintBudget: HarbouqNumbers.dailyHints);
 }
 
-final harbouqDailyProvider = FutureProvider.family<HarbouqLevel, int>((ref, day) async {
+/// The challenge of a day, put together when it is opened: what is switched off
+/// after that doesn't change it.
+final harbouqDailyProvider = FutureProvider.autoDispose.family<HarbouqLevel, int>((ref, day) async {
+  final remote = ref.read(remoteProvider);
   final content = {for (final g in dailyGames.keys) g: await loadHarbouqLevels(rootBundle, g)};
-  return buildDaily(day, content);
+  return buildDaily(day, content, remote: remote);
 });
 
 /// The text shared after the daily challenge: the marks, not the answers.

@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../cases/case_file.dart';
 import '../../cases/cases_screen.dart';
 import '../../core/nav.dart';
+import '../../core/remote.dart';
+import '../../core/remote_control.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show SpeechBubble;
@@ -13,7 +15,6 @@ import '../../widgets/big_button.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/night_background.dart';
 import '../engine/progress.dart';
-import '../games/registry.dart';
 import '../harbouq_game.dart';
 import '../host/harbouq.dart';
 import '../host/harbouq_lines.dart';
@@ -33,7 +34,10 @@ class HarbouqWorldScreen extends ConsumerStatefulWidget {
 }
 
 class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
-  late String _line = HarbouqLines.line(HarbouqEvent.greeting);
+  late String _line = switch (ref.read(remoteProvider).event) {
+    RemoteEvent(:final emoji, :final xpTimes) when xpTimes > 1 => 'الخبرة ×$xpTimes هالأيام $emoji… لا تفوّتها!',
+    _ => HarbouqLines.line(HarbouqEvent.greeting),
+  };
   HarbouqMood _mood = HarbouqMood.normal;
 
   @override
@@ -53,10 +57,10 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
   }
 
   Future<void> _open(HarbouqGame g) async {
-    if (!isPlayable(g)) {
+    if (!ref.read(remoteProvider).isOn(g)) {
       Sfx.instance.play(Sound.pop);
       setState(() {
-        _line = 'هذي اللعبة أجهّزها لك… قريب جداً!';
+        _line = 'هذي اللعبة أعدّلها شوي… راجعة قريب! نجومك محفوظة';
         _mood = HarbouqMood.thinking;
       });
       return;
@@ -86,6 +90,7 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final remote = ref.watch(remoteProvider);
     final p = ref.watch(harbouqStoreProvider).value?.progress ?? const HarbouqProgress();
     final caseStars = ref.watch(caseStoreProvider).value?.progress.total ?? 0;
     final last = p.lastGame == null ? null : HarbouqGame.byId(p.lastGame!);
@@ -143,7 +148,7 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                         ),
                       ],
                     ),
-                    if (last != null && isPlayable(last) && last != HarbouqGame.mystery) ...[
+                    if (last != null && remote.isOn(last) && last != HarbouqGame.mystery) ...[
                       const SizedBox(height: 8),
                       BigButton(
                         label: 'تابع: ${last.title}',
@@ -157,16 +162,18 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Expanded(
-                          child: _Tile(
-                            emoji: p.dailyDoneOn(today()) ? '✅' : '☀️',
-                            title: 'تحدي اليوم',
-                            sub: p.dailyDoneOn(today()) ? (p.dailyStreak > 1 ? '🔥 ${p.dailyStreak} أيام' : 'خلصته اليوم') : 'جديد!',
-                            hot: !p.dailyDoneOn(today()),
-                            onTap: () => _daily(p),
+                        if (remote.isOn(Part.harbouqDaily)) ...[
+                          Expanded(
+                            child: _Tile(
+                              emoji: p.dailyDoneOn(today()) ? '✅' : '☀️',
+                              title: 'تحدي اليوم',
+                              sub: p.dailyDoneOn(today()) ? (p.dailyStreak > 1 ? '🔥 ${p.dailyStreak} أيام' : 'خلصته اليوم') : 'جديد!',
+                              hot: !p.dailyDoneOn(today()),
+                              onTap: () => _daily(p),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
+                          const SizedBox(width: 8),
+                        ],
                         Expanded(
                           child: _Tile(
                             emoji: '⚔️',
@@ -208,7 +215,7 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                       _GameCard(
                         game: g,
                         stars: g == HarbouqGame.mystery ? caseStars : p.starsIn(g),
-                        playable: isPlayable(g),
+                        on: remote.isOn(g),
                         onTap: () => _open(g),
                       ).animate(delay: (80 * i).ms).fadeIn().scale(begin: const Offset(.85, .85), curve: Curves.easeOutBack),
                   ],
@@ -339,10 +346,12 @@ class _Chip extends StatelessWidget {
 }
 
 class _GameCard extends StatelessWidget {
-  const _GameCard({required this.game, required this.stars, required this.playable, required this.onTap});
+  const _GameCard({required this.game, required this.stars, required this.on, required this.onTap});
   final HarbouqGame game;
   final int stars;
-  final bool playable;
+
+  /// Not switched off from afar.
+  final bool on;
   final VoidCallback onTap;
 
   @override
@@ -395,11 +404,11 @@ class _GameCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!playable) Container(color: const Color(0xFF1E1440).withValues(alpha: .55)),
+              if (!on) Container(color: const Color(0xFF1E1440).withValues(alpha: .55)),
               Positioned(
                 top: 12,
                 left: 12,
-                child: playable ? (stars > 0 ? _Badge(text: '⭐ $stars') : const SizedBox()) : const _Badge(text: '🔒 قريباً'),
+                child: on ? (stars > 0 ? _Badge(text: '⭐ $stars') : const SizedBox()) : const _Badge(text: '🔒 راجعة قريب'),
               ),
             ],
           ),

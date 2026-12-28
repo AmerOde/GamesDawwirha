@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'ads/ads.dart';
 import 'core/firebase_start.dart';
+import 'core/remote_control.dart';
+import 'core/remote_firebase.dart';
 import 'core/sfx.dart';
 import 'core/telemetry.dart';
 import 'core/telemetry_firebase.dart';
@@ -26,17 +28,24 @@ Future<void> main() async {
   // Without them the game plays silently.
   Sfx.instance.init().catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
   LicenseRegistry.addLicense(_fontLicenses);
+  final (party, remote) = await (PartyStore.load(), RemoteStore.load()).wait;
+  final box = ProviderContainer(
+    observers: [_LoadWatch()],
+    overrides: [partyStoreProvider.overrideWithValue(party), remoteStoreProvider.overrideWithValue(remote)],
+  );
+  box.listen(remoteProvider, fireImmediately: true, (_, now) => Ads.instance.remote = now);
   FirebaseStart.enabled = true;
-  unawaited(_startFirebase());
-  final party = await PartyStore.load();
-  runApp(ProviderScope(observers: [_LoadWatch()], overrides: [partyStoreProvider.overrideWithValue(party)], child: const DawwerhaApp()));
+  unawaited(_startFirebase(box));
+  runApp(UncontrolledProviderScope(container: box, child: const DawwerhaApp()));
   // Ads load after the first frame and never hold the game up.
   unawaited(Ads.instance.init());
 }
 
-/// Firebase is for online rooms and crash reports; everything else plays
-/// without it. Online rooms try again themselves if this fails.
-Future<void> _startFirebase() async {
+/// Firebase is for online rooms, crash reports and what changes without an
+/// update; everything else plays without it. Those that need it try again
+/// themselves if this fails.
+Future<void> _startFirebase(ProviderContainer box) async {
+  unawaited(box.read(remoteProvider.notifier).follow(FirebaseStart.emulator.isEmpty ? FirebaseRemote() : EmulatedRemote()));
   try {
     await FirebaseStart.ready();
     await UsageStats.start();

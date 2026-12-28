@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import 'package:majlis/cases/case_screen.dart';
 import 'package:majlis/cases/cases_screen.dart';
 import 'package:majlis/content/content_file.dart';
 import 'package:majlis/core/firebase_start.dart';
+import 'package:majlis/core/remote_control.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
 import 'package:majlis/daily/daily_screen.dart';
 import 'package:majlis/features/game/game_screen.dart';
@@ -31,6 +34,7 @@ import 'package:majlis/online/room_screen.dart';
 import 'package:majlis/online/room_session.dart';
 import 'package:majlis/online/room_state.dart';
 import 'package:majlis/widgets/flip_card.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'content_helpers.dart';
@@ -85,6 +89,41 @@ void main() {
           await phone.tap(find.text('سياسة الخصوصية'));
           await phone.seeAll('privacy');
         });
+      });
+
+      testWidgets('home, when the console has something to say', (tester) async {
+        SharedPreferences.setMockInitialValues({'harbouq_v2': _veteran});
+        PackageInfo.setMockInitialValues(appName: '', packageName: 'x', version: '1.0.0', buildNumber: '1', buildSignature: '');
+        String at(int days) => DateTime.now().add(Duration(days: days)).toUtc().toIso8601String();
+        // As long as the guide says these texts can be.
+        final said = {'emoji': '🌙', 'from': at(-1), 'to': at(1)};
+        for (final (what, console) in [
+          (
+            'event',
+            {
+              'event': jsonEncode({...said, 'title': 'عيد الفطر المبارك', 'line': 'باقة العيد نزلت، وخبرة مضاعفة لين الأحد', 'pack': 'base', 'xp': 3}),
+            },
+          ),
+          (
+            'closed',
+            {
+              'maintenance': jsonEncode({...said, 'line': 'نرتّب المجلس شوي ونرجع لكم بأسئلة جديدة… القهوة علينا'}),
+            },
+          ),
+          ('too old', {'min_version': '99'}),
+          ('one card', {'play_daily': 'false', 'play_online': 'false'}),
+        ]) {
+          final box = ProviderContainer(overrides: [remoteStoreProvider.overrideWithValue(RemoteStore.memory()..keep(console))]);
+          await check(tester, 'home-$what', const HomeScreen(), box: box, (phone) => phone.see('home, $what'));
+        }
+        final box = ProviderContainer(
+          overrides: [
+            remoteStoreProvider.overrideWithValue(
+              RemoteStore.memory()..keep({for (final g in HarbouqGame.values) g.switchName: 'false', 'play_harbouq_daily': 'false'}),
+            ),
+          ],
+        );
+        await check(tester, 'world-off', const HarbouqWorldScreen(), box: box, (phone) => phone.seeAll('world, all off'));
       });
 
       testWidgets('the players and the setup', (tester) async {

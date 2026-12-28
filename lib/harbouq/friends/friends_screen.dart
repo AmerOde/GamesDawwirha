@@ -6,7 +6,8 @@ import 'package:share_plus/share_plus.dart';
 import '../../cases/case_file.dart';
 
 import '../../core/nav.dart';
-import '../../core/numbers.dart';
+import '../../core/remote.dart';
+import '../../core/remote_control.dart';
 import '../../core/share.dart';
 import '../../core/sfx.dart';
 import '../../core/telemetry.dart';
@@ -69,6 +70,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
     if (code == null) return _say('ما لقيت كود تحدي بالرسالة… انسخها كاملة وجرّب مرة ثانية', HarbouqMood.shocked);
     if (code.playerId == p.playerId) return _say('هذا كودك أنت 😄 أرسله لصاحبك', HarbouqMood.laugh);
     if (p.seenCodes.contains(code.key)) return _say('هالتحدي لعبته قبل! اطلب منه تحدي جديد', HarbouqMood.thinking);
+    final remote = ref.read(remoteProvider);
 
     // An answer to a challenge this player sent: the duel is decided now.
     if (code.isReply && code.replyTo == p.playerId && code.answering != null) {
@@ -88,6 +90,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
       return;
     }
 
+    if (!remote.isOn(code.game)) return _say('«${code.game.title}» أعدّلها شوي… خلّ الرسالة عندك والصقها بعدين', HarbouqMood.thinking);
     final levels = await _levels(code.game);
     if (levels == null || !mounted) return;
     final level = levels.byId(code.level);
@@ -107,7 +110,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
     final g = p.lastGame == null ? null : HarbouqGame.byId(p.lastGame!);
     final last = p.lastLevel;
     final best = g == null || last == null ? 0 : p.record(g, last).best;
-    if (g == null || last == null || best == 0) return _say(playFirst);
+    if (g == null || last == null || best == 0 || !ref.read(remoteProvider).isOn(g)) return _say(playFirst);
     final levels = await _levels(g);
     if (levels == null || !mounted) return;
     final level = levels.byId(last);
@@ -379,20 +382,21 @@ class _Action extends StatelessWidget {
   }
 }
 
-class _Rewards extends StatelessWidget {
+class _Rewards extends ConsumerWidget {
   const _Rewards();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final remote = ref.watch(remoteProvider);
     return GoldPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('🎁 مكافآت الأصدقاء', style: AppText.button.copyWith(fontSize: 18, color: AppColors.gold)),
           const SizedBox(height: 4),
-          for (final line in const [
-            'كل تحدي تلعبه: \u2066+${HarbouqNumbers.xpDuel} XP\u2069',
-            'إذا غلبت صاحبك: \u2066+${HarbouqNumbers.xpDuelWin} XP\u2069 زيادة',
+          for (final line in [
+            'كل تحدي تلعبه: \u2066+${remote[Dial.xpDuel] * remote.xpTimes} XP\u2069',
+            'إذا غلبت صاحبك: \u2066+${remote[Dial.xpDuelWin] * remote.xpTimes} XP\u2069 زيادة',
             'إنجاز «غلبت صاحبك» و«الشلّة» لما تتحدى ٥ أصحاب',
           ])
             Padding(

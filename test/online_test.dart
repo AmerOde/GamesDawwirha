@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/online/room_backend.dart';
@@ -200,10 +201,12 @@ void main() {
     h = await RoomHost.open(backend, host, content());
     await tester.binding.setSurfaceSize(const Size(450, 800));
     await tester.pumpWidget(
-      MaterialApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: RoomScreen(client: h.seat, host: h, cases: cases),
+      ProviderScope(
+        child: MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: RoomScreen(client: h.seat, host: h, cases: cases),
+          ),
         ),
       ),
     );

@@ -19,6 +19,3 @@ const Map<HarbouqGame, GameSpec> gameSpecs = {
   HarbouqGame.eagleEye: EagleEyeSpec(),
   HarbouqGame.genius: GeniusSpec(),
 };
-
-/// Whether [g] can be played yet.
-bool isPlayable(HarbouqGame g) => g == HarbouqGame.mystery || gameSpecs.containsKey(g);

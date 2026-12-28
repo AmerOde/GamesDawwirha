@@ -51,7 +51,7 @@ void main() {
 
   String event({String from = '2027-02-08T00:00:00+03:00', String to = '2027-03-10T00:00:00+03:00', Object? xp = 2}) =>
       jsonEncode({'title': 'رمضان مبارك', 'emoji': '🌙', 'line': 'باقة رمضان وخبرة مضاعفة', 'from': from, 'to': to, 'pack': 'ramadan', 'xp': xp});
-  String closed(String until) => jsonEncode({'line': 'نرتّب المجلس', 'until': until});
+  String closed(String from, String to) => jsonEncode({'line': 'نرتّب المجلس', 'from': from, 'to': to});
 
   /// At this moment.
   T at<T>(String time, T Function() look) => withClock(Clock.fixed(DateTime.parse(time)), look);
@@ -118,13 +118,35 @@ void main() {
       expect(errors.where, List.filled(7, 'remote event'));
     });
 
-    test('the game opens again by itself, and never stays closed for long', () {
-      final r = Remote.read({'maintenance': closed('2027-01-05T10:00:00+03:00')});
+    test('the game closes and opens again by itself, and never for long', () {
+      final r = Remote.read({'maintenance': closed('2027-01-05T08:00:00+03:00', '2027-01-05T10:00:00+03:00')});
+      expect(at('2027-01-05T04:59:59Z', () => r.maintenance), isNull);
+      expect(at('2027-01-05T05:00:00Z', () => r.maintenance!.line), 'نرتّب المجلس');
       expect(at('2027-01-05T06:59:59Z', () => r.maintenance!.line), 'نرتّب المجلس');
       expect(at('2027-01-05T07:00:00Z', () => r.maintenance), isNull);
-      expect(at('2027-01-01T07:00:00Z', () => r.maintenance), isNull, reason: 'more than three days');
-      expect(Remote.read({'maintenance': '{"line":"نرجع"}'}).maintenance, isNull, reason: 'without an end');
-      expect(errors.where, ['remote maintenance']);
+      expect(errors.where, isEmpty);
+      for (final bad in [
+        closed('2027-01-05T08:00:00+03:00', '2028-01-05T10:00:00+03:00'),
+        closed('2027-01-05T08:00:00+03:00', '2027-01-05T07:00:00+03:00'),
+        '{"line":"نرجع","from":"2027-01-05T08:00:00+03:00"}',
+      ]) {
+        expect(at('2027-01-05T06:00:00Z', () => Remote.read({'maintenance': bad}).maintenance), isNull, reason: bad);
+      }
+      expect(errors.where, List.filled(3, 'remote maintenance'));
+    });
+
+    test('it knows when something is next going to begin or end', () {
+      final r = Remote.read({'event': event(), 'maintenance': closed('2027-02-10T08:00:00+03:00', '2027-02-10T10:00:00+03:00')});
+      for (final (now, next) in [
+        ('2027-01-01T00:00:00Z', '2027-02-07T21:00:00Z'),
+        ('2027-02-07T21:00:00Z', '2027-02-10T05:00:00Z'),
+        ('2027-02-10T06:00:00Z', '2027-02-10T07:00:00Z'),
+        ('2027-02-10T07:00:00Z', '2027-03-09T21:00:00Z'),
+      ]) {
+        expect(at(now, () => r.nextChange), DateTime.parse(next), reason: now);
+      }
+      expect(at('2027-03-09T21:00:00Z', () => r.nextChange), isNull);
+      expect(const Remote().nextChange, isNull);
     });
 
     test('a version is too old below the least one', () {
@@ -251,6 +273,30 @@ void main() {
       await pumpEventQueue();
       expect(console.asked, 3);
       expect(changes, 2, reason: 'nothing new, nothing to rebuild');
+    });
+
+    testWidgets('says so when an event begins, and when it ends weeks later', (tester) async {
+      String after(Duration d) => clock.now().add(d).toUtc().toIso8601String();
+      final box = ProviderContainer(
+        overrides: [
+          remoteStoreProvider.overrideWithValue(
+            RemoteStore.memory()..keep({'event': event(from: after(const Duration(hours: 1)), to: after(const Duration(days: 40)))}),
+          ),
+        ],
+      );
+      final heard = <String?>[];
+      box.listen(remoteProvider, (_, r) => heard.add(r.event?.title), fireImmediately: true);
+      await tester.pump(const Duration(minutes: 59));
+      expect(heard, [null]);
+      await tester.pump(const Duration(minutes: 2));
+      expect(heard, [null, 'رمضان مبارك']);
+      for (var day = 0; day < 39; day++) {
+        await tester.pump(const Duration(days: 1));
+      }
+      expect(heard, hasLength(2));
+      await tester.pump(const Duration(days: 1));
+      expect(heard, [null, 'رمضان مبارك', null]);
+      box.dispose();
     });
 
     test('starts as built when what it kept makes no sense', () async {

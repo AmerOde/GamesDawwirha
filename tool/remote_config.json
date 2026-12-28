@@ -26,7 +26,7 @@
       "description": "أهم أربع مفاتيح: أي محتوى بيلعبوا، والصيانة، وأقل نسخة تطبيق.",
       "parameters": {
         "content_release": { "defaultValue":{"value":"0"},"valueType":"NUMBER","description":"رقم الإصدار اللي بيلعبوا فيه، من لوحة المحتوى. 0 = المحتوى اللي جوّا التطبيق. للرجوع عن إصدار: رجّع الرقم القديم. للتجربة على جزء من الناس: ضيف قيمة للشرط percent_10." },
-        "maintenance": { "defaultValue":{"useInAppDefault":true},"valueType":"JSON","description":"بتسكّر اللعبة لوقت محدد: {\"line\":\"نرتّب المجلس ونرجع لكم\",\"until\":\"2027-01-05T10:00:00+03:00\"}. بتفتح لحالها بهالوقت. أكثر شي 3 أيام، وأبعد من هيك اللعبة بتتجاهله." },
+        "maintenance": { "defaultValue":{"useInAppDefault":true},"valueType":"JSON","description":"بتسكّر اللعبة لوقت محدد وبتفتح لحالها: {\"line\":\"نرتّب المجلس ونرجع لكم\",\"from\":\"2027-01-05T08:00:00+03:00\",\"to\":\"2027-01-05T10:00:00+03:00\"}. أكثر شي 3 أيام، وأطول من هيك اللعبة بتتجاهله." },
         "min_version": { "defaultValue":{"useInAppDefault":true},"valueType":"STRING","description":"أقل نسخة تطبيق بتشتغل، مثل 1.2.0. اللي معه أقدم بتطلعله شاشة «حدّث اللعبة» وما بيقدر يلعب. لا تكتبها قبل ما تتأكد إن النسخة نزلت بالمتجر." },
         "update_link": { "defaultValue":{"useInAppDefault":true},"valueType":"STRING","description":"رابط زر «حدّث اللعبة». إذا فاضي: صفحة التطبيق على Google Play. للآيفون ضيف شرط iOS مع رابط App Store." }
       }

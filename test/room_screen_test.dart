@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/online/room_engine.dart';
 import 'package:majlis/online/room_screen.dart';
@@ -20,10 +21,12 @@ class Guest {
     code = await rooms.create(wire(first));
     await tester.binding.setSurfaceSize(const Size(450, 800));
     await tester.pumpWidget(
-      MaterialApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: RoomScreen(client: RoomClient(rooms, code, 'p1'), cases: cases, name: 'علي', emoji: '😎'),
+      ProviderScope(
+        child: MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: RoomScreen(client: RoomClient(rooms, code, 'p1'), cases: cases, name: 'علي', emoji: '😎'),
+          ),
         ),
       ),
     );
@@ -335,10 +338,12 @@ void main() {
     final h = await RoomHost.open(rooms, host, content());
     await tester.binding.setSurfaceSize(const Size(450, 800));
     await tester.pumpWidget(
-      MaterialApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: RoomScreen(client: h.seat, host: h, cases: cases),
+      ProviderScope(
+        child: MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: RoomScreen(client: h.seat, host: h, cases: cases),
+          ),
         ),
       ),
     );

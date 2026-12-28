@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,15 +56,48 @@ final remoteStoreProvider = Provider<RemoteStore>((ref) => RemoteStore.memory())
 /// players: a سهرة takes its own at the start and keeps them.
 class RemoteController extends Notifier<Remote> {
   RemoteSource? _source;
+  Timer? _soon;
+
+  /// What was on the last time the clock was looked at.
+  (RemoteEvent?, Maintenance?) _on = (null, null);
 
   @override
-  Remote build() => Remote.read(ref.watch(remoteStoreProvider).values);
+  Remote build() {
+    final remote = Remote.read(ref.watch(remoteStoreProvider).values);
+    ref.onDispose(() => _soon?.cancel());
+    _wait(remote);
+    return remote;
+  }
+
+  /// An event or a closing begins and ends by itself: whoever shows it is told
+  /// when it does.
+  void _wait(Remote remote) {
+    _on = (remote.event, remote.maintenance);
+    _soon?.cancel();
+    final at = remote.nextChange;
+    if (at == null) return;
+    // A browser can't wait longer than some 24 days in one go.
+    final wait = at.difference(clock.now());
+    _soon = Timer(wait < const Duration(days: 1) ? wait : const Duration(days: 1), _lookAtTheClock);
+  }
+
+  void _lookAtTheClock() {
+    final before = _on;
+    _wait(state);
+    if (_on != before) ref.notifyListeners();
+  }
 
   /// Keeps up with [source]: now, each time the app comes back to the front,
   /// and when it says that something changed.
   Future<void> follow(RemoteSource source) async {
     _source = source;
-    final life = AppLifecycleListener(onResume: refresh);
+    // The phone slept meanwhile, and timers with it.
+    final life = AppLifecycleListener(
+      onResume: () {
+        _lookAtTheClock();
+        refresh();
+      },
+    );
     ref.onDispose(life.dispose);
     await refresh();
     if (!ref.mounted) return;
@@ -87,7 +121,9 @@ class RemoteController extends Notifier<Remote> {
     final store = ref.read(remoteStoreProvider);
     if (mapEquals(values, store.values)) return;
     store.keep(values);
-    state = Remote.read(values);
+    final remote = Remote.read(values);
+    _wait(remote);
+    state = remote;
   }
 }
 

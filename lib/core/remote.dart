@@ -134,18 +134,22 @@ class RemoteEvent {
 /// that hears nothing more from us.
 @immutable
 class Maintenance {
-  const Maintenance({required this.line, required this.until});
+  const Maintenance({required this.line, required this.from, required this.to});
 
-  factory Maintenance._read(Map<String, dynamic> j) => Maintenance(line: _text(j, 'line'), until: momentOf(j['until']));
+  factory Maintenance._read(Map<String, dynamic> j) {
+    final closed = Maintenance(line: _text(j, 'line'), from: momentOf(j['from']), to: momentOf(j['to']));
+    if (!closed.to.isAfter(closed.from)) throw const FormatException('to is before from');
+    if (closed.to.difference(closed.from) > longest) throw const FormatException('closed for too long');
+    return closed;
+  }
 
   /// What سلّوم says about it.
   final String line;
-  final DateTime until;
+  final DateTime from;
+  final DateTime to;
 
   /// A mistake in the year must not close the game for that long.
   static const longest = Duration(days: 3);
-
-  bool _on(DateTime now) => now.isBefore(until) && until.difference(now) <= longest;
 }
 
 @immutable
@@ -242,18 +246,36 @@ class Remote {
   bool get tooOld => _minVersion != null && olderThan(_minVersion);
 
   /// The event that is on right now.
-  RemoteEvent? get event {
-    final e = _event, now = clock.now();
-    return e != null && !now.isBefore(e.from) && now.isBefore(e.to) ? e : null;
-  }
+  RemoteEvent? get event => switch (_event) {
+    final e? when isNowIn(e.from, e.to) => e,
+    _ => null,
+  };
 
   int get xpTimes => event?.xpTimes ?? 1;
 
   /// Why the game is closed right now, if it is.
-  Maintenance? get maintenance {
-    final m = _maintenance;
-    return m != null && m._on(clock.now()) ? m : null;
+  Maintenance? get maintenance => switch (_maintenance) {
+    final m? when isNowIn(m.from, m.to) => m,
+    _ => null,
+  };
+
+  /// When [event] or [maintenance] is next going to be something else, all by
+  /// itself.
+  DateTime? get nextChange {
+    final now = clock.now();
+    final ahead = [
+      for (final at in [_event?.from, _event?.to, _maintenance?.from, _maintenance?.to])
+        if (at != null && at.isAfter(now)) at,
+    ];
+    return ahead.isEmpty ? null : ahead.reduce((a, b) => a.isBefore(b) ? a : b);
   }
+}
+
+/// Whether it is [from] or later, and not [to] yet. Without one of them that
+/// side is open.
+bool isNowIn(DateTime? from, DateTime? to) {
+  final now = clock.now();
+  return (from == null || !now.isBefore(from)) && (to == null || now.isBefore(to));
 }
 
 /// A moment written with its offset, «2027-02-08T00:00:00+03:00», so that it is

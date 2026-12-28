@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/numbers.dart';
+import '../../core/remote.dart';
+import '../../core/remote_control.dart';
 import '../../core/saves.dart';
 import '../harbouq_game.dart';
 import 'achievements.dart';
@@ -33,7 +35,12 @@ class LevelReward {
     required this.newBest,
     required this.levelUp,
     this.achievements = const [],
+    this.times = 1,
   });
+
+  /// Nothing: it was paid for before.
+  const LevelReward.none() : this(xp: 0, newStars: 0, firstClear: false, newBest: false, levelUp: null);
+
   final int xp;
   final int newStars;
   final bool firstClear;
@@ -44,6 +51,9 @@ class LevelReward {
 
   /// Achievements unlocked by it; their XP is already in [xp].
   final List<Achievement> achievements;
+
+  /// How many times the usual the play paid, during an event.
+  final int times;
 
   /// The XP for the play itself, without the achievements'.
   int get baseXp => xp - achievements.fold(0, (s, a) => s + a.xp);
@@ -295,9 +305,18 @@ class HarbouqProgress {
     }
   }
 
-  /// Wraps up a change: unlocks achievements, and reports XP and level-up.
-  (HarbouqProgress, LevelReward) _reward(HarbouqProgress next, {int newStars = 0, bool firstClear = false, bool newBest = false}) {
-    final (done, got) = _unlock(next);
+  /// Wraps up a change that pays [base] XP, as many times as [remote] says:
+  /// unlocks achievements, and reports XP and level-up.
+  (HarbouqProgress, LevelReward) _reward(
+    HarbouqProgress next, {
+    int base = 0,
+    Remote remote = const Remote(),
+    int newStars = 0,
+    bool firstClear = false,
+    bool newBest = false,
+  }) {
+    final times = remote.xpTimes;
+    final (done, got) = _unlock(next.copyWith(xp: next.xp + base * times));
     return (
       done,
       LevelReward(
@@ -307,26 +326,25 @@ class HarbouqProgress {
         newBest: newBest,
         levelUp: done.playerLevel > playerLevel ? done.playerLevel : null,
         achievements: got,
+        times: times,
       ),
     );
   }
 
   /// XP for the right answers themselves.
-  static int _answersXp(LevelResult r) => min(HarbouqNumbers.xpCorrectCap, HarbouqNumbers.xpPerCorrect * r.correct);
+  static int _answersXp(LevelResult r, Remote remote) => min(remote[Dial.xpCorrectCap], remote[Dial.xpPerCorrect] * r.correct);
 
   /// Records [result] and works out the reward. Replaying only pays for real
   /// improvement, so farming an easy level earns little.
-  (HarbouqProgress, LevelReward) finish(HarbouqGame g, String level, LevelResult result) {
+  (HarbouqProgress, LevelReward) finish(HarbouqGame g, String level, LevelResult result, {Remote remote = const Remote()}) {
     final old = record(g, level);
     final stars = result.stars;
     final gained = max(0, stars - old.stars);
     final firstClear = old.stars == 0 && stars > 0;
-    final xpGain = _answersXp(result) + HarbouqNumbers.xpPerNewStar * gained + (firstClear ? HarbouqNumbers.xpFirstClear : 0);
     final updated = LevelRecord(stars: max(old.stars, stars), best: max(old.best, result.score), plays: old.plays + 1);
     final allRight = result.outcomes.isNotEmpty && result.wrong == 0;
     return _reward(
       copyWith(
-        xp: xp + xpGain,
         levels: {
           ...levels,
           g.id: {...?levels[g.id], level: updated},
@@ -335,6 +353,8 @@ class HarbouqProgress {
         lastLevel: level,
         stats: _counted(result, extra: {if (allRight && result.hints == 0) Stat.cleanLevels: 1, if (allRight && g == HarbouqGame.genius) Stat.geniusClean: 1}),
       ),
+      base: _answersXp(result, remote) + remote[Dial.xpPerNewStar] * gained + (firstClear ? remote[Dial.xpFirstClear] : 0),
+      remote: remote,
       newStars: gained,
       firstClear: firstClear,
       newBest: result.score > old.best,
@@ -343,14 +363,15 @@ class HarbouqProgress {
 
   /// XP for a case of القضية الغامضة, whose stars live in the case files'
   /// own save: same rule as the games, paid only for stars not had before.
-  (HarbouqProgress, LevelReward) solveCase({required int oldStars, required int stars}) {
+  (HarbouqProgress, LevelReward) solveCase({required int oldStars, required int stars, Remote remote = const Remote()}) {
     final gained = max(0, stars - oldStars);
     final firstClear = oldStars == 0 && stars > 0;
-    final xpGain = (stars > 0 ? HarbouqNumbers.xpPerCorrect : 0) + HarbouqNumbers.xpPerNewStar * gained + (firstClear ? HarbouqNumbers.xpFirstClear : 0);
     final s = {...stats};
     if (firstClear) s[Stat.cases.name] = (s[Stat.cases.name] ?? 0) + 1;
     return _reward(
-      copyWith(xp: xp + xpGain, stats: s),
+      copyWith(stats: s),
+      base: (stars > 0 ? remote[Dial.xpPerCorrect] : 0) + remote[Dial.xpPerNewStar] * gained + (firstClear ? remote[Dial.xpFirstClear] : 0),
+      remote: remote,
       newStars: gained,
       firstClear: firstClear,
     );
@@ -361,22 +382,16 @@ class HarbouqProgress {
 
   /// Records the daily challenge of [day]. Only the first play of a day
   /// counts; days in a row grow the streak and its bonus.
-  (HarbouqProgress, LevelReward) finishDaily(int day, int yesterday, LevelResult result) {
-    if (dailyDoneOn(day)) return (this, const LevelReward(xp: 0, newStars: 0, firstClear: false, newBest: false, levelUp: null));
+  (HarbouqProgress, LevelReward) finishDaily(int day, int yesterday, LevelResult result, {Remote remote = const Remote()}) {
+    if (dailyDoneOn(day)) return (this, const LevelReward.none());
     final int streak = dailyDay == yesterday ? dailyStreak + 1 : 1;
-    final int xpGain = HarbouqNumbers.xpDaily + _answersXp(result) + HarbouqNumbers.xpDailyStreak * min(streak, HarbouqNumbers.dailyStreakCap);
     final s = _counted(result);
     s[Stat.dailies.name] = (s[Stat.dailies.name] ?? 0) + 1;
     s[Stat.bestDaily.name] = max(s[Stat.bestDaily.name] ?? 0, streak);
     return _reward(
-      copyWith(
-        xp: xp + xpGain,
-        stats: s,
-        dailyDay: day,
-        dailyStreak: streak,
-        dailyScore: result.score,
-        dailyMarks: result.outcomes.map((o) => o.correct ? '✅' : '❌').join(),
-      ),
+      copyWith(stats: s, dailyDay: day, dailyStreak: streak, dailyScore: result.score, dailyMarks: result.outcomes.map((o) => o.correct ? '✅' : '❌').join()),
+      base: remote[Dial.xpDaily] + _answersXp(result, remote) + remote[Dial.xpDailyStreak] * min(streak, HarbouqNumbers.dailyStreakCap),
+      remote: remote,
     );
   }
 
@@ -388,7 +403,7 @@ class HarbouqProgress {
   bool get dailyLeftOpen => dailyStarted > dailyDay;
 
   /// Extra XP the player earned by choice (a rewarded ad doubling a level's).
-  (HarbouqProgress, LevelReward) bonus(int gain) => _reward(copyWith(xp: xp + max(0, gain)));
+  (HarbouqProgress, LevelReward) bonus(int gain) => _reward(this, base: max(0, gain));
 
   /// The player's name and id for challenges, set once.
   HarbouqProgress named(String newName, String newId) => copyWith(name: newName, playerId: playerId ?? newId);
@@ -396,8 +411,15 @@ class HarbouqProgress {
   /// Records a duel with a friend: [mine] against [theirs] on the same level.
   /// Pays a little for playing and more for winning; replaying the same
   /// friend's code is the caller's to prevent.
-  (HarbouqProgress, LevelReward) duel({required String code, required String friendId, required String friendName, required int mine, required int theirs}) {
-    if (seenCodes.contains(code)) return (this, const LevelReward(xp: 0, newStars: 0, firstClear: false, newBest: false, levelUp: null));
+  (HarbouqProgress, LevelReward) duel({
+    required String code,
+    required String friendId,
+    required String friendName,
+    required int mine,
+    required int theirs,
+    Remote remote = const Remote(),
+  }) {
+    if (seenCodes.contains(code)) return (this, const LevelReward.none());
     // Keep the last 200 codes: enough to stop replays, small enough to save.
     final seen = [...seenCodes, code];
     final old = friends[friendId] ?? FriendRecord(name: friendName);
@@ -413,19 +435,16 @@ class HarbouqProgress {
     s[Stat.duels.name] = (s[Stat.duels.name] ?? 0) + 1;
     if (won) s[Stat.duelWins.name] = (s[Stat.duelWins.name] ?? 0) + 1;
     return _reward(
-      copyWith(
-        xp: xp + HarbouqNumbers.xpDuel + (won ? HarbouqNumbers.xpDuelWin : 0),
-        stats: s,
-        friends: {...friends, friendId: updated},
-        seenCodes: {...seen.skip(max(0, seen.length - 200))},
-      ),
+      copyWith(stats: s, friends: {...friends, friendId: updated}, seenCodes: {...seen.skip(max(0, seen.length - 200))}),
+      base: remote[Dial.xpDuel] + (won ? remote[Dial.xpDuelWin] : 0),
+      remote: remote,
     );
   }
 
   /// Counts cases solved before cases paid into عالم حربوق, from the case
   /// files' own save. Never lowers the count; unlocks what it now meets.
   (HarbouqProgress, LevelReward) withCasesSolved(int solved) {
-    if (solved <= stat(Stat.cases)) return (this, const LevelReward(xp: 0, newStars: 0, firstClear: false, newBest: false, levelUp: null));
+    if (solved <= stat(Stat.cases)) return (this, const LevelReward.none());
     return _reward(copyWith(stats: {...stats, Stat.cases.name: solved}));
   }
 
@@ -445,7 +464,8 @@ enum Stat { correct, wrong, fast, hints, plays, ms, streak, bestStreak, cleanLev
 
 /// Keeps [HarbouqProgress] on the phone.
 class HarbouqStore {
-  HarbouqStore(Saves saves)
+  /// [remote] says what is paid at the moment something is earned.
+  HarbouqStore(Saves saves, {this._remote = _asBuilt})
     : _slot = SaveSlot(
         saves,
         Save.harbouq,
@@ -457,8 +477,11 @@ class HarbouqStore {
   /// For tests: nothing is written anywhere.
   HarbouqStore.memory() : this(const Saves.nowhere());
 
-  static Future<HarbouqStore> load() async => HarbouqStore(await Saves.open());
+  static Future<HarbouqStore> load({Remote Function() remote = _asBuilt}) async => HarbouqStore(await Saves.open(), remote: remote);
 
+  static Remote _asBuilt() => const Remote();
+
+  final Remote Function() _remote;
   final SaveSlot<HarbouqProgress> _slot;
   HarbouqProgress? _cache;
 
@@ -472,18 +495,18 @@ class HarbouqStore {
     return _cache = caughtUp;
   }
 
-  Future<LevelReward> finish(HarbouqGame g, String level, LevelResult result) => _save(progress.finish(g, level, result));
+  Future<LevelReward> finish(HarbouqGame g, String level, LevelResult result) => _save(progress.finish(g, level, result, remote: _remote()));
 
-  Future<LevelReward> solveCase({required int oldStars, required int stars}) => _save(progress.solveCase(oldStars: oldStars, stars: stars));
+  Future<LevelReward> solveCase({required int oldStars, required int stars}) => _save(progress.solveCase(oldStars: oldStars, stars: stars, remote: _remote()));
 
-  Future<LevelReward> finishDaily(int day, int yesterday, LevelResult result) => _save(progress.finishDaily(day, yesterday, result));
+  Future<LevelReward> finishDaily(int day, int yesterday, LevelResult result) => _save(progress.finishDaily(day, yesterday, result, remote: _remote()));
 
   Future<LevelReward> bonus(int gain) => _save(progress.bonus(gain));
 
   Future<void> startDaily(int day) => update((p) => p.startDaily(day));
 
   Future<LevelReward> duel({required String code, required String friendId, required String friendName, required int mine, required int theirs}) =>
-      _save(progress.duel(code: code, friendId: friendId, friendName: friendName, mine: mine, theirs: theirs));
+      _save(progress.duel(code: code, friendId: friendId, friendName: friendName, mine: mine, theirs: theirs, remote: _remote()));
 
   Future<LevelReward> syncCases(int solved) => _save(progress.withCasesSolved(solved));
 
@@ -500,4 +523,8 @@ class HarbouqStore {
   }
 }
 
-final harbouqStoreProvider = FutureProvider<HarbouqStore>((ref) => HarbouqStore.load());
+final harbouqStoreProvider = FutureProvider<HarbouqStore>((ref) {
+  // A screen may still hold a store after this has moved on to the next one.
+  final box = ref.container;
+  return HarbouqStore.load(remote: () => box.read(remoteProvider));
+});

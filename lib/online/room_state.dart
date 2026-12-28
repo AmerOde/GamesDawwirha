@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../core/numbers.dart';
+import '../core/remote.dart';
+import '../game/models.dart' show RoundType;
+import '../harbouq/harbouq_game.dart' show HarbouqGame;
 
 /// 🌐 Online rooms: everyone plays from their own phone, talking over their
 /// own WhatsApp call. One phone (the host's) runs the game and publishes a
@@ -27,7 +30,7 @@ int _int(Object? v, [int or = 0]) => v is num ? v.toInt() : or;
 Object? _noDouble(Object? v) => v is num ? v.toInt() : v;
 
 /// The rounds that work at a distance. حطّ إصبعك needs one shared screen.
-enum OnlineRound {
+enum OnlineRound implements Switchable {
   trivia('تحدي المعلومات', '🧠', 'سؤال يطلع للكل بنفس اللحظة. جاوب صح وبسرعة… كل ثانية تفرق!'),
   who('مين فينا؟', '🤭', 'كل واحد يصوّت سرّاً. اللي صوّتوا مع الأغلبية ياخذون نقاط.'),
   proverb('كمّل المثل', '📜', 'سلّوم يقول أول المثل، وأنت اختار آخره. الأسرع ياخذ أكثر.'),
@@ -48,6 +51,22 @@ enum OnlineRound {
   };
 
   String get title => '$emoji $label';
+
+  /// The same switch as the round, or the game, that it is on one phone.
+  @override
+  String get switchName => switch (this) {
+    trivia => RoundType.trivia,
+    who => RoundType.whoAmongUs,
+    proverb => RoundType.proverb,
+    act => RoundType.actIt,
+    mystery => HarbouqGame.mystery as Switchable,
+  }.switchName;
+
+  /// What a host can pick from now. Something always stays.
+  static List<OnlineRound> offered(Remote remote) {
+    final on = values.where(remote.isOn).toList();
+    return on.isEmpty ? values : on;
+  }
 }
 
 enum RoomPhase { lobby, intro, question, reveal, act, scores, finished }

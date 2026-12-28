@@ -4,12 +4,14 @@ import 'dart:math';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../cases/case_file.dart';
 import '../cases/case_screen.dart';
 import '../core/nav.dart';
 import '../core/numbers.dart';
+import '../core/remote_control.dart';
 import '../core/sfx.dart';
 import '../core/telemetry.dart';
 import '../core/theme.dart';
@@ -702,7 +704,7 @@ class _QuestionCard extends StatelessWidget {
 
 // Lobby ----------------------------------------------------------------------
 
-class _LobbyView extends StatefulWidget {
+class _LobbyView extends ConsumerStatefulWidget {
   const _LobbyView({required this.s, required this.isHost, required this.onStart, this.onBot});
   final RoomState s;
   final bool isHost;
@@ -710,16 +712,19 @@ class _LobbyView extends StatefulWidget {
   final VoidCallback? onBot;
 
   @override
-  State<_LobbyView> createState() => _LobbyViewState();
+  ConsumerState<_LobbyView> createState() => _LobbyViewState();
 }
 
-class _LobbyViewState extends State<_LobbyView> {
+class _LobbyViewState extends ConsumerState<_LobbyView> {
   /// Last game's rounds, when this is not the first.
   late final _rounds = (widget.s.plan.isEmpty ? OnlineRound.values : widget.s.plan).toSet();
 
   @override
   Widget build(BuildContext context) {
     final s = widget.s;
+    final offered = OnlineRound.offered(ref.watch(remoteProvider));
+    if (_rounds.intersection(offered.toSet()).isEmpty) _rounds.addAll(offered);
+    final picked = offered.where(_rounds.contains).toList();
     final enough = s.players.length >= OnlineNumbers.minPlayers;
     return Column(
       children: [
@@ -793,13 +798,13 @@ class _LobbyViewState extends State<_LobbyView> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final r in OnlineRound.values)
+                    for (final r in offered)
                       FilterChip(
                         label: Text(r.title, style: AppText.button.copyWith(fontSize: 16, color: AppColors.ink)),
                         selected: _rounds.contains(r),
                         selectedColor: AppColors.gold,
                         backgroundColor: Colors.white24,
-                        onSelected: (on) => setState(() => on ? _rounds.add(r) : (_rounds.length > 1 ? _rounds.remove(r) : null)),
+                        onSelected: (on) => setState(() => on ? _rounds.add(r) : (picked.length > 1 ? _rounds.remove(r) : null)),
                       ),
                   ],
                 ),
@@ -812,12 +817,7 @@ class _LobbyViewState extends State<_LobbyView> {
           BigButton(
             label: enough ? 'يلا نبدأ!' : 'ننتظر أصحابك يدخلون…',
             icon: Icons.play_arrow_rounded,
-            onPressed: enough
-                ? () => widget.onStart([
-                    for (final r in OnlineRound.values)
-                      if (_rounds.contains(r)) r,
-                  ])
-                : null,
+            onPressed: enough ? () => widget.onStart(picked) : null,
           )
         else
           HostRow(mood: HostMood.happy, line: 'دخلت! 🎉 ننتظر ${s.player(s.hostId)?.name ?? ''} يبدأ', size: 70),
