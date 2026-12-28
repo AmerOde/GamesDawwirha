@@ -52,7 +52,7 @@ abstract final class GameArt {
   /// Gold, silver and bronze medals for ranks 1–3; null for the rest.
   static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.png' : null;
 
-  static const who = '$_rounds/round_who.png';
+  static const who = '$_rounds/round_who.webp';
 
   /// The big pictures, three wide to two high: for the poster of a round and
   /// its tile in the setup.
