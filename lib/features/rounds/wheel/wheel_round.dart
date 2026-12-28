@@ -22,7 +22,7 @@ class WheelRound extends RoundSpec {
   List<String> get intro => WheelLines.intro;
 
   @override
-  List<String> rules(int times, {bool alone = false}) => const [];
+  List<String> rules(GameState game) => const [];
 
   @override
   Widget view(GameState game, {Key? key}) => WheelView(key: key, game: game);

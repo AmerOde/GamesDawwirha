@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../content/question_bank.dart';
 import '../content/seen_store.dart';
 import '../core/numbers.dart';
+import '../core/remote.dart';
+import '../core/remote_control.dart';
 import '../core/telemetry.dart';
 import 'models.dart';
 
@@ -69,6 +71,7 @@ class GameState {
     this.duel,
     this.bets = const {},
     this.betBase = const {},
+    this.triviaSeconds = PartyNumbers.triviaSeconds,
   });
 
   final GameSettings settings;
@@ -103,6 +106,13 @@ class GameState {
   /// 💰 Bets by player id, and everyone's score when the last round began.
   final Map<int, Bet> bets;
   final Map<int, int> betBase;
+
+  /// The time for an answer. It stays what it was when the سهرة began, so that
+  /// everyone gets the same.
+  final int triviaSeconds;
+
+  /// One player, with nobody to hand the phone to.
+  bool get alone => roster.length == 1;
 
   /// The last round counts double, so nobody is out of it until the end.
   int get multiplier => isLastRound && plan.length > 1 ? PartyNumbers.lastRoundTimes : 1;
@@ -178,6 +188,7 @@ class GameState {
     duel: identical(duel, _keep) ? this.duel : duel as (Player, Player)?,
     bets: bets ?? this.bets,
     betBase: betBase ?? this.betBase,
+    triviaSeconds: triviaSeconds,
   );
 
   static const _keep = Object();
@@ -200,7 +211,8 @@ class GameController extends Notifier<GameState?> {
   /// [seen] remembers played content across games, so fresh items come first.
   void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank, SeenStore? seen}) {
     assert(roster.length >= PartyNumbers.minPlayers && roster.length <= PartyNumbers.maxPlayers);
-    settings = settings.fitTo(roster.length);
+    final remote = ref.read(remoteProvider);
+    settings = settings.fitTo(roster.length, remote: remote);
     _decks = {for (final kind in ContentKind.values) kind: kind.deckFrom(bank, pack: settings.pack, rnd: _rnd, seen: seen)};
     var available = [
       for (final t in RoundType.values)
@@ -212,7 +224,7 @@ class GameController extends Notifier<GameState?> {
           if (t.plannable && _hasContent(t)) t,
       ];
     }
-    final plan = planRounds(settings.length.rounds, _rnd, available);
+    final plan = planRounds(remote[settings.length.rounds], _rnd, available);
     final teamMap = settings.mode == GameMode.teams ? teams : <int, Team>{};
     state = GameState(
       settings: settings,
@@ -224,6 +236,7 @@ class GameController extends Notifier<GameState?> {
       turnOrder: turnOrderFor(roster, teamMap, 0),
       turnIndex: 0,
       phase: GamePhase.roundIntro,
+      triviaSeconds: remote[Dial.triviaSeconds],
     );
     _played = clock.stopwatch()..start();
     Telemetry.event('party_start', {
@@ -258,8 +271,7 @@ class GameController extends Notifier<GameState?> {
     // One player per trivia round gets the golden question.
     _goldenTurn = s.round == RoundType.trivia ? _rnd.nextInt(s.turnOrder.length) : -1;
     state = s.copyWith(phase: s.round.perTurn ? GamePhase.passPhone : GamePhase.playing);
-    // Alone there is nobody to hand the phone to.
-    if (s.round.perTurn && s.roster.length == 1) beginTurn();
+    if (s.round.perTurn && s.alone) beginTurn();
   }
 
   /// The trivia level for a round: 1 in the first third of the night, 2 in
@@ -304,7 +316,7 @@ class GameController extends Notifier<GameState?> {
     final s = state!;
     if (!s.isLastTurn) {
       state = s.copyWith(turnIndex: s.turnIndex + 1, phase: GamePhase.passPhone);
-      if (s.roster.length == 1) beginTurn();
+      if (s.alone) beginTurn();
     } else {
       finishRound();
     }

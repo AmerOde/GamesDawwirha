@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../core/remote.dart';
 import '../core/telemetry.dart';
 import 'ad_policy.dart';
 
@@ -41,12 +42,24 @@ class Ads {
   /// once [init] has checked; without a connection the answer is no.
   Future<bool> get noConsentNeeded => _asked.future;
 
+  /// What came from afar about ads: how often, and whether there are any.
+  set remote(Remote now) {
+    final (hadAds, hadRewarded) = (_adsOn, _rewardedOn);
+    _policy.remote = now;
+    rewardedReady.value = _rewarded != null && _rewardedOn;
+    if (!hadAds && _interstitial == null) _loadInterstitial();
+    if (!hadRewarded && _rewarded == null) _loadRewarded();
+  }
+
+  bool get _adsOn => _policy.remote.isOn(Part.ads);
+  bool get _rewardedOn => _adsOn && _policy.remote.isOn(Part.rewardedAds);
+
   bool get _supported => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
 
   Future<void> init() async {
     if (!_supported || _ready) return;
     try {
-      _policy = await AdPolicyStore.load();
+      _policy = (await AdPolicyStore.load())..remote = _policy.remote;
       await _consent();
       _asked.complete(await ConsentInformation.instance.getConsentStatus() == ConsentStatus.notRequired);
       if (!await ConsentInformation.instance.canRequestAds()) return;
@@ -89,23 +102,29 @@ class Ads {
     return done.future.timeout(const Duration(seconds: 15), onTimeout: () {});
   }
 
-  void _loadInterstitial() => InterstitialAd.load(
-    adUnitId: AdIds.interstitial,
-    request: _request,
-    adLoadCallback: InterstitialAdLoadCallback(onAdLoaded: (ad) => _interstitial = ad, onAdFailedToLoad: (e) => debugPrint('Interstitial not loaded: $e')),
-  );
+  void _loadInterstitial() {
+    if (!_ready || !_adsOn) return;
+    InterstitialAd.load(
+      adUnitId: AdIds.interstitial,
+      request: _request,
+      adLoadCallback: InterstitialAdLoadCallback(onAdLoaded: (ad) => _interstitial = ad, onAdFailedToLoad: (e) => debugPrint('Interstitial not loaded: $e')),
+    );
+  }
 
-  void _loadRewarded() => RewardedAd.load(
-    adUnitId: AdIds.rewarded,
-    request: _request,
-    rewardedAdLoadCallback: RewardedAdLoadCallback(
-      onAdLoaded: (ad) {
-        _rewarded = ad;
-        rewardedReady.value = true;
-      },
-      onAdFailedToLoad: (e) => debugPrint('Rewarded not loaded: $e'),
-    ),
-  );
+  void _loadRewarded() {
+    if (!_ready || !_rewardedOn) return;
+    RewardedAd.load(
+      adUnitId: AdIds.rewarded,
+      request: _request,
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewarded = ad;
+          rewardedReady.value = _rewardedOn;
+        },
+        onAdFailedToLoad: (e) => debugPrint('Rewarded not loaded: $e'),
+      ),
+    );
+  }
 
   /// A سهرة ended.
   void partyFinished() {

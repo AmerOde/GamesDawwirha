@@ -21,7 +21,7 @@ class FingersRound extends RoundSpec {
   List<String> get intro => FingersLines.intro;
 
   @override
-  List<String> rules(int times, {bool alone = false}) => const [
+  List<String> rules(GameState game) => const [
     'حطّوا الجوال بالنص، وكل واحد يحط إصبع وحدة',
     '⚡ أسرع واحد • 💣 القنبلة • 🍀 إصبع الحظ',
     'سلّوم يشرح كل تحدي قبل لا يبدأ',

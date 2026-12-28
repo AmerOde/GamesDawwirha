@@ -22,12 +22,12 @@ class ActRound extends RoundSpec {
   List<String> get intro => ActLines.intro;
 
   @override
-  List<String> rules(int times, {bool alone = false}) => [
+  List<String> rules(GameState game) => [
     'اللي معه الجوال يحطه على جبينه',
     'الباقين يمثّلون الكلمة بدون ما يقولونها',
     'ميّل لتحت = صح  •  لفوق = تخطّي',
-    '${PartyNumbers.actSeconds} ثانية، وكل كلمة بـ${PartyNumbers.actPoints * times}',
-    '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ${PartyNumbers.twistPoints * times}',
+    '${PartyNumbers.actSeconds} ثانية، وكل كلمة بـ${PartyNumbers.actPoints * game.multiplier}',
+    '🎲 بعض الأدوار فيها تحدّي: الكلمة بـ${PartyNumbers.twistPoints * game.multiplier}',
   ];
 
   @override

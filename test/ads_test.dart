@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/ads/ad_policy.dart';
+import 'package:majlis/core/remote.dart';
 
 void main() {
   final t0 = DateTime(2026, 12, 10, 20);
@@ -44,6 +45,35 @@ void main() {
     final p = AdPolicy(parties: 1, adsRemoved: true);
     p.partyFinished();
     expect(p.takeTurn(t0), isFalse);
+  });
+
+  test('the console says how often, and whether at all', () {
+    List<int> shown(Map<String, String> values) {
+      final p = AdPolicy()..remote = Remote.read(values);
+      return [
+        for (var i = 1; i <= 6; i++)
+          if ((p..partyFinished()).takeTurn(t0)) i,
+      ];
+    }
+
+    expect(shown({}), [2, 4, 6]);
+    expect(shown({'ads_every_parties': '3'}), [3, 6]);
+    expect(shown({'ads_every_parties': '1'}), [2, 3, 4, 5, 6], reason: 'still never after the very first');
+    expect(shown({'ads_on': 'false'}), isEmpty);
+
+    final levels = AdPolicy()..remote = Remote.read({'ads_every_levels': '2', 'ads_free_levels': '5'});
+    expect(
+      [
+        for (var i = 1; i <= 8; i++)
+          if ((levels..levelFinished()).takeTurn(t0)) i,
+      ],
+      [6, 8],
+    );
+
+    final gap = AdPolicy(parties: 1, lastShown: t0)
+      ..remote = Remote.read({'ads_gap_minutes': '30'})
+      ..partyFinished();
+    expect(gap.takeTurn(t0.add(const Duration(minutes: 29))), isFalse);
   });
 
   test('the counts survive a restart', () {

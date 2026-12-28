@@ -12,7 +12,8 @@ import 'trivia_turn_view.dart';
 class TriviaRound extends RoundSpec {
   const TriviaRound();
 
-  static const fourChoices = '${PartyNumbers.triviaOptions} خيارات و${PartyNumbers.triviaSeconds} ثانية، والأسرع ياخذ أكثر';
+  /// «4 خيارات و15 ثانية»
+  static String choices(GameState game) => '${PartyNumbers.triviaOptions} خيارات و${game.triviaSeconds} ثانية';
 
   @override
   String get art => GameArt.trivia;
@@ -24,9 +25,11 @@ class TriviaRound extends RoundSpec {
   List<String> get intro => TriviaLines.intro;
 
   @override
-  List<String> rules(int times, {bool alone = false}) => alone
-      ? const ['${PartyNumbers.soloTurns} أسئلة ورا بعض', fourChoices, '⭐ واحد منهم سؤال ذهبي: دبل']
-      : const ['كل واحد يجيه سؤال، والجوال يلفّ', fourChoices, '⭐ واحد منكم يجيه السؤال الذهبي: دبل'];
+  List<String> rules(GameState game) => [
+    game.alone ? '${PartyNumbers.soloTurns} أسئلة ورا بعض' : 'كل واحد يجيه سؤال، والجوال يلفّ',
+    '${choices(game)}، والأسرع ياخذ أكثر',
+    game.alone ? '⭐ واحد منهم سؤال ذهبي: دبل' : '⭐ واحد منكم يجيه السؤال الذهبي: دبل',
+  ];
 
   @override
   Widget view(GameState game, {Key? key}) => TriviaTurnView(key: key, game: game);

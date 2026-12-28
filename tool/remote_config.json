@@ -1,0 +1,113 @@
+{
+  "conditions": [
+    { "name":"percent_10","expression":"percent <= 10","tagColor":"ORANGE" },
+    { "name":"percent_50","expression":"percent <= 50","tagColor":"DEEP_ORANGE" },
+    { "name":"country_sa","expression":"device.country in ['sa']","tagColor":"TEAL" },
+    { "name":"country_ae","expression":"device.country in ['ae']","tagColor":"TEAL" },
+    { "name":"country_kw","expression":"device.country in ['kw']","tagColor":"TEAL" },
+    { "name":"country_qa","expression":"device.country in ['qa']","tagColor":"TEAL" },
+    { "name":"country_bh","expression":"device.country in ['bh']","tagColor":"TEAL" },
+    { "name":"country_om","expression":"device.country in ['om']","tagColor":"TEAL" },
+    { "name":"country_jo","expression":"device.country in ['jo']","tagColor":"TEAL" },
+    { "name":"country_iq","expression":"device.country in ['iq']","tagColor":"TEAL" },
+    { "name":"country_ye","expression":"device.country in ['ye']","tagColor":"TEAL" },
+    { "name":"country_sy","expression":"device.country in ['sy']","tagColor":"TEAL" },
+    { "name":"country_lb","expression":"device.country in ['lb']","tagColor":"TEAL" },
+    { "name":"country_ps","expression":"device.country in ['ps']","tagColor":"TEAL" },
+    { "name":"country_eg","expression":"device.country in ['eg']","tagColor":"TEAL" },
+    { "name":"country_sd","expression":"device.country in ['sd']","tagColor":"TEAL" },
+    { "name":"country_ly","expression":"device.country in ['ly']","tagColor":"TEAL" },
+    { "name":"country_tn","expression":"device.country in ['tn']","tagColor":"TEAL" },
+    { "name":"country_dz","expression":"device.country in ['dz']","tagColor":"TEAL" },
+    { "name":"country_ma","expression":"device.country in ['ma']","tagColor":"TEAL" }
+  ],
+  "parameterGroups": {
+    "1. الإصدار والطوارئ": {
+      "description": "أهم أربع مفاتيح: أي محتوى بيلعبوا، والصيانة، وأقل نسخة تطبيق.",
+      "parameters": {
+        "content_release": { "defaultValue":{"value":"0"},"valueType":"NUMBER","description":"رقم الإصدار اللي بيلعبوا فيه، من لوحة المحتوى. 0 = المحتوى اللي جوّا التطبيق. للرجوع عن إصدار: رجّع الرقم القديم. للتجربة على جزء من الناس: ضيف قيمة للشرط percent_10." },
+        "maintenance": { "defaultValue":{"useInAppDefault":true},"valueType":"JSON","description":"بتسكّر اللعبة لوقت محدد: {\"line\":\"نرتّب المجلس ونرجع لكم\",\"until\":\"2027-01-05T10:00:00+03:00\"}. بتفتح لحالها بهالوقت. أكثر شي 3 أيام، وأبعد من هيك اللعبة بتتجاهله." },
+        "min_version": { "defaultValue":{"useInAppDefault":true},"valueType":"STRING","description":"أقل نسخة تطبيق بتشتغل، مثل 1.2.0. اللي معه أقدم بتطلعله شاشة «حدّث اللعبة» وما بيقدر يلعب. لا تكتبها قبل ما تتأكد إن النسخة نزلت بالمتجر." },
+        "update_link": { "defaultValue":{"useInAppDefault":true},"valueType":"STRING","description":"رابط زر «حدّث اللعبة». إذا فاضي: صفحة التطبيق على Google Play. للآيفون ضيف شرط iOS مع رابط App Store." }
+      }
+    },
+    "2. أجزاء اللعبة": {
+      "description": "false بتخبّي الجزء من اللعبة، وtrue بترجّعه.",
+      "parameters": {
+        "play_online": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"اللعب عن بعد (الغرف). الغرف المفتوحة هلأ بتكمّل." },
+        "play_daily": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"لغز اليوم." },
+        "play_harbouq": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"عالم حربوق كله." },
+        "play_harbouq_daily": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"«تحدي اليوم» جوّا عالم حربوق." }
+      }
+    },
+    "3. فقرات السهرة": {
+      "description": "false بتشيل الفقرة من السهرات الجديدة ومن الأونلاين. اللي بنص سهرة ما بيتأثر. لازم يضل فقرة وحدة على الأقل لكل عدد لاعبين.",
+      "parameters": {
+        "round_whoAmongUs": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"مين فينا؟" },
+        "round_actIt": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"مثّلها" },
+        "round_proverb": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"كمّل المثل" },
+        "round_trivia": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"تحدي المعلومات" },
+        "round_fingers": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"حطّ إصبعك" },
+        "round_dialect": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"تحدي اللهجات" },
+        "round_wheel": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"عجلة الحكم" },
+        "round_duel": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"الثأر" },
+        "round_bet": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"رهان الجولة الأخيرة" }
+      }
+    },
+    "4. ألعاب حربوق": {
+      "description": "false بتقفل اللعبة وبيطلع عليها «راجعة قريب». النجوم والتقدّم ما بيضيعوا.",
+      "parameters": {
+        "game_liar": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"مين الكذّاب؟" },
+        "game_mystery": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"القضية الغامضة، وكمان «قضية سلّوم» بالأونلاين" },
+        "game_eagle_eye": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"عين الصقر" },
+        "game_trick": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"خدعة حربوق" },
+        "game_memory": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"ذاكرتك حديد؟" },
+        "game_connect": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"اربطها ببعض" },
+        "game_missing": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"وش الناقص؟" },
+        "game_genius": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"تحدي الداهية" }
+      }
+    },
+    "5. أرقام السهرة": {
+      "description": "بتنطبق على السهرات اللي بتبدأ بعد التغيير.",
+      "parameters": {
+        "rounds_short": { "defaultValue":{"value":"3"},"valueType":"NUMBER","description":"كم جولة بالسهرة القصيرة. من 3 لـ10؛ رقم برّاهم اللعبة بتتجاهله." },
+        "rounds_normal": { "defaultValue":{"value":"5"},"valueType":"NUMBER","description":"كم جولة بالسهرة العادية. من 3 لـ10؛ رقم برّاهم اللعبة بتتجاهله." },
+        "rounds_long": { "defaultValue":{"value":"8"},"valueType":"NUMBER","description":"كم جولة بالسهرة الطويلة. من 3 لـ10؛ رقم برّاهم اللعبة بتتجاهله." },
+        "trivia_seconds": { "defaultValue":{"value":"15"},"valueType":"NUMBER","description":"كم ثانية لسؤال المعلومات واللهجات على جوال واحد. الأونلاين إله وقته الثابت. من 10 لـ30؛ رقم برّاهم اللعبة بتتجاهله." }
+      }
+    },
+    "6. الخبرة XP": {
+      "description": "كم خبرة بيعطي عالم حربوق. للمضاعفة بمناسبة استخدم event بدل ما تغيّر هاي الأرقام.",
+      "parameters": {
+        "xp_per_correct": { "defaultValue":{"value":"2"},"valueType":"NUMBER","description":"لكل جواب صح. من 0 لـ10؛ رقم برّاهم اللعبة بتتجاهله." },
+        "xp_correct_cap": { "defaultValue":{"value":"20"},"valueType":"NUMBER","description":"أكثر شي ممكن ياخذه من الأجوبة الصح بمرحلة وحدة. من 0 لـ100؛ رقم برّاهم اللعبة بتتجاهله." },
+        "xp_new_star": { "defaultValue":{"value":"15"},"valueType":"NUMBER","description":"لكل نجمة جديدة. من 0 لـ100؛ رقم برّاهم اللعبة بتتجاهله." },
+        "xp_first_clear": { "defaultValue":{"value":"25"},"valueType":"NUMBER","description":"أول مرة بيجتاز المرحلة. من 0 لـ200؛ رقم برّاهم اللعبة بتتجاهله." },
+        "xp_daily": { "defaultValue":{"value":"30"},"valueType":"NUMBER","description":"لتحدي اليوم. من 0 لـ200؛ رقم برّاهم اللعبة بتتجاهله." },
+        "xp_daily_streak": { "defaultValue":{"value":"5"},"valueType":"NUMBER","description":"زيادة عن كل يوم ورا بعض، لحد أسبوع. من 0 لـ50؛ رقم برّاهم اللعبة بتتجاهله." },
+        "xp_duel": { "defaultValue":{"value":"15"},"valueType":"NUMBER","description":"لكل تحدي صديق بيلعبه. من 0 لـ100؛ رقم برّاهم اللعبة بتتجاهله." },
+        "xp_duel_win": { "defaultValue":{"value":"25"},"valueType":"NUMBER","description":"زيادة إذا فاز على صديقه. من 0 لـ100؛ رقم برّاهم اللعبة بتتجاهله." }
+      }
+    },
+    "7. الإعلانات": {
+      "description": "الإعلانات ما بتطلع أبداً بنص اللعب، ولا بعد أول سهرة، مهما كانت الأرقام.",
+      "parameters": {
+        "ads_on": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"كل الإعلانات." },
+        "ads_rewarded_on": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"الإعلان اللي بيختاره اللاعب عشان يضاعف خبرته." },
+        "ads_gap_minutes": { "defaultValue":{"value":"10"},"valueType":"NUMBER","description":"أقل وقت بين إعلانين، بالدقايق. من 3 لـ1440؛ رقم برّاهم اللعبة بتتجاهله." },
+        "ads_every_parties": { "defaultValue":{"value":"2"},"valueType":"NUMBER","description":"إعلان كل كم سهرة. من 1 لـ50؛ رقم برّاهم اللعبة بتتجاهله." },
+        "ads_every_levels": { "defaultValue":{"value":"3"},"valueType":"NUMBER","description":"إعلان كل كم مرحلة بعالم حربوق. من 1 لـ50؛ رقم برّاهم اللعبة بتتجاهله." },
+        "ads_free_levels": { "defaultValue":{"value":"3"},"valueType":"NUMBER","description":"أول كم مرحلة بدون إعلانات. من 0 لـ100؛ رقم برّاهم اللعبة بتتجاهله." }
+      }
+    },
+    "8. الباقات والمناسبات": {
+      "description": "تفاصيل الباقات نفسها (تواريخ، دول، نسبة) من لوحة المحتوى. هون بس الأشياء السريعة.",
+      "parameters": {
+        "packs_off": { "defaultValue":{"useInAppDefault":true},"valueType":"STRING","description":"باقات بدك تخبّيها فوراً، بأسمائها الإنجليزية وبينهم فاصلة: ramadan, football. الباقة الأساسية ما بتنطفي." },
+        "featured_pack": { "defaultValue":{"useInAppDefault":true},"valueType":"STRING","description":"باقة بتطلع عليها نجمة بشاشة الإعداد، مثل ramadan." },
+        "event": { "defaultValue":{"useInAppDefault":true},"valueType":"JSON","description":"كرت مناسبة على الشاشة الرئيسية: {\"title\":\"رمضان مبارك\",\"emoji\":\"🌙\",\"line\":\"باقة رمضان وخبرة مضاعفة\",\"from\":\"2027-02-08T00:00:00+03:00\",\"to\":\"2027-03-10T00:00:00+03:00\",\"pack\":\"ramadan\",\"xp\":2}. xp من 1 لـ3." },
+        "country": { "defaultValue":{"useInAppDefault":true},"valueType":"STRING","description":"البلد حسب الاتصال، للباقات المحددة بدول. لا تغيّره إلا لتضيف دولة جديدة مع شرطها.","conditionalValues":{"country_sa":{"value":"SA"},"country_ae":{"value":"AE"},"country_kw":{"value":"KW"},"country_qa":{"value":"QA"},"country_bh":{"value":"BH"},"country_om":{"value":"OM"},"country_jo":{"value":"JO"},"country_iq":{"value":"IQ"},"country_ye":{"value":"YE"},"country_sy":{"value":"SY"},"country_lb":{"value":"LB"},"country_ps":{"value":"PS"},"country_eg":{"value":"EG"},"country_sd":{"value":"SD"},"country_ly":{"value":"LY"},"country_tn":{"value":"TN"},"country_dz":{"value":"DZ"},"country_ma":{"value":"MA"}} }
+      }
+    }
+  }
+}

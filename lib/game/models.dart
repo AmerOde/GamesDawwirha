@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../content/packs.dart';
 import '../content/question_bank.dart';
 import '../core/numbers.dart';
+import '../core/remote.dart';
 import '../core/theme.dart';
 
 /// Emojis a player can pick to stand out on the shared phone.
@@ -53,12 +54,14 @@ class Player {
 enum GameMode { solo, teams }
 
 enum GameLength {
-  short(PartyNumbers.shortRounds, 'قصيرة'),
-  normal(PartyNumbers.normalRounds, 'عادية'),
-  long(PartyNumbers.longRounds, 'طويلة');
+  short(Dial.shortRounds, 'قصيرة'),
+  normal(Dial.normalRounds, 'عادية'),
+  long(Dial.longRounds, 'طويلة');
 
   const GameLength(this.rounds, this.label);
-  final int rounds;
+
+  /// How many rounds it has: `remote[length.rounds]`.
+  final Dial rounds;
   final String label;
 }
 
@@ -79,7 +82,7 @@ enum Team {
 /// round plan; the wheel is an interlude between them, never a round.
 /// [perTurn] rounds hand the phone to each player in turn; the others are
 /// played by the whole group around one phone.
-enum RoundType {
+enum RoundType implements Switchable {
   whoAmongUs('مين فينا؟', '🤭', deals: ContentKind.who, minPlayers: PartyNumbers.whoMinPlayers),
   actIt('مثّلها', '🎭', deals: ContentKind.act, perTurn: true, minPlayers: PartyNumbers.actMinPlayers),
   proverb('كمّل المثل', '📜', deals: ContentKind.proverbs),
@@ -101,6 +104,9 @@ enum RoundType {
   final int minPlayers;
 
   String get title => '$emoji $label';
+
+  @override
+  String get switchName => 'round_$name';
 }
 
 @immutable
@@ -148,26 +154,35 @@ class GameSettings {
   );
 
   /// The round types that work with [players] players. ✋ needs a finger from
-  /// everyone on one screen, which may follow only so many [touches].
-  static Set<RoundType> roundsFor(int players, {int? touches}) => {
-    for (final t in allRounds)
-      if (t.minPlayers <= players && (t != RoundType.fingers || touches == null || players <= touches)) t,
-  };
+  /// everyone on one screen, which may follow only so many [touches]. One that
+  /// [remote] switched off is out, unless that would leave nothing to play.
+  static Set<RoundType> roundsFor(int players, {int? touches, Remote remote = const Remote()}) {
+    final can = {
+      for (final t in allRounds)
+        if (t.minPlayers <= players && (t != RoundType.fingers || touches == null || players <= touches)) t,
+    };
+    final on = can.where(remote.isOn).toSet();
+    return on.isEmpty ? can : on;
+  }
 
-  /// These settings with whatever [players] can't play switched off. The
+  /// These settings with whatever [players] can't play now switched off. The
   /// stored settings keep the group's choices for when more people join.
-  GameSettings fitTo(int players, {int? touches}) {
-    final ok = roundsFor(players, touches: touches);
+  GameSettings fitTo(int players, {int? touches, Remote remote = const Remote()}) {
+    final ok = roundsFor(players, touches: touches, remote: remote);
     final picked = rounds.intersection(ok);
     final group = players >= PartyNumbers.groupMinPlayers;
     return copyWith(
       rounds: picked.isEmpty ? ok : picked,
       mode: group ? mode : GameMode.solo,
-      wheel: wheel && players >= RoundType.wheel.minPlayers,
-      duels: duels && group,
-      bets: bets && group,
+      wheel: wheel && players >= RoundType.wheel.minPlayers && remote.isOn(RoundType.wheel),
+      duels: duels && group && remote.isOn(Part.duels),
+      bets: bets && group && remote.isOn(Part.bets),
     );
   }
+
+  /// The group picked these of the [offered] rounds. What was not offered (too
+  /// few players for it, or switched off for now) stays as they had it.
+  GameSettings pick(Set<RoundType> picked, {required Set<RoundType> offered}) => copyWith(rounds: {...rounds.difference(offered), ...picked});
 
   /// Turns [t] on or off, keeping at least one round type.
   GameSettings toggleRound(RoundType t) {

@@ -19,9 +19,9 @@ abstract class RoundSpec {
   /// What سلّوم says when he presents it.
   List<String> get intro;
 
-  /// Its rules on the intro. The points in them are [times] as many, so that
-  /// they match the last round's banner; [alone] is for a single player.
-  List<String> rules(int times, {bool alone = false});
+  /// Its rules on the intro of a round of [game]: with the points of the last
+  /// round when it is the last, and in other words for a player alone.
+  List<String> rules(GameState game);
 
   /// Its screen: one player's turn, or a round of the whole group.
   Widget view(GameState game, {Key? key});

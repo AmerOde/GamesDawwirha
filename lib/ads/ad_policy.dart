@@ -1,4 +1,4 @@
-import '../core/numbers.dart';
+import '../core/remote.dart';
 import '../core/saves.dart';
 
 /// When an ad may show. Pure rules, no SDK, so they can be tested.
@@ -8,7 +8,9 @@ import '../core/saves.dart';
 ///   سهرة, never after the very first one.
 /// * عالم حربوق: one every third level, never in the first three. The daily
 ///   challenge and friends' challenges never count.
-/// * Never two within [AdNumbers.gap] of each other, and none once ads were removed.
+/// * Never two within ten minutes of each other, and none once ads were removed.
+///
+/// How often is up to `AdNumbers`, and to [remote] when it says otherwise.
 class AdPolicy {
   AdPolicy({this.parties = 0, this.levels = 0, this.lastShown, this.adsRemoved = false});
 
@@ -29,6 +31,9 @@ class AdPolicy {
   /// Bought «بدون إعلانات»: no interstitials. Rewarded ads stay, by choice.
   bool adsRemoved;
 
+  /// Not saved: it has a save of its own.
+  Remote remote = const Remote();
+
   bool _pending = false;
 
   Map<String, dynamic> toJson() => {
@@ -41,19 +46,20 @@ class AdPolicy {
   /// A سهرة ended.
   void partyFinished() {
     parties++;
-    if (parties % AdNumbers.everyParties == 0) _pending = true;
+    if (parties > 1 && parties % remote[Dial.adsEveryParties] == 0) _pending = true;
   }
 
   /// A عالم حربوق level ended (not the daily, not a friend's challenge).
   void levelFinished() {
     levels++;
-    if (levels > AdNumbers.freeLevels && levels % AdNumbers.everyLevels == 0) _pending = true;
+    if (levels > remote[Dial.adsFreeLevels] && levels % remote[Dial.adsEveryLevels] == 0) _pending = true;
   }
 
   /// Whether to show an interstitial now, on the way out of a result screen.
   /// Asking clears the turn either way: a skipped ad is not owed later.
   bool takeTurn(DateTime now) {
-    final due = _pending && !adsRemoved && (lastShown == null || now.difference(lastShown!) >= AdNumbers.gap);
+    final last = lastShown;
+    final due = _pending && !adsRemoved && remote.isOn(Part.ads) && (last == null || now.difference(last).inMinutes >= remote[Dial.adsGapMinutes]);
     _pending = false;
     return due;
   }

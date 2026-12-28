@@ -13,6 +13,23 @@ import 'package:majlis/widgets/night_background.dart';
 import 'fonts.dart';
 import 'party_helpers.dart';
 
+/// A round of a سهرة that is about to begin: the first, or the last, where the
+/// points count double.
+GameState _night(RoundType round, {bool last = false, bool alone = false}) {
+  final roster = [for (var i = 0; i < (alone ? 1 : 3); i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])];
+  return GameState(
+    settings: const GameSettings(),
+    roster: roster,
+    teams: const {},
+    stats: const {},
+    plan: [round, round],
+    roundIndex: last ? 1 : 0,
+    turnOrder: roster,
+    turnIndex: 0,
+    phase: GamePhase.roundIntro,
+  );
+}
+
 /// What every round has to have, so that a new one can't be left half done.
 void main() {
   setUpAll(loadAppFonts);
@@ -30,9 +47,9 @@ void main() {
       expect(intro.length, greaterThanOrEqualTo(5), reason: 'enough not to hear the same one every time');
       expect(intro.toSet(), hasLength(intro.length));
       if (art != null) expect(File(art).existsSync(), isTrue, reason: art);
-      for (final times in [1, PartyNumbers.lastRoundTimes]) {
+      for (final last in [false, true]) {
         for (final alone in [false, if (t.minPlayers == 1) true]) {
-          expect(t.spec.rules(times, alone: alone), t.plannable ? isNotEmpty : isEmpty);
+          expect(t.spec.rules(_night(t, last: last, alone: alone)), t.plannable ? isNotEmpty : isEmpty);
         }
       }
     });
@@ -45,9 +62,9 @@ void main() {
       (RoundType.actIt, PartyNumbers.twistPoints),
       (RoundType.proverb, PartyNumbers.proverbPoints),
     ]) {
-      for (final times in [1, PartyNumbers.lastRoundTimes]) {
+      for (final (last, times) in [(false, 1), (true, PartyNumbers.lastRoundTimes)]) {
         final number = RegExp('(?<!\\d)${points * times}(?!\\d)');
-        expect(t.spec.rules(times).where(number.hasMatch), hasLength(1), reason: '${t.name} ×$times: ${points * times}');
+        expect(t.spec.rules(_night(t, last: last)).where(number.hasMatch), hasLength(1), reason: '${t.name} ×$times: ${points * times}');
       }
     }
   });
@@ -59,7 +76,7 @@ void main() {
       await p.open();
       expect(find.text(t.label), findsOneWidget);
       expect(t.spec.intro, contains(tester.widget<SpeechBubble>(find.byType(SpeechBubble)).text));
-      for (final rule in t.spec.rules(1)) {
+      for (final rule in t.spec.rules(p.state!)) {
         expect(find.text(rule), findsOneWidget);
       }
       expect(place(), t.spec.scene);

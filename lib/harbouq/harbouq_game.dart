@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../core/remote.dart';
 import '../core/theme.dart';
 
 /// The eight brain games of عالم حربوق.
-enum HarbouqGame {
+enum HarbouqGame implements Switchable {
   liar(
     id: 'liar',
     title: 'مين الكذّاب؟',
@@ -99,6 +100,9 @@ enum HarbouqGame {
   final List<String> rules;
 
   String get asset => 'assets/images/harbouq/games/$art.webp';
+
+  @override
+  String get switchName => 'game_$id';
 
   static HarbouqGame? byId(String id) {
     for (final g in values) {

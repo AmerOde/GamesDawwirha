@@ -188,8 +188,8 @@ abstract final class HarbouqNumbers {
 
 /// Ads (GAME_DESIGN.md §9): they never interrupt play.
 abstract final class AdNumbers {
-  /// Never two within this time of each other.
-  static const gap = Duration(minutes: 10);
+  /// Never two within so many minutes of each other.
+  static const gapMinutes = 10;
 
   /// One on the way out of every so many سهرات.
   static const everyParties = 2;

@@ -1,0 +1,52 @@
+import 'dart:convert';
+
+import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:flutter/services.dart';
+
+import 'firebase_start.dart';
+import 'remote_control.dart';
+
+/// The values from Firebase Remote Config. It costs nothing however often it
+/// is asked: within the hour it answers from its own copy, and a change in the
+/// console comes by itself while the app is open.
+class FirebaseRemote implements RemoteSource {
+  Future<FirebaseRemoteConfig>? _open;
+
+  Future<FirebaseRemoteConfig> _config() => _open ??= () async {
+    try {
+      await FirebaseStart.ready();
+      final config = FirebaseRemoteConfig.instance;
+      await config.setConfigSettings(RemoteConfigSettings(fetchTimeout: const Duration(seconds: 20), minimumFetchInterval: const Duration(hours: 1)));
+      return config;
+    } catch (_) {
+      _open = null;
+      rethrow;
+    }
+  }();
+
+  @override
+  Future<Map<String, String>> fetch() async {
+    final config = await _config();
+    await config.fetchAndActivate();
+    return {
+      for (final MapEntry(:key, :value) in config.getAll().entries)
+        if (value.source == ValueSource.valueRemote) key: value.asString(),
+    };
+  }
+
+  @override
+  Stream<void> get changes async* {
+    yield* (await _config()).onConfigUpdated;
+  }
+}
+
+/// There is no emulator for Remote Config. With the others running (see
+/// [FirebaseStart.emulator]) the values come from `assets/remote.json` on the
+/// web server the game is opened from, looked at again every few seconds.
+class EmulatedRemote implements RemoteSource {
+  @override
+  Future<Map<String, String>> fetch() async => Map<String, String>.from(jsonDecode(await rootBundle.loadString('assets/remote.json', cache: false)) as Map);
+
+  @override
+  Stream<void> get changes => Stream.periodic(const Duration(seconds: 3));
+}

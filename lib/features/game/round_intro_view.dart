@@ -115,7 +115,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                           .then()
                           .shimmer(duration: 1200.ms, color: AppColors.gold),
                     const SizedBox(height: 18),
-                    for (final (i, r) in _spec.rules(g.multiplier, alone: g.roster.length == 1).indexed)
+                    for (final (i, r) in _spec.rules(g).indexed)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Row(

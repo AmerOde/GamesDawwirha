@@ -22,10 +22,10 @@ class WhoRound extends RoundSpec {
   List<String> get intro => WhoLines.intro;
 
   @override
-  List<String> rules(int times, {bool alone = false}) => [
+  List<String> rules(GameState game) => [
     'سؤال للكل، والجوال يلفّ للتصويت',
     'كل واحد يصوّت سرّاً لواحد من القعدة',
-    'اللي يصوّت مع الأغلبية ياخذ ${PartyNumbers.whoPoints * times}',
+    'اللي يصوّت مع الأغلبية ياخذ ${PartyNumbers.whoPoints * game.multiplier}',
   ];
 
   @override

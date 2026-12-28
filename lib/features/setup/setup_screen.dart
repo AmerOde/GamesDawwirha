@@ -8,6 +8,8 @@ import '../../content/question_bank.dart';
 import '../../content/seen_store.dart';
 import '../../core/nav.dart';
 import '../../core/numbers.dart';
+import '../../core/remote.dart';
+import '../../core/remote_control.dart';
 import '../../core/sfx.dart';
 import '../../core/telemetry.dart';
 import '../../core/theme.dart';
@@ -48,8 +50,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   /// An iPhone follows five fingers at once; an iPad and Android phones ten.
   int? get _touches => defaultTargetPlatform == TargetPlatform.iOS && MediaQuery.sizeOf(context).shortestSide < 600 ? 5 : null;
 
-  /// [s] with only what this group can play on this phone.
-  GameSettings _fit(GameSettings s) => s.fitTo(ref.read(rosterProvider).length, touches: _touches);
+  /// [s] with only what this group can play on this phone now.
+  GameSettings _fit(GameSettings s) => s.fitTo(ref.read(rosterProvider).length, touches: _touches, remote: ref.read(remoteProvider));
 
   Future<void> _start() async {
     if (_starting) return;
@@ -77,9 +79,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget build(BuildContext context) {
     final roster = ref.watch(rosterProvider);
     final n = roster.length;
+    final remote = ref.watch(remoteProvider);
     // What this group can play; the stored settings keep the rest for later.
     final s = _fit(ref.watch(settingsProvider));
-    final ok = GameSettings.roundsFor(n, touches: _touches);
+    final ok = GameSettings.roundsFor(n, touches: _touches, remote: remote);
     final group = n >= PartyNumbers.groupMinPlayers;
     final settings = ref.read(settingsProvider.notifier);
     final teams = ref.watch(teamsProvider);
@@ -191,7 +194,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             Expanded(
                               child: _ChoiceCard(
                                 label: l.label,
-                                sub: '${l.rounds} جولات',
+                                sub: '${remote[l.rounds]} جولات',
                                 selected: s.length == l,
                                 onTap: () => settings.update((x) => x.copyWith(length: l)),
                               ),
@@ -223,7 +226,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               icon: Icons.done_all_rounded,
                               active: s.rounds.length == ok.length,
                               onTap: () {
-                                settings.update((x) => x.copyWith(rounds: ok));
+                                settings.update((x) => x.pick(ok, offered: ok));
                                 _say('كل الفقرات! هذي السهرة الكاملة 🔥');
                               },
                             ),
@@ -234,7 +237,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               active: s.rounds.length == 1,
                               onTap: () {
                                 // At least one round must stay, so the first one does.
-                                settings.update((x) => x.copyWith(rounds: {ok.first}));
+                                settings.update((x) => x.pick({ok.first}, offered: ok));
                                 _say('خلّيت لكم فقرة وحدة… اختاروا اللي تبونه 👇');
                               },
                             ),
@@ -250,7 +253,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             _say('لازم فقرة وحدة على الأقل… وإلا وش نلعب؟ 😅');
                             return;
                           }
-                          settings.update((x) => x.copyWith(rounds: _fit(x).toggleRound(t).rounds));
+                          settings.update((x) => x.pick(_fit(x).toggleRound(t).rounds, offered: ok));
                           final picked = _fit(ref.read(settingsProvider)).rounds.length;
                           _say(
                             picked == 1
@@ -261,7 +264,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           );
                         },
                       ),
-                      if (_touches case final t? when n > t)
+                      if (_touches case final t? when n > t && remote.isOn(RoundType.fingers))
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
@@ -271,7 +274,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           ),
                         ),
                       const SizedBox(height: 12),
-                      if (n >= RoundType.wheel.minPlayers)
+                      if (n >= RoundType.wheel.minPlayers && remote.isOn(RoundType.wheel))
                         SwitchRow(
                           emoji: '🎡',
                           art: GameArt.wheel,
@@ -283,7 +286,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             _say(v ? 'العجلة رجعت… الله يستر 😈' : 'بلا عجلة؟ ارتحتوا منها هالمرة 😅');
                           },
                         ),
-                      if (group) ...[
+                      if (group && remote.isOn(Part.duels)) ...[
                         const SizedBox(height: 10),
                         SwitchRow(
                           emoji: '⚔️',
@@ -296,6 +299,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             _say(v ? 'الثأر شغّال… اللي متقاربين يجهّزون نفسهم ⚔️' : 'بلا ثأر؟ سلام ومحبة 🤝');
                           },
                         ),
+                      ],
+                      if (group && remote.isOn(Part.bets)) ...[
                         const SizedBox(height: 10),
                         SwitchRow(
                           emoji: '💰',
@@ -596,6 +601,7 @@ class _RoundPicker extends StatelessWidget {
                     child: Text(t.label, style: AppText.button.copyWith(fontSize: 18, color: on ? AppColors.cream : AppColors.cream.withValues(alpha: .5))),
                   ),
                 ),
+                const SizedBox(width: 6),
                 Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined, color: on ? AppColors.turquoise : Colors.white38, size: 24),
               ],
             ),

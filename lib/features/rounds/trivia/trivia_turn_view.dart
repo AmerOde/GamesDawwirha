@@ -114,7 +114,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
       _picked = option;
       if (right) {
         _gained = points;
-        _fast = _timer.secondsLeft >= PartyNumbers.triviaSeconds - PartyNumbers.triviaFast;
+        _fast = _timer.secondsLeft >= widget.game.triviaSeconds - PartyNumbers.triviaFast;
         _mood = HostMood.thumbsUp;
         _line = HostLines.pick(TriviaLines.correct);
       } else {
@@ -258,7 +258,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                             duration: const Duration(milliseconds: 250),
                             child: CountdownRing(
                               controller: _timer,
-                              seconds: PartyNumbers.triviaSeconds,
+                              seconds: g.triviaSeconds,
                               onTimeUp: _timeUp,
                               size: 84,
                               onSecond: (left) {

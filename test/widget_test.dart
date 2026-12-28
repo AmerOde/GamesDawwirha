@@ -7,6 +7,8 @@ import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
 import 'package:majlis/core/numbers.dart';
+import 'package:majlis/core/remote.dart';
+import 'package:majlis/core/remote_control.dart';
 import 'package:majlis/features/rounds/act/act_turn_view.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
@@ -14,6 +16,18 @@ import 'package:majlis/game/setup_providers.dart';
 import 'package:majlis/game/titles.dart';
 
 import 'content_helpers.dart';
+
+/// A console that says [values].
+class _Console implements RemoteSource {
+  _Console(this.values);
+  final Map<String, String> values;
+
+  @override
+  Future<Map<String, String>> fetch() async => values;
+
+  @override
+  Stream<void> get changes => const Stream.empty();
+}
 
 List<Player> players(int n) => [for (var i = 0; i < n; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])];
 
@@ -231,6 +245,65 @@ void main() {
       expect(one.toggleRound(RoundType.actIt).rounds, {RoundType.actIt});
       expect(one.toggleRound(RoundType.trivia).rounds, {RoundType.actIt, RoundType.trivia});
       expect(const GameSettings().toggleRound(RoundType.trivia).rounds, hasLength(GameSettings.allRounds.length - 1));
+    });
+  });
+
+  group('from afar', () {
+    /// A سهرة of four that began while the console said [console].
+    ProviderContainer party(Map<String, String> console) {
+      final c = ProviderContainer(overrides: [remoteStoreProvider.overrideWithValue(RemoteStore.memory()..keep(console))]);
+      addTearDown(c.dispose);
+      c
+          .read(gameProvider.notifier)
+          .start(
+            roster: players(4),
+            settings: const GameSettings(length: GameLength.long),
+            teams: const {},
+            bank: bank(),
+          );
+      return c;
+    }
+
+    test('the console says how long a سهرة is, how long an answer has, and what is in it', () {
+      final c = party({
+        'rounds_long': '10',
+        'trivia_seconds': '20',
+        'round_fingers': 'false',
+        'round_wheel': 'false',
+        'round_duel': 'false',
+        'round_bet': 'false',
+      });
+      final s = c.read(gameProvider)!;
+      expect((s.plan.length, s.triviaSeconds), (10, 20));
+      expect(s.plan, isNot(contains(RoundType.fingers)));
+      var extras = 0;
+      playThrough(c, onWheel: (_) => extras++, onDuel: (_) => extras++, onBet: (_) => extras++);
+      expect(extras, 0);
+    });
+
+    test('nothing changes in the middle of a سهرة', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final c = party(const {});
+      final before = c.read(gameProvider)!;
+      await c.read(remoteProvider.notifier).follow(_Console({'trivia_seconds': '30', 'rounds_long': '3', 'round_wheel': 'false', 'round_duel': 'false'}));
+      expect(c.read(remoteProvider)[Dial.triviaSeconds], 30);
+      var (wheels, duels, seconds) = (0, 0, <int>{});
+      c.listen(gameProvider, (_, s) => seconds.add(s!.triviaSeconds));
+      playThrough(c, onWheel: (_) => wheels++, onDuel: (_) => duels++);
+      expect(c.read(gameProvider)!.plan, before.plan);
+      expect(seconds, {PartyNumbers.triviaSeconds});
+      expect((wheels > 0, duels > 0), (true, true));
+
+      // The next one, right after it, is as the console says.
+      c
+          .read(gameProvider.notifier)
+          .start(
+            roster: players(4),
+            settings: const GameSettings(length: GameLength.long),
+            teams: const {},
+            bank: bank(),
+          );
+      expect((c.read(gameProvider)!.plan.length, c.read(gameProvider)!.triviaSeconds), (3, 30));
     });
   });
 

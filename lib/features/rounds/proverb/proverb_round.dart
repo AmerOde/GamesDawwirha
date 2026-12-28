@@ -22,9 +22,9 @@ class ProverbRound extends RoundSpec {
   List<String> get intro => ProverbLines.intro;
 
   @override
-  List<String> rules(int times, {bool alone = false}) {
-    final points = PartyNumbers.proverbPoints * times;
-    return alone
+  List<String> rules(GameState game) {
+    final points = PartyNumbers.proverbPoints * game.multiplier;
+    return game.alone
         ? ['سلّوم يقول أول المثل', 'كمّله بصوت عالي، وبعدها اكشف الجواب', 'عرفته؟ اكبس على صورتك: $points نقطة']
         : ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: $points نقطة'];
   }

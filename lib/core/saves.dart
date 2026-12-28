@@ -44,7 +44,10 @@ enum Save {
   onlineMe('online_me_v1'),
 
   /// The online room this phone has open right now: online_setup.dart.
-  openRoom('open_room_v1');
+  openRoom('open_room_v1'),
+
+  /// The last switches and numbers that came from afar: `RemoteStore`.
+  remote('remote_v1');
 
   const Save(this.key);
   final String key;
