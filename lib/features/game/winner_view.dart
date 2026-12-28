@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math';
 
 import 'package:confetti/confetti.dart';
@@ -15,19 +14,22 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/fit.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
-import '../../widgets/gold_panel.dart';
-import '../../widgets/background_theme.dart';
-import '../../widgets/fit.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/show_time.dart';
+import '../../widgets/show_title.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../result/result_screen.dart';
+import 'winner_stage.dart';
 
-/// Drum roll, then the winner: crown drop, confetti, fanfare, standings.
+/// Who won the سهرة, on the stage: the podium fills up from the third place
+/// on, the drum rolls, and the winner comes up in the flash of all the lights.
 class WinnerView extends ConsumerStatefulWidget {
   const WinnerView({super.key, required this.game});
   final GameState game;
@@ -36,7 +38,7 @@ class WinnerView extends ConsumerStatefulWidget {
   ConsumerState<WinnerView> createState() => _WinnerViewState();
 }
 
-class _WinnerViewState extends ConsumerState<WinnerView> {
+class _WinnerViewState extends ConsumerState<WinnerView> with SingleTickerProviderStateMixin {
   final _confettiL = ConfettiController(duration: const Duration(seconds: 3));
   final _confettiR = ConfettiController(duration: const Duration(seconds: 3));
   final _confettiC = ConfettiController(duration: const Duration(milliseconds: 600));
@@ -51,16 +53,89 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
   /// One player alone: no crown fight, just their result.
   late final bool _solo = widget.game.roster.length == 1;
 
-  bool _revealed = false;
-  Timer? _timer;
+  /// Three or more on the board and someone scored: show the podium.
+  late final bool _podium = _ranking.length >= 3 && !_nobody;
+
+  /// Equal scores share a rank.
+  int _rankOf(Standing s) => 1 + _ranking.where((o) => o.score > s.score).length;
+  late final List<int> _ranks = _podium ? [for (final s in _ranking.take(3)) _rankOf(s)] : const [];
+  late final _plan = WinnerPlan(_ranks);
+
+  /// The show, in milliseconds.
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    upperBound: _plan.all.toDouble(),
+    duration: Duration(milliseconds: _plan.all),
+  )..addListener(_tick);
+
+  late final _cues = Cues([
+    (150, () => Sfx.instance.play(Sound.spot)),
+    for (final rank in _plan.lower)
+      (
+        _plan.up(rank),
+        () => Sfx.instance
+          ..play(Sound.slam)
+          ..medium(),
+      ),
+    (_plan.roll, () => Sfx.instance.play(Sound.drumroll)),
+    (_plan.reveal, _reveal),
+    if (!_nobody)
+      (
+        _plan.crowned,
+        () => Sfx.instance
+          ..play(Sound.star3)
+          ..medium(),
+      ),
+  ]);
+
+  bool _begun = false, _revealed = false;
+  late String _title = _titleAt(0);
   late String _line = HostLines.pick(HostLines.drumroll);
 
   @override
   void initState() {
     super.initState();
-    Sfx.instance.play(Sound.drumroll);
     Ads.instance.partyFinished();
-    _timer = Timer(const Duration(milliseconds: 2300), _reveal);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_begun) return;
+    _begun = true;
+    NightBackground.prepare(context, GameScene.stage);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _cues.skipTo(double.infinity);
+      _c.value = _c.upperBound;
+      _reveal();
+    } else {
+      _c.forward();
+    }
+  }
+
+  void _tick() {
+    _cues.at(_c.value);
+    final title = _titleAt(_c.value);
+    if (title != _title) setState(() => _title = title);
+  }
+
+  /// What the show has come to.
+  String _titleAt(double t) {
+    if (t >= _plan.reveal) {
+      return _solo
+          ? 'نتيجتك'
+          : _nobody
+          ? 'ما أحد فاز!'
+          : _tie
+          ? 'تعادل!'
+          : 'فايز السهرة';
+    }
+    if (t < _plan.roll - 150) {
+      for (final rank in _plan.lower) {
+        if (t < _plan.up(rank) + 550) return rank == 3 ? 'المركز الثالث' : 'المركز الثاني';
+      }
+    }
+    return _solo ? 'ونتيجتك...' : 'والفايز هو...';
   }
 
   void _reveal() {
@@ -84,6 +159,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     Sfx.instance
       ..play(Sound.win)
       ..heavy();
+    if (MediaQuery.disableAnimationsOf(context)) return;
     _confettiC.play();
     _confettiL.play();
     _confettiR.play();
@@ -101,7 +177,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _c.dispose();
     Sfx.instance.stop(Sound.drumroll);
     _confettiL.dispose();
     _confettiR.dispose();
@@ -122,13 +198,10 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     ref.read(gameProvider.notifier).start(roster: g.roster, settings: settings, teams: g.teams, bank: bank, seen: seen);
   }
 
-  /// Three or more on the board and someone scored: show the podium.
-  bool get _podium => _ranking.length >= 3 && !_nobody;
-
   /// A party popper beside the title; [flip] mirrors it for the other side.
   Widget _burst({bool flip = false}) => Transform.flip(
     flipX: flip,
-    child: Image.asset(GameArt.confettiBurst, width: 46, height: 46),
+    child: Image.asset(GameArt.confettiBurst, width: 40, height: 40),
   ).animate(delay: 300.ms).fadeIn().scale(begin: const Offset(.3, .3), curve: Curves.easeOutBack);
 
   Future<void> _home() async {
@@ -140,141 +213,28 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
 
   @override
   Widget build(BuildContext context) {
-    final top = _winners.first;
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameScene.majlis,
+        scene: GameScene.stage,
+        veil: SceneVeil.soft,
         glow: _revealed && !_nobody ? AppColors.gold : null,
         child: Stack(
           children: [
             SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 26),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: AnimatedOpacity(
-                        opacity: _revealed ? 1 : 0,
-                        duration: const Duration(milliseconds: 400),
-                        child: GameIconButton(icon: Icons.home_rounded, tooltip: 'الرئيسية', onPressed: _revealed ? _home : null),
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (_revealed && !_nobody) _burst(flip: true),
-                        Flexible(
-                          child: Text(
-                            !_revealed
-                                ? (_solo ? 'ونتيجتك…' : 'والفايز هو…')
-                                : _solo
-                                ? 'نتيجتك'
-                                : _nobody
-                                ? 'ما أحد فاز!'
-                                : _tie
-                                ? 'تعادل!'
-                                : 'فايز السهرة',
-                            style: AppText.title,
-                          ).animate(key: ValueKey(_revealed)).fadeIn().scale(begin: const Offset(.8, .8)),
-                        ),
-                        if (_revealed && !_nobody) _burst(),
-                      ],
-                    ),
-                    SizedBox(
-                      // Small phones scale the badge down so the podium shows.
-                      height: fitted(context, 165, 250),
-                      child: _revealed
-                          ? FittedBox(
-                              child: _WinnerBadge(
-                                group: _nobody && !_solo ? const [] : _winners,
-                                emoji: _nobody && !_solo ? '☕' : _winners.map((p) => p.emoji).join(),
-                                avatar: (_nobody && !_solo) || _winners.length > 1 ? null : _winners.single.avatar,
-                                color: _nobody ? AppColors.duneFar : top.color,
-                                name: _nobody && !_solo ? 'صفر للكل' : _winnerName,
-                                crown: !_nobody,
-                              ),
-                            )
-                          : const _Suspense(),
-                    ),
-                    const SizedBox(height: 8),
-                    Expanded(
-                      child: !_revealed
-                          ? const SizedBox()
-                          : ListView(
-                              padding: EdgeInsets.zero,
-                              children: [
-                                if (_solo)
-                                  _SoloStats(
-                                    score: top.score,
-                                    stats: widget.game.stats[widget.game.roster.single.id]!,
-                                  ).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack)
-                                else ...[
-                                  if (_podium) ...[
-                                    _Podium(ranking: _ranking).animate(delay: 500.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack),
-                                    const SizedBox(height: 12),
-                                  ],
-                                  for (final (i, p) in _ranking.indexed.skip(_podium ? 3 : 0))
-                                    _RankRow(
-                                      // Equal scores share a rank.
-                                      rank: 1 + _ranking.where((o) => o.score > p.score).length,
-                                      row: p,
-                                      isWinner: !_nobody && p.score == top.score,
-                                    ).animate(delay: (600 + 150 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
-                                ],
-                              ],
-                            ),
-                    ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Salloum(
-                          mood: !_revealed
-                              ? HostMood.thinking
-                              : _nobody
-                              ? HostMood.sad
-                              : HostMood.celebrating,
-                          size: fitted(context, 76, 104),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    AnimatedOpacity(
-                      opacity: _revealed ? 1 : 0,
-                      duration: const Duration(milliseconds: 400),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: BigButton(label: 'سهرة ثانية', shine: true, color: AppColors.orange, height: 60, onPressed: _revealed ? _rematch : null),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: BigButton(
-                              label: 'شارك',
-                              icon: Icons.ios_share_rounded,
-                              color: AppColors.turquoise,
-                              textColor: AppColors.ink,
-                              height: 60,
-                              onPressed: _revealed ? () => pushScreen(context, ResultScreen(game: widget.game)) : null,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                  ],
-                ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 6),
+                  _header(),
+                  Expanded(child: _stage()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    child: Column(children: [_host(), const SizedBox(height: 12), _buttons(), const SizedBox(height: 18)]),
+                  ),
+                ],
               ),
             ),
+            _Flash(clock: _c, at: _plan.reveal),
             // Confetti: two cannons from the top corners and a burst behind the winner.
             Align(alignment: Alignment.topLeft, child: _cannon(_confettiL, pi / 3)),
             Align(alignment: Alignment.topRight, child: _cannon(_confettiR, 2 * pi / 3)),
@@ -296,6 +256,148 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
       ),
     );
   }
+
+  Widget _header() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: SizedBox(
+      height: 60,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 52,
+            child: AnimatedOpacity(
+              opacity: _revealed ? 1 : 0,
+              duration: const Duration(milliseconds: 400),
+              child: GameIconButton(icon: Icons.home_rounded, tooltip: 'الرئيسية', onPressed: _revealed ? _home : null),
+            ),
+          ),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_revealed && !_nobody) _burst(flip: true),
+                  ShowTitle(
+                    _title,
+                    size: 42,
+                  ).animate(key: ValueKey(_title)).fadeIn(duration: 160.ms).scale(begin: const Offset(1.5, 1.5), curve: Curves.easeOutBack, duration: 320.ms),
+                  if (_revealed && !_nobody) _burst(),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 52),
+        ],
+      ),
+    ),
+  );
+
+  /// The podium or the winner, and the rest of the table under it.
+  Widget _stage() => LayoutBuilder(
+    builder: (context, room) {
+      final size = MediaQuery.sizeOf(context), high = (size.height * .43).clamp(270.0, 470.0), wide = room.maxWidth - 32;
+      (String, String?) face(Player p) => (p.emoji, p.avatar);
+      // A team wins with all of its players.
+      List<(String, String?)> side(Standing s) => [for (final p in s.players) face(p)];
+      return Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: WinnerLights(
+              clock: _c,
+              plan: _plan,
+              faces: _podium
+                  ? WinnerPodium.faces(wide, high, _ranks)
+                  : {
+                      1: [Offset(wide / 2, size.height * .19)],
+                    },
+            ),
+          ),
+          ClipRect(
+            clipper: _ShowEdges(_c),
+            child: ListView(
+              clipBehavior: Clip.none,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              children: [
+                if (_podium)
+                  WinnerPodium(top: _ranking.take(3).toList(), ranks: _ranks, plan: _plan, clock: _c, high: high)
+                else
+                  WinnerStand(
+                    name: _nobody && !_solo ? 'صفر للكل' : _winnerName,
+                    people: _nobody && !_solo ? const [] : [for (final s in _winners) ...side(s)],
+                    rivals: _ranking.length > 2 ? const [] : [for (final s in _ranking) side(s)],
+                    plan: _plan,
+                    clock: _c,
+                    size: size,
+                  ),
+                const SizedBox(height: 14),
+                if (_revealed)
+                  if (_solo)
+                    _SoloStats(
+                      score: _ranking.first.score,
+                      stats: widget.game.stats[widget.game.roster.single.id]!,
+                    ).animate(delay: 1200.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack)
+                  else
+                    for (final (i, p) in _ranking.indexed.skip(_podium ? 3 : 0))
+                      _RankRow(
+                        rank: _rankOf(p),
+                        row: p,
+                        isWinner: !_nobody && p.score == _ranking.first.score,
+                      ).animate(delay: (1100 + 130 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _host() => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      Salloum(
+        mood: !_revealed
+            ? HostMood.thinking
+            : _nobody
+            ? HostMood.sad
+            : HostMood.celebrating,
+        size: fitted(context, 76, 104),
+      ),
+      const SizedBox(width: 6),
+      Expanded(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
+        ),
+      ),
+    ],
+  );
+
+  Widget _buttons() => AnimatedOpacity(
+    opacity: _revealed ? 1 : 0,
+    duration: const Duration(milliseconds: 400),
+    child: Row(
+      children: [
+        Expanded(
+          child: BigButton(label: 'سهرة ثانية', shine: true, color: AppColors.orange, height: 60, onPressed: _revealed ? _rematch : null),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: BigButton(
+            label: 'شارك',
+            icon: Icons.ios_share_rounded,
+            color: AppColors.turquoise,
+            textColor: AppColors.ink,
+            height: 60,
+            onPressed: _revealed ? () => pushScreen(context, ResultScreen(game: widget.game)) : null,
+          ),
+        ),
+      ],
+    ),
+  );
 
   static const _colors = [AppColors.gold, AppColors.orange, AppColors.turquoise, AppColors.coral, AppColors.cream];
 
@@ -321,6 +423,42 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     }
     return p..close();
   }
+}
+
+/// The list under the podium ends at سلّوم. What falls and flies in the show
+/// comes from over its upper edge, so that one is open until the show is over.
+class _ShowEdges extends CustomClipper<Rect> {
+  _ShowEdges(this.clock) : super(reclip: clock);
+  final Animation<double> clock;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-99, clock.isCompleted ? 0 : -999, size.width + 99, size.height);
+
+  @override
+  bool shouldReclip(_ShowEdges old) => old.clock != clock;
+}
+
+/// All the lights at once, when the winner is there.
+class _Flash extends StatelessWidget {
+  const _Flash({required this.clock, required this.at});
+  final Animation<double> clock;
+  final int at;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedBuilder(
+      animation: clock,
+      builder: (_, _) {
+        final t = clock.value, light = t < at - 40 ? 0.0 : .85 * (1 - span(t, at, at + 340, Curves.easeOut));
+        return light <= 0
+            ? const SizedBox.expand()
+            : ColoredBox(
+                color: Colors.white.withValues(alpha: light),
+                child: const SizedBox.expand(),
+              );
+      },
+    ),
+  );
 }
 
 /// A player alone: their points and how many they got right.
@@ -357,185 +495,6 @@ class _SoloStats extends StatelessWidget {
         if (stats.answered > 0) ...[const SizedBox(width: 10), tile('${stats.correct}/${stats.answered}', 'جواب صح', AppColors.turquoise)],
         if (stats.proverbsWon > 0) ...[const SizedBox(width: 10), tile('${stats.proverbsWon}', 'مثل عرفته', AppColors.orange)],
       ],
-    );
-  }
-}
-
-/// Before the reveal: a pulsing mystery circle.
-class _Suspense extends StatelessWidget {
-  const _Suspense();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 170,
-        height: 170,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withValues(alpha: .08),
-          border: Border.all(color: AppColors.gold, width: 5),
-        ),
-        alignment: Alignment.center,
-        child: const Text(
-          '؟',
-          style: TextStyle(fontFamily: AppFonts.display, fontSize: 110, height: 1.4, color: AppColors.gold),
-        ),
-      ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .92, end: 1.06, duration: 260.ms).shake(hz: 4, rotation: .03),
-    );
-  }
-}
-
-class _WinnerBadge extends StatelessWidget {
-  const _WinnerBadge({required this.emoji, required this.color, required this.name, required this.crown, this.avatar, this.group = const []});
-  final String emoji;
-
-  /// Everyone sharing first place; on a tie their portraits share the circle.
-  final List<Standing> group;
-  final String? avatar;
-  final Color color;
-  final String name;
-  final bool crown;
-
-  @override
-  Widget build(BuildContext context) {
-    final tie = avatar == null && group.length > 1 && group.any((s) => s.avatar != null);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: 200,
-          child: Stack(
-            alignment: Alignment.bottomCenter,
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 160,
-                height: 160,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]),
-                  border: Border.all(color: crown ? AppColors.gold : AppColors.sand, width: 6),
-                  boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .7), blurRadius: 50)],
-                ),
-                alignment: Alignment.center,
-                child: tie
-                    ? Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          runAlignment: WrapAlignment.center,
-                          spacing: 2,
-                          runSpacing: 2,
-                          children: [
-                            for (final s in group.take(4)) PlayerAvatar(emoji: s.emoji, avatar: s.avatar, color: s.color, size: group.length > 2 ? 58 : 66),
-                          ],
-                        ),
-                      )
-                    : avatar != null
-                    ? ClipOval(
-                        child: SizedBox.square(
-                          dimension: 160,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
-                            child: Image.asset(avatar!, width: 160, height: 160, fit: BoxFit.contain, alignment: Alignment.bottomCenter),
-                          ),
-                        ),
-                      )
-                    : FittedBox(
-                        child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Text(emoji, style: const TextStyle(fontSize: 84)),
-                        ),
-                      ),
-              ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
-              // The crown drops in and lands with a bounce.
-              if (crown)
-                Positioned(
-                  top: -6,
-                  child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 70)
-                      .animate(delay: 350.ms)
-                      .moveY(begin: -260, end: 0, curve: Curves.bounceOut, duration: 800.ms)
-                      .fadeIn(duration: 100.ms)
-                      .then()
-                      .rotate(begin: 0, end: .03, duration: 200.ms)
-                      .then()
-                      .shimmer(duration: 1200.ms, color: Colors.white),
-                ),
-            ],
-          ),
-        ),
-        LanternFrame(
-          width: 340,
-          // The names of a tie go under each other.
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: group.length > 1 ? 420 : double.infinity),
-            child: Text(
-              name,
-              style: AppText.logo.copyWith(fontSize: 58, color: AppColors.gold, height: 1.2),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ).animate(delay: 250.ms).fadeIn().scale(begin: const Offset(.5, .5), curve: Curves.easeOutBack),
-      ],
-    );
-  }
-}
-
-/// 1-2-3 on pedestals, the winner in the middle, painted left to right.
-class _Podium extends StatelessWidget {
-  const _Podium({required this.ranking});
-  final List<Standing> ranking;
-
-  @override
-  Widget build(BuildContext context) {
-    final k = fitted(context, .7, 1);
-    int rankOf(Standing s) => 1 + ranking.where((o) => o.score > s.score).length;
-    Widget step(Standing s, double height, Color color) {
-      final rank = rankOf(s);
-      return Expanded(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            PlayerAvatar(emoji: s.emoji, avatar: s.avatar, color: s.color, size: (rank == 1 ? 72 : 58) * k, ring: rank == 1 ? AppColors.gold : null),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(s.label, style: AppText.small.copyWith(color: AppColors.cream)),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              height: height * k,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(color, Colors.white, .25)!, color]),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-                border: Border.all(color: AppColors.cream.withValues(alpha: .5), width: 1.5),
-              ),
-              alignment: Alignment.center,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: rank == 1 ? 30 : 24),
-                    Text('${s.score}', style: AppText.big.copyWith(fontSize: 20, color: AppColors.ink)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [step(ranking[1], 70, const Color(0xFFB9B4D6)), step(ranking[0], 96, AppColors.gold), step(ranking[2], 56, AppColors.orange)],
-      ),
     );
   }
 }

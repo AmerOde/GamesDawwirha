@@ -34,8 +34,12 @@ class Beam {
     final way = to - from, long = way.distance;
     if (power <= 0 || long < 1) return;
     final side = Offset(-way.dy, way.dx) / long;
-    // Cones inside each other: soft at the edges, bright in the middle.
-    for (final (wide, bright) in const [(1.0, .05), (.86, .055), (.72, .06), (.57, .065), (.4, .07), (.22, .06)]) {
+    // Cones inside each other: soft at the edges, bright in the middle. They
+    // fade out inside of the spot, so their end is no line across it.
+    const cones = 13, bright = .36 / cones;
+    final lands = (1 - radius / long).clamp(0.0, .98);
+    for (var i = 0; i < cones; i++) {
+      final wide = 1 - .9 * i / (cones - 1);
       final near = side * radius * .12 * wide, far = side * radius * .96 * wide;
       canvas.drawPath(
         Path()
@@ -46,7 +50,12 @@ class Beam {
           ..close(),
         Paint()
           ..blendMode = BlendMode.plus
-          ..shader = ui.Gradient.linear(from, to, [_air.withValues(alpha: bright * 2.1 * power), _air.withValues(alpha: bright * .7 * power)]),
+          ..shader = ui.Gradient.linear(
+            from,
+            to,
+            [_air.withValues(alpha: bright * 2.1 * power), _air.withValues(alpha: bright * .9 * power), _air.withValues(alpha: 0)],
+            [0, lands, 1],
+          ),
       );
     }
     final spot = Rect.fromCircle(center: to, radius: radius * 1.12);

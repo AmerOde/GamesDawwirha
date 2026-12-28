@@ -39,7 +39,8 @@ class PartyWalk {
         expect(steps, lessThan(200), reason: 'stuck after ${phone.screens.lastOrNull}');
         await _step();
       }
-      await phone.wait(4);
+      // The podium fills up first, and the drum rolls.
+      await phone.wait(7);
       await phone.see('winner');
     });
   }
@@ -48,6 +49,8 @@ class PartyWalk {
     final s = _game;
     switch (s.phase) {
       case GamePhase.roundIntro:
+        // The poster lands, and what is written under it comes after that.
+        await phone.wait(1.5);
         await phone.see('${s.round.name} intro');
         await phone.press('يلا!');
       case GamePhase.passPhone:
@@ -79,10 +82,11 @@ class PartyWalk {
         await phone.see('wheel done');
         await phone.press('الجولة الجاية');
       case GamePhase.duel:
+        await phone.wait(2);
         await phone.see('duel');
         await phone.press('جاهزين ⚔️', then: 3);
         await phone.see('duel question');
-        await phone.tap(find.text(s.trivia!.answer).last, then: 3);
+        await phone.tap(find.text(s.trivia!.answer).last, then: 5);
         await phone.see('duel over');
         await phone.press('الجولة الجاية');
       case GamePhase.bet:
