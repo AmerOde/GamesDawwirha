@@ -52,6 +52,22 @@ abstract final class GameArt {
 
   static const who = '$_rounds/round_who.png';
 
+  /// Things on the stage, big and sharp: made for sizes the small icons above
+  /// are too soft for.
+  static const _objects = 'assets/images/objects';
+  static const chest = '$_objects/obj_chest.webp';
+
+  /// The same chest in two, to open it: one on top of the other, box last.
+  static const chestLid = '$_objects/obj_chest_lid.webp';
+  static const chestBox = '$_objects/obj_chest_box.webp';
+  static const cards = '$_objects/obj_cards.webp';
+  static const chat = '$_objects/obj_chat.webp';
+  static const brain = '$_objects/obj_brain.webp';
+  static const bulb = '$_objects/obj_bulb.webp';
+  static const hourglass = '$_objects/obj_hourglass.webp';
+  static const bigTrophy = '$_objects/obj_trophy.webp';
+  static const bigWheel = '$_objects/obj_wheel.webp';
+
   static const _ui = 'assets/images/ui';
   static const lanternFrame = '$_ui/frame_lantern.webp';
   static const confettiBurst = '$_ui/confetti_burst.webp';

@@ -84,6 +84,8 @@ flutter:
     - assets/content/
     - assets/images/salloum/
     - assets/images/rounds/
+    - assets/images/covers/
+    - assets/images/objects/
     - assets/images/awards/
     - assets/images/backgrounds/
     - assets/images/avatars/
