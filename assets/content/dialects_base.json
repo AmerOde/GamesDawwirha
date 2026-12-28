@@ -1,45 +1,15 @@
 {
   "dialects": [
-    {
-      "id": "najdi",
-      "name": "نجدي"
-    },
-    {
-      "id": "hijazi",
-      "name": "حجازي"
-    },
-    {
-      "id": "kuwaiti",
-      "name": "كويتي"
-    },
-    {
-      "id": "omani",
-      "name": "عُماني"
-    },
-    {
-      "id": "jordanian",
-      "name": "أردني"
-    },
-    {
-      "id": "egyptian",
-      "name": "مصري"
-    },
-    {
-      "id": "syrian",
-      "name": "سوري"
-    },
-    {
-      "id": "palestinian",
-      "name": "فلسطيني"
-    },
-    {
-      "id": "algerian",
-      "name": "جزائري"
-    },
-    {
-      "id": "sudanese",
-      "name": "سوداني"
-    }
+    {"id": "najdi", "name": "نجدي"},
+    {"id": "hijazi", "name": "حجازي"},
+    {"id": "kuwaiti", "name": "كويتي"},
+    {"id": "omani", "name": "عُماني"},
+    {"id": "jordanian", "name": "أردني"},
+    {"id": "egyptian", "name": "مصري"},
+    {"id": "syrian", "name": "سوري"},
+    {"id": "palestinian", "name": "فلسطيني"},
+    {"id": "algerian", "name": "جزائري"},
+    {"id": "sudanese", "name": "سوداني"}
   ],
   "items": [
     {
@@ -346,14 +316,7 @@
       "audio": "audio/dialects/omani_02.mp3",
       "female": true
     },
-    {
-      "id": "omani_03",
-      "dialect": "omani",
-      "text": "هيه، الحين جاي.",
-      "meaning": "نعم، قادم الآن.",
-      "audio": "audio/dialects/omani_03.mp3",
-      "female": false
-    },
+    {"id": "omani_03", "dialect": "omani", "text": "هيه، الحين جاي.", "meaning": "نعم، قادم الآن.", "audio": "audio/dialects/omani_03.mp3", "female": false},
     {
       "id": "omani_04",
       "dialect": "omani",
@@ -858,14 +821,7 @@
       "audio": "audio/dialects/algerian_06.mp3",
       "female": false
     },
-    {
-      "id": "algerian_07",
-      "dialect": "algerian",
-      "text": "كيفاش درتها؟",
-      "meaning": "كيف فعلتها؟",
-      "audio": "audio/dialects/algerian_07.mp3",
-      "female": false
-    },
+    {"id": "algerian_07", "dialect": "algerian", "text": "كيفاش درتها؟", "meaning": "كيف فعلتها؟", "audio": "audio/dialects/algerian_07.mp3", "female": false},
     {
       "id": "algerian_08",
       "dialect": "algerian",

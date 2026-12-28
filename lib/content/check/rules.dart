@@ -31,6 +31,9 @@ const textLimits = <String, Map<String, int>>{
   'harbouq': {'title': 24, 'story': 140, 'suspects.says': 85, 'question': 90, 'options': 20, 'answer': 20, 'pairs': 16, 'hints': 55, 'explanation': 190},
 };
 
+/// How many items of its own a pack needs in a file to feel like that pack.
+const enoughOf = {'trivia': 25, 'who': 30, 'act': 40, 'dares': 12};
+
 /// Every text in [json] with the field it is in: `suspects.role` for a role
 /// inside a list of suspects.
 Iterable<(String field, String text)> textsIn(Object? json, [String field = '']) sync* {

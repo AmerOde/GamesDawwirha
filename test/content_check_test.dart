@@ -1,9 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/check/content_check.dart';
+import 'package:majlis/content/check/laid_out.dart';
+import 'package:majlis/content/check/rules.dart';
 import 'package:majlis/content/content_file.dart';
 import 'package:majlis/content/question_bank.dart';
+import 'package:majlis/content/release/release.dart';
 
 import 'content_helpers.dart';
 import 'party_helpers.dart';
@@ -33,13 +37,51 @@ void main() {
     }
     expect(wholeBank.of(ContentKind.trivia).where((q) => q.religious).length, greaterThanOrEqualTo(40));
     // What a pack has of its own is enough to feel like that pack.
-    for (final (kind, least) in [(ContentKind.trivia, 25), (ContentKind.who, 30), (ContentKind.act, 40), (ContentKind.dares, 12)]) {
-      for (final pack in packCards.where((p) => p.has.contains(kind.file))) {
-        expect(wholeBank.of(kind).where((i) => i.pack == pack.id).length, greaterThanOrEqualTo(least), reason: '${kind.file}_${pack.id}.json');
+    for (final MapEntry(key: name, value: least) in enoughOf.entries) {
+      final kind = ContentKind.values.firstWhere((k) => k.file == name);
+      for (final pack in packCards.where((p) => p.has.contains(name))) {
+        expect(wholeBank.of(kind).where((i) => i.pack == pack.id).length, greaterThanOrEqualTo(least), reason: '${name}_${pack.id}.json');
       }
     }
     expect(contentFile('cases_base.json').json['items'], hasLength(greaterThanOrEqualTo(10)));
     expect(contentFile('daily_base.json').json['items'], hasLength(greaterThanOrEqualTo(121)));
+  });
+
+  test('laying a file out changes nothing it says', () {
+    for (final name in allContent().keys) {
+      final text = File('$contentDir/$name').readAsStringSync();
+      expect(minified(laidOut(jsonDecode(text) as Json)), minified(text), reason: name);
+    }
+  });
+
+  test('what fits on a line is on one line', () {
+    final long = 'ا' * 150;
+    expect(
+      laidOut({
+        'about': long,
+        'items': [
+          {'id': 'x1', 'text': 'كلمة «واحدة»', 'level': 1, 'at': 0.25, 'family': true, 'none': <Object>[]},
+          {
+            'id': 'x2',
+            'text': long,
+            'wrong': ['أ', 'ب'],
+          },
+        ],
+      }),
+      '''
+{
+  "about": "$long",
+  "items": [
+    {"id": "x1", "text": "كلمة «واحدة»", "level": 1, "at": 0.25, "family": true, "none": []},
+    {
+      "id": "x2",
+      "text": "$long",
+      "wrong": ["أ", "ب"]
+    }
+  ]
+}
+''',
+    );
   });
 
   group('says what is wrong with', () {

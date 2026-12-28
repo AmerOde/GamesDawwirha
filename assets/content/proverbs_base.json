@@ -14,7 +14,14 @@
     {"id": "p008", "region": "levant", "start": "اللي استحوا…", "end": "ماتوا", "meaning": "تقال للي ما عنده خجل أبداً.", "family": true},
     {"id": "p009", "region": "common", "start": "إذا كان الكلام من فضة…", "end": "فالسكوت من ذهب", "meaning": "أحياناً السكوت أحسن من الكلام.", "family": true},
     {"id": "p010", "region": "common", "start": "كل تأخيرة…", "end": "فيها خيرة", "meaning": "التأخير ممكن يكون لصالحك.", "family": true},
-    {"id": "p011", "region": "common", "start": "عصفور باليد…", "end": "ولا عشرة على الشجرة", "meaning": "الشي المضمون أحسن من الكثير اللي مو مضمون.", "family": true},
+    {
+      "id": "p011",
+      "region": "common",
+      "start": "عصفور باليد…",
+      "end": "ولا عشرة على الشجرة",
+      "meaning": "الشي المضمون أحسن من الكثير اللي مو مضمون.",
+      "family": true
+    },
     {"id": "p012", "region": "common", "start": "الباب اللي يجيك منه الريح…", "end": "سدّه واستريح", "meaning": "ابتعد عن مصدر المشاكل.", "family": true},
     {"id": "p013", "region": "common", "start": "مدّ رجلك…", "end": "على قد لحافك", "meaning": "اصرف على قد دخلك.", "family": true},
     {"id": "p014", "region": "common", "start": "يوم لك…", "end": "ويوم عليك", "meaning": "الدنيا تتقلب، لا تغتر ولا تيأس.", "family": true},
@@ -25,7 +32,14 @@
     {"id": "p019", "region": "common", "start": "مو كل مرة…", "end": "تسلم الجرّة", "meaning": "لا تعيد الغلط وتتوقع الحظ نفسه.", "family": true},
     {"id": "p020", "region": "levant", "start": "فوتة الحمّام…", "end": "مش متل طلعته", "meaning": "الدخول بالورطة سهل، الطلعة منها صعبة.", "family": true},
     {"id": "p021", "region": "common", "start": "اسأل مجرّب…", "end": "ولا تسأل حكيم", "meaning": "الخبرة أصدق من الكلام النظري.", "family": true},
-    {"id": "p022", "region": "common", "start": "اللي بيته من زجاج…", "end": "لا يرمي الناس بالحجارة", "meaning": "لا تنتقد غيرك وأنت فيك نفس العيب.", "family": true},
+    {
+      "id": "p022",
+      "region": "common",
+      "start": "اللي بيته من زجاج…",
+      "end": "لا يرمي الناس بالحجارة",
+      "meaning": "لا تنتقد غيرك وأنت فيك نفس العيب.",
+      "family": true
+    },
     {"id": "p023", "region": "common", "start": "رضا الناس…", "end": "غاية لا تُدرك", "meaning": "مستحيل ترضي الكل.", "family": true},
     {"id": "p024", "region": "common", "start": "الوقت كالسيف…", "end": "إن لم تقطعه قطعك", "meaning": "استغل وقتك قبل لا يروح.", "family": true},
     {"id": "p025", "region": "common", "start": "مو كل من صفّ الصواني…", "end": "صار حلواني", "meaning": "الشكل وحده ما يسوّي منك خبير.", "family": true},
@@ -49,10 +63,31 @@
     {"id": "p043", "region": "common", "start": "بعد ما شاب…", "end": "ودّوه الكتّاب", "meaning": "تعلّم الشي بوقت متأخر.", "family": true},
     {"id": "p044", "region": "common", "start": "اللي ضرب ضرب…", "end": "واللي هرب هرب", "meaning": "راحت الفرصة وخلص الأمر.", "family": true},
     {"id": "p045", "region": "common", "start": "الطمع…", "end": "ضرّ ما نفع", "meaning": "الطمع يضيّع اللي بيدك.", "family": true},
-    {"id": "p046", "region": "levant", "start": "اللي بيتلسّع من الشوربة…", "end": "بينفخ باللبن", "meaning": "اللي تعلّم من غلطه صار يحتاط زيادة.", "family": true},
+    {
+      "id": "p046",
+      "region": "levant",
+      "start": "اللي بيتلسّع من الشوربة…",
+      "end": "بينفخ باللبن",
+      "meaning": "اللي تعلّم من غلطه صار يحتاط زيادة.",
+      "family": true
+    },
     {"id": "p047", "region": "common", "start": "اللي تقرصه الحيّة…", "end": "يخاف من الحبل", "meaning": "اللي انضر مرة يخاف من أي شي يشبهه.", "family": true},
-    {"id": "p048", "region": "common", "start": "أنا وأخوي على ابن عمي…", "end": "وأنا وابن عمي على الغريب", "meaning": "الأقرب له الأولوية بالوقفة.", "family": true},
-    {"id": "p049", "region": "common", "start": "اللي يشوف بلوة غيره…", "end": "تهون عليه بلوته", "meaning": "مشكلتك أصغر لما تشوف مشاكل غيرك.", "family": true},
+    {
+      "id": "p048",
+      "region": "common",
+      "start": "أنا وأخوي على ابن عمي…",
+      "end": "وأنا وابن عمي على الغريب",
+      "meaning": "الأقرب له الأولوية بالوقفة.",
+      "family": true
+    },
+    {
+      "id": "p049",
+      "region": "common",
+      "start": "اللي يشوف بلوة غيره…",
+      "end": "تهون عليه بلوته",
+      "meaning": "مشكلتك أصغر لما تشوف مشاكل غيرك.",
+      "family": true
+    },
     {"id": "p050", "region": "gulf", "start": "الجمل ما يشوف…", "end": "عوجة رقبته", "meaning": "كل واحد يشوف عيوب غيره وينسى عيوبه.", "family": true},
     {"id": "p051", "region": "common", "start": "من حفر حفرة لأخيه…", "end": "وقع فيها", "meaning": "اللي يخطط للأذى يرجع عليه.", "family": true},
     {"id": "p052", "region": "common", "start": "من جدّ…", "end": "وجد", "meaning": "اللي يتعب يلقى نتيجة تعبه.", "family": true},
@@ -67,7 +102,14 @@
     {"id": "p061", "region": "common", "start": "الحاجة…", "end": "أمّ الاختراع", "meaning": "الحاجة تخلّي الإنسان يبتكر.", "family": true},
     {"id": "p062", "region": "common", "start": "درهم وقاية…", "end": "خير من قنطار علاج", "meaning": "الوقاية أسهل من العلاج.", "family": true},
     {"id": "p063", "region": "common", "start": "لكل جواد…", "end": "كبوة", "meaning": "حتى الشاطر يغلط أحياناً.", "family": true},
-    {"id": "p064", "region": "common", "start": "في التأنّي السلامة…", "end": "وفي العجلة الندامة", "meaning": "لا تستعجل، الاستعجال يجيب الندم.", "family": true},
+    {
+      "id": "p064",
+      "region": "common",
+      "start": "في التأنّي السلامة…",
+      "end": "وفي العجلة الندامة",
+      "meaning": "لا تستعجل، الاستعجال يجيب الندم.",
+      "family": true
+    },
     {"id": "p065", "region": "levant", "start": "اللي ما بيرضى بجزّة…", "end": "بيرضى بجزّة وخروف", "meaning": "اللي يرفض القليل يخسر أكثر.", "family": true},
     {"id": "p066", "region": "common", "start": "الصبر…", "end": "مفتاح الفرج", "meaning": "اصبر والحل بيجي.", "family": true},
     {"id": "p067", "region": "common", "start": "البعيد عن العين…", "end": "بعيد عن القلب", "meaning": "البعد يخلّي الناس تنسى.", "family": true},
@@ -93,7 +135,14 @@
     {"id": "p087", "region": "common", "start": "خذوا الحكمة…", "end": "من أفواه المجانين", "meaning": "الحكمة ممكن تجيك من أي أحد.", "family": true},
     {"id": "p088", "region": "common", "start": "الغايب…", "end": "حجّته معه", "meaning": "لا تحكم على الغايب قبل ما تسمعه.", "family": true},
     {"id": "p089", "region": "common", "start": "إذا كان صاحبك عسل…", "end": "لا تلحسه كله", "meaning": "لا تستغل طيبة صاحبك.", "family": true},
-    {"id": "p090", "region": "levant", "start": "اللي بيعرف بيعرف…", "end": "واللي ما بيعرف بيقول كفّ عدس", "meaning": "اللي ما يعرف السالفة يفهمها غلط.", "family": true},
+    {
+      "id": "p090",
+      "region": "levant",
+      "start": "اللي بيعرف بيعرف…",
+      "end": "واللي ما بيعرف بيقول كفّ عدس",
+      "meaning": "اللي ما يعرف السالفة يفهمها غلط.",
+      "family": true
+    },
     {"id": "p091", "region": "common", "start": "ساعة لقلبك…", "end": "وساعة لربك", "meaning": "وازن بين الجد والراحة.", "family": true},
     {"id": "p092", "region": "common", "start": "كثر الدقّ…", "end": "يفكّ اللحام", "meaning": "الضغط المستمر يكسر أقوى شي.", "family": true},
     {"id": "p093", "region": "common", "start": "عند البطون…", "end": "تعمى العيون", "meaning": "الجوع ينسّي الإنسان كل شي.", "family": true},

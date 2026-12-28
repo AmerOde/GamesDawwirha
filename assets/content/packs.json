@@ -49,9 +49,9 @@
       "has": ["trivia", "who", "act", "dares"],
       "line": "باقة الأردن 🇯🇴… يا هلا بالنشامى! منسف وبترا وأزمة الدوّار السابع"
     },
-    { "id": "nostalgia", "name": "الطيبين", "emoji": "📼", "state": "soon" },
-    { "id": "travel", "name": "السفر", "emoji": "✈️", "state": "soon" },
-    { "id": "food", "name": "الأكل", "emoji": "🍽️", "state": "soon" },
-    { "id": "wedding", "name": "العرس", "emoji": "💍", "state": "soon" }
+    {"id": "nostalgia", "name": "الطيبين", "emoji": "📼", "state": "soon"},
+    {"id": "travel", "name": "السفر", "emoji": "✈️", "state": "soon"},
+    {"id": "food", "name": "الأكل", "emoji": "🍽️", "state": "soon"},
+    {"id": "wedding", "name": "العرس", "emoji": "💍", "state": "soon"}
   ]
 }
