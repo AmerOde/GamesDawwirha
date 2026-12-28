@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../content/release/content_control.dart';
@@ -54,13 +55,17 @@ HarbouqLevel buildDaily(int day, Map<HarbouqGame, List<HarbouqLevel>> content, {
   return HarbouqLevel(id: 'daily', title: 'تحدي اليوم', seconds: HarbouqNumbers.dailySeconds, items: items, hintBudget: HarbouqNumbers.dailyHints);
 }
 
+/// The challenge of [day], with the files of all its games read at once.
+Future<HarbouqLevel> loadDaily(AssetBundle files, int day, {Remote remote = const Remote()}) async {
+  final levels = await Future.wait(dailyGames.keys.map((g) => loadHarbouqLevels(files, g)));
+  return buildDaily(day, Map.fromIterables(dailyGames.keys, levels), remote: remote);
+}
+
 /// The challenge of a day, put together when it is opened: what is switched off
 /// after that doesn't change it.
-final harbouqDailyProvider = FutureProvider.autoDispose.family<HarbouqLevel, int>((ref, day) async {
-  final remote = ref.read(remoteProvider), files = ref.read(contentProvider);
-  final content = {for (final g in dailyGames.keys) g: await loadHarbouqLevels(files, g)};
-  return buildDaily(day, content, remote: remote);
-});
+final harbouqDailyProvider = FutureProvider.autoDispose.family<HarbouqLevel, int>(
+  (ref, day) => loadDaily(ref.read(contentProvider), day, remote: ref.read(remoteProvider)),
+);
 
 /// The text shared after the daily challenge: the marks, not the answers.
 String dailyShareText({required int day, required String marks, required int score, required int streak}) {

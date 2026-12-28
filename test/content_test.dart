@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/cases/case_file.dart';
 import 'package:majlis/content/content_file.dart';
@@ -13,19 +11,6 @@ import 'package:majlis/harbouq/games/registry.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
 
 import 'content_helpers.dart';
-
-/// Knows how many files were on their way at the same time.
-class _Counted extends Files {
-  int _now = 0, most = 0;
-
-  @override
-  Future<ByteData> load(String key) async {
-    most = max(most, ++_now);
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-    _now--;
-    return super.load(key);
-  }
-}
 
 void main() {
   late Errors errors;
@@ -56,7 +41,7 @@ void main() {
   });
 
   test('all the files are on their way at once: a browser has to wait for each of them', () async {
-    final files = _Counted();
+    final files = SlowFiles();
     await QuestionBank.loadBundled(files);
     expect(files.most, contentFiles().where((name) => ContentKind.values.any((kind) => name.startsWith('${kind.file}_'))).length);
   });

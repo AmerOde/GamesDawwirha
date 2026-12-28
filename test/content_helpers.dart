@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -22,6 +23,19 @@ class Files extends CachingAssetBundle {
     final text = changed.containsKey(key) ? changed[key] : (file.existsSync() ? file.readAsStringSync() : null);
     if (text == null) throw FlutterError('Unable to load asset: "$key".');
     return ByteData.sublistView(Uint8List.fromList(utf8.encode(text)));
+  }
+}
+
+/// The same files, each a moment on its way. Knows how many were on their way at the same time.
+class SlowFiles extends Files {
+  int _now = 0, most = 0;
+
+  @override
+  Future<ByteData> load(String key) async {
+    most = max(most, ++_now);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    _now--;
+    return super.load(key);
   }
 }
 

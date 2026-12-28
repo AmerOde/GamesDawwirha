@@ -277,6 +277,12 @@ void main() {
       expect(without, inExclusiveRange(0, 30), reason: 'or this test says little');
     });
 
+    test('the files of its games are on their way at once', () async {
+      final files = SlowFiles();
+      expect((await loadDaily(files, 20270101)).items, buildDaily(20270101, content).items);
+      expect(files.most, dailyGames.length);
+    });
+
     test('dates: yesterday across months and years', () {
       expect(yesterdayOf(20261210), 20261209);
       expect(yesterdayOf(20260301), 20260228);
