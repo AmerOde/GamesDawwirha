@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../game/game_controller.dart';
 import '../../../widgets/background_theme.dart';
+import '../../../widgets/game_icon.dart';
 import '../round_spec.dart';
 import '../trivia/trivia_round.dart';
 import '../trivia/trivia_turn_view.dart';
@@ -12,9 +13,11 @@ import 'dialect_lines.dart';
 class DialectRound extends RoundSpec {
   const DialectRound();
 
-  // No picture yet: its emoji is shown.
   @override
-  String? get art => null;
+  String get art => GameArt.chat;
+
+  @override
+  String get cover => GameArt.dialectCover;
 
   @override
   GameScene get scene => GameScene.majlis;

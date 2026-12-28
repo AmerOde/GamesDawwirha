@@ -16,6 +16,9 @@ class ActRound extends RoundSpec {
   String get art => GameArt.act;
 
   @override
+  String get cover => GameArt.actCover;
+
+  @override
   GameScene get scene => GameScene.camp;
 
   @override

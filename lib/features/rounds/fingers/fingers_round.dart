@@ -15,6 +15,9 @@ class FingersRound extends RoundSpec {
   String get art => GameArt.fingers;
 
   @override
+  String get cover => GameArt.fingersCover;
+
+  @override
   GameScene get scene => GameScene.camp;
 
   @override

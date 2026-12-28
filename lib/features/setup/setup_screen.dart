@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +20,7 @@ import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/content_pictures.dart';
+import '../../widgets/cover_picture.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/fade_edges.dart';
@@ -32,7 +31,7 @@ import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/setting_rows.dart';
-import '../rounds/registry.dart';
+import 'round_tiles.dart';
 
 /// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack.
 class SetupScreen extends ConsumerStatefulWidget {
@@ -265,7 +264,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           ],
                         ),
                       ),
-                      _RoundPicker(
+                      RoundTiles(
                         types: ok,
                         selected: s.rounds,
                         onTap: (t) {
@@ -297,8 +296,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       const SizedBox(height: 12),
                       if (n >= RoundType.wheel.minPlayers && remote.isOn(RoundType.wheel))
                         SwitchRow(
-                          emoji: '🎡',
-                          art: GameArt.wheel,
+                          picture: const CoverPicture(GameArt.wheelCover, emoji: '🎡', art: GameArt.wheel),
                           title: 'عجلة الحكم',
                           sub: 'أقل واحد نقاط يلفّ كل جولتين',
                           value: s.wheel,
@@ -310,8 +308,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       if (group && remote.isOn(Part.duels)) ...[
                         const SizedBox(height: 10),
                         SwitchRow(
-                          emoji: '⚔️',
-                          art: GameArt.duel,
+                          picture: const CoverPicture(GameArt.duelCover, emoji: '⚔️', art: GameArt.duel),
                           title: 'الثأر',
                           sub: 'أقرب اثنين بالنقاط يتواجهون بسؤال',
                           value: s.duels,
@@ -324,8 +321,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       if (group && remote.isOn(Part.bets)) ...[
                         const SizedBox(height: 10),
                         SwitchRow(
-                          emoji: '💰',
-                          art: GameArt.bet,
+                          // It has no big picture yet.
+                          picture: const CoverPicture(null, emoji: '💰', art: GameArt.bet),
                           title: 'رهان الجولة الأخيرة',
                           sub: 'كل واحد يراهن سرّاً على الفايز بآخر جولة',
                           value: s.bets,
@@ -593,83 +590,6 @@ class _PackChip extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// The round types this group can play, as toggles, two per row.
-class _RoundPicker extends StatelessWidget {
-  const _RoundPicker({required this.types, required this.selected, required this.onTap});
-  final Set<RoundType> types;
-  final Set<RoundType> selected;
-  final ValueChanged<RoundType> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final types = this.types.toList();
-    Widget tile(RoundType t) {
-      final on = selected.contains(t);
-      return Expanded(
-        child: GestureDetector(
-          onTap: () {
-            Sfx.instance
-              ..play(Sound.pop)
-              ..tap();
-            onTap(t);
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            height: 64,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: on ? AppColors.turquoise.withValues(alpha: .22) : Colors.white.withValues(alpha: .05),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: on ? AppColors.turquoise : Colors.white24, width: 2),
-            ),
-            child: Row(
-              children: [
-                Opacity(
-                  opacity: on ? 1 : .45,
-                  child: GameIcon(emoji: t.emoji, asset: t.spec.art, size: 26),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  // On two lines before it gets too small to read.
-                  child: LayoutBuilder(
-                    builder: (context, room) => FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: max(room.maxWidth, MediaQuery.textScalerOf(context).scale(92))),
-                        child: Text(
-                          t.label,
-                          style: AppText.button.copyWith(fontSize: 18, height: 1.15, color: on ? AppColors.cream : AppColors.cream.withValues(alpha: .5)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined, color: on ? AppColors.turquoise : Colors.white38, size: 24),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Column(
-      children: [
-        for (var r = 0; r < types.length; r += 2) ...[
-          if (r > 0) const SizedBox(height: 10),
-          Row(
-            children: [
-              tile(types[r]),
-              if (r + 1 < types.length) ...[const SizedBox(width: 10), tile(types[r + 1])],
-            ],
-          ),
-        ],
-      ],
     );
   }
 }

@@ -16,6 +16,9 @@ class WheelRound extends RoundSpec {
   String get art => GameArt.wheel;
 
   @override
+  String get cover => GameArt.wheelCover;
+
+  @override
   GameScene get scene => GameScene.stage;
 
   @override

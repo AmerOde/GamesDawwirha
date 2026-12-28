@@ -16,6 +16,9 @@ class WhoRound extends RoundSpec {
   String get art => GameArt.who;
 
   @override
+  String get cover => GameArt.whoCover;
+
+  @override
   GameScene get scene => GameScene.camp;
 
   @override

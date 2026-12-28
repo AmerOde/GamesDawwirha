@@ -19,6 +19,9 @@ class TriviaRound extends RoundSpec {
   String get art => GameArt.trivia;
 
   @override
+  String get cover => GameArt.triviaCover;
+
+  @override
   GameScene get scene => GameScene.majlis;
 
   @override

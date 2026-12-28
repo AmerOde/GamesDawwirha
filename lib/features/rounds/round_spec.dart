@@ -9,8 +9,11 @@ import '../../widgets/background_theme.dart';
 abstract class RoundSpec {
   const RoundSpec();
 
-  /// Its picture under assets/images/. Without one its emoji is shown.
-  String? get art;
+  /// Its small picture, for icons.
+  String get art;
+
+  /// Its big one: on the poster of its intro, and to pick it by in the setup.
+  String get cover;
 
   /// Where it is played. The intro, the hand-offs and the turns all share it,
   /// so the place never changes in the middle of a round.

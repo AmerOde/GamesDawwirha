@@ -16,6 +16,9 @@ class ProverbRound extends RoundSpec {
   String get art => GameArt.proverb;
 
   @override
+  String get cover => GameArt.proverbCover;
+
+  @override
   GameScene get scene => GameScene.majlis;
 
   @override

@@ -7,9 +7,8 @@ import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/fit.dart';
-import '../../widgets/game_icon.dart';
-import '../../widgets/juice.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/round_poster.dart';
 import '../../widgets/round_progress.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -32,13 +31,6 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
   void initState() {
     super.initState();
     Sfx.instance.play(Sound.drumroll);
-    // The title lands with a thump you can feel.
-    Future<void>.delayed(const Duration(milliseconds: 520), () {
-      if (!mounted) return;
-      Sfx.instance
-        ..play(Sound.slam)
-        ..heavy();
-    });
   }
 
   @override
@@ -62,59 +54,26 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
               Expanded(
                 child: Middle(
                   children: [
-                    // The round's icon on turning light rays, then its name slams in.
-                    SizedBox.square(
-                      dimension: 150,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.center,
-                        children: [
-                          OverflowBox(
-                            maxWidth: 340,
-                            maxHeight: 340,
-                            child: SunRays(size: 340, color: g.multiplier > 1 ? AppColors.orange : AppColors.gold),
-                          ).animate().fadeIn(duration: 600.ms).scale(begin: const Offset(.3, .3), curve: Curves.easeOutCubic, duration: 700.ms),
-                          GameIcon(emoji: g.round.emoji, asset: _spec.art, size: 96)
-                              .animate()
-                              .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms)
-                              .then()
-                              .shake(hz: 3, rotation: .06, duration: 500.ms)
-                              .then()
-                              .animate(onPlay: (c) => c.repeat(reverse: true))
-                              .moveY(begin: 0, end: -6, duration: 1300.ms, curve: Curves.easeInOut),
-                        ],
-                      ),
+                    RoundPoster(
+                      title: g.round.label,
+                      cover: _spec.cover,
+                      art: _spec.art,
+                      emoji: g.round.emoji,
+                      rays: g.multiplier > 1 ? AppColors.orange : AppColors.gold,
                     ),
-                    Text(
-                          g.round.label,
-                          style: AppText.logo.copyWith(
-                            fontSize: 60,
-                            color: AppColors.gold,
-                            shadows: const [
-                              Shadow(color: Color(0xFF7A4A00), offset: Offset(0, 4)),
-                              Shadow(color: Colors.black54, blurRadius: 16),
-                            ],
-                          ),
-                        )
-                        .animate(delay: 250.ms)
-                        .fadeIn(duration: 120.ms)
-                        .scale(begin: const Offset(2.6, 2.6), curve: Curves.easeInCubic, duration: 270.ms)
-                        .then()
-                        .shake(hz: 5, offset: const Offset(0, 4), duration: 260.ms)
-                        .then(delay: 300.ms)
-                        .shimmer(duration: 1100.ms, color: Colors.white70),
                     if (g.multiplier > 1)
                       Container(
-                            margin: const EdgeInsets.only(top: 10),
+                            margin: const EdgeInsets.only(top: 8),
                             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                             decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(18)),
                             child: Text('🔥 الجولة الأخيرة: كل النقاط دبل', style: AppText.button.copyWith(fontSize: 20, color: Colors.white)),
                           )
-                          .animate(delay: 500.ms)
+                          .animate(delay: (RoundPoster.named + 120).ms)
+                          .fadeIn(duration: 100.ms)
                           .scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 900.ms)
                           .then()
                           .shimmer(duration: 1200.ms, color: AppColors.gold),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 14),
                     for (final (i, r) in _spec.rules(g).indexed)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -126,7 +85,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                             Flexible(child: Text(r, style: AppText.body.copyWith(fontSize: 19))),
                           ],
                         ),
-                      ).animate(delay: (500 + 120 * i).ms).fadeIn().slideX(begin: .2),
+                      ).animate(delay: (RoundPoster.named + 120 * (i + 1)).ms).fadeIn().slideX(begin: .2),
                   ],
                 ),
               ),
@@ -137,7 +96,7 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                   const SizedBox(width: 6),
                   Expanded(child: SpeechBubble(text: _line, maxWidth: 400)),
                 ],
-              ).animate(delay: 700.ms).fadeIn().slideY(begin: .3),
+              ).animate(delay: RoundPoster.named.ms).fadeIn().slideY(begin: .3),
               SizedBox(height: fitted(context, 8, 14)),
               BigButton(label: 'يلا!', icon: Icons.play_arrow_rounded, shine: true, onPressed: () => ref.read(gameProvider.notifier).beginRound()),
               const SizedBox(height: 18),

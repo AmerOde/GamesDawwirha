@@ -53,6 +53,18 @@ abstract final class GameArt {
 
   static const who = '$_rounds/round_who.png';
 
+  /// The big pictures, three wide to two high: for the poster of a round and
+  /// its tile in the setup.
+  static const _covers = 'assets/images/covers';
+  static const whoCover = '$_covers/cover_who.webp';
+  static const actCover = '$_covers/cover_act.webp';
+  static const proverbCover = '$_covers/cover_proverb.webp';
+  static const triviaCover = '$_covers/cover_trivia.webp';
+  static const fingersCover = '$_covers/cover_fingers.webp';
+  static const dialectCover = '$_covers/cover_dialect.webp';
+  static const wheelCover = '$_covers/cover_wheel.webp';
+  static const duelCover = '$_covers/cover_duel.webp';
+
   /// Things on the stage, big and sharp: made for sizes the small icons above
   /// are too soft for.
   static const _objects = 'assets/images/objects';
@@ -94,5 +106,14 @@ extension OnlineRoundArt on OnlineRound {
     OnlineRound.proverb => GameArt.proverb,
     OnlineRound.act => GameArt.act,
     OnlineRound.mystery => GameArt.mystery,
+  };
+
+  /// Its big picture, where there is one yet.
+  String? get cover => switch (this) {
+    OnlineRound.trivia => GameArt.triviaCover,
+    OnlineRound.who => GameArt.whoCover,
+    OnlineRound.proverb => GameArt.proverbCover,
+    OnlineRound.act => GameArt.actCover,
+    OnlineRound.mystery => null,
   };
 }

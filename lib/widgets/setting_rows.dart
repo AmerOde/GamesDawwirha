@@ -3,12 +3,16 @@ import 'package:flutter/material.dart';
 import '../core/sfx.dart';
 import '../core/theme.dart';
 import 'game_icon.dart';
+import 'lit_picture.dart';
 
 /// A setting with a picture, a line of explanation and a switch.
 class SwitchRow extends StatelessWidget {
-  const SwitchRow({super.key, required this.emoji, this.art, required this.title, required this.sub, required this.value, required this.onChanged});
+  const SwitchRow({super.key, this.emoji = '', this.picture, required this.title, required this.sub, required this.value, required this.onChanged});
   final String emoji;
-  final String? art;
+
+  /// In place of the emoji: three wide to two high, and lit while the switch
+  /// is on.
+  final Widget? picture;
   final String title;
   final String sub;
   final bool value;
@@ -18,8 +22,17 @@ class SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return MergeSemantics(
       child: _Row(
-        emoji: emoji,
-        art: art,
+        start: switch (picture) {
+          null => GameIcon(emoji: emoji, size: 28),
+          final p => ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(
+              width: 84,
+              height: 56,
+              child: LitPicture(on: value, child: p),
+            ),
+          ),
+        },
         title: title,
         sub: sub,
         end: Switch(
@@ -60,7 +73,7 @@ class ActionRow extends StatelessWidget {
           onTap();
         },
         child: _Row(
-          emoji: emoji,
+          start: GameIcon(emoji: emoji, size: 28),
           title: title,
           sub: sub,
           end: Padding(
@@ -74,9 +87,8 @@ class ActionRow extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.emoji, this.art, required this.title, required this.sub, required this.end});
-  final String emoji;
-  final String? art;
+  const _Row({required this.start, required this.title, required this.sub, required this.end});
+  final Widget start;
   final String title;
   final String sub;
   final Widget end;
@@ -92,7 +104,7 @@ class _Row extends StatelessWidget {
       ),
       child: Row(
         children: [
-          GameIcon(emoji: emoji, asset: art, size: 28),
+          start,
           const SizedBox(width: 12),
           Expanded(
             child: Column(

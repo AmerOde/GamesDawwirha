@@ -25,6 +25,7 @@ import '../widgets/background_theme.dart';
 import '../widgets/keep_awake.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
+import '../widgets/round_poster.dart';
 import 'room_backend.dart';
 import 'room_session.dart';
 import 'room_state.dart';
@@ -844,13 +845,9 @@ class _IntroView extends StatelessWidget {
           child: Middle(
             children: [
               Text('الجولة ${s.round + 1} من ${s.plan.length}', style: AppText.big.copyWith(color: AppColors.sand, fontSize: 22)),
-              GameIcon(emoji: r.emoji, asset: r.art, size: 100).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 1.seconds),
-              Text(
-                r.label,
-                style: AppText.logo.copyWith(fontSize: 52, color: AppColors.gold),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
+              RoundPoster(title: r.label, cover: r.cover, art: r.art, emoji: r.emoji),
+              const SizedBox(height: 14),
               HostRow(mood: HostMood.announcing, line: r.rule, size: 84),
             ],
           ),

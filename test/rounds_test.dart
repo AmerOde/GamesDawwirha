@@ -46,7 +46,7 @@ void main() {
       final RoundSpec(:intro, :art) = t.spec;
       expect(intro.length, greaterThanOrEqualTo(5), reason: 'enough not to hear the same one every time');
       expect(intro.toSet(), hasLength(intro.length));
-      if (art != null) expect(File(art).existsSync(), isTrue, reason: art);
+      expect(File(art).existsSync(), isTrue, reason: art);
       for (final last in [false, true]) {
         for (final alone in [false, if (t.minPlayers == 1) true]) {
           expect(t.spec.rules(_night(t, last: last, alone: alone)), t.plannable ? isNotEmpty : isEmpty);
