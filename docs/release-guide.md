@@ -53,18 +53,22 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
    ```
    firebase emulators:exec --only firestore --project demo-dawwirha "node --test tool/rules_test.mjs"
    ```
-2. ابني اللعبة، **وبعدها** لوحة المحتوى (بناء اللعبة بيمسح المجلد كله، فالترتيب مهم)، ونزّل:
+2. امسح البناء القديم، ابني اللعبة، وبعدها لوحة المحتوى، ونزّل:
    ```
+   Remove-Item -Recurse -Force build/web -ErrorAction SilentlyContinue
    flutter build web --release --wasm
    flutter build web --release --wasm -t lib/admin/main.dart --base-href /admin/ -o build/web/admin
    firebase deploy --only firestore:rules,hosting --project dawwirha-game
    ```
-   هاي الأوامر من **PowerShell**. من Git Bash السطر الثاني بيفشل، لأنه بيغيّر `/admin/` لمسار على جهازك.
+   - هاي الأوامر من **PowerShell**. من Git Bash سطر اللوحة بيفشل، لأنه بيغيّر `/admin/` لمسار على جهازك.
+   - السطر الأول مهم: البناء لحاله ما بيمسح الملفات الزايدة من المرة اللي قبل، وكل شي بمجلد `build/web` بيطلع للناس.
 3. افتح غرفة من جهازين وجرّب جولة، وافتح <https://dawwirha-game.firebaseapp.com/admin/> وتأكد إنها بتدخّلك.
 
-إذا نسيت السطر الثاني، اللعبة بتشتغل عادي بس لوحة المحتوى بتختفي عن الرابط لحد الرفعة الجاية. والإصدارات اللي نزلت ما بيصيرلها شي: هي بـFirestore مش بالرابط.
+إذا نسيت سطر اللوحة، اللعبة بتشتغل عادي بس لوحة المحتوى بتختفي عن الرابط لحد الرفعة الجاية. والإصدارات اللي نزلت ما بيصيرلها شي: هي بـFirestore مش بالرابط.
 
-**رجعة للقواعد القديمة إذا صار شي:** `git show c7e679c:firestore.rules > firestore.rules`، وبعدها `firebase deploy --only firestore:rules --project dawwirha-game`. ولازم ترجع نسخة الويب القديمة معها: Firebase Console ← Hosting ← النسخة اللي قبل ← **Rollback**.
+**رجعة لنسخة قبل إذا صار شي:** Firebase Console ← Hosting ← النسخة اللي قبل ← **Rollback**. القواعد خلّيها متل ما هي: قواعد المرحلة الثالثة زادت جزء المحتوى بس، وما غيّرت شي بالغرف، فنسخة الويب اللي قبلها بتشتغل معها.
+
+إذا نزّلت بعدين قواعد بتغيّر شي كان موجود، رجّع القواعد كمان، من الكوميت اللي كانت نازلة منه: `git checkout <الكوميت> -- firestore.rules`، وبعدها `firebase deploy --only firestore:rules --project dawwirha-game`.
 
 ## 5. المفاتيح ولوحة المحتوى: أول مرة 🖐️
 
