@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -51,6 +53,22 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   };
   bool _starting = false;
 
+  /// The questions come while the group still picks, so the night begins at
+  /// once. Not before the screen has come on.
+  late final Timer _early;
+
+  @override
+  void initState() {
+    super.initState();
+    _early = Timer(const Duration(milliseconds: 600), () => ref.read(questionBankProvider));
+  }
+
+  @override
+  void dispose() {
+    _early.cancel();
+    super.dispose();
+  }
+
   void _say(String line) => setState(() => _line = line);
 
   /// An iPhone follows five fingers at once; an iPad and Android phones ten.
@@ -63,6 +81,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (_starting) return;
     setState(() => _starting = true);
     final picked = _fit(ref.read(settingsProvider));
+    // Questions that did not load early are asked for again. Without the packs
+    // the group has not seen what there is: that is said below.
+    if (ref.read(questionBankProvider).hasError && !ref.read(packCardsProvider).hasError) ref.invalidate(questionBankProvider);
     try {
       final packs = await ref.read(packsProvider.future);
       final settings = picked.copyWith(pack: packToPlay(packs, picked.pack).id);

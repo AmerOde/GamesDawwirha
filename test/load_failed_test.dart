@@ -45,9 +45,9 @@ class Flaky extends CachingAssetBundle {
 }
 
 /// Fails the first time it is asked, then gives [value].
-Future<T> Function() secondTry<T>(T value) {
+Future<T> Function() secondTry<T>(T value, {int fails = 1}) {
   var tries = 0;
-  return () async => tries++ == 0 ? throw StateError('HTTP 503 https://example.com/x.json') : value;
+  return () async => tries++ < fails ? throw StateError('HTTP 503 https://example.com/x.json') : value;
 }
 
 void main() {
@@ -78,9 +78,13 @@ void main() {
 
   /// Shows [screen] with a load that fails once; with [noPacks], that is the
   /// packs' cards instead of the questions.
-  Future<void> open(WidgetTester tester, Widget screen, {bool noPacks = false}) async {
+  Future<void> open(WidgetTester tester, Widget screen, {bool noPacks = false, int fails = 1}) async {
     rooms = TestRooms();
-    final daily = secondTry(puzzles), files = secondTry(cases), liar = secondTry(levels), questions = secondTry(bank), packs = secondTry(packCards);
+    final daily = secondTry(puzzles),
+        files = secondTry(cases),
+        liar = secondTry(levels),
+        questions = secondTry(bank, fails: fails),
+        packs = secondTry(packCards);
     await tester.binding.setSurfaceSize(const Size(360, 640));
     await tester.pumpWidget(
       ProviderScope(
@@ -162,8 +166,9 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a سهرة whose questions did not load can be started again', (tester) async {
-    await open(tester, const SetupScreen());
+  /// Where a سهرة is set up, and the button that starts it.
+  Future<void> setUpThree(WidgetTester tester, {required int fails}) async {
+    await open(tester, const SetupScreen(), fails: fails);
     expect(find.textContaining(packCards.first.name), findsOneWidget);
     final box = ProviderScope.containerOf(tester.element(find.byType(SetupScreen)));
     box.read(rosterProvider.notifier)
@@ -174,6 +179,16 @@ void main() {
     await tester.tap(find.text('يلا نبدأ'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('questions that did not load while a سهرة was set up are asked for again when it starts', (tester) async {
+    await setUpThree(tester, fails: 1);
+    expect(find.byType(GameScreen), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('a سهرة whose questions did not load can be started again', (tester) async {
+    await setUpThree(tester, fails: 2);
     expect(find.textContaining('ما قدرت أجهّز الأسئلة'), findsWidgets);
     expect(find.byType(GameScreen), findsNothing);
     await tester.tap(find.text('يلا نبدأ'));

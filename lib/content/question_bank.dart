@@ -115,21 +115,27 @@ class QuestionBank {
   /// be there.
   static Future<QuestionBank> loadBundled(AssetBundle bundle, [List<ContentPack>? cards]) async {
     final packs = (cards ?? await loadPacks(bundle)).where((p) => p.opens).toList();
-    Future<List<ContentItem>> load(ContentKind kind) async {
-      final out = <ContentItem>[];
-      for (final pack in packs.where((p) => p.has.contains(kind.file))) {
-        final file = '${kind.file}_${pack.id}.json';
-        try {
-          out.addAll(kind.read(await ContentFile.read(bundle, file), pack.id));
-        } catch (e, st) {
-          if (kind.needed && pack.id == ContentPack.baseId) rethrow;
-          Telemetry.error(e, st, where: file);
-        }
+    Future<List<ContentItem>> load(ContentKind kind, String pack) async {
+      final file = '${kind.file}_$pack.json';
+      try {
+        return kind.read(await ContentFile.read(bundle, file), pack);
+      } catch (e, st) {
+        if (kind.needed && pack == ContentPack.baseId) rethrow;
+        Telemetry.error(e, st, where: file);
+        return const [];
       }
-      return out;
     }
 
-    return QuestionBank({for (final kind in ContentKind.values) kind: await load(kind)});
+    // All of them at once. In a browser each is on its way for a while, and one
+    // after the other they took six seconds.
+    Future<List<ContentItem>> all(ContentKind kind) async => [
+      for (final items in await Future.wait([
+        for (final pack in packs)
+          if (pack.has.contains(kind.file)) load(kind, pack.id),
+      ]))
+        ...items,
+    ];
+    return QuestionBank(Map.fromIterables(ContentKind.values, await Future.wait(ContentKind.values.map(all))));
   }
 
   /// A shuffled deck for one game. The chosen [pack]'s own items are dealt
