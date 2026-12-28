@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/features/rounds/duel/duel_intro.dart';
+import 'package:majlis/features/rounds/duel/duel_lines.dart';
 import 'package:majlis/features/rounds/duel/duel_result.dart';
 import 'package:majlis/features/rounds/duel/split_field.dart';
 import 'package:majlis/game/game_controller.dart';
@@ -103,6 +104,11 @@ void main() {
       await wait(tester, 5);
       expect(find.text('+${PartyNumbers.duelPoints}'), findsOneWidget);
       expect(find.text(lost), findsOneWidget);
+      if (had == 0) {
+        final said = tester.widget<DuelResult>(find.byType(DuelResult)).line;
+        expect(DuelLines.win.map((l) => l.replaceAll('{name}', 'لاعب 1')), contains(said));
+        expect(DuelLines.win.join(), isNot(contains('النقاط')), reason: 'there were none to take');
+      }
       expect(find.text('الجواب: ${d.question.answer}'), findsOneWidget);
       await d.tap(find.text('الجولة الجاية'));
       expect(d.state!.phase, isNot(GamePhase.duel));

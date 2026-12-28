@@ -145,6 +145,9 @@ class _DuelViewState extends ConsumerState<DuelView> with SingleTickerProviderSt
     }
   }
 
+  /// What it costs the other one: nobody goes below zero.
+  int get _lost => min(PartyNumbers.duelPoints, _winner == _pair.$1 ? _had.$2 : _had.$1);
+
   void _end(Player? winner) {
     if (_over) return;
     _clock?.cancel();
@@ -152,7 +155,7 @@ class _DuelViewState extends ConsumerState<DuelView> with SingleTickerProviderSt
     setState(() {
       _over = true;
       _winner = winner;
-      _line = winner == null ? HostLines.pick(DuelLines.none) : HostLines.pick(DuelLines.win, winner.name);
+      _line = winner == null ? HostLines.pick(DuelLines.none) : HostLines.pick(_lost > 0 ? DuelLines.took : DuelLines.win, winner.name);
     });
     // Let both see the right answer before the result.
     _toResult = Timer(const Duration(milliseconds: 1800), () {
@@ -221,7 +224,7 @@ class _DuelViewState extends ConsumerState<DuelView> with SingleTickerProviderSt
       pair: _pair,
       winner: _winner,
       won: PartyNumbers.duelPoints,
-      lost: min(PartyNumbers.duelPoints, _winner == _pair.$1 ? _had.$2 : _had.$1),
+      lost: _lost,
       answer: _q.options[_q.answer],
       line: _line,
       onNext: () => ref.read(gameProvider.notifier).nextRound(),
