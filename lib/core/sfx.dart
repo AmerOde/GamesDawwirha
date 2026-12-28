@@ -98,7 +98,9 @@ class Sfx {
     }
     await Future.wait(
       Sound.values.map((s) async {
-        final p = AudioPlayer();
+        // Nobody looks at how far a sound is. The library would ask the phone
+        // for it on every frame, and never stop for one with low latency.
+        final p = AudioPlayer()..positionUpdater = null;
         if (!kIsWeb) await p.setPlayerMode(PlayerMode.lowLatency);
         await p.setReleaseMode(ReleaseMode.stop);
         await p.setSource(AssetSource('sfx/${_files[s]}.wav'));
