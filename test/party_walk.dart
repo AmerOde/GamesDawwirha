@@ -73,6 +73,8 @@ class PartyWalk {
         await phone.see('scores');
         await _next();
       case GamePhase.wheel:
+        // The دوّرها wheel opens on it first.
+        await phone.wait(2);
         await phone.see('wheel');
         await phone.press('لفّ العجلة!', then: 8);
         await phone.see('wheel dare');
@@ -90,6 +92,7 @@ class PartyWalk {
         await phone.see('duel over');
         await phone.press('الجولة الجاية');
       case GamePhase.bet:
+        await phone.wait(2);
         await phone.see('bets');
         await phone.press('يلا نراهن');
         for (var i = 0; i < roster.length; i++) {
