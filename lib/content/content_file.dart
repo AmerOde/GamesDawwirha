@@ -76,14 +76,20 @@ extension ItemJson on Map<String, dynamic> {
 
   /// Texts that all say something, and no two of them the same.
   List<String> texts(String key) {
-    final all = List<String>.from(this[key] as List);
+    final all = _listOf<String>(key);
     must(all.every((t) => t.trim().isNotEmpty), 'في نص فاضي بـ"$key"');
     must(all.toSet().length == all.length, 'نفس النص مكتوب مرتين بـ"$key"');
     return all;
   }
 
   /// The objects in a list.
-  List<Map<String, dynamic>> objects(String key) => List<Map<String, dynamic>>.from(this[key] as List);
+  List<Map<String, dynamic>> objects(String key) => _listOf(key);
+
+  List<T> _listOf<T>(String key) {
+    final v = this[key];
+    must(v is List && v.every((one) => one is T), '"$key" ناقص أو مش مكتوب صح');
+    return List<T>.from(v as List);
+  }
 
   /// A moment (see [momentOf]), when there is one.
   DateTime? moment(String key) {

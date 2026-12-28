@@ -32,12 +32,22 @@ abstract final class Look {
         seedColor: AppColors.orange,
         primary: ink,
         onPrimary: Colors.white,
+        primaryContainer: picked,
+        onPrimaryContainer: ink,
         secondary: accent,
+        secondaryContainer: picked,
+        onSecondaryContainer: ink,
+        tertiaryContainer: picked,
+        onTertiaryContainer: ink,
         surface: Colors.white,
+        surfaceContainer: Colors.white,
+        surfaceContainerHigh: Colors.white,
+        surfaceContainerHighest: paper,
         onSurface: ink,
         onSurfaceVariant: soft,
         error: bad,
       ),
+      datePickerTheme: const DatePickerThemeData(headerHeadlineStyle: title),
       scaffoldBackgroundColor: paper,
       dividerColor: line,
       inputDecorationTheme: InputDecorationThemeData(
@@ -100,11 +110,12 @@ class Note extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final line in lines)
-                SelectableText(
-                  line,
+              SelectionArea(
+                child: Text(
+                  lines.join('\n'),
                   style: Look.body.copyWith(color: color, fontWeight: FontWeight.w700),
                 ),
+              ),
               if (action case final action?) Padding(padding: const EdgeInsets.only(top: 8), child: action),
             ],
           ),

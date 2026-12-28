@@ -165,5 +165,5 @@ class _Check {
     seen[key] = '$file ($id)';
   }
 
-  static String _why(Object e) => e is FormatException ? e.message : 'مكتوب غلط: $e';
+  static String _why(Object e) => e is FormatException ? e.message : 'في خانة نوعها غلط، مثلاً نص مكان رقم ($e)';
 }

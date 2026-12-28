@@ -110,6 +110,21 @@ int? limitOf(String kind, Place place, String field) {
   return textLimits[where]?[field];
 }
 
+/// What the checker says about [file], with every field called as its box is.
+String inWords(String what, {required String file}) {
+  final kinds = [
+    ?_fields[kindOf(file)],
+    if (file.startsWith('harbouq/'))
+      for (final game in HarbouqGame.values) ?_fields[game.id],
+    _level,
+  ];
+  Iterable<Field> named(String name, List<Field> fields) => fields.expand((f) => [if (f.name == name) f, ...named(name, f.parts)]);
+  return what.replaceAllMapped(RegExp(r'"([\w.]+)"'), (m) {
+    final name = m[1]!.split('.').last, field = kinds.expand((fields) => named(name, fields)).firstOrNull;
+    return field == null ? m[0]! : '«${field.label}»';
+  });
+}
+
 /// The kinds of items a pack can have, as the players know them.
 const roundNames = {
   'trivia': '🧠 تحدي المعلومات',

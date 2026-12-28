@@ -197,7 +197,7 @@ void main() {
       expect(said(after('packs.json', (f) => f.without((level: null, item: 1)))), [contains('باقة «رمضان» انحذفت')]);
       expect(said(after('cases_base.json', (f) => f.without((level: null, item: 0)))), [contains('قضية «الدلّة الذهبية» انحذفت')]);
       expect(said(after('harbouq/liar.json', (f) => f.without((level: 0, item: null)))), [contains('مرحلة «تحمية» انحذفت')]);
-      expect(said(after('trivia_jordan.json', (f) => {...f, 'items': (f['items'] as List).take(10).toList()})), [contains('trivia_jordan.json: 10 بس')]);
+      expect(said(after('trivia_jordan.json', (f) => {...f, 'items': (f['items'] as List).take(10).toList()})), [contains('في 10 بس بـtrivia_jordan.json')]);
     });
 
     test('and a draft that was started from something else', () {

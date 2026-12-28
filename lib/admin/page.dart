@@ -101,7 +101,7 @@ class _Door extends StatelessWidget {
               for (final line in lines)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: SelectableText(line, style: Look.body),
+                  child: SelectionArea(child: Text(line, style: Look.body)),
                 ),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: actions),

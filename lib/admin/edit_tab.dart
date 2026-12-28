@@ -387,7 +387,7 @@ class _Editor extends ConsumerWidget {
     final (all, _) = ref.watch(checkProvider);
     final mistakes = [
       for (final Mistake m in all)
-        if (m.file == file && (place == top ? m.item == null : m.item == id || m.item == 'رقم ${(place.item ?? 0) + 1}')) m.what,
+        if (m.file == file && (place == top ? m.item == null : m.item == id || m.item == 'رقم ${(place.item ?? 0) + 1}')) inWords(m.what, file: file),
     ];
     final change = ref.watch(changesProvider).where((c) => c.file == file).expand((c) => c.changes).where((c) => c.id == (place == top ? '' : id)).firstOrNull;
     final draft = ref.read(draftProvider.notifier);
@@ -421,6 +421,8 @@ class _Editor extends ConsumerWidget {
     }
 
     return ListView(
+      // Stays where it was scrolled to when the boxes are filled again.
+      key: PageStorageKey((file, place)),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 40),
       children: [
         Center(

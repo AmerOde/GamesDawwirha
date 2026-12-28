@@ -111,7 +111,7 @@ Iterable<String> cautions(Content live, Content draft, DateTime now, {int newest
   for (final MapEntry(key: file, value: json) in draft.files.entries) {
     final least = file.endsWith('_${ContentPack.baseId}.json') ? null : enoughOf[kindOf(file)];
     final count = json.places.length - 1;
-    if (least != null && count < least) yield '$file: $count بس. الباقة بتصير حلوة من $least وفوق';
+    if (least != null && count < least) yield 'في $count بس بـ$file. الباقة بتصير حلوة من $least وفوق';
   }
 }
 

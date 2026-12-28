@@ -235,12 +235,16 @@ void main() {
       );
     });
 
+    test('a list that is missing, said in words', () {
+      expect(after((f) => _card(f, 'ramadan').remove('has')), contains('packs.json (ramadan): "has" ناقص أو مش مكتوب صح'));
+    });
+
     test('a base pack that is gone', () {
       expect(after((f) => f['packs.json']!['items'] = <Object>[]), contains('packs.json: ما في باقة أساسية (base)'));
     });
 
     test('a file that is not a list of items', () {
-      expect(after((f) => f['daily_base.json'] = {'items': 'x'}), [startsWith('daily_base.json: مكتوب غلط')]);
+      expect(after((f) => f['daily_base.json'] = {'items': 'x'}), [startsWith('daily_base.json: في خانة نوعها غلط')]);
     });
   });
 }

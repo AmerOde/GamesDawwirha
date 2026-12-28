@@ -90,9 +90,15 @@ class _TryTabState extends ConsumerState<TryTab> {
                   borderRadius: BorderRadius.circular(36),
                   child: SizedBox.fromSize(
                     size: size,
-                    child: MediaQuery(
-                      data: MediaQuery.of(context).copyWith(size: size, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero, viewInsets: EdgeInsets.zero),
-                      child: UncontrolledProviderScope(key: ObjectKey(_game), container: _game, child: const DawwerhaApp()),
+                    // Its screens hide what is under them from screen readers.
+                    // That must not be the page.
+                    child: Semantics(
+                      container: true,
+                      explicitChildNodes: true,
+                      child: MediaQuery(
+                        data: MediaQuery.of(context).copyWith(size: size, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero, viewInsets: EdgeInsets.zero),
+                        child: UncontrolledProviderScope(key: ObjectKey(_game), container: _game, child: const DawwerhaApp()),
+                      ),
                     ),
                   ),
                 ),

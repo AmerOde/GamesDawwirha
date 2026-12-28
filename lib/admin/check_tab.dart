@@ -116,7 +116,9 @@ class _Mistakes extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
               child: Row(
                 children: [
-                  Expanded(child: Text(m.what, style: Look.body)),
+                  Expanded(
+                    child: Text(inWords(m.what, file: m.file), style: Look.body),
+                  ),
                   const SizedBox(width: 12),
                   Text([nameOf(m.file), ?m.item].join(' • '), style: Look.small),
                   const Icon(Icons.chevron_right_rounded, size: 18, color: Look.soft),

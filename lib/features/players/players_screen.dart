@@ -357,7 +357,7 @@ class _NameField extends StatelessWidget {
                   child: CircleAvatar(
                     radius: 11,
                     backgroundColor: AppColors.cream,
-                    child: Icon(Icons.edit_rounded, size: 13, color: AppColors.ink),
+                    child: Icon(Icons.edit_rounded, size: 13, color: AppColors.ink, semanticLabel: 'غيّر الصورة'),
                   ),
                 ),
               ],
@@ -397,7 +397,7 @@ class _NameField extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [BoxShadow(color: Color.lerp(AppColors.orange, Colors.black, .4)!, offset: const Offset(0, 4))],
             ),
-            child: const Icon(Icons.add_rounded, color: Colors.white, size: 36),
+            child: const Icon(Icons.add_rounded, color: Colors.white, size: 36, semanticLabel: 'ضيفه'),
           ),
         ),
       ],
@@ -434,7 +434,7 @@ class _PlayerTile extends StatelessWidget {
                   child: CircleAvatar(
                     radius: 11,
                     backgroundColor: AppColors.cream,
-                    child: Icon(Icons.edit_rounded, size: 13, color: AppColors.ink),
+                    child: Icon(Icons.edit_rounded, size: 13, color: AppColors.ink, semanticLabel: 'غيّر الصورة'),
                   ),
                 ),
               ],

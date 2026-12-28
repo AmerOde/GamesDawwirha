@@ -187,6 +187,46 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('a new pack is made from the first box to the last', (tester) async {
+    final box = await open(tester, FakeDesk());
+    await wait(tester, () => find.text('جديد').evaluate().isNotEmpty);
+    await tap(tester, find.text('جديد'));
+    Json card() {
+      final file = box.read(draftProvider)!.content.files['packs.json']!;
+      return file.at((level: null, item: file.places.length - 2));
+    }
+
+    await tester.enterText(field('الاسم الثابت (id)'), 'eid');
+    await tester.enterText(field('الاسم'), 'العيد');
+    await tester.enterText(field('الإيموجي'), '🎊');
+    // The form moves to the box that is written in.
+    await wait(tester);
+    await tap(tester, find.text('مخفية'));
+    await tap(tester, find.text('شغّالة').last);
+    // The checker calls a box by its name.
+    expect(find.textContaining('«الفقرات اللي إلها أسئلة خاصة فيها» ناقص'), findsOneWidget);
+    // What is picked far down stays in sight.
+    final trivia = find.widgetWithText(FilterChip, '🧠 تحدي المعلومات');
+    await tap(tester, trivia);
+    expect(tester.getCenter(trivia).dy, inInclusiveRange(100, 880));
+    await tester.enterText(field('شو بيقول سلّوم لما يختاروها'), 'كل عام وإنتم بخير!');
+    await wait(tester);
+    expect(card(), {
+      'id': 'eid',
+      'name': 'العيد',
+      'emoji': '🎊',
+      'state': 'on',
+      'has': ['trivia'],
+      'line': 'كل عام وإنتم بخير!',
+    });
+    // Now it wants its questions.
+    await tap(tester, find.text('الفحص والتغييرات'));
+    await tap(tester, find.text('الملف مش موجود'));
+    await wait(tester);
+    expect(find.byType(TextField), findsWidgets);
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   testWidgets('a level can be emptied and filled again', (tester) async {
     final box = await open(tester, FakeDesk());
     await wait(tester, () => find.text('👀 مين فينا؟').evaluate().isNotEmpty);
