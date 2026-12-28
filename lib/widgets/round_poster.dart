@@ -24,14 +24,14 @@ class RoundPoster extends StatefulWidget {
 
   /// When the picture hits the wall and when its name is on it, in
   /// milliseconds: what else is on the screen comes after that.
-  static const lands = 460, named = 880;
+  static const lands = 620, named = 1040;
 
   @override
   State<RoundPoster> createState() => _RoundPosterState();
 }
 
 class _RoundPosterState extends State<RoundPoster> with TickerProviderStateMixin {
-  static const _band = 13.0, _all = 1700;
+  static const _band = 13.0, _all = 1900;
 
   late final _c = AnimationController(
     vsync: this,
@@ -150,10 +150,11 @@ class _RoundPosterState extends State<RoundPoster> with TickerProviderStateMixin
       ),
     ),
     builder: (_, child) {
-      final far = 1 - span(_t, 110, RoundPoster.lands, Curves.easeInCubic);
+      // The screen before this one is gone first.
+      final far = 1 - span(_t, 270, RoundPoster.lands, Curves.easeInCubic);
       final blow = swing(_t, RoundPoster.lands, fast: 30, calm: 8), nail = swing(_t, RoundPoster.named, fast: 36, calm: 11);
       return Opacity(
-        opacity: span(_t, 90, 230),
+        opacity: span(_t, 250, 380),
         child: Transform.translate(
           offset: Offset(0, -90 * far + 6 * nail),
           child: Transform.rotate(

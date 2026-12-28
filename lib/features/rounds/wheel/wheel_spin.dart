@@ -45,6 +45,10 @@ class SpinPlan {
     if (ms < there) return first + (last - first) * (1 - pow(1 - (ms - off) / (there - off), 2.4));
     return last - way * _past * Curves.easeInOutSine.transform(((ms - there) / (still - there)).clamp(0, 1));
   }
+
+  /// How fast it turns then, in radians a second. Not measured from one frame
+  /// to the next: a frame that comes late would make it jump.
+  double speed(double ms) => (angle(ms + 2) - angle(ms)) * 500;
 }
 
 /// The pointer over the pegs between the slices. Each peg pushes it along and

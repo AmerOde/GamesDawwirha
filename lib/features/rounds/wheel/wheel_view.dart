@@ -131,7 +131,7 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
     _motion
       ..clock += seconds
       ..turned = to
-      ..speed = (to - from) / seconds
+      ..speed = _plan?.speed(_t) ?? 0
       ..lean = _pointer.lean
       ..show();
     if (gone == 0) return;

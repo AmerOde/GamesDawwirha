@@ -197,6 +197,25 @@ void main() {
     await w.close();
   });
 
+  testWidgets('it slows down evenly on a phone that drops frames too', (tester) async {
+    final w = _AtTheWheel(tester);
+    await w.open();
+    await w.tap(w.button('لفّ'));
+    await wait(tester, 1);
+    var last = w.wheel.motion.speed;
+    expect(last, greaterThan(9), reason: 'fast enough to be a blur');
+    for (final ms in [
+      for (var i = 0; i < 16; i++) ...[16, 50, 16, 100],
+    ]) {
+      await tester.pump(Duration(milliseconds: ms));
+      expect(w.wheel.motion.speed, inInclusiveRange(0, last));
+      last = w.wheel.motion.speed;
+    }
+    await wait(tester, 3);
+    expect(w.wheel.motion.speed, 0);
+    await w.close();
+  });
+
   testWidgets('«أعفيني» costs its points, once', (tester) async {
     final w = _AtTheWheel(tester, dares: [for (var i = 0; i < 8; i++) _dare('sing', i)]);
     w.game.recordTrivia(correct: true, secondsLeft: 10, millis: 5000);
