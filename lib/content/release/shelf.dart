@@ -14,7 +14,7 @@ abstract interface class Shelf {
 }
 
 /// The one of this phone, or of this browser.
-Shelf openShelf() => here.openShelf();
+Shelf openShelf([String name = 'content']) => here.openShelf(name);
 
 /// One that is empty again at the next launch.
 class MemoryShelf implements Shelf {

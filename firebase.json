@@ -47,6 +47,10 @@
       {
         "source": "**/*.@(png|jpg|webp|ttf|otf|mp3|ogg|wav)",
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }]
+      },
+      {
+        "source": "/admin/**",
+        "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
       }
     ]
   }

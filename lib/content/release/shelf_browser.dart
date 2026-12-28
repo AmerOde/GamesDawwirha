@@ -5,17 +5,19 @@ import 'package:web/web.dart';
 
 import 'shelf.dart';
 
-Shelf openShelf() => BrowserShelf();
+Shelf openShelf(String name) => BrowserShelf(name);
 
 /// The browser's cache. One that doesn't have it, or won't open it (a private
 /// window), has the content for this visit only.
 class BrowserShelf implements Shelf {
+  BrowserShelf(this._name);
+  final String _name;
   late final Future<Cache?> _cache = _open();
   final _visit = MemoryShelf();
 
   Future<Cache?> _open() async {
     try {
-      return await window.caches.open('content').toDart;
+      return await window.caches.open(_name).toDart;
     } catch (e) {
       debugPrint('no cache: $e');
       return null;

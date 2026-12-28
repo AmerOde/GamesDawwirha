@@ -5,7 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'shelf.dart';
 
-Shelf openShelf() => FileShelf(() async => Directory('${(await getApplicationSupportDirectory()).path}/content'));
+Shelf openShelf(String name) => FileShelf(() async => Directory('${(await getApplicationSupportDirectory()).path}/$name'));
 
 /// A folder of files.
 class FileShelf implements Shelf {

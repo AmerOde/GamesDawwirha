@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -9,6 +8,7 @@ import '../../core/nav.dart';
 import '../../core/remote_control.dart';
 import '../../core/telemetry.dart';
 import 'content_bundle.dart';
+import 'obtain.dart';
 import 'release.dart';
 import 'release_store.dart';
 import 'shelf.dart';
@@ -147,28 +147,13 @@ class ContentController extends Notifier<ContentBundle> {
     };
     if (!release.playsHere) throw const _NotForUs();
     for (final MapEntry(key: path, value: sha) in release.files.entries) {
-      if (await _shelf.read(sha) case final bytes? when shaOf(bytes) == sha) continue;
-      final text = texts[sha];
-      final bytes = text != null ? utf8.encode(text) : await _own(path, sha) ?? await _ask((from) => from.file(sha));
-      if (bytes == null) throw StateError('$path is missing');
-      if (shaOf(bytes) != sha) throw StateError('$path is not what it should be');
-      await _shelf.write(sha, bytes);
+      await obtain(path, sha, shelf: _shelf, texts: texts, ask: (sha) => _ask((from) => from.file(sha)));
     }
     final bundle = ContentBundle(release, _shelf);
     if (!await bundle.whole) throw StateError('it does not stay on the phone');
     await _rehearse(bundle);
     _store.add(release);
     return bundle;
-  }
-
-  /// The app's own file [path], when that is the same one.
-  Future<Uint8List?> _own(String path, String sha) async {
-    try {
-      final bytes = packed(path, Uint8List.sublistView(await rootBundle.load(path)));
-      return shaOf(bytes) == sha ? bytes : null;
-    } catch (_) {
-      return null; // The app doesn't have it.
-    }
   }
 
   Future<T> _ask<T>(Future<T> Function(ReleaseSource from) question) async {

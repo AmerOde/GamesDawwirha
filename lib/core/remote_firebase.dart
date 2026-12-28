@@ -9,16 +9,21 @@ import 'remote_control.dart';
 import 'telemetry.dart';
 
 /// The values from Firebase Remote Config. It costs nothing however often it
-/// is asked: within the hour it answers from its own copy, and a change in the
+/// is asked: for a while it answers from its own copy, and a change in the
 /// console comes by itself while the app is open.
 class FirebaseRemote implements RemoteSource {
+  FirebaseRemote({this.every = const Duration(hours: 1)});
+
+  /// How long its own copy is good for.
+  final Duration every;
+
   Future<FirebaseRemoteConfig>? _open;
 
   Future<FirebaseRemoteConfig> _config() => _open ??= () async {
     try {
       await FirebaseStart.ready();
       final config = FirebaseRemoteConfig.instance;
-      await config.setConfigSettings(RemoteConfigSettings(fetchTimeout: const Duration(seconds: 20), minimumFetchInterval: const Duration(hours: 1)));
+      await config.setConfigSettings(RemoteConfigSettings(fetchTimeout: const Duration(seconds: 20), minimumFetchInterval: every));
       return config;
     } catch (_) {
       _open = null;
