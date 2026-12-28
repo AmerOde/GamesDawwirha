@@ -24,6 +24,10 @@ Future<T?> pushScreen<T>(BuildContext context, Widget screen) {
   return Navigator.of(context).push(_route<T>(screen));
 }
 
+/// Replaces the current screen without anything to see: something covers it.
+void swapScreen(BuildContext context, Widget screen) =>
+    Navigator.of(context).pushReplacement(PageRouteBuilder<void>(transitionDuration: Duration.zero, pageBuilder: (_, _, _) => screen));
+
 /// Replaces the current screen.
 void replaceScreen(BuildContext context, Widget screen) {
   Sfx.instance.play(Sound.whoosh);

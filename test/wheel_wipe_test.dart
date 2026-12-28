@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/core/nav.dart';
 import 'package:majlis/widgets/wheel_wipe.dart';
 
 import 'party_helpers.dart' show noAnimations;
@@ -78,5 +79,41 @@ void main() {
     await show(tester, 'wheel', part: 2);
     await wait(tester, 0);
     expect(find.text('wheel'), findsOneWidget);
+  });
+
+  /// The setup, and the game behind its button.
+  Future<void> setup(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(onPressed: () => WheelWipe.over(context, () => swapScreen(context, const Text('the game'))), child: const Text('go')),
+      ),
+    ),
+  );
+
+  testWidgets('it also closes over a whole screen, and is gone when the next one is there', (tester) async {
+    await setup(tester);
+    await tester.tap(find.text('go'));
+    await wait(tester, 0);
+    await wait(tester, WheelWipe.comes - 10);
+    expect((find.text('go').evaluate().length, find.text('the game').evaluate().length), (1, 0));
+    await tester.tapAt(tester.getCenter(find.text('go')));
+    await wait(tester, 20);
+    await wait(tester, 0);
+    await wait(tester, 0);
+    expect((find.text('go').evaluate().length, find.text('the game').evaluate().length), (0, 1));
+    final wheel = find.byWidgetPredicate((w) => '${w.runtimeType}' == '_Wheel');
+    expect(wheel, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('the game'), findsOneWidget);
+    expect(wheel, findsNothing);
+  });
+
+  testWidgets('and there too it is left out with the animations off', (tester) async {
+    noAnimations(tester);
+    await setup(tester);
+    await tester.tap(find.text('go'));
+    await wait(tester, 0);
+    await wait(tester, 0);
+    expect(find.text('the game'), findsOneWidget);
   });
 }

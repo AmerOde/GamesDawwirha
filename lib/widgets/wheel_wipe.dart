@@ -30,6 +30,23 @@ class WheelWipe extends StatefulWidget {
   /// A new screen may come on from here on, as far as it is seen.
   static const comes = 420.0;
 
+  /// The same over everything there is: [change] puts one screen in place of
+  /// another while the wheel is closed.
+  static void over(BuildContext context, VoidCallback change) {
+    if (MediaQuery.disableAnimationsOf(context)) return change();
+    Sfx.instance.play(Sound.wipe);
+    late final OverlayEntry wheel;
+    wheel = OverlayEntry(
+      builder: (_) => _Over(
+        onCovered: change,
+        onOpen: () => wheel
+          ..remove()
+          ..dispose(),
+      ),
+    );
+    Overlay.of(context, rootOverlay: true).insert(wheel);
+  }
+
   @override
   State<WheelWipe> createState() => _WheelWipeState();
 }
@@ -82,14 +99,59 @@ class _WheelWipeState extends State<WheelWipe> with SingleTickerProviderStateMix
     children: [
       // A new key: nothing is left of what was there before.
       KeyedSubtree(key: ValueKey(_changes), child: widget.softly(_before ?? widget.child)),
-      if (_clock.isAnimating)
-        // Until it opens nobody can press what has already been pressed.
-        AnimatedBuilder(
-          animation: _clock,
-          builder: (_, child) => IgnorePointer(ignoring: _clock.value > WheelWipe.opens, child: child),
-          child: AbsorbPointer(child: _Iris(_clock)),
-        ),
+      if (_clock.isAnimating) _Wheel(_clock),
     ],
+  );
+}
+
+class _Over extends StatefulWidget {
+  const _Over({required this.onCovered, required this.onOpen});
+  final VoidCallback onCovered;
+  final VoidCallback onOpen;
+
+  @override
+  State<_Over> createState() => _OverState();
+}
+
+class _OverState extends State<_Over> with SingleTickerProviderStateMixin {
+  late final _cues = Cues([(WheelWipe.comes.round(), widget.onCovered)]);
+  late final AnimationController _clock =
+      AnimationController(
+          vsync: this,
+          upperBound: WheelWipe.open,
+          duration: Duration(milliseconds: WheelWipe.open.round()),
+        )
+        ..addListener(() => _cues.at(_clock.value))
+        ..addStatusListener((s) {
+          if (s == AnimationStatus.completed) widget.onOpen();
+        });
+
+  @override
+  void initState() {
+    super.initState();
+    _clock.forward();
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _Wheel(_clock);
+}
+
+/// Until it opens nobody can press what has already been pressed.
+class _Wheel extends StatelessWidget {
+  const _Wheel(this.clock);
+  final Animation<double> clock;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: clock,
+    builder: (_, child) => IgnorePointer(ignoring: clock.value > WheelWipe.opens, child: child),
+    child: AbsorbPointer(child: _Iris(clock)),
   );
 }
 

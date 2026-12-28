@@ -26,6 +26,7 @@ import '../../widgets/background_theme.dart';
 import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/wheel_wipe.dart';
 import '../game/game_screen.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
@@ -68,7 +69,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       final bank = await ref.read(questionBankProvider.future);
       final seen = await ref.read(seenStoreProvider.future);
       ref.read(gameProvider.notifier).start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, seen: seen);
-      if (mounted) replaceScreen(context, const GameScreen());
+      // The wheel opens on the first poster, as on every one after it.
+      if (mounted) WheelWipe.over(context, () => mounted ? swapScreen(context, const GameScreen()) : null);
     } catch (e, st) {
       Telemetry.error(e, st, where: 'party start');
       ref
