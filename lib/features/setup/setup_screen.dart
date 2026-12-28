@@ -21,6 +21,7 @@ import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/content_pictures.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/fade_edges.dart';
@@ -579,7 +580,9 @@ class _PackChip extends StatelessWidget {
                 final art => Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GameIcon(emoji: pack.emoji, asset: art, size: 20),
+                    ContentPictures(
+                      child: GameIcon(emoji: pack.emoji, asset: art, size: 20),
+                    ),
                     const SizedBox(width: 6),
                     name,
                   ],

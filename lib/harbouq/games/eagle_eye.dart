@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
+import '../../widgets/content_pictures.dart';
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
 
@@ -238,27 +239,29 @@ class _EyeViewState extends State<_EyeView> {
         child: p,
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Text('الفروق: ${_found.length} / ${s.diffs.length}', style: AppText.button.copyWith(fontSize: 17, color: AppColors.gold)),
-            const Spacer(),
-            if (!answered) Text('غلطات مسموحة: ${max(0, left)}', style: AppText.small.copyWith(color: left <= 0 ? AppColors.coral : AppColors.cream)),
-          ],
-        ),
-        const SizedBox(height: 6),
-        fit(_Picture(scene: s, changed: false, found: _found, showAll: answered)),
-        const SizedBox(height: 4),
-        Text(
-          answered ? '' : '👇 اضغط على الفروق في الصورة الثانية',
-          textAlign: TextAlign.center,
-          style: AppText.small.copyWith(color: AppColors.gold),
-        ),
-        const SizedBox(height: 4),
-        fit(_Picture(scene: s, changed: true, found: _found, showAll: answered, miss: _miss, missKey: _mistakes, onTap: _tap)),
-      ],
+    return ContentPictures(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text('الفروق: ${_found.length} / ${s.diffs.length}', style: AppText.button.copyWith(fontSize: 17, color: AppColors.gold)),
+              const Spacer(),
+              if (!answered) Text('غلطات مسموحة: ${max(0, left)}', style: AppText.small.copyWith(color: left <= 0 ? AppColors.coral : AppColors.cream)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          fit(_Picture(scene: s, changed: false, found: _found, showAll: answered)),
+          const SizedBox(height: 4),
+          Text(
+            answered ? '' : '👇 اضغط على الفروق في الصورة الثانية',
+            textAlign: TextAlign.center,
+            style: AppText.small.copyWith(color: AppColors.gold),
+          ),
+          const SizedBox(height: 4),
+          fit(_Picture(scene: s, changed: true, found: _found, showAll: answered, miss: _miss, missKey: _mistakes, onTap: _tap)),
+        ],
+      ),
     );
   }
 }

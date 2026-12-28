@@ -51,7 +51,10 @@ enum Save {
 
   /// The number this phone drew, for packs that only some phones get:
   /// `lotProvider`.
-  lot('lot_v1');
+  lot('lot_v1'),
+
+  /// Which releases of the content are on the phone: `ReleaseStore`.
+  content('content_v1');
 
   const Save(this.key);
   final String key;

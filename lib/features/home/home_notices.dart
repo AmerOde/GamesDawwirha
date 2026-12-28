@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../content/packs.dart';
+import '../../content/release/content_control.dart';
 import '../../core/nav.dart';
 import '../../core/remote.dart';
 import '../../core/remote_control.dart';
@@ -106,6 +107,25 @@ class ClosedNotice extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Only in a browser tab that tries a release out: see [triedReleaseProvider].
+class TryoutNotice extends ConsumerWidget {
+  const TryoutNotice(this.number, {super.key});
+  final int number;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final playing = ref.watch(contentProvider).number == number, refused = ref.read(contentProvider.notifier).refused;
+    return InfoChip(
+      text: playing
+          ? '🧪 تجربة المحتوى $number'
+          : refused
+          ? '🧪 المحتوى $number ما يشتغل هنا'
+          : '🧪 نجيب المحتوى $number…',
+      color: refused && !playing ? AppColors.coral : AppColors.turquoise,
     );
   }
 }

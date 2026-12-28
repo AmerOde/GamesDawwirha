@@ -7,7 +7,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'ads/ads.dart';
+import 'content/release/content_control.dart';
+import 'content/release/rehearse.dart';
+import 'content/release/release_store.dart';
+import 'content/release/releases_firestore.dart';
+import 'content/release/shelf.dart';
 import 'core/firebase_start.dart';
+import 'core/nav.dart';
 import 'core/remote_control.dart';
 import 'core/remote_firebase.dart';
 import 'core/sfx.dart';
@@ -28,10 +34,21 @@ Future<void> main() async {
   // Without them the game plays silently.
   Sfx.instance.init().catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
   LicenseRegistry.addLicense(_fontLicenses);
-  final (party, remote) = await (PartyStore.load(), RemoteStore.load()).wait;
+  final (party, remote, releases) = await (PartyStore.load(), RemoteStore.load(), ReleaseStore.load()).wait;
+  final tried = kIsWeb ? int.tryParse(Uri.base.queryParameters['release'] ?? '') : null;
   final box = ProviderContainer(
     observers: [_LoadWatch()],
-    overrides: [partyStoreProvider.overrideWithValue(party), remoteStoreProvider.overrideWithValue(remote)],
+    overrides: [
+      partyStoreProvider.overrideWithValue(party),
+      remoteStoreProvider.overrideWithValue(remote),
+      // What is only being tried out leaves nothing behind.
+      if (tried != null)
+        triedReleaseProvider.overrideWithValue(tried)
+      else ...[
+        releaseStoreProvider.overrideWithValue(releases),
+        shelfProvider.overrideWithValue(openShelf()),
+      ],
+    ],
   );
   box.listen(remoteProvider, fireImmediately: true, (_, now) => Ads.instance.remote = now);
   FirebaseStart.enabled = true;
@@ -46,6 +63,7 @@ Future<void> main() async {
 /// themselves if this fails.
 Future<void> _startFirebase(ProviderContainer box) async {
   unawaited(box.read(remoteProvider.notifier).follow(FirebaseStart.emulator.isEmpty ? FirebaseRemote() : EmulatedRemote()));
+  unawaited(box.read(contentProvider.notifier).follow(FirestoreReleases(), rehearse: rehearse));
   try {
     await FirebaseStart.ready();
     await UsageStats.start();
@@ -94,14 +112,14 @@ void _catchErrors() {
   }
 }
 
-class DawwerhaApp extends StatelessWidget {
+class DawwerhaApp extends ConsumerWidget {
   const DawwerhaApp({super.key, this.home = const HomeScreen()});
 
   /// What it opens with. Tests open other screens in the same app.
   final Widget home;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'دوّرها',
       debugShowCheckedModeBanner: false,
@@ -110,6 +128,7 @@ class DawwerhaApp extends StatelessWidget {
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      navigatorObservers: [ref.watch(homeWatchProvider)],
       builder: (_, screens) => FitPhone(child: screens!),
       home: home,
     );

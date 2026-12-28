@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'sfx.dart';
 
@@ -26,6 +29,44 @@ void replaceScreen(BuildContext context, Widget screen) {
   Sfx.instance.play(Sound.whoosh);
   Navigator.of(context).pushReplacement(_route(screen));
 }
+
+/// Knows whether the players are at the first screen with nothing open over it,
+/// so nobody is in the middle of anything.
+class HomeWatch extends NavigatorObserver {
+  /// Back to true a moment after the last screen was left, when that one is
+  /// out of sight.
+  final atHome = ValueNotifier(true);
+  Timer? _soon;
+
+  void _look() {
+    _soon?.cancel();
+    if (navigator?.canPop() ?? false) {
+      atHome.value = false;
+    } else if (!atHome.value) {
+      _soon = Timer(const Duration(seconds: 1), () => atHome.value = true);
+    }
+  }
+
+  void dispose() {
+    _soon?.cancel();
+    atHome.dispose();
+  }
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _look();
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _look();
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _look();
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _look();
+}
+
+final homeWatchProvider = Provider<HomeWatch>((ref) {
+  final watch = HomeWatch();
+  ref.onDispose(watch.dispose);
+  return watch;
+});
 
 /// The same zoom-fade for views swapped inside one screen.
 Widget zoomFadeTransition(Widget child, Animation<double> a) {

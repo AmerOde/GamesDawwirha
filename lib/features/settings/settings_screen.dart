@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../ads/ads.dart';
+import '../../content/release/content_control.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/telemetry_firebase.dart';
@@ -119,10 +121,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () => showLicensePage(context: context, applicationName: 'دوّرها', applicationVersion: _version),
                       ),
                       const SizedBox(height: 22),
-                      Text(
-                        ['دوّرها', if (_version != null) 'الإصدار $_version', if (kIsWeb) 'نسخة الويب'].join(' • '),
-                        style: AppText.small.copyWith(color: AppColors.sand),
-                        textAlign: TextAlign.center,
+                      Consumer(
+                        builder: (_, ref, _) => Text(
+                          [
+                            'دوّرها',
+                            if (_version != null) 'الإصدار $_version',
+                            if (ref.watch(contentProvider).number case final n when n > 0) 'المحتوى $n',
+                            if (kIsWeb) 'نسخة الويب',
+                          ].join(' • '),
+                          style: AppText.small.copyWith(color: AppColors.sand),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
                     ],
                   ),

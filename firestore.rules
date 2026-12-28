@@ -1,8 +1,13 @@
 rules_version = '2';
 
-// دوّرها: online rooms. Everyone signs in anonymously; a room belongs to the
-// phone that opened it. Players only ever add messages to its inbox, and only
-// that phone reads them.
+// دوّرها: online rooms, and the releases of the content.
+//
+// Rooms: everyone signs in anonymously; a room belongs to the phone that opened
+// it. Players only ever add messages to its inbox, and only that phone reads
+// them.
+//
+// Content: anyone reads a release by its number. Only the owner puts one out,
+// and nobody ever changes one.
 //
 // Tests: tool/rules_test.mjs (see the top of that file for how to run them).
 // Any change here needs a test there.
@@ -128,6 +133,59 @@ service cloud.firestore {
       allow update: if mine() && claimOk()
         && (request.resource.data.code == resource.data.code || !stillOpen(resource.data.code));
       allow delete: if mine() && (resource == null || !stillOpen(resource.data.code));
+    }
+
+    // ---- Content ----------------------------------------------------------
+
+    // Who may put content out: signed in with Google, and written down by hand
+    // in the Firebase console as admins/{uid}. Nothing in the app adds anyone.
+    function admin() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      // The content page asks whether that is you.
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+
+    // A release: which files the game plays with, each by the SHA-256 of what is
+    // in it. Phones check that, and everything else about the content.
+    match /releases/{number} {
+      function releaseOk(d) {
+        return d.keys().hasOnly(['number', 'format', 'app', 'files', 'texts', 'note', 'at', 'by'])
+          && d.number is int
+          && number == string(d.number)
+          && d.number >= 1
+          && d.format is int
+          && d.app is string
+          && d.app.matches('^[0-9]{1,4}([.][0-9]{1,4}){0,2}$')
+          && d.files is map
+          && d.files.size() >= 1
+          && d.files.size() <= 500
+          && d.texts is map
+          && d.texts.size() <= 100
+          && d.note is string
+          && d.note.size() <= 500
+          && d.at == request.time
+          && d.by == request.auth.uid;
+      }
+
+      allow get: if true;
+      allow list: if admin();
+      // Once. What was wrong in one is put right in the next.
+      allow create: if admin() && releaseOk(request.resource.data);
+    }
+
+    match /contentFiles/{sha} {
+      function fileOk(d) {
+        return (d.keys().hasOnly(['text']) && d.text is string && hashing.sha256(d.text).toHexString().lower() == sha)
+          || (d.keys().hasOnly(['bytes']) && d.bytes is bytes && hashing.sha256(d.bytes).toHexString().lower() == sha);
+      }
+
+      allow get: if true;
+      allow create: if admin() && fileOk(request.resource.data);
     }
 
     // Nothing else is open.

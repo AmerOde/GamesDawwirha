@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/content_file.dart';
+import '../content/release/content_control.dart';
 import '../core/numbers.dart';
 import '../core/saves.dart';
 
@@ -170,5 +171,5 @@ Future<List<CaseFile>> loadCases(AssetBundle bundle) async {
   return cases;
 }
 
-final casesProvider = FutureProvider<List<CaseFile>>((ref) => loadCases(rootBundle));
+final casesProvider = FutureProvider<List<CaseFile>>((ref) => loadCases(ref.watch(contentProvider)));
 final caseStoreProvider = FutureProvider<CaseStore>((ref) => CaseStore.load());

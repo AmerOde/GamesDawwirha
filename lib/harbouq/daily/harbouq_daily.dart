@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../content/release/content_control.dart';
 import '../../core/numbers.dart';
 import '../../core/remote.dart';
 import '../../core/remote_control.dart';
@@ -57,8 +57,8 @@ HarbouqLevel buildDaily(int day, Map<HarbouqGame, List<HarbouqLevel>> content, {
 /// The challenge of a day, put together when it is opened: what is switched off
 /// after that doesn't change it.
 final harbouqDailyProvider = FutureProvider.autoDispose.family<HarbouqLevel, int>((ref, day) async {
-  final remote = ref.read(remoteProvider);
-  final content = {for (final g in dailyGames.keys) g: await loadHarbouqLevels(rootBundle, g)};
+  final remote = ref.read(remoteProvider), files = ref.read(contentProvider);
+  final content = {for (final g in dailyGames.keys) g: await loadHarbouqLevels(files, g)};
   return buildDaily(day, content, remote: remote);
 });
 

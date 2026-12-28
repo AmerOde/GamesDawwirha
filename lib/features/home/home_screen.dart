@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../cases/case_file.dart';
 
+import '../../cases/case_file.dart';
+import '../../content/release/content_control.dart';
 import '../../core/nav.dart';
 import '../../core/numbers.dart';
 import '../../core/remote.dart';
@@ -93,6 +94,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ],
                 ),
               ),
+              if (ref.watch(triedReleaseProvider) case final number?) Positioned(top: 14, left: 60, right: 60, child: Center(child: TryoutNotice(number))),
               const PositionedDirectional(top: 8, end: 8, child: _MuteButton()),
               PositionedDirectional(
                 top: 8,

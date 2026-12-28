@@ -8,6 +8,7 @@ import '../core/times.dart';
 import '../core/version.dart';
 import 'audience.dart';
 import 'content_file.dart';
+import 'release/content_control.dart';
 
 /// [on] can be played, [soon] is shown locked, [hidden] is not shown.
 enum PackState { on, soon, hidden }
@@ -142,7 +143,7 @@ ContentPack packToPlay(List<ContentPack> packs, String id) =>
     packs.firstWhere((p) => p.on && p.id == id, orElse: () => packs.firstWhere((p) => p.id == ContentPack.baseId));
 
 /// Every pack there is, for anyone.
-final packCardsProvider = FutureProvider<List<ContentPack>>((ref) => loadPacks(rootBundle));
+final packCardsProvider = FutureProvider<List<ContentPack>>((ref) => loadPacks(ref.watch(contentProvider)));
 
 /// The packs of this phone. The clock has a say in which of them can be played
 /// and which are shown, so ask them that when it matters.

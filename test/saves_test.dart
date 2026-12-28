@@ -98,6 +98,7 @@ void main() {
           'openRoom': 'open_room_v1',
           'remote': 'remote_v1',
           'lot': 'lot_v1',
+          'content': 'content_v1',
         },
       );
     });

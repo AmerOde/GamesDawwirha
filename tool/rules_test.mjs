@@ -6,6 +6,7 @@
 // Needs Java 21+ and firebase-tools, no npm packages. Nothing here can touch
 // the real project: a "demo-" project only exists on this machine.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { beforeEach, describe, test } from 'node:test';
 
 const project = process.env.GCLOUD_PROJECT ?? '';
@@ -22,11 +23,12 @@ const NOW = Symbol('the server’s time');
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
-/** The emulator takes unsigned sign-ins. */
-function token(uid) {
+/** The emulator takes unsigned sign-ins: 'uid', or 'uid@google.com' for one with a Google account. */
+function token(who) {
+  const [uid, provider = 'anonymous'] = who.split('@');
   const now = Math.floor(Date.now() / 1000);
   const claims = { sub: uid, user_id: uid, iat: now, auth_time: now, exp: now + 3600, aud: project, iss: `https://securetoken.google.com/${project}` };
-  return `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ ...claims, firebase: { sign_in_provider: 'anonymous', identities: {} } })}.`;
+  return `${b64({ alg: 'none', typ: 'JWT' })}.${b64({ ...claims, firebase: { sign_in_provider: provider, identities: {} } })}.`;
 }
 
 function value(v) {
@@ -35,6 +37,7 @@ function value(v) {
   if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: `${v}` } : { doubleValue: v };
   if (typeof v === 'string') return { stringValue: v };
   if (v instanceof Date) return { timestampValue: v.toISOString() };
+  if (Buffer.isBuffer(v)) return { bytesValue: v.toString('base64') };
   if (Array.isArray(v)) return { arrayValue: { values: v.map(value) } };
   return { mapValue: { fields: fields(v) } };
 }
@@ -302,6 +305,109 @@ describe('messages to the host', () => {
     await allowed(send(SARA, '4821', message(SARA, OMAR, { type: 'here' })));
     const found = await allowed(inbox(HOST, '4821', HOST));
     assert.equal(found.filter((x) => x.document).length, 0);
+  });
+});
+
+describe('content', () => {
+  // The owner, a phone, someone else with a Google account, and the owner's uid
+  // without the account.
+  const OWNER = 'owner-uid@google.com', PHONE = 'sara-uid', STRANGER = 'x-uid@google.com', ANONYMOUS_OWNER = 'owner-uid';
+  const sha = (data) => createHash('sha256').update(data).digest('hex');
+  const packs = '{"items":[{"id":"base"}]}', art = Buffer.from([0, 1, 2, 250]);
+  const release = (number, more = {}) => ({
+    number,
+    format: 1,
+    app: '1.0.0',
+    files: { 'assets/content/packs.json': sha(packs), 'assets/images/packs/eid.webp': sha(art) },
+    texts: { [sha(packs)]: packs },
+    note: 'باقة العيد',
+    at: NOW,
+    by: 'owner-uid',
+    ...more,
+  });
+  const publish = (who, number = 7, more = {}) => commit(who, set(`releases/${number}`, release(number, more)));
+  const upload = (who, data = packs) => commit(who, set(`contentFiles/${sha(data)}`, Buffer.isBuffer(data) ? { bytes: data } : { text: data }));
+
+  beforeEach(() => allowed(commit(ADMIN, set('admins/owner-uid', { name: 'المالك' }))));
+
+  test('the owner puts out files, and then the release they are in', async () => {
+    await allowed(upload(OWNER));
+    await allowed(upload(OWNER, art));
+    await allowed(publish(OWNER));
+  });
+
+  test('nobody else does', async () => {
+    for (const who of [null, PHONE, STRANGER, ANONYMOUS_OWNER]) {
+      await denied(upload(who));
+      await denied(publish(who));
+    }
+  });
+
+  test('any phone reads a release and its files, signed in or not', async () => {
+    await allowed(upload(OWNER));
+    await allowed(publish(OWNER));
+    for (const who of [null, PHONE]) {
+      const doc = await allowed(get(who, 'releases/7'));
+      assert.equal(doc.fields.files.mapValue.fields['assets/content/packs.json'].stringValue, sha(packs));
+      assert.equal((await allowed(get(who, `contentFiles/${sha(packs)}`))).fields.text.stringValue, packs);
+      assert.equal((await get(who, 'releases/8')).status, 404);
+    }
+  });
+
+  test('only the owner sees which ones there are', async () => {
+    await allowed(publish(OWNER));
+    await allowed(list(OWNER, 'releases'));
+    for (const who of [null, PHONE, STRANGER]) await denied(list(who, 'releases'));
+    await denied(list(OWNER, 'contentFiles'));
+  });
+
+  test('what is out stays as it is, for the owner too', async () => {
+    await allowed(upload(OWNER));
+    await allowed(publish(OWNER));
+    await denied(publish(OWNER, 7, { note: 'غيره' }));
+    await denied(commit(OWNER, patch('releases/7', { app: '2.0' })));
+    await denied(commit(OWNER, del('releases/7')));
+    await denied(commit(OWNER, set(`contentFiles/${sha(packs)}`, { text: '{}' })));
+    await denied(commit(OWNER, del(`contentFiles/${sha(packs)}`)));
+  });
+
+  test('a file is what its name says', async () => {
+    await denied(commit(OWNER, set(`contentFiles/${sha(packs)}`, { text: '{}' })));
+    await denied(commit(OWNER, set(`contentFiles/${sha(art)}`, { bytes: Buffer.from([1]) })));
+    await denied(commit(OWNER, set(`contentFiles/${sha(packs)}`, { text: packs, junk: 'x' })));
+    await denied(commit(OWNER, set(`contentFiles/${sha(packs)}`, {})));
+    await denied(commit(OWNER, set('contentFiles/packs', { text: packs })));
+  });
+
+  test('a release is written the way phones read it', async () => {
+    for (const wrong of [
+      { number: 8 },
+      { format: '1' },
+      { app: 'v2' },
+      { files: {} },
+      { files: 'all' },
+      { files: Object.fromEntries(Array.from({ length: 501 }, (_, i) => [`f${i}`, 'x'])) },
+      { texts: null },
+      { note: 'x'.repeat(501) },
+      { at: ago(1) },
+      { by: 'sara-uid' },
+      { junk: 'x' },
+    ]) {
+      await denied(publish(OWNER, 7, wrong));
+    }
+    await denied(commit(OWNER, set('releases/latest', release(7))));
+    await denied(publish(OWNER, 0));
+    await allowed(publish(OWNER, 7, { texts: {}, note: '' }));
+  });
+
+  test('who the owner is, is between them and the console', async () => {
+    await allowed(get(OWNER, 'admins/owner-uid'));
+    assert.equal((await get(STRANGER, 'admins/x-uid')).status, 404);
+    await denied(get(STRANGER, 'admins/owner-uid'));
+    await denied(list(OWNER, 'admins'));
+    await denied(commit(STRANGER, set('admins/x-uid', { name: 'x' })));
+    await denied(commit(OWNER, set('admins/x-uid', { name: 'x' })));
+    await denied(commit(OWNER, del('admins/owner-uid')));
   });
 });
 

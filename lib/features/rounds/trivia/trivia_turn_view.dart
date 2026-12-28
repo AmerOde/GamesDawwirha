@@ -1,11 +1,13 @@
 import 'dart:math';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../content/question_bank.dart';
+import '../../../content/release/content_control.dart';
 import '../../../core/numbers.dart';
 import '../../../core/sfx.dart';
 import '../../../core/theme.dart';
@@ -72,7 +74,9 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
     try {
       final a = _audio ??= AudioPlayer();
       await a.stop();
-      await a.play(AssetSource(clip));
+      final content = ref.read(contentProvider), path = 'assets/$clip';
+      final came = content.has(path);
+      await a.play(came ? BytesSource(Uint8List.sublistView(await content.load(path)), mimeType: 'audio/mpeg') : AssetSource(clip));
     } catch (e) {
       debugPrint('clip $clip failed: $e');
     }

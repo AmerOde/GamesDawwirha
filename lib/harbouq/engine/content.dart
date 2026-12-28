@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../content/content_file.dart';
+import '../../content/release/content_control.dart';
 import '../games/registry.dart';
 import '../harbouq_game.dart';
 
@@ -85,4 +86,4 @@ extension HarbouqLevels on List<HarbouqLevel> {
   }
 }
 
-final harbouqLevelsProvider = FutureProvider.family<List<HarbouqLevel>, HarbouqGame>((ref, game) => loadHarbouqLevels(rootBundle, game));
+final harbouqLevelsProvider = FutureProvider.family<List<HarbouqLevel>, HarbouqGame>((ref, game) => loadHarbouqLevels(ref.watch(contentProvider), game));

@@ -8,6 +8,7 @@ import '../core/telemetry.dart';
 import 'content_file.dart';
 import 'items.dart';
 import 'packs.dart';
+import 'release/content_control.dart';
 import 'seen_store.dart';
 
 export 'items.dart';
@@ -205,4 +206,7 @@ class QuestionDeck<T> {
   List<T> drawMany(int n) => [for (var i = 0; i < n; i++) draw()];
 }
 
-final questionBankProvider = FutureProvider<QuestionBank>((ref) async => QuestionBank.loadBundled(rootBundle, await ref.watch(packCardsProvider.future)));
+final questionBankProvider = FutureProvider<QuestionBank>((ref) async {
+  final content = ref.watch(contentProvider);
+  return QuestionBank.loadBundled(content, await ref.watch(packCardsProvider.future));
+});

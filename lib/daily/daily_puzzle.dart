@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/content_file.dart';
+import '../content/release/content_control.dart';
 import '../core/numbers.dart';
 import '../core/saves.dart';
 
@@ -267,5 +268,5 @@ Future<List<DailyPuzzle>> loadDailyPuzzles(AssetBundle bundle) async {
   return [for (final (day, p) in read.indexed) p ?? standIn(day)];
 }
 
-final dailyPuzzlesProvider = FutureProvider<List<DailyPuzzle>>((ref) => loadDailyPuzzles(rootBundle));
+final dailyPuzzlesProvider = FutureProvider<List<DailyPuzzle>>((ref) => loadDailyPuzzles(ref.watch(contentProvider)));
 final dailyStoreProvider = FutureProvider<DailyStore>((ref) => DailyStore.load());

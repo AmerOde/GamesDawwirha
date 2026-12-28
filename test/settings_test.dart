@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/core/sfx.dart';
 import 'package:majlis/core/telemetry_firebase.dart';
@@ -30,9 +31,11 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.build(),
-        home: Directionality(textDirection: TextDirection.rtl, child: screen),
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.build(),
+          home: Directionality(textDirection: TextDirection.rtl, child: screen),
+        ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 100));
