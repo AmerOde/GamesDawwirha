@@ -143,9 +143,8 @@ void main() {
     await p.open();
     await p.tap(find.text('جاهزين ⚔️'));
     await wait(tester, 3);
-    int left() => int.parse(
-      tester.widgetList<Text>(find.byWidgetPredicate((w) => w is Text && w.style?.fontSize == 38 && int.tryParse(w.data ?? '') != null)).first.data!,
-    );
+    // Each of the two has the same clock on their own side.
+    int left() => int.parse({for (final t in tester.widgetList<Text>(find.byKey(const ValueKey('duel seconds')))) t.data!}.single);
     await wait(tester, 4);
     final before = left();
     await away(tester, const Duration(minutes: 1));

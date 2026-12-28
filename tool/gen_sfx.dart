@@ -2,6 +2,7 @@
 // Run: dart run tool/gen_sfx.dart        the prototype's
 //      dart run tool/gen_sfx.dart show   the vote count of «مين فينا» and its newspaper
 //      dart run tool/gen_sfx.dart wheel  عجلة الحكم
+//      dart run tool/gen_sfx.dart duel   الثأر
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -127,7 +128,23 @@ void main(List<String> args) {
       ? show()
       : args.contains('wheel')
       ? wheel()
+      : args.contains('duel')
+      ? duel()
       : prototype();
+}
+
+void duel() {
+  // Lightning: the crack, the sparks that sizzle after it, and the thunder that rolls away.
+  final sizzle = hiss(.5, vol: .75, decay: 7, cut: .7), roll = noise(1.1, vol: 1, decay: 3.4);
+  var low = 0.0;
+  write('thunder', mix([
+    hiss(.12, vol: 1, decay: 34, cut: .35),
+    noise(.3, vol: 1, decay: 15),
+    // It spits: on and off, faster than one can count.
+    [for (var i = 0; i < sizzle.length; i++) sizzle[i] * (rnd.nextInt(1000) < 6 || sin(2 * pi * 47 * i / sr) + sin(2 * pi * 31 * i / sr) > .2 ? 1 : .12)],
+    [for (var i = 0; i < roll.length; i++) (low += .09 * (roll[i] - low)) * 2.6 * (.75 + .25 * sin(2 * pi * 9 * i / sr))],
+    tone(74, .8, f1: 36, decay: 5, vol: .8),
+  ], [0, 0, .03, .02, 0]));
 }
 
 void wheel() {

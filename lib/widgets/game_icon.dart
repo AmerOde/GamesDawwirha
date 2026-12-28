@@ -79,6 +79,11 @@ abstract final class GameArt {
   static const bulb = '$_objects/obj_bulb.webp';
   static const hourglass = '$_objects/obj_hourglass.webp';
   static const bigTrophy = '$_objects/obj_trophy.webp';
+  static const bigCrown = '$_objects/obj_crown.webp';
+
+  /// Out of the things that حربوق hides in his pictures.
+  static const drum = 'assets/images/harbouq/eye/eye_drum.webp';
+  static const finjan = 'assets/images/harbouq/eye/eye_finjan.webp';
   static const bigWheel = '$_objects/obj_wheel.webp';
 
   /// The parts of عجلة الحكم, and the scroll that its dare is written on.

@@ -11,11 +11,11 @@ class LitPicture extends StatelessWidget {
     tween: Tween(end: on ? 1 : 0),
     duration: const Duration(milliseconds: 260),
     child: child,
-    builder: (_, light, child) => ColorFiltered(colorFilter: ColorFilter.matrix(_matrix(.12 + .88 * light, .42 + .58 * light)), child: child),
+    builder: (_, light, child) => ColorFiltered(colorFilter: filter(.12 + .88 * light, .42 + .58 * light), child: child),
   );
 
   /// [color] of 0 is grey, [light] of 0 is black.
-  static List<double> _matrix(double color, double light) {
+  static ColorFilter filter(double color, double light) {
     const r = .2126, g = .7152, b = .0722;
     List<double> row(double pr, double pg, double pb) => [
       light * (r * (1 - color) + pr * color),
@@ -24,6 +24,6 @@ class LitPicture extends StatelessWidget {
       0,
       0,
     ];
-    return [...row(1, 0, 0), ...row(0, 1, 0), ...row(0, 0, 1), 0, 0, 0, 1, 0];
+    return ColorFilter.matrix([...row(1, 0, 0), ...row(0, 1, 0), ...row(0, 0, 1), 0, 0, 0, 1, 0]);
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
@@ -5,10 +7,16 @@ import '../core/theme.dart';
 /// Big golden letters with a thick dark line around them: they can lie on any
 /// picture. On one line, smaller where there is no room for that.
 class ShowTitle extends StatelessWidget {
-  const ShowTitle(this.text, {super.key, this.size = 60, this.color = AppColors.gold});
+  const ShowTitle(this.text, {super.key, this.size = 60, this.color = AppColors.gold, this.edge = const Color(0xFF9A5A00)});
+
+  /// In cream: it goes with the color of any player.
+  const ShowTitle.cream(this.text, {super.key, this.size = 40}) : color = AppColors.cream, edge = const Color(0xFFB98F6B);
   final String text;
   final double size;
   final Color color;
+
+  /// The lower edge of the letters: a darker [color].
+  final Color edge;
 
   @override
   Widget build(BuildContext context) {
@@ -43,14 +51,13 @@ class ShowTitle extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            pen(const Color(0x66000000), thick * 1.6),
+            pen(const Color(0x66000000), min(thick * 1.6, 9)),
             pen(const Color(0xFF2A0F3A), 1.5),
             Text(
               text,
               textAlign: TextAlign.center,
-              // The edge of the letters.
               style: style.copyWith(
-                shadows: const [Shadow(color: Color(0xFF9A5A00), offset: Offset(0, 2.5))],
+                shadows: [Shadow(color: edge, offset: const Offset(0, 2.5))],
               ),
             ),
           ],

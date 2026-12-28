@@ -34,6 +34,9 @@ enum Sound {
   /// عجلة الحكم: a peg gets past the pointer, and the scroll rolls out.
   peg,
   scroll,
+
+  /// الثأر: the lightning strikes between the two.
+  thunder,
 }
 
 class Sfx {
@@ -78,6 +81,7 @@ class Sfx {
     Sound.shutter: 'shutter',
     Sound.peg: 'peg',
     Sound.scroll: 'scroll',
+    Sound.thunder: 'thunder',
   };
 
   Future<void> init() async {

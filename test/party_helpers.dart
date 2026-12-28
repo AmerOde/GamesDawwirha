@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/question_bank.dart';
@@ -20,13 +21,34 @@ Future<void> wait(WidgetTester tester, int seconds) async {
   }
 }
 
+/// All that the hand feels from now on: after how many milliseconds, and how
+/// hard. The light touch of a button is left out.
+List<(int, String)> feel(WidgetTester tester) {
+  final felt = <(int, String)>[], from = tester.binding.clock.now(), messages = tester.binding.defaultBinaryMessenger;
+  messages.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+    final how = '${call.arguments}'.split('.').last;
+    if (call.method == 'HapticFeedback.vibrate' && (how == 'heavyImpact' || how == 'mediumImpact')) {
+      felt.add((tester.binding.clock.now().difference(from).inMilliseconds, how));
+    }
+    return null;
+  });
+  addTearDown(() => messages.setMockMethodCallHandler(SystemChannels.platform, null));
+  return felt;
+}
+
+/// The phone of someone who has turned the animations off.
+void noAnimations(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
 /// A real سهرة on the game screen, with nothing in it but [round].
 class Party {
-  Party(this.tester, RoundType round, {int players = 3}) {
+  Party(this.tester, RoundType round, {int players = 3, Map<int, Team> teams = const {}, List<String>? names}) {
     game.start(
-      roster: [for (var i = 0; i < players; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])],
-      settings: GameSettings(rounds: {round}, length: GameLength.short, bets: false),
-      teams: const {},
+      roster: [for (var i = 0; i < players; i++) Player(id: i + 1, name: names?[i] ?? 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])],
+      settings: GameSettings(mode: teams.isEmpty ? GameMode.solo : GameMode.teams, rounds: {round}, length: GameLength.short, bets: false),
+      teams: teams,
       bank: wholeBank,
     );
   }
@@ -59,6 +81,19 @@ class Party {
     await tester.tap(find.text('open'));
     await tester.pump();
     await wait(tester, 2);
+  }
+
+  /// The game screen alone, at its very first frame.
+  Future<void> begin() async {
+    await tester.binding.setSurfaceSize(const Size(400, 800));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: box,
+        child: const MaterialApp(
+          home: Directionality(textDirection: TextDirection.rtl, child: GameScreen()),
+        ),
+      ),
+    );
   }
 
   Future<void> tap(Finder f) async {

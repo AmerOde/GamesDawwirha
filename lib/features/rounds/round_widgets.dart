@@ -159,10 +159,13 @@ class HandOffPanel extends StatelessWidget {
 
 /// A full-screen 3… 2… 1… before something starts.
 class CountdownSplash extends StatefulWidget {
-  const CountdownSplash({super.key, required this.onDone, this.from = 3, this.caption});
+  const CountdownSplash({super.key, required this.onDone, this.from = 3, this.caption, this.builder});
   final VoidCallback onDone;
   final int from;
   final String? caption;
+
+  /// Shows the number in a way of its own.
+  final Widget Function(BuildContext, int n)? builder;
 
   @override
   State<CountdownSplash> createState() => _CountdownSplashState();
@@ -207,6 +210,7 @@ class _CountdownSplashState extends State<CountdownSplash> with PausableState {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.builder case final own?) return own(context, _n);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,

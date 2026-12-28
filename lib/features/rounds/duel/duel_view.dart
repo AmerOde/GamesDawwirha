@@ -1,26 +1,24 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../content/question_bank.dart';
 import '../../../core/numbers.dart';
 import '../../../core/sfx.dart';
-import '../../../core/theme.dart';
 import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../widgets/background_theme.dart';
-import '../../../widgets/big_button.dart';
-import '../../../widgets/fit.dart';
-import '../../../widgets/game_icon.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/pause_scope.dart';
-import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_time.dart';
 import '../../host/host_lines.dart';
-import '../../host/salloum.dart';
 import '../round_widgets.dart';
+import 'duel_arena.dart';
+import 'duel_intro.dart';
 import 'duel_lines.dart';
+import 'duel_result.dart';
+import 'split_field.dart';
 
 enum _Stage { intro, countdown, fight, result }
 
@@ -28,6 +26,10 @@ enum _Stage { intro, countdown, fight, result }
 /// flat between them. Each has their own half of the screen; the first right
 /// answer takes [PartyNumbers.duelPoints] from the other, and a
 /// wrong one locks that half.
+///
+/// One lightning runs through all of it. It strikes down between the two on
+/// the board, turns to part the screen for the question, and in the end the
+/// winner's color pushes it off the screen.
 class DuelView extends ConsumerStatefulWidget {
   const DuelView({super.key, required this.game});
   final GameState game;
@@ -36,9 +38,12 @@ class DuelView extends ConsumerStatefulWidget {
   ConsumerState<DuelView> createState() => _DuelViewState();
 }
 
-class _DuelViewState extends ConsumerState<DuelView> with PausableState {
+class _DuelViewState extends ConsumerState<DuelView> with SingleTickerProviderStateMixin, PausableState {
   _Stage _stage = _Stage.intro;
   late final (Player, Player) _pair = widget.game.duel!;
+
+  /// What they have before anyone answers.
+  late final (int, int) _had = (widget.game.scoreOf(_pair.$1), widget.game.scoreOf(_pair.$2));
   late final TriviaQuestion _q = TriviaQuestion.of(widget.game.trivia!);
   final _locked = <int>{};
   final _picked = <int, int>{};
@@ -49,11 +54,57 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
   Timer? _toResult;
   late String _line = HostLines.pick(DuelLines.intro);
 
+  /// The board opens: in milliseconds.
+  late final AnimationController _opening = AnimationController(
+    vsync: this,
+    upperBound: DuelIntro.all.toDouble(),
+    duration: const Duration(milliseconds: DuelIntro.all),
+  )..addListener(() => _cues.at(_opening.value));
+
+  final _cues = Cues([
+    (SplitField.starts.round(), () => Sfx.instance.play(Sound.whoosh)),
+    (
+      SplitField.meets.round(),
+      () => Sfx.instance
+        ..play(Sound.thunder)
+        ..heavy(),
+    ),
+    (
+      DuelIntro.stamped,
+      () => Sfx.instance
+        ..play(Sound.stamp)
+        ..medium(),
+    ),
+  ]);
+  bool _begun = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_begun) return;
+    _begun = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _cues.skipTo(double.infinity);
+      _opening.value = _opening.upperBound;
+    } else {
+      _opening.forward();
+    }
+  }
+
   @override
   void dispose() {
+    _opening.dispose();
     _clock?.cancel();
     _toResult?.cancel();
     super.dispose();
+  }
+
+  void _ready() {
+    if (_stage != _Stage.intro) return;
+    Sfx.instance.play(Sound.whoosh);
+    _cues.skipTo(double.infinity);
+    _opening.value = _opening.upperBound;
+    setState(() => _stage = _Stage.countdown);
   }
 
   void _fight() {
@@ -78,7 +129,7 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
   void hold() => _clock?.cancel();
 
   void _answer(Player p, int option) {
-    if (_over || _locked.contains(p.id)) return;
+    if (_stage != _Stage.fight || _over || _locked.contains(p.id)) return;
     setState(() => _picked[p.id] = option);
     if (option == _q.answer) {
       Sfx.instance
@@ -109,279 +160,91 @@ class _DuelViewState extends ConsumerState<DuelView> with PausableState {
     });
   }
 
+  /// The color of someone's half: it goes out when they are locked, and in the
+  /// end when it is not theirs.
+  Color _color(Player p) => _locked.contains(p.id) || (_over && _winner == null) ? Color.lerp(p.color, const Color(0xFF5B5470), .86)! : p.color;
+
+  SplitPose _pose(Size size, EdgeInsets edges) {
+    final (a, b) = _pair;
+    if (_stage == _Stage.intro) return DuelIntro.board(size, edges, first: a.color, second: b.color);
+    final middle = Offset(size.width / 2, edges.top + (size.height - edges.vertical) / 2);
+    final arena = SplitPose(middle: middle, angle: 0, floor: size.height + 60, first: _color(a), second: _color(b));
+    if (_stage != _Stage.result) return arena;
+    // Nobody: both leave. Otherwise the winner's color takes the screen.
+    if (_winner == null) return arena.copyWith(apart: size.height * .62);
+    return arena.copyWith(middle: Offset(middle.dx, _winner == a ? size.height + 80 : -80));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context), size = MediaQuery.sizeOf(context), edges = MediaQuery.viewPaddingOf(context);
     return Material(
       type: MaterialType.transparency,
       child: NightBackground(
-        scene: GameScene.camp,
-        glow: _winner?.color,
-        child: SafeArea(
-          child: switch (_stage) {
-            _Stage.intro => _intro(),
-            _Stage.countdown => CountdownSplash(caption: '⚔️ استعدّوا', onDone: _fight),
-            _Stage.fight => _arena(),
-            _Stage.result => _result(),
-          },
+        scene: GameScene.stage,
+        veil: SceneVeil.soft,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SplitField(
+              pose: _pose(size, edges),
+              opening: _opening,
+              stands: _switch(
+                _stage == _Stage.intro ? DuelFighters(pair: _pair, pose: _pose(size, edges), clock: _opening) : const SizedBox(),
+                key: _stage == _Stage.intro,
+              ),
+              duration: Duration(milliseconds: still ? 1 : 480),
+              curve: _stage == _Stage.result ? Curves.easeInCubic : Curves.easeInOutCubic,
+            ),
+            _switch(_content(size, edges), key: _stage == _Stage.countdown ? _Stage.fight : _stage),
+            _Flash(clock: _opening),
+          ],
         ),
       ),
     );
   }
 
-  Widget _intro() {
-    final g = widget.game;
-    Widget side(Player p) => Expanded(
-      child: Column(
-        children: [
-          PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 96, glow: true),
-          const SizedBox(height: 6),
-          FittedBox(
-            child: Text(p.name, style: AppText.logo.copyWith(fontSize: 34, color: p.color)),
-          ),
-          Text('${g.scoreOf(p)}', style: AppText.big.copyWith(fontSize: 22, color: AppColors.sand)),
-        ],
-      ),
-    );
-    const rules = ['حطّوا الجوال بينكم، كل واحد من جهته', 'سؤال واحد، وأول جواب صح ياخذ ${PartyNumbers.duelPoints} من الثاني', 'جواب غلط؟ تنقفل جهتك 🔒'];
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 22),
-      child: Column(
-        children: [
-          const SizedBox(height: 20),
-          const GameIcon(emoji: '⚔️', asset: GameArt.duel, size: 64).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
-          Text(
-            'الثأر!',
-            style: AppText.logo.copyWith(fontSize: 64, color: AppColors.coral),
-          ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms).then().shake(hz: 4, rotation: .05, duration: 500.ms),
-          Expanded(
-            child: Middle(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    side(_pair.$1).animate().slideX(begin: .8, curve: Curves.easeOutBack, duration: 600.ms),
-                    Text(
-                      'VS',
-                      style: AppText.logo.copyWith(fontSize: 44, color: AppColors.gold),
-                    ).animate(delay: 500.ms).scale(begin: const Offset(3, 3), curve: Curves.easeOutBack),
-                    side(_pair.$2).animate().slideX(begin: -.8, curve: Curves.easeOutBack, duration: 600.ms),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                for (final (i, r) in rules.indexed)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
-                        const SizedBox(width: 6),
-                        Expanded(child: Text(r, style: AppText.body.copyWith(fontSize: 18))),
-                      ],
-                    ),
-                  ).animate(delay: (700 + 120 * i).ms).fadeIn().slideX(begin: .2),
-              ],
-            ),
-          ),
-          HostRow(mood: HostMood.angry, line: _line),
-          const SizedBox(height: 12),
-          BigButton(
-            label: 'جاهزين ⚔️',
-            color: AppColors.coral,
-            onPressed: () {
-              Sfx.instance.play(Sound.whoosh);
-              setState(() => _stage = _Stage.countdown);
-            },
-          ),
-          const SizedBox(height: 18),
-        ],
-      ),
-    );
-  }
+  /// What was there is gone before the next comes: the lightning moves between.
+  Widget _switch(Widget child, {required Object key}) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 320),
+    switchOutCurve: const Interval(.55, 1),
+    switchInCurve: const Interval(.45, 1),
+    layoutBuilder: (now, before) => Stack(fit: StackFit.expand, children: [...before, ?now]),
+    child: KeyedSubtree(key: ValueKey(key), child: child),
+  );
 
-  /// Two halves facing each other: the top one upside down for the player
-  /// sitting across.
-  Widget _arena() {
-    return Column(
-      children: [
-        Expanded(child: RotatedBox(quarterTurns: 2, child: _half(_pair.$1))),
-        Container(
-          height: 54,
-          alignment: Alignment.center,
-          child: Text(
-            _over ? (_winner == null ? '🤝' : '⚔️') : '$_left',
-            style: AppText.logo.copyWith(fontSize: 38, color: _left <= 5 ? AppColors.coral : AppColors.gold, height: 1.2),
-          ),
-        ),
-        Expanded(child: _half(_pair.$2)),
-      ],
-    );
-  }
+  Widget _content(Size size, EdgeInsets edges) => switch (_stage) {
+    _Stage.intro => DuelIntro(pair: _pair, scores: _had, pose: _pose(size, edges), clock: _opening, line: _line, onReady: _ready),
+    _Stage.countdown => CountdownSplash(onDone: _fight, builder: (_, n) => _arena(n)),
+    _Stage.fight => _arena(null),
+    _Stage.result => DuelResult(
+      pair: _pair,
+      winner: _winner,
+      won: PartyNumbers.duelPoints,
+      lost: min(PartyNumbers.duelPoints, _winner == _pair.$1 ? _had.$2 : _had.$1),
+      answer: _q.options[_q.answer],
+      line: _line,
+      onNext: () => ref.read(gameProvider.notifier).nextRound(),
+    ),
+  };
 
-  Widget _half(Player p) {
-    final locked = _locked.contains(p.id);
-    final won = _winner == p;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: won ? AppColors.gold.withValues(alpha: .22) : Colors.white.withValues(alpha: locked ? .02 : .07),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: won ? AppColors.gold : (locked ? AppColors.coral : p.color), width: 3),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 34),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(p.name, style: AppText.button.copyWith(fontSize: 20, color: p.color)),
-                ),
-              ),
-              if (locked) const Text('🔒', style: TextStyle(fontSize: 24)),
-              if (won) const Text('👑', style: TextStyle(fontSize: 26)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Expanded(
-            flex: 2,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 340),
-                  child: Text(_q.text, style: AppText.big.copyWith(fontSize: 22, height: 1.4), textAlign: TextAlign.center),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Expanded(
-            flex: 3,
-            child: Column(
-              children: [
-                for (var r = 0; r < 2; r++) ...[
-                  if (r > 0) const SizedBox(height: 8),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        for (var c = 0; c < 2; c++) ...[if (c > 0) const SizedBox(width: 8), Expanded(child: _option(p, r * 2 + c, locked))],
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _option(Player p, int i, bool locked) {
-    if (i >= _q.options.length) return const SizedBox.shrink();
-    final picked = _picked[p.id] == i;
-    final right = i == _q.answer;
-    final Color bg;
-    if (_over && right) {
-      bg = AppColors.turquoise;
-    } else if (picked && !right) {
-      bg = AppColors.coral;
-    } else {
-      bg = Colors.white.withValues(alpha: locked || _over ? .06 : .14);
-    }
-    return GestureDetector(
-      onTap: () => _answer(p, i),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-        child: AnswerText(_q.options[i], style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
-      ),
-    );
-  }
-
-  Widget _result() {
-    final loser = _winner == null ? null : (_winner == _pair.$1 ? _pair.$2 : _pair.$1);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 22),
-      child: Column(
-        children: [
-          const Spacer(),
-          if (_winner != null) ...[
-            PlayerAvatar(
-              emoji: _winner!.emoji,
-              avatar: _winner!.avatar,
-              color: _winner!.color,
-              size: 130,
-              glow: true,
-              ring: AppColors.gold,
-            ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 44, color: _winner!.color)),
-                  const SizedBox(width: 12),
-                  Text(
-                    '+${PartyNumbers.duelPoints}',
-                    textDirection: TextDirection.ltr,
-                    style: AppText.logo.copyWith(fontSize: 44, color: AppColors.gold),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PlayerAvatar(emoji: loser!.emoji, avatar: loser.avatar, color: loser.color, size: 40),
-                  const SizedBox(width: 8),
-                  Text(loser.name, style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
-                  const SizedBox(width: 8),
-                  Text(
-                    '-${PartyNumbers.duelPoints}',
-                    textDirection: TextDirection.ltr,
-                    style: AppText.big.copyWith(fontSize: 24, color: AppColors.coral),
-                  ),
-                ],
-              ),
-            ).animate(delay: 500.ms).fadeIn().slideY(begin: .4),
-          ] else
-            const Text('🤝', style: TextStyle(fontSize: 110)).animate().shake(),
-          const SizedBox(height: 14),
-          Text('الجواب: ${_q.options[_q.answer]}', style: AppText.body.copyWith(color: AppColors.turquoise)),
-          const Spacer(),
-          HostRow(mood: _winner == null ? HostMood.sad : HostMood.celebrating, line: _line),
-          const SizedBox(height: 12),
-          BigButton(label: 'الجولة الجاية', icon: Icons.arrow_forward_rounded, onPressed: () => ref.read(gameProvider.notifier).nextRound()),
-          const SizedBox(height: 18),
-        ],
-      ),
-    );
-  }
+  Widget _arena(int? count) =>
+      DuelArena(pair: _pair, question: _q, left: _left, count: count, picked: _picked, locked: _locked, over: _over, winner: _winner, onAnswer: _answer);
 }
 
-/// A trivia item with its options shuffled once, so both duel halves show
-/// the same order.
-class TriviaQuestion {
-  TriviaQuestion._(this.text, this.options, this.answer);
+/// The light of the lightning, when the two halves meet.
+class _Flash extends StatelessWidget {
+  const _Flash({required this.clock});
+  final Animation<double> clock;
 
-  factory TriviaQuestion.of(TriviaItem t) {
-    final options = [t.answer, ...t.wrong.take(3)]..shuffle();
-    return TriviaQuestion._(t.text, options, options.indexOf(t.answer));
-  }
-
-  final String text;
-  final List<String> options;
-  final int answer;
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: AnimatedBuilder(
+      animation: clock,
+      builder: (_, _) {
+        final t = clock.value, light = t < SplitField.meets ? 0.0 : .85 * (1 - span(t, SplitField.meets, SplitField.meets + 260, Curves.easeOut));
+        return light <= 0 ? const SizedBox.shrink() : ColoredBox(color: Colors.white.withValues(alpha: light));
+      },
+    ),
+  );
 }
