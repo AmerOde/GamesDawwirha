@@ -76,7 +76,7 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 
 **أ. المفاتيح:** القسم 1 بـ`docs/remote-guide.md`.
 
-**ب. الدخول بجوجل:** Firebase Console ← **Security** ← **Authentication** ← **Sign-in method** ← **Google** ← **Enable**، اختار إيميل الدعم، و**Save**.
+**ب. الدخول بجوجل:** Firebase Console ← **Security** ← **Authentication** ← **Sign-in method** ← **Google** ← **Enable**، اختار إيميل الدعم، و**Save**. هالإيميل بيبيّن لأي حدا بيدخل من الصفحة، فاختار إيميل المشروع العام، مش الخاص.
 
 **ج. حسابك صاحب اللوحة:**
 1. افتح <https://dawwirha-game.firebaseapp.com/admin/> وادخل بحساب جوجل. رح تقولك «مش مسموح إله»، وتحتها رمز طويل. اكبس «انسخ الرمز».
