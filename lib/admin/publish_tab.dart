@@ -203,7 +203,7 @@ class _Done extends StatelessWidget {
     [
       'الإصدار $number نزل، ولسا ما حدا بيشوفه.',
       '1. جرّبه على جوالك: افتح $_game/?release=$number',
-      '2. لما ترتاح له: بـRemote Config غيّر content_release لـ$number، وبعدين Publish changes. بيوصل للناس خلال ساعة، واللي بنص سهرة ما بيتأثر.',
+      '2. لما ترتاح له: بـRemote Config غيّر content_release لـ$number، وبعدين Publish changes. عادةً بيوصل خلال دقايق للي معه نت، وأبعد شي ساعة. واللي بنص سهرة ما بيتأثر.',
       '3. إذا صار شي: رجّع الرقم القديم بنفس المكان.',
     ],
     color: Look.good,

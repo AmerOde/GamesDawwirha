@@ -23,19 +23,20 @@
 
 ## 3. نسخة جديدة للمتجر
 
-1. ارفع الرقم بـ `pubspec.yaml`: مثلاً `1.0.0+1` بتصير `1.0.1+2`. الرقم بعد `+` لازم يزيد بكل رفعة.
-2. افحص:
+1. **تغيّر شي بمجلد `assets/content/` من آخر إصدار محتوى؟** نزّله إصدار جديد من لوحة المحتوى أول (القسم 9 بـ`docs/content-guide.md`). الجوال بيلعب الإصدار اللي رقمه بـRemote Config، حتى لو اللي جوّا التطبيق أجدد منه. وارفع نسخة الويب (القسم 4) قبل ما تستورد الملفات إذا فيها إشي جديد بالكود.
+2. ارفع الرقم بـ `pubspec.yaml`: مثلاً `1.0.0+1` بتصير `1.0.1+2`. الرقم بعد `+` لازم يزيد بكل رفعة.
+3. افحص:
    ```
    flutter analyze lib test
    flutter test
    ```
-3. ابني:
+4. ابني:
    ```
    flutter build appbundle --release
    ```
    الملف بيطلع بـ `build/app/outputs/bundle/release/app-release.aab`. بنفس الوقت بينبعت ملف صغير لـ Crashlytics عشان تقارير الأعطال تكون مقروءة.
-4. 🖐️ Play Console ← **Test and release** ← المسار اللي بدك ياه ← **Create new release** ← ارفع الملف.
-5. أجوبة «أمان البيانات» وتصنيف المحتوى جاهزة بـ `docs/store_listing.md`.
+5. 🖐️ Play Console ← **Test and release** ← المسار اللي بدك ياه ← **Create new release** ← ارفع الملف.
+6. أجوبة «أمان البيانات» وتصنيف المحتوى جاهزة بـ `docs/store_listing.md`.
 
 **للتجربة على جوال موصول بالكيبل:**
 
@@ -44,30 +45,52 @@ flutter build apk --release
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-## 4. الويب وقواعد Firestore
+## 4. الويب ولوحة المحتوى وقواعد Firestore
 
-القواعد الجديدة واللعبة الجديدة لازم يطلعوا **سوا**. نسخة قديمة مع قواعد جديدة (أو العكس) ما بتقدر تفتح غرف أونلاين.
+القواعد الجديدة واللعبة الجديدة لازم يطلعوا **سوا**. إذا القواعد تغيّرت، نسخة قديمة معها (أو العكس) ممكن ما تقدر تفتح غرف أونلاين أو تنزّل إصدار محتوى.
 
 1. افحص القواعد على المحاكي (بدها Java، الموجودة مع Android Studio بتكفي):
    ```
    firebase emulators:exec --only firestore --project demo-dawwirha "node --test tool/rules_test.mjs"
    ```
-2. ابني ونزّل:
+2. ابني اللعبة، **وبعدها** لوحة المحتوى (بناء اللعبة بيمسح المجلد كله، فالترتيب مهم)، ونزّل:
    ```
    flutter build web --release --wasm
+   flutter build web --release --wasm -t lib/admin/main.dart --base-href /admin/ -o build/web/admin
    firebase deploy --only firestore:rules,hosting --project dawwirha-game
    ```
-3. افتح غرفة من جهازين وجرّب جولة.
+   هاي الأوامر من **PowerShell**. من Git Bash السطر الثاني بيفشل، لأنه بيغيّر `/admin/` لمسار على جهازك.
+3. افتح غرفة من جهازين وجرّب جولة، وافتح <https://dawwirha-game.firebaseapp.com/admin/> وتأكد إنها بتدخّلك.
+
+إذا نسيت السطر الثاني، اللعبة بتشتغل عادي بس لوحة المحتوى بتختفي عن الرابط لحد الرفعة الجاية. والإصدارات اللي نزلت ما بيصيرلها شي: هي بـFirestore مش بالرابط.
 
 **رجعة للقواعد القديمة إذا صار شي:** `git show c7e679c:firestore.rules > firestore.rules`، وبعدها `firebase deploy --only firestore:rules --project dawwirha-game`. ولازم ترجع نسخة الويب القديمة معها: Firebase Console ← Hosting ← النسخة اللي قبل ← **Rollback**.
 
-## 5. تقارير الأعطال (Crashlytics)
+## 5. المفاتيح ولوحة المحتوى: أول مرة 🖐️
+
+مرة وحدة بس، وببلاش (خطة Spark بتكفي). اعملهم بعد رفعة القسم 4.
+
+**أ. المفاتيح:** القسم 1 بـ`docs/remote-guide.md`.
+
+**ب. الدخول بجوجل:** Firebase Console ← **Security** ← **Authentication** ← **Sign-in method** ← **Google** ← **Enable**، اختار إيميل الدعم، و**Save**.
+
+**ج. حسابك صاحب اللوحة:**
+1. افتح <https://dawwirha-game.firebaseapp.com/admin/> وادخل بحساب جوجل. رح تقولك «مش مسموح إله»، وتحتها رمز طويل. اكبس «انسخ الرمز».
+2. Firebase Console ← **Databases & Storage** ← **Firestore** ← **Add collection** (أو **Start collection**)، واسمها `admins`.
+3. بـ**Document ID** الصق الرمز. وزيد خانة وحدة: `who` (string) وقيمتها `owner`. لا تكتب إيميلك ولا اسمك. وبعدين **Save**.
+4. حدّث الصفحة، ورح تدخل.
+
+بدك حدا يساعدك؟ نفس الخطوات برمزه هو. وعشان توقفه: امحي وثيقته من `admins`، وبيوقف حالاً.
+
+**ليش هيك؟** ما في كلمة سر جوّا التطبيق ولا الصفحة. القواعد على السيرفر هي اللي بتقرر: بس اللي رمزه بـ`admins` بيقدر ينزّل إصدار، وحتى هو ما بيقدر يغيّر أو يمحي إصدار نزل. وما حدا بيقدر يضيف حاله لـ`admins` إلا من الـConsole.
+
+## 6. تقارير الأعطال (Crashlytics)
 
 - شغّالة بنسخة الجوال بس، ومن أول تشغيل، إلا بالدول اللي بتطلب موافقة (أوروبا): هناك طافية لحد ما اللاعب يشغّلها من «الإعدادات والخصوصية».
 - 🖐️ لوحة Crashlytics بـ Firebase Console بتبيّن بعد ما يوصل أول تقرير.
 - نسخة التجربة اللي بتشتغل من `flutter run` ما بتبعت شي.
 
-## 6. الإحصائيات (Google Analytics)
+## 7. الإحصائيات (Google Analytics)
 
 🖐️ بدها تشغيل مرة وحدة: Firebase Console ← ⚙️ **Project settings** ← **Integrations** ← **Google Analytics** ← **Enable**. قبلها اللعبة بتشتغل عادي، بس ما بيوصل شي.
 
@@ -84,6 +107,7 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 | `harbouq_level_done` | خلصت مرحلة بعالم حربوق | `game`, `level` (اسمها الثابت: `lv1`، `lv2`…)، `stars`, `kind` |
 | `room_open`, `room_start`, `room_finish` | غرفة أونلاين (بس من جوال المضيف) | `players`, `rounds` |
 | `share` | ضغط «شارك» | `content_type` |
+| `content_release` | الجوال صار يلعب إصدار محتوى ثاني | `number` (رقم الإصدار) |
 
 🖐️ عشان تشوف اللي بالعمود الأخير بالتقارير، لازم تعرّفه مرة وحدة: Google Analytics ← **Admin** ← **Data display** ← **Custom definitions** ← **Create custom dimension**، والـ Scope يكون **Event**، والاسم بالضبط متل الجدول. ابدأ بهدول: `round`, `at`, `pack`, `length`, `game`, `kind`. الأرقام بتبيّن بعد 24 إلى 48 ساعة.
 

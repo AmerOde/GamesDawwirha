@@ -6,9 +6,9 @@ const _width = 160;
 /// The text of a content file: a list or an object is on one line when it fits
 /// there, and otherwise each of its parts is on a line of its own.
 ///
-/// All the files under assets/content/ are laid out this way (a test checks),
-/// and so is what the content page writes. So a file that was changed there
-/// differs from the one on GitHub by what was changed and nothing else.
+/// The files under assets/content/ are laid out this way, and so is what the
+/// content page writes. So a file that was changed there differs from the one
+/// on GitHub by what was changed and nothing else.
 String laidOut(Map<String, dynamic> file) => '${_text(file, '', 0)}\n';
 
 /// [json] at the end of a line that has [used] letters already, in a file that

@@ -198,6 +198,13 @@ void main() {
       expect(at('2027-02-20T12:00:00Z', () => Remote.read({'event': example('event')}).xpTimes), 2);
       expect(at('2027-01-05T06:00:00Z', () => Remote.read({'maintenance': example('maintenance')}).maintenance), isNotNull);
       expect(Remote.read({'packs_off': 'ramadan, football'}).packsOff, {'ramadan', 'football'});
+
+      // Those in the guide too.
+      final [event, maintenance] = [
+        for (final m in RegExp('```json(.*?)```', dotAll: true).allMatches(File('docs/remote-guide.md').readAsStringSync())) m.group(1)!,
+      ];
+      expect(at('2027-02-20T12:00:00Z', () => Remote.read({'event': event}).event?.pack), 'ramadan');
+      expect(at('2027-01-05T06:00:00Z', () => Remote.read({'maintenance': maintenance}).maintenance), isNotNull);
     });
 
     test('what it says fits the console, and every country has its condition', () {

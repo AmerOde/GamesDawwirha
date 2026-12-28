@@ -87,7 +87,7 @@ No account, no sign-up. Most of the game works offline. Arabic only.
 
 ## نموذج «أمان البيانات» (Data safety)
 
-الأجوبة حسب الكود بتاريخ 27 ديسمبر 2026، وحسب صفحات Google عن الحزم اللي بنستخدمها (الروابط تحت الجدول). إذا انضافت حزمة أو بيان جديد، بيتعدّل هون وبسياسة الخصوصية (`lib/features/settings/privacy_text.dart` و`web/privacy.html`) سوا.
+الأجوبة حسب الكود بتاريخ 28 ديسمبر 2026، وحسب صفحات Google عن الحزم اللي بنستخدمها (الروابط تحت الجدول). إذا انضافت حزمة أو بيان جديد، بيتعدّل هون وبسياسة الخصوصية (`lib/features/settings/privacy_text.dart` و`web/privacy.html`) سوا.
 
 **الأسئلة العامة**
 
@@ -101,11 +101,11 @@ No account, no sign-up. Most of the game works offline. Arabic only.
 
 | النوع بالنموذج | يُجمع؟ | يُشارك؟ | اختياري؟ | الغرض | من وين |
 |---|---|---|---|---|---|
-| Location → **Approximate location** | نعم | نعم | لا | Advertising، Analytics، Fraud prevention | AdMob وAnalytics بيستنتجوه من عنوان IP |
+| Location → **Approximate location** | نعم | نعم | لا | App functionality، Advertising، Analytics، Fraud prevention | AdMob وAnalytics بيستنتجوه من عنوان IP، وRemote Config بياخد البلد (في باقات لدول محددة) |
 | App activity → **App interactions** | نعم | نعم | لا | Advertising، Analytics، Fraud prevention | AdMob (فتح التطبيق والضغط على الإعلان)، وAnalytics (كم سهرة وأي فقرات) |
 | App info and performance → **Crash logs** | نعم | نعم | لا | Analytics، Advertising، Fraud prevention | Crashlytics وAdMob |
 | App info and performance → **Diagnostics** | نعم | نعم | لا | Analytics، Advertising، Fraud prevention | Crashlytics وAdMob |
-| Device or other IDs → **Device or other IDs** | نعم | نعم | لا | Advertising، Analytics، Fraud prevention | معرّف الإعلانات (AdMob)، ورقم عشوائي لنسخة التطبيق (Crashlytics وAnalytics) |
+| Device or other IDs → **Device or other IDs** | نعم | نعم | لا | App functionality، Advertising، Analytics، Fraud prevention | معرّف الإعلانات (AdMob)، ورقم عشوائي لنسخة التطبيق (Crashlytics وAnalytics وRemote Config) |
 | Personal info → **User IDs** | نعم | لا | نعم | App functionality | رقم مجهول من Firebase للغرف الأونلاين |
 | Personal info → **Name** | نعم | لا | نعم | App functionality | الاسم المستعار داخل الغرفة الأونلاين، وبينحذف مع الغرفة |
 | App activity → **Other user-generated content** | نعم | لا | نعم | App functionality | الأجوبة داخل الغرفة الأونلاين، وبتنحذف مع الغرفة |
