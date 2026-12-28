@@ -11,6 +11,7 @@ import '../../../widgets/fit.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/pause_scope.dart';
 import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_time.dart';
 import '../../../widgets/stage_lights.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
@@ -57,28 +58,17 @@ class WhoShow extends StatefulWidget {
   State<WhoShow> createState() => _WhoShowState();
 }
 
-/// How far [t] is on its way from [a] to [b]: 0 to 1.
-double _span(double t, num a, num b, [Curve curve = Curves.linear]) => curve.transform(((t - a) / (b - a)).clamp(0.0, 1.0));
-
-/// The swing of something that got a blow at [at], and calms down.
-double _swing(double t, num at, {double fast = 27, double calm = 8.5}) {
-  final s = (t - at) / 1000;
-  return s < 0 || s > .9 ? 0 : exp(-calm * s) * cos(fast * s);
-}
-
 class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, PausableState {
   /// The box can't keep still while it waits.
   late final _idle = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat();
   late final _c = AnimationController(vsync: this)
-    ..addListener(_sound)
+    ..addListener(() => _cues.at(_t))
     ..addStatusListener((s) => s.isCompleted ? setState(() => _over = true) : null);
 
   CountPlan? _plan;
   bool _over = false;
 
-  /// What is heard and felt, and when. [_heard] of them were.
-  var _cues = <(int, VoidCallback)>[];
-  int _heard = 0;
+  var _cues = Cues();
 
   double get _t => _c.value * (_plan?.end ?? 0);
 
@@ -94,7 +84,7 @@ class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, Pausab
       return;
     }
     final plan = _plan = CountPlan.draw(counts, Random(), quick: widget.quick), sfx = Sfx.instance;
-    _cues = [
+    _cues = Cues([
       (0, () => sfx.play(Sound.whoosh)),
       (
         CountPlan.down,
@@ -127,24 +117,18 @@ class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, Pausab
         ),
       // The boom at the end of the roll is where the vote spins away.
       (plan.spin - 1260, () => sfx.play(Sound.drumroll)),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    ]);
     _idle.stop();
     _c
       ..duration = Duration(milliseconds: plan.end)
       ..forward();
   }
 
-  void _sound() {
-    while (_heard < _cues.length && _cues[_heard].$1 <= _t) {
-      _cues[_heard++].$2();
-    }
-  }
-
   /// Straight to the last vote, for whoever has seen the show.
   void _hurry() {
     final plan = _plan;
     if (plan == null || !plan.quick || !_c.isAnimating || _t < CountPlan.search || _t >= plan.last) return;
-    _heard = _cues.indexWhere((c) => c.$1 >= plan.last);
+    _cues.skipTo(plan.last.toDouble());
     _c.forward(from: plan.last / plan.end);
   }
 
@@ -179,7 +163,7 @@ class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, Pausab
           child: AnimatedBuilder(
             animation: _c,
             // The floor shakes when the box lands.
-            builder: (_, child) => Transform.translate(offset: Offset(0, 7 * _swing(_t, CountPlan.down, fast: 48)), child: child),
+            builder: (_, child) => Transform.translate(offset: Offset(0, 7 * swing(_t, CountPlan.down, fast: 48)), child: child),
             child: Stack(
               fit: StackFit.expand,
               clipBehavior: Clip.none,
@@ -274,9 +258,9 @@ class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, Pausab
           ),
         ),
         builder: (_, child) {
-          final t = _t, come = _span(t, plan.last + 260, plan.last + 560), beat = _beat(t - plan.last);
+          final t = _t, come = span(t, plan.last + 260, plan.last + 560), beat = _beat(t - plan.last);
           return Opacity(
-            opacity: come * (1 - _span(t, plan.spin, plan.spin + 140)),
+            opacity: come * (1 - span(t, plan.spin, plan.spin + 140)),
             child: Transform.scale(scale: .8 + .2 * Curves.easeOutBack.transform(come) + .07 * beat, child: child),
           );
         },
@@ -291,7 +275,7 @@ class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, Pausab
           animation: _c,
           child: Text('مستعجلين؟ المسوا الشاشة', textAlign: TextAlign.center, style: AppText.small),
           builder: (_, child) =>
-              Opacity(opacity: .85 * _span(_t, CountPlan.search, CountPlan.search + 300) * (1 - _span(_t, plan.last - 200, plan.last)), child: child),
+              Opacity(opacity: .85 * span(_t, CountPlan.search, CountPlan.search + 300) * (1 - span(_t, plan.last - 200, plan.last)), child: child),
         ),
       ),
   ];
@@ -303,7 +287,7 @@ class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, Pausab
       animation: _c,
       child: child,
       builder: (_, child) {
-        final gone = _span(_t, 0, 240, Curves.easeIn);
+        final gone = span(_t, 0, 240, Curves.easeIn);
         return Transform.translate(
           offset: Offset(0, 50 * gone),
           child: Opacity(opacity: 1 - gone, child: child),
@@ -447,7 +431,7 @@ class _Set {
           var at = Offset(size.width * (b == 0 ? .1 : .9), foot.dy);
           for (final (from, to, place) in way) {
             if (t <= from) break;
-            at = Offset.lerp(at, place, _span(t, from, to, Curves.easeInOutSine))!;
+            at = Offset.lerp(at, place, span(t, from, to, Curves.easeInOutSine))!;
           }
           final since = t - CountPlan.search - b * CountPlan.secondLight;
           // It flickers once when it goes on.
@@ -456,7 +440,7 @@ class _Set {
             Offset(b == 0 ? glass.left + 30 : glass.right - 30, glass.top + 20),
             at,
             radius: face * .5 + 22,
-            power: on * (1 - _span(t, plan.spin, plan.spin + 160)),
+            power: on * (1 - span(t, plan.spin, plan.spin + 160)),
           );
         }(),
     ];
@@ -466,9 +450,9 @@ class _Set {
   double dark(double t) {
     final plan = this.plan;
     if (plan == null) return 0;
-    return .78 * _span(t, 90, CountPlan.down) -
-        .12 * _span(t, plan.counting - 200, plan.counting + 200) +
-        .20 * _span(t, plan.last, plan.last + 400) -
+    return .78 * span(t, 90, CountPlan.down) -
+        .12 * span(t, plan.counting - 200, plan.counting + 200) +
+        .20 * span(t, plan.last, plan.last + 400) -
         .05 * _beat(t - plan.last);
   }
 
@@ -478,37 +462,37 @@ class _Set {
     final plan = this.plan;
     if (plan == null) {
       // A hop, and then something in there wants to get out.
-      final hop = _span(idle, .02, .16), rattle = sin(_span(idle, .42, .72) * pi);
+      final hop = span(idle, .02, .16), rattle = sin(span(idle, .42, .72) * pi);
       return (
         foot: waiting - Offset(0, 20 * sin(hop * pi)),
         scale: big,
         open: .16 * rattle * (.5 + .5 * sin(idle * 150)).abs(),
-        squash: .09 * _swing(idle * 2400, .16 * 2400) - .04 * sin(hop * pi),
+        squash: .09 * swing(idle * 2400, .16 * 2400) - .04 * sin(hop * pi),
         lean: .035 * rattle * sin(idle * 120),
       );
     }
-    final fall = _span(t, 110, CountPlan.down);
-    var open = 0.0, squash = .13 * sin(_span(t, 0, 130) * pi) + .26 * _swing(t, CountPlan.down);
+    final fall = span(t, 110, CountPlan.down);
+    var open = 0.0, squash = .13 * sin(span(t, 0, 130) * pi) + .26 * swing(t, CountPlan.down);
     for (var i = 0; i < plan.open; i++) {
       final out = plan.out(i);
-      open = max(open, .8 * _span(t, out - 90, out) * (1 - _span(t, out + 90, out + 270, Curves.easeIn)));
-      squash += .16 * _swing(t, out);
+      open = max(open, .8 * span(t, out - 90, out) * (1 - span(t, out + 90, out + 270, Curves.easeIn)));
+      squash += .16 * swing(t, out);
     }
-    final last = _span(t, plan.last - 60, plan.last + 380, Curves.easeOutBack);
+    final last = span(t, plan.last - 60, plan.last + 380, Curves.easeOutBack);
     return (
       foot: Offset.lerp(waiting, foot, fall * fall)! - Offset(0, 40 * sin(fall * pi)),
       scale: big + (1 - big) * fall,
       open: max(open, last * (.92 + .05 * sin(t / 38))),
       squash: squash,
-      lean: .03 * _swing(t, CountPlan.down, fast: 34) + .010 * last * sin(t / 21),
+      lean: .03 * swing(t, CountPlan.down, fast: 34) + .010 * last * sin(t / 21),
     );
   }
 
   // The last vote -------------------------------------------------------
   Offset lastVote(double t) {
-    final since = t - plan!.last, up = _span(since, 0, rising, Curves.easeOutCubic);
+    final since = t - plan!.last, up = span(since, 0, rising, Curves.easeOutCubic);
     // It hangs there and trembles, more and more.
-    final fear = _span(since, rising, 1900) * 2.6;
+    final fear = span(since, rising, 1900) * 2.6;
     return Offset.lerp(mouth + const Offset(0, 26), hover, up)! + Offset(fear * sin(t / 13), 5 * sin(since / 210) * up + fear * cos(t / 17));
   }
 }
@@ -533,7 +517,7 @@ class _DarkPainter extends CustomPainter {
         ..blendMode = BlendMode.plus
         ..shader = RadialGradient(
           colors: [
-            AppColors.gold.withValues(alpha: .5 * _span(t, CountPlan.down, CountPlan.down + 200)),
+            AppColors.gold.withValues(alpha: .5 * span(t, CountPlan.down, CountPlan.down + 200)),
             AppColors.gold.withValues(alpha: 0),
           ],
         ).createShader(pool),
@@ -541,19 +525,7 @@ class _DarkPainter extends CustomPainter {
     for (final b in set.beams(t)) {
       b.paint(canvas);
     }
-    final dust = _span(t, CountPlan.down, CountPlan.down + 620);
-    if (dust > 0 && dust < 1) {
-      final r = Random(3), puff = Paint();
-      for (var i = 0; i < 18; i++) {
-        final side = i.isEven ? 1 : -1, far = .35 + r.nextDouble() * .75, big = 7 + r.nextDouble() * 12;
-        final go = Curves.easeOutCubic.transform(dust);
-        canvas.drawCircle(
-          set.foot + Offset(side * set.chestSize.width * (.38 + far * .75 * go), -6 - r.nextDouble() * 34 * go),
-          big * (.5 + go),
-          puff..color = AppColors.sand.withValues(alpha: .36 * (1 - dust)),
-        );
-      }
-    }
+    paintDust(canvas, set.foot, set.chestSize.width, span(t, CountPlan.down, CountPlan.down + 620));
   }
 
   @override
@@ -593,17 +565,17 @@ class _Suspect extends StatelessWidget {
         animation: time,
         builder: (_, _) {
           final t = time.value * plan.end;
-          final come = _span(t, 230 + index * 55, 640 + index * 55);
+          final come = span(t, 230 + index * 55, 640 + index * 55);
           if (come == 0) return const SizedBox.shrink();
           final votes = plan.votes(player.id, t);
           var hit = 0.0, blow = 0.0;
           for (var i = 0; i < plan.open; i++) {
             if (plan.order[i] != player.id) continue;
-            blow += _swing(t, plan.hit(i), fast: 22, calm: 7);
-            if (t >= plan.hit(i)) hit = max(hit, 1 - _span(t, plan.hit(i), plan.hit(i) + 420));
+            blow += swing(t, plan.hit(i), fast: 22, calm: 7);
+            if (t >= plan.hit(i)) hit = max(hit, 1 - span(t, plan.hit(i), plan.hit(i) + 420));
           }
           final most = plan.order.map((id) => plan.votes(id, t)).reduce(max), ahead = votes > 1 && votes == most;
-          final after = _span(t, plan.last, plan.last + 350);
+          final after = span(t, plan.last, plan.last + 350);
           var light = hit;
           for (final b in set.beams(t)) {
             light = max(light, b.on(at));
@@ -731,10 +703,10 @@ class _VotesPainter extends CustomPainter {
           if (back <= 0) continue;
           canvas.drawCircle(_way(to, eased(back)), wide * .19 * (1 - k / 9), Paint()..color = AppColors.gold.withValues(alpha: .5 * (1 - k / 8)));
         }
-        final size = (.35 + .65 * _span(p, 0, .2)) * (1 - .35 * _span(p, .75, 1));
+        final size = (.35 + .65 * span(p, 0, .2)) * (1 - .35 * span(p, .75, 1));
         paintBallot(canvas, _way(to, eased(p)), wide * size, turn: (i.isEven ? 1 : -1) * p * 2.6, flip: p * 2 * pi, glow: .5);
       }
-      final land = _span(t, plan.hit(i), plan.hit(i) + 460);
+      final land = span(t, plan.hit(i), plan.hit(i) + 460);
       if (land > 0 && land < 1) {
         final go = Curves.easeOutCubic.transform(land), r = set.face * .5;
         canvas.drawCircle(
@@ -753,12 +725,12 @@ class _VotesPainter extends CustomPainter {
       }
     }
     if (t < plan.last + _Set.rising) return;
-    canvas.drawRect(set.glass, Paint()..color = Colors.black.withValues(alpha: _span(t, plan.spin, plan.spin + 240)));
-    final away = _span(t, plan.spin, plan.end, Curves.easeIn);
+    canvas.drawRect(set.glass, Paint()..color = Colors.black.withValues(alpha: span(t, plan.spin, plan.spin + 240)));
+    final away = span(t, plan.spin, plan.end, Curves.easeIn);
     paintBallot(
       canvas,
       set.lastVote(t),
-      set.ballot * (1 + .12 * _beat(t - plan.last) + .25 * sin(_span(t, plan.spin, plan.spin + 130) * pi / 2)) * (1 - .9 * away),
+      set.ballot * (1 + .12 * _beat(t - plan.last) + .25 * sin(span(t, plan.spin, plan.spin + 130) * pi / 2)) * (1 - .9 * away),
       turn: -.10 + away * 5 * pi,
       glow: 1 - .3 * away,
     );

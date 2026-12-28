@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
+
 /// A searchlight: from where it hangs to the spot it lights up.
 @immutable
 class Beam {
@@ -61,6 +63,20 @@ class Beam {
           stops: const [0, .78, 1],
         ).createShader(spot),
     );
+  }
+}
+
+/// The dust that something heavy throws up when it lands on [foot], [width]
+/// wide. [t] is how far it has settled, 0 to 1.
+void paintDust(Canvas canvas, Offset foot, double width, double t) {
+  if (t <= 0 || t >= 1) return;
+  final r = Random(3), go = Curves.easeOutCubic.transform(t);
+  final puff = Paint()
+    ..color = AppColors.sand.withValues(alpha: .5 * (1 - t))
+    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
+  for (var i = 0; i < 24; i++) {
+    final side = i.isEven ? 1 : -1, far = .35 + r.nextDouble() * .75, big = 9 + r.nextDouble() * 13;
+    canvas.drawCircle(foot + Offset(side * width * (.38 + far * .75 * go), -6 - r.nextDouble() * 34 * go), big * (.5 + go), puff);
   }
 }
 

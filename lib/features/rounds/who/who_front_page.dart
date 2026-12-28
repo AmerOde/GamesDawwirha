@@ -12,6 +12,7 @@ import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
+import '../../../widgets/ink_stamp.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../../widgets/stage_lights.dart';
@@ -545,30 +546,11 @@ class _Stamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const red = Color(0xFFE0303F);
-    final stamp = Container(
-      padding: const EdgeInsets.fromLTRB(12, 2, 12, 0),
-      decoration: BoxDecoration(
-        color: _paper.withValues(alpha: .93),
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: red, width: 4),
-      ),
-      child: Text(text, style: AppText.logo.copyWith(fontSize: 31, height: 1.25, color: red)),
-    );
     return AnimatedBuilder(
       animation: after,
-      child: stamp,
-      builder: (_, child) {
-        // It is on the paper at [at], so it starts to fall a moment before.
-        final down = ((after.value - at + .045) / .045).clamp(0.0, 1.0);
-        return Opacity(
-          opacity: down,
-          child: Transform.rotate(
-            angle: .19,
-            child: Transform.scale(scale: 2.6 - 1.6 * Curves.easeIn.transform(down), child: child),
-          ),
-        );
-      },
+      child: InkStamp(text, paper: _paper),
+      // It is on the paper at [at], so it starts to fall a moment before.
+      builder: (_, child) => StampDown(down: ((after.value - at + .045) / .045).clamp(0.0, 1.0), child: child!),
     );
   }
 }

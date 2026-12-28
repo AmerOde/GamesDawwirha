@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../content/items.dart';
 import '../online/room_state.dart';
 
 /// A round, award or feature icon: the artwork from `assets/images/` when
@@ -67,6 +68,19 @@ abstract final class GameArt {
   static const hourglass = '$_objects/obj_hourglass.webp';
   static const bigTrophy = '$_objects/obj_trophy.webp';
   static const bigWheel = '$_objects/obj_wheel.webp';
+
+  /// The parts of عجلة الحكم, and the scroll that its dare is written on.
+  static const _wheel = 'assets/images/wheel';
+  static const wheelFrame = '$_wheel/wheel_frame.webp';
+  static const wheelPointer = '$_wheel/wheel_pointer.webp';
+  static const wheelMedal = '$_wheel/wheel_medal.webp';
+  static const wheelSeal = '$_wheel/wheel_seal.webp';
+  static const scrollTop = '$_wheel/scroll_top.webp';
+  static const scrollPaper = '$_wheel/scroll_paper.webp';
+  static const scrollBottom = '$_wheel/scroll_bottom.webp';
+
+  /// The picture of a kind of dares; null when the game doesn't know it.
+  static String? dare(String? kind) => DareItem.kinds.containsKey(kind) ? '$_wheel/dare_$kind.webp' : null;
 
   static const _ui = 'assets/images/ui';
   static const lanternFrame = '$_ui/frame_lantern.webp';

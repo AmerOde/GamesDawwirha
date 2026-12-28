@@ -71,9 +71,11 @@ class PartyWalk {
         await _next();
       case GamePhase.wheel:
         await phone.see('wheel');
-        await phone.press('لفّ العجلة!', then: 6);
+        await phone.press('لفّ العجلة!', then: 8);
         await phone.see('wheel dare');
-        _turns.isEven ? await phone.press('سوّيتها ✅') : await phone.tap(phone.button((l) => l.startsWith('أعفيني')));
+        final skip = phone.button((l) => l.startsWith('أعفيني'));
+        // One dare lets them off: there is nothing to skip.
+        await phone.tap(_turns.isOdd && skip.evaluate().isNotEmpty ? skip : phone.button((l) => l == 'سوّيتها ✅' || l == 'سلمت! 🎉'));
         await phone.see('wheel done');
         await phone.press('الجولة الجاية');
       case GamePhase.duel:

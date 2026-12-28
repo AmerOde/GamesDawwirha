@@ -30,6 +30,10 @@ enum Sound {
   news,
   stamp,
   shutter,
+
+  /// عجلة الحكم: a peg gets past the pointer, and the scroll rolls out.
+  peg,
+  scroll,
 }
 
 class Sfx {
@@ -72,6 +76,8 @@ class Sfx {
     Sound.news: 'news',
     Sound.stamp: 'stamp',
     Sound.shutter: 'shutter',
+    Sound.peg: 'peg',
+    Sound.scroll: 'scroll',
   };
 
   Future<void> init() async {

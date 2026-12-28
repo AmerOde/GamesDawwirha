@@ -11,6 +11,12 @@ abstract final class WheelLines {
     'يا {name}، الحكم بيد العجلة… مب بيدي 🤷',
   ];
 
+  static const spinning = 'لفّي يا عجلة… لفّي! 🎡';
+  static const dare = 'سوّها… ولا تبي تتعفّى؟ 😏';
+
+  /// The wheel let them off.
+  static const pardon = ['أفلتّ منها يا {name}! العجلة تحبك 😂', 'عفو؟! يا حظك يا {name} 🍀', 'محظوظ يا {name}… بس العجلة ما تنسى 😈'];
+
   static const done = [
     'كفو! هذا اللي نبيه 👏',
     'أسطورة! الكل يصفّق 🎉',

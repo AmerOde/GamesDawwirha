@@ -500,7 +500,7 @@ class _SalloumPainter extends CustomPainter {
 /// out from the start (the words still to come are clear), so the bubble never
 /// grows while he talks.
 class SpeechBubble extends StatefulWidget {
-  const SpeechBubble({super.key, required this.text, this.tailOnRight = true, this.maxWidth = 260, this.delay = Duration.zero});
+  const SpeechBubble({super.key, required this.text, this.tailOnRight = true, this.fromAbove = false, this.maxWidth = 260, this.delay = Duration.zero});
 
   final String text;
 
@@ -508,6 +508,9 @@ class SpeechBubble extends StatefulWidget {
   /// arrives late.
   final Duration delay;
   final bool tailOnRight;
+
+  /// He is above it: the tail points up, from the middle.
+  final bool fromAbove;
   final double maxWidth;
 
   @override
@@ -562,11 +565,11 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
           final pop = v < .25 ? 1 + .06 * sin(v / .25 * pi) : 1.0;
           return Transform.scale(
             scale: pop,
-            alignment: widget.tailOnRight ? Alignment.bottomRight : Alignment.bottomLeft,
+            alignment: widget.fromAbove ? Alignment.topCenter : (widget.tailOnRight ? Alignment.bottomRight : Alignment.bottomLeft),
             child: CustomPaint(
-              painter: _BubblePainter(widget.tailOnRight),
+              painter: _BubblePainter(widget.tailOnRight, widget.fromAbove),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+                padding: widget.fromAbove ? const EdgeInsets.fromLTRB(18, 24, 18, 14) : const EdgeInsets.fromLTRB(18, 14, 18, 24),
                 child: ShrinkToFit(
                   child: Text.rich(_spoken(widget.text, v, style), style: style, textAlign: TextAlign.center),
                 ),
@@ -604,23 +607,32 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
 }
 
 class _BubblePainter extends CustomPainter {
-  _BubblePainter(this.tailOnRight);
+  _BubblePainter(this.tailOnRight, this.fromAbove);
   final bool tailOnRight;
+  final bool fromAbove;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final body = RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, size.width, size.height - 10), const Radius.circular(22));
-    final tx = tailOnRight ? size.width - 36 : 36.0;
-    final path = Path()
-      ..addRRect(body)
-      ..moveTo(tx - 9, size.height - 12)
-      ..lineTo(tx + (tailOnRight ? 10 : -10), size.height)
-      ..lineTo(tx + 9, size.height - 12)
-      ..close();
+    final body = RRect.fromRectAndRadius(Rect.fromLTWH(0, fromAbove ? 10 : 0, size.width, size.height - 10), const Radius.circular(22));
+    final tx = tailOnRight ? size.width - 36 : 36.0, middle = size.width / 2;
+    final path = Path()..addRRect(body);
+    if (fromAbove) {
+      path
+        ..moveTo(middle - 11, 12)
+        ..lineTo(middle, 0)
+        ..lineTo(middle + 11, 12)
+        ..close();
+    } else {
+      path
+        ..moveTo(tx - 9, size.height - 12)
+        ..lineTo(tx + (tailOnRight ? 10 : -10), size.height)
+        ..lineTo(tx + 9, size.height - 12)
+        ..close();
+    }
     canvas.drawPath(path.shift(const Offset(0, 4)), Paint()..color = Colors.black.withValues(alpha: .25));
     canvas.drawPath(path, Paint()..color = AppColors.cream);
   }
 
   @override
-  bool shouldRepaint(_BubblePainter old) => old.tailOnRight != tailOnRight;
+  bool shouldRepaint(_BubblePainter old) => old.tailOnRight != tailOnRight || old.fromAbove != fromAbove;
 }

@@ -1,6 +1,7 @@
 // Generates the game's own sound effects as WAV files.
 // Run: dart run tool/gen_sfx.dart        the prototype's
 //      dart run tool/gen_sfx.dart show   the vote count of «مين فينا» and its newspaper
+//      dart run tool/gen_sfx.dart wheel  عجلة الحكم
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -122,7 +123,23 @@ List<double> brass(List<double> notes, double dur, {double vol = .5, double deca
 
 void main(List<String> args) {
   Directory('assets/sfx').createSync(recursive: true);
-  args.contains('show') ? show() : prototype();
+  args.contains('show')
+      ? show()
+      : args.contains('wheel')
+      ? wheel()
+      : prototype();
+}
+
+void wheel() {
+  // A peg of the wheel gets past the pointer: wood on metal.
+  write('peg', mix([tone(1180, .055, f1: 760, decay: 80, vol: .55), noise(.02, vol: .8, decay: 230), tone(2750, .03, decay: 140, vol: .14)]));
+  // The scroll rolls out: thick paper, and the knock of the lower rod.
+  final paper = hiss(.5, vol: .8, cut: .3, swell: true), low = noise(.5, vol: .5, sweep: true);
+  write('scroll', mix([
+    [for (var i = 0; i < paper.length; i++) (paper[i] + low[i] * .6) * (.62 + .38 * sin(2 * pi * (18 + 14 * i / paper.length) * i / sr))],
+    tone(240, .12, f1: 150, decay: 30, vol: .55),
+    noise(.04, vol: .5, decay: 90),
+  ], [0, .46, .46]));
 }
 
 void show() {
