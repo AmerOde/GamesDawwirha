@@ -86,6 +86,7 @@ flutter:
     - assets/images/rounds/
     - assets/images/covers/
     - assets/images/objects/
+    - assets/images/wheel/
     - assets/images/awards/
     - assets/images/backgrounds/
     - assets/images/avatars/
