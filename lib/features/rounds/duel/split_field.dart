@@ -300,6 +300,11 @@ class _BoltPainter extends CustomPainter {
 
   static const _ink = Color(0xFF2A0F3A), _core = Color(0xFFFFF7D6);
 
+  /// The light around it: how wide, and how much of it is left there. They are
+  /// plain lines, one inside the other. A blur as long as the screen would be
+  /// too much for a small phone, which draws it anew in every frame.
+  static const _light = [(74.0, .05), (68.0, .085), (62.0, .14), (56.0, .21), (50.0, .3), (44.0, .4), (38.0, .51), (32.0, .62), (26.0, .72)];
+
   @override
   void paint(Canvas canvas, Size size) {
     if (pose.floor < size.height) _edge(canvas, size);
@@ -324,8 +329,13 @@ class _BoltPainter extends CustomPainter {
       ..strokeWidth = wide
       ..strokeMiterLimit = 5
       ..color = color.withValues(alpha: color.a * here);
+    var under = 0.0;
+    for (final (wide, part) in _light) {
+      final all = part * (.34 + .3 * live);
+      canvas.drawPath(line, pen(wide - 4 + 8 * live, AppColors.gold.withValues(alpha: (all - under) / (1 - under)))..strokeJoin = StrokeJoin.round);
+      under = all;
+    }
     canvas
-      ..drawPath(line, pen(30 + 8 * live, AppColors.gold.withValues(alpha: .34 + .3 * live))..maskFilter = const MaskFilter.blur(BlurStyle.normal, 11))
       ..drawPath(line, pen(18, _ink))
       ..drawPath(line, pen(11.5, const Color(0xFFFFB81F)))
       ..drawPath(line, pen(5 + 1.6 * live, _core));
