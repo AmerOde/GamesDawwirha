@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'saves.dart';
+import 'sound_box.dart';
 
 /// Sound effects and haptics in one place, so every screen feels the same.
 enum Sound {
@@ -57,7 +58,7 @@ class Sfx {
     } catch (_) {}
   }
 
-  final _players = <Sound, AudioPlayer>{};
+  late final _box = openSoundBox(mutedNotifier);
 
   /// The game mixes with whatever is playing and never steals the audio focus.
   /// Its sounds are marked as a game's, so `Music` can ask the phone whether
@@ -69,7 +70,8 @@ class Sfx {
     );
   }();
 
-  static const _files = {
+  /// Where each of them is, in assets/sfx/.
+  static const files = {
     Sound.tick: 'tick',
     Sound.tickUrgent: 'tick_urgent',
     Sound.flip: 'flip',
@@ -103,35 +105,14 @@ class Sfx {
       mutedNotifier.value = (await Saves.open()).flag(Save.muted) ?? false;
     } catch (_) {}
     if (!kIsWeb) await AudioPlayer.global.setAudioContext(context);
-    await Future.wait(
-      Sound.values.map((s) async {
-        // Nobody looks at how far a sound is. The library would ask the phone
-        // for it on every frame, and never stop for one with low latency.
-        final p = AudioPlayer()..positionUpdater = null;
-        if (!kIsWeb) await p.setPlayerMode(PlayerMode.lowLatency);
-        await p.setReleaseMode(ReleaseMode.stop);
-        await p.setSource(AssetSource('sfx/${_files[s]}.wav'));
-        _players[s] = p;
-      }),
-    );
+    await Future.wait(files.values.map(_box.load));
   }
 
   void play(Sound s) {
-    if (muted) return;
-    final p = _players[s];
-    if (p == null) return;
-    // Fire and forget: a missed effect must never break the game.
-    () async {
-      try {
-        await p.stop();
-        await p.resume();
-      } catch (e) {
-        debugPrint('sfx $s failed: $e');
-      }
-    }();
+    if (!muted) _box.play(files[s]!);
   }
 
-  void stop(Sound s) => _players[s]?.stop();
+  void stop(Sound s) => _box.stop(files[s]!);
 
   // Haptics ------------------------------------------------------------
   void tap() => HapticFeedback.selectionClick();
