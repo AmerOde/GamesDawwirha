@@ -1,8 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import '../firebase_options.dart';
 
-/// Firebase serves the online rooms and the crash reports, nothing else, so
+/// The one way to Firebase. It serves the online rooms, the crash reports and
+/// what changes without an update (core/remote.dart and content/release/), and
 /// the game never waits for it. main() starts it in the background; whoever
 /// needs it awaits [ready], which tries again if the last start failed.
 class FirebaseStart {
@@ -11,7 +14,7 @@ class FirebaseStart {
   /// Set by main(). Tests never start Firebase.
   static bool enabled = false;
 
-  /// Runs the online side against the Firestore and Auth emulators on this
+  /// Runs everything online against the Firestore and Auth emulators on this
   /// host, to play whole rooms without touching the real project:
   /// `--dart-define=FIREBASE_EMULATOR=localhost` (web builds).
   static const emulator = String.fromEnvironment('FIREBASE_EMULATOR');
@@ -32,4 +35,21 @@ class FirebaseStart {
       rethrow;
     }
   }
+
+  /// The database, once [ready]. It keeps nothing on the phone. Rooms are live
+  /// or nothing: with its cache on, an answer given without a signal could
+  /// reach some other room days later. Content has a shelf of its own.
+  static final FirebaseFirestore db = () {
+    final db = FirebaseFirestore.instance;
+    db.settings = const Settings(persistenceEnabled: false);
+    if (emulator.isNotEmpty) db.useFirestoreEmulator(emulator, 8080);
+    return db;
+  }();
+
+  /// Who this phone is, once [ready].
+  static final FirebaseAuth auth = () {
+    final auth = FirebaseAuth.instance;
+    if (emulator.isNotEmpty) auth.useAuthEmulator(emulator, 9099);
+    return auth;
+  }();
 }

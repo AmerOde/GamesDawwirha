@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,24 +34,11 @@ final onlineProvider = FutureProvider<OnlineConnection>(retry: (_, _) => null, (
 Future<OnlineConnection> _connect() async {
   if (onlineDev) return OnlineConnection(MemoryRoomBackend(), 'u${Random().nextInt(1 << 30)}', local: true);
   await FirebaseStart.ready();
-  final uid = await _signIn(FirebaseAuth.instance);
-  return OnlineConnection(_HostedRooms(_db, uid), uid);
+  final uid = await _signIn(FirebaseStart.auth);
+  return OnlineConnection(_HostedRooms(FirebaseStart.db, uid), uid);
 }
 
-/// Rooms are live or nothing: with the offline cache on, an answer given
-/// without a signal could reach some other room days later.
-final _db = () {
-  final db = FirebaseFirestore.instance;
-  db.settings = const Settings(persistenceEnabled: false);
-  if (FirebaseStart.emulator.isNotEmpty) {
-    db.useFirestoreEmulator(FirebaseStart.emulator, 8080);
-    FirebaseAuth.instance.useAuthEmulator(FirebaseStart.emulator, 9099);
-  }
-  return db;
-}();
-
 Future<String> _signIn(FirebaseAuth auth) async {
-  _db; // the emulator, if any, must be set before the first sign-in
   final known = auth.currentUser;
   if (known != null) {
     try {
