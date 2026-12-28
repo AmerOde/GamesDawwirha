@@ -16,7 +16,8 @@ class FirebaseStart {
 
   /// Runs everything online against the Firestore and Auth emulators on this
   /// host, to play whole rooms without touching the real project:
-  /// `--dart-define=FIREBASE_EMULATOR=localhost` (web builds).
+  /// `--dart-define=FIREBASE_EMULATOR=localhost`. On a phone, localhost is this
+  /// computer after `adb reverse tcp:8080 tcp:8080` (and 9099).
   static const emulator = String.fromEnvironment('FIREBASE_EMULATOR');
 
   static Future<void>? _up;
@@ -42,14 +43,14 @@ class FirebaseStart {
   static final FirebaseFirestore db = () {
     final db = FirebaseFirestore.instance;
     db.settings = const Settings(persistenceEnabled: false);
-    if (emulator.isNotEmpty) db.useFirestoreEmulator(emulator, 8080);
+    if (emulator.isNotEmpty) db.useFirestoreEmulator(emulator, 8080, automaticHostMapping: false);
     return db;
   }();
 
   /// Who this phone is, once [ready].
   static final FirebaseAuth auth = () {
     final auth = FirebaseAuth.instance;
-    if (emulator.isNotEmpty) auth.useAuthEmulator(emulator, 9099);
+    if (emulator.isNotEmpty) auth.useAuthEmulator(emulator, 9099, automaticHostMapping: false);
     return auth;
   }();
 }
