@@ -56,13 +56,13 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
    ```
 2. امسح البناء القديم، ابني اللعبة، وبعدها لوحة المحتوى، ونزّل:
    ```
-   Remove-Item -Recurse -Force build/web -ErrorAction SilentlyContinue
+   flutter clean
    flutter build web --release --wasm
    flutter build web --release --wasm -t lib/admin/main.dart --base-href /admin/ -o build/web/admin
    firebase deploy --only firestore:rules,hosting --project dawwirha-game
    ```
    - هاي الأوامر من **PowerShell**. من Git Bash سطر اللوحة بيفشل، لأنه بيغيّر `/admin/` لمسار على جهازك.
-   - السطر الأول مهم: البناء لحاله ما بيمسح الملفات الزايدة من المرة اللي قبل، وكل شي بمجلد `build/web` بيطلع للناس.
+   - السطر الأول مهم، وصار معنا: بدونه Flutter بيضل على قائمة المكتبات القديمة، فأي مكتبة جديدة ما بتشتغل بالويب وبدون ما يحكيلك. وكمان الملفات الزايدة من المرة اللي قبل بتضل بمجلد `build/web`، وكل شي فيه بيطلع للناس.
 3. افتح غرفة من جهازين وجرّب جولة، وافتح <https://dawwirha-game.firebaseapp.com/admin/> وتأكد إنها بتدخّلك.
 
 إذا نسيت سطر اللوحة، اللعبة بتشتغل عادي بس لوحة المحتوى بتختفي عن الرابط لحد الرفعة الجاية. والإصدارات اللي نزلت ما بيصيرلها شي: هي بـFirestore مش بالرابط.
