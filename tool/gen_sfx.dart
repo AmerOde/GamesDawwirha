@@ -1,5 +1,6 @@
-// Generates the prototype's original sound effects as WAV files.
-// Run: dart run tool/gen_sfx.dart
+// Generates the game's own sound effects as WAV files.
+// Run: dart run tool/gen_sfx.dart        the prototype's
+//      dart run tool/gen_sfx.dart show   the vote count of «مين فينا» and its newspaper
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -86,8 +87,67 @@ void write(String name, List<double> s) {
   stdout.writeln('assets/sfx/$name.wav');
 }
 
-void main() {
+/// What is sharp in a noise: a click, a rustle, a cymbal.
+List<double> hiss(double dur, {double vol = .5, double decay = 30, double cut = .5, bool swell = false}) {
+  final n = (dur * sr).round();
+  var low = 0.0;
+  return [
+    for (var i = 0; i < n; i++)
+      () {
+        final s = rnd.nextDouble() * 2 - 1;
+        low += cut * (s - low);
+        return (s - low) * vol * (swell ? sin(pi * i / n) : exp(-decay * i / sr));
+      }(),
+  ];
+}
+
+/// Trumpets and trombones on one chord: many bright overtones that dull as it fades.
+List<double> brass(List<double> notes, double dur, {double vol = .5, double decay = 3}) {
+  final n = (dur * sr).round();
+  return [
+    for (var i = 0; i < n; i++)
+      () {
+        final t = i / sr, bright = 9 * exp(-2.2 * t) + 2;
+        var s = 0.0;
+        for (final f in notes) {
+          final p = 2 * pi * f * t * (1 + .0015 * sin(2 * pi * 5.5 * t));
+          for (var h = 1; h <= 9; h++) {
+            s += sin(h * p) / h * exp(-h / bright);
+          }
+        }
+        return s / notes.length * vol * min(1.0, t / .012) * exp(-decay * t);
+      }(),
+  ];
+}
+
+void main(List<String> args) {
   Directory('assets/sfx').createSync(recursive: true);
+  args.contains('show') ? show() : prototype();
+}
+
+void show() {
+  // A big stage light goes on: the clunk of its switch.
+  write('spot', mix([tone(150, .22, f1: 85, decay: 20, vol: .8), noise(.09, vol: .9, decay: 55), tone(2350, .16, decay: 34, vol: .12)]));
+  // A vote leaves the box.
+  write('paper', mix([hiss(.17, vol: .55, cut: .35, swell: true), tone(420, .12, f1: 900, decay: 22, vol: .22)]));
+  // A heart: lub-dub.
+  write('heart', mix([tone(98, .2, f1: 58, decay: 15, vol: .95), tone(86, .2, f1: 52, decay: 17, vol: .7)], [0, .21]));
+  // The newsreel: three quick notes while the page spins closer, and it lands on the big one.
+  write('news', mix([
+    brass([196, 294, 392], .13, vol: .5, decay: 9),
+    brass([196, 294, 392], .13, vol: .55, decay: 9),
+    brass([196, 294, 392], .13, vol: .6, decay: 9),
+    brass([131, 196, 262, 311, 392], 1.5, vol: .78, decay: 2.3),
+    tone(82, .7, f1: 46, decay: 5, vol: .5),
+    hiss(1.3, vol: .28, decay: 3.6, cut: .6),
+  ], [0, .14, .28, .46, .46, .46]));
+  // The red stamp comes down on the paper.
+  write('stamp', mix([tone(125, .22, f1: 62, decay: 17, vol: .95), noise(.12, vol: 1, decay: 42), hiss(.05, vol: .4, decay: 90)]));
+  // A camera: up and down goes the shutter.
+  write('shutter', mix([hiss(.05, vol: .7, decay: 110), hiss(.07, vol: .55, decay: 80), tone(3100, .03, decay: 140, vol: .12)], [0, .065, .065]));
+}
+
+void prototype() {
   write('tick', mix([tone(1400, .05, decay: 60, vol: .5), noise(.02, vol: .3, decay: 200)]));
   write('tick_urgent', mix([tone(1900, .07, decay: 45, vol: .6), tone(950, .07, decay: 45, vol: .3)]));
   write('flip', noise(.28, vol: .9, sweep: true));

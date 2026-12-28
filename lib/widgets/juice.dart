@@ -26,7 +26,13 @@ class AmbientMotes extends StatefulWidget {
 }
 
 class _AmbientMotesState extends State<AmbientMotes> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 30))..repeat();
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(seconds: 30))..repeat();
+  }
 
   @override
   void dispose() {

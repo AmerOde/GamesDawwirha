@@ -144,7 +144,7 @@ class PartyWalk {
         await phone.tap(find.byType(PlayerPick).at((v + q) % min(2, roster.length - 1)), then: 2);
       }
       await phone.see('who all in');
-      await phone.press('اكشف الفضيحة 🥁', then: 4);
+      await phone.press('اكشف الفضيحة 🥁', then: 12);
       await phone.see('who shown');
       await _next();
     }

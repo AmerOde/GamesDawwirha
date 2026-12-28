@@ -26,6 +26,15 @@ class NightBackground extends StatefulWidget {
   /// Embers drifting up through the scene. Off where a still view reads better.
   final bool motes;
 
+  /// Gets the picture of [scene] ready, for when it takes the place of another.
+  static Future<void> prepare(BuildContext context, GameScene scene) => precacheImage(_picture(context, scene), context);
+
+  /// Decoded as wide as the screen, not as wide as the file, to keep memory low.
+  static ImageProvider _picture(BuildContext context, GameScene scene) {
+    final px = MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context);
+    return ResizeImage.resizeIfNeeded(px.round(), null, AssetImage(scene.asset));
+  }
+
   @override
   State<NightBackground> createState() => _NightBackgroundState();
 }
@@ -43,49 +52,52 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
   Widget build(BuildContext context) {
     final scene = widget.scene;
     if (scene != null) {
-      final size = MediaQuery.sizeOf(context);
-      final dpr = MediaQuery.devicePixelRatioOf(context);
       // No ticking animation behind a still picture.
       if (_c.isAnimating) _c.stop();
       return Stack(
         fit: StackFit.expand,
         children: [
-          // The still scene gets its own layer, so the animations on top of it
-          // (Salloum, pulsing buttons) never make it repaint.
-          RepaintBoundary(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const ColoredBox(color: BackgroundTheme.overlay),
-                // Cover never stretches: it scales evenly and crops around the
-                // scene's focus, whatever the screen's shape.
-                Image.asset(
-                  scene.asset,
-                  fit: BoxFit.cover,
-                  alignment: scene.focus,
-                  gaplessPlayback: true,
-                  cacheWidth: (size.width * dpr).round(),
-                  filterQuality: FilterQuality.medium,
-                  errorBuilder: (_, _, _) => CustomPaint(painter: _NightPainter(0, widget.glow)),
-                ),
-                // The veil: darker at the top and bottom, where the logo and the
-                // buttons sit, lighter in the middle so the scene shows.
-                DecoratedBox(decoration: BoxDecoration(gradient: BackgroundTheme.veil(widget.veil))),
-                // Dark corners pull the eye to the middle, off the busy edges.
-                const Vignette(strength: .5),
-                // The same colored glow the drawn night has (whose turn, who won).
-                if (widget.glow != null)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 400),
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: const Alignment(0, -.24),
-                        radius: .9,
-                        colors: [widget.glow!.withValues(alpha: .35), widget.glow!.withValues(alpha: 0)],
+          // One place turns into the next.
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 600),
+            layoutBuilder: (now, before) => Stack(fit: StackFit.expand, children: [...before, ?now]),
+            // The still scene gets its own layer, so the animations on top of it
+            // (Salloum, pulsing buttons) never make it repaint.
+            child: RepaintBoundary(
+              key: ValueKey(scene),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const ColoredBox(color: BackgroundTheme.overlay),
+                  // Cover never stretches: it scales evenly and crops around the
+                  // scene's focus, whatever the screen's shape.
+                  Image(
+                    image: NightBackground._picture(context, scene),
+                    fit: BoxFit.cover,
+                    alignment: scene.focus,
+                    gaplessPlayback: true,
+                    filterQuality: FilterQuality.medium,
+                    errorBuilder: (_, _, _) => CustomPaint(painter: _NightPainter(0, widget.glow)),
+                  ),
+                  // The veil: darker at the top and bottom, where the logo and the
+                  // buttons sit, lighter in the middle so the scene shows.
+                  DecoratedBox(decoration: BoxDecoration(gradient: BackgroundTheme.veil(widget.veil))),
+                  // Dark corners pull the eye to the middle, off the busy edges.
+                  const Vignette(strength: .5),
+                  // The same colored glow the drawn night has (whose turn, who won).
+                  if (widget.glow != null)
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 400),
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          center: const Alignment(0, -.24),
+                          radius: .9,
+                          colors: [widget.glow!.withValues(alpha: .35), widget.glow!.withValues(alpha: 0)],
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           if (widget.motes) const AmbientMotes(),

@@ -5,7 +5,32 @@ import 'package:flutter/services.dart';
 import 'saves.dart';
 
 /// Sound effects and haptics in one place, so every screen feels the same.
-enum Sound { tick, tickUrgent, flip, pop, correct, wrong, timeup, drumroll, win, whoosh, star1, star2, star3, streak, slam, levelUp }
+enum Sound {
+  tick,
+  tickUrgent,
+  flip,
+  pop,
+  correct,
+  wrong,
+  timeup,
+  drumroll,
+  win,
+  whoosh,
+  star1,
+  star2,
+  star3,
+  streak,
+  slam,
+  levelUp,
+
+  /// The vote count of مين فينا and the newspaper it ends in.
+  spot,
+  paper,
+  heart,
+  news,
+  stamp,
+  shutter,
+}
 
 class Sfx {
   Sfx._();
@@ -41,6 +66,12 @@ class Sfx {
     Sound.streak: 'streak',
     Sound.slam: 'slam',
     Sound.levelUp: 'levelup',
+    Sound.spot: 'spot',
+    Sound.paper: 'paper',
+    Sound.heart: 'heart',
+    Sound.news: 'news',
+    Sound.stamp: 'stamp',
+    Sound.shutter: 'shutter',
   };
 
   Future<void> init() async {
