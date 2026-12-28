@@ -151,6 +151,22 @@ void main() {
       ('harbouq/genius.json (lv1)', 'مش مكتوب كم تلميح فيها (hintBudget)', (f) => f['harbouq/genius.json']!.objects('levels')[0].remove('hintBudget')),
       ('packs.json (ramadan)', '"line" ناقص أو فاضي', (f) => _card(f, 'ramadan').remove('line')),
       ('packs.json (youth)', 'ما في فقرة اسمها "songs"', (f) => _card(f, 'youth')['has'] = [..._card(f, 'youth')['has'] as List, 'songs']),
+      ('packs.json (youth)', 'ما في شي بكرت الباقة اسمه "form"', (f) => _card(f, 'youth')['form'] = '2027-02-08T00:00:00+03:00'),
+      ('packs.json (youth)', '"from": الوقت لازم يكون هيك: 2027-02-08T00:00:00+03:00', (f) => _card(f, 'youth')['from'] = '2027-02-08'),
+      ('packs.json (youth)', '"to": الوقت لازم يكون هيك: 2027-02-08T00:00:00+03:00', (f) => _card(f, 'youth')['to'] = '2027-02-30T00:00:00+03:00'),
+      (
+        'packs.json (youth)',
+        '"to" لازم يكون بعد "from"',
+        (f) => _card(f, 'youth').addAll({'from': '2027-03-01T00:00:00+03:00', 'to': '2027-02-01T00:00:00+03:00'}),
+      ),
+      ('packs.json (youth)', 'الدولة بتنكتب بحرفين إنجليزي كبار، مثل "SA"', (f) => _card(f, 'youth')['countries'] = ['SA', 'ksa']),
+      ('packs.json (youth)', 'النسبة (share) رقم من 0 لـ100', (f) => _card(f, 'youth')['share'] = 101),
+      ('packs.json (youth)', 'مش رقم إصدار: "v2"', (f) => _card(f, 'youth')['app'] = 'v2'),
+      ('packs.json (youth)', '"app" أحدث من هالنسخة، فما بقدر أفحص أسئلتها', (f) => _card(f, 'youth')['app'] = '99'),
+      ('packs.json (youth)', '"access" لازم يكون free أو paid، مش "gold"', (f) => _card(f, 'youth')['access'] = 'gold'),
+      ('packs.json (youth)', 'باقة مدفوعة: لا تكتب "has" ولا تحطّ أسئلتها هون، لأن أي حدا بيقدر يقرا هالملفات', (f) => _card(f, 'youth')['access'] = 'paid'),
+      ('packs.json (youth)', 'الصورة مش موجودة: assets/images/x.webp', (f) => _card(f, 'youth')['art'] = 'assets/images/x.webp'),
+      ('packs.json (base)', 'الباقة الأساسية لازم تكون للكل ودايماً، فما بيزبط فيها "to"', (f) => _card(f, 'base')['to'] = '2027-02-08T00:00:00+03:00'),
       ('proverbs_youth.json', 'الملف مش موجود', (f) => _card(f, 'youth')['has'] = [..._card(f, 'youth')['has'] as List, 'proverbs']),
       ('trivia_youth.json', 'مكتوب جوّاته "pack": "jordan"، وهذا مش اسمه', (f) => f['trivia_youth.json']!['pack'] = 'jordan'),
       ('trivia_eid.json', 'ما في شي باللعبة بيقرا هالملف. إذا كان لباقة، اكتبه بكرتها بـpacks.json', (f) => f['trivia_eid.json'] = {}),
@@ -158,6 +174,24 @@ void main() {
     ]) {
       test('$where: $what', () => expect(after(slip).where((m) => m.startsWith('$where: ')), ['$where: $what']));
     }
+
+    test('nothing about a pack that opens later, for some, with a picture', () {
+      expect(
+        after(
+          (f) => _card(f, 'youth').addAll({
+            'state': 'soon',
+            'from': '2027-02-08T00:00:00+03:00',
+            'to': '2027-03-10T00:00:00+03:00',
+            'countries': ['SA', 'KW'],
+            'share': 25,
+            'app': '1.0',
+            'access': 'free',
+            'art': 'assets/images/rounds/round_trivia.png',
+          }),
+        ),
+        isEmpty,
+      );
+    });
 
     test('a base pack that is gone', () {
       expect(after((f) => f['packs.json']!['items'] = <Object>[]), contains('packs.json: ما في باقة أساسية (base)'));

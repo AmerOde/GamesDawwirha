@@ -12,6 +12,7 @@ import '../../harbouq/games/missing.dart';
 import '../../harbouq/games/trick.dart';
 import '../content_file.dart';
 import '../items.dart';
+import '../packs.dart';
 
 /// The most letters a text may have, by where it is written and its field
 /// there. The tests play with texts this long on the smallest phones (see
@@ -68,6 +69,9 @@ Set<String> _words(String text) => {for (final w in plain(text).split(' ')) w.re
 /// level. [hasAsset] says whether the app has a picture or a sound.
 Iterable<String> mistakesIn(Object item, {required bool Function(String path) hasAsset}) sync* {
   switch (item) {
+    case ContentPack():
+      if (item.needsUpdate) yield '"app" أحدث من هالنسخة، فما بقدر أفحص أسئلتها';
+      if (item.art case final art? when !hasAsset(art)) yield 'الصورة مش موجودة: $art';
     case TriviaItem(category: 'dialect'):
       if (item.audio == null || !hasAsset('assets/${item.audio}')) yield 'ملف الصوت مش موجود: ${item.audio}';
     case TriviaItem():

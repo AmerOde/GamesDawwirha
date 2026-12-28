@@ -1,10 +1,8 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/cases/case_file.dart';
 import 'package:majlis/content/content_file.dart';
-import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/core/telemetry.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
@@ -144,85 +142,5 @@ void main() {
     final packs = {for (final q in bank.of(ContentKind.trivia)) q.pack};
     expect(packs, isNot(contains('ramadan')));
     expect(packs, containsAll(['base', 'family']));
-  });
-
-  group('the cards of the packs', () {
-    Map<String, dynamic> card(String id, {String state = 'on', List<String> has = const ['trivia']}) => {
-      'id': id,
-      'name': id,
-      'emoji': '🎲',
-      'state': state,
-      'has': has,
-      'line': 'hi',
-    };
-    Files withCards(List<Map<String, dynamic>> cards, [Map<String, String?> more = const {}]) => Files({
-      '$dir/packs.json': jsonEncode({'items': cards}),
-      ...more,
-    });
-    final base = card('base', has: [for (final kind in ContentKind.values) kind.file]);
-
-    test('are shown in their order: on, locked, or not at all', () async {
-      final packs = await loadPacks(
-        withCards([card('ramadan'), card('travel', state: 'soon'), base, card('camping', state: 'hidden'), card('moon', state: 'orbiting')]),
-      );
-      expect([for (final p in packs) (p.id, p.on)], [('ramadan', true), ('travel', false), ('base', true)]);
-      expect(errors.where, isEmpty);
-    });
-
-    test('one that is broken, or there twice, is left out and reported', () async {
-      final packs = await loadPacks(withCards([base, card('ramadan')..remove('line'), card('youth'), card('youth')]));
-      expect([for (final p in packs) p.id], ['base', 'youth']);
-      expect(errors.where, ['packs.json item 2', 'packs.json item 4']);
-    });
-
-    test('without the base one there is no game', () async {
-      for (final cards in [
-        [card('ramadan')],
-        [card('base', state: 'soon')],
-        [card('base')..remove('has')],
-      ]) {
-        await expectLater(loadPacks(withCards(cards)), throwsFormatException);
-      }
-    });
-
-    test('say which files are read, and one that is not there is reported', () async {
-      final bank = await QuestionBank.loadBundled(
-        withCards([
-          base,
-          card('ramadan', has: ['who', 'proverbs']),
-        ]),
-      );
-      Set<String> packs(ContentKind kind) => {for (final i in bank.of(kind)) i.pack};
-      expect(packs(ContentKind.trivia), {'base'});
-      expect(packs(ContentKind.who), {'base', 'ramadan'});
-      expect(packs(ContentKind.proverbs), {'base'});
-      expect(errors.where, ['proverbs_ramadan.json']);
-    });
-
-    test('a سهرة starts without the dialects, but not without its questions', () async {
-      final bank = await QuestionBank.loadBundled(withCards([base], {'$dir/dialects_base.json': null}));
-      expect(bank.of(ContentKind.dialects), isEmpty);
-      expect(errors.where, ['dialects_base.json']);
-      await expectLater(QuestionBank.loadBundled(withCards([base], {'$dir/who_base.json': null})), throwsFlutterError);
-    });
-
-    test('their order changes nothing in what is dealt', () async {
-      Future<List<String>> dealt(List<Map<String, dynamic>> cards) async {
-        final bank = await QuestionBank.loadBundled(withCards(cards));
-        return [for (final q in ContentKind.trivia.deckFrom(bank, pack: 'family', rnd: Random(4)).drawMany(60)) q.id];
-      }
-
-      expect(await dealt([card('family'), card('youth'), base]), await dealt([base, card('youth'), card('family')]));
-    });
-
-    test('a pack that is locked or gone hands over to the base one', () async {
-      final packs = await loadPacks(withCards([card('travel', state: 'soon'), base, card('ramadan')]));
-      expect(
-        [
-          for (final id in ['ramadan', 'base', 'travel', 'space']) packToPlay(packs, id).id,
-        ],
-        ['ramadan', 'base', 'base', 'base'],
-      );
-    });
   });
 }

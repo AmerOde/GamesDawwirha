@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -15,6 +16,7 @@ import '../../core/remote_control.dart';
 import '../../core/sfx.dart';
 import '../../core/telemetry.dart';
 import '../../core/theme.dart';
+import '../../core/times.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../game/setup_providers.dart';
@@ -69,12 +71,28 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     } catch (e, st) {
       Telemetry.error(e, st, where: 'party start');
       ref
-        ..invalidate(packsProvider)
+        ..invalidate(packCardsProvider)
         ..invalidate(questionBankProvider);
       if (mounted) _say('ما قدرت أجهّز الأسئلة 😕 جرّبوا مرة ثانية');
     } finally {
       if (mounted) setState(() => _starting = false);
     }
+  }
+
+  void _pickPack(ContentPack p) {
+    if (p.on) {
+      ref.read(settingsProvider.notifier).update((x) => x.copyWith(pack: p.id));
+      return _say(p.line);
+    }
+    Sfx.instance.play(Sound.wrong);
+    final name = 'باقة ${p.name} ${p.emoji}';
+    _say(
+      p.needsUpdate
+          ? '$name تحتاج نسخة أحدث من اللعبة… حدّثوها وتلقونها 😉'
+          : p.opensAt == null
+          ? '$name جاية قريب… اصبروا علينا 😉'
+          : '$name تفتح ${whenIs(p.opensAt!.toLocal(), clock.now())}… اصبروا علينا 😉',
+    );
   }
 
   @override
@@ -323,19 +341,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         runSpacing: 10,
                         children: [
                           for (final p in packs)
-                            _PackChip(
-                              pack: p,
-                              selected: p == packToPlay(packs, s.pack),
-                              onTap: () {
-                                if (p.on) {
-                                  settings.update((x) => x.copyWith(pack: p.id));
-                                  _say(p.line);
-                                } else {
-                                  Sfx.instance.play(Sound.wrong);
-                                  _say('باقة ${p.name} ${p.emoji} جاية قريب… اصبروا علينا 😉');
-                                }
-                              },
-                            ),
+                            if (p.shown)
+                              _PackChip(pack: p, selected: p == packToPlay(packs, s.pack), featured: p.id == remote.featuredPack, onTap: () => _pickPack(p)),
                         ],
                       ),
                     ],
@@ -532,28 +539,55 @@ class _TeamsEditor extends ConsumerWidget {
 }
 
 class _PackChip extends StatelessWidget {
-  const _PackChip({required this.pack, required this.selected, required this.onTap});
+  const _PackChip({required this.pack, required this.selected, required this.featured, required this.onTap});
   final ContentPack pack;
   final bool selected;
+
+  /// The one to look at now: it gets a star and a gold rim.
+  final bool featured;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final name = Text(
+      '${pack.art == null ? '${pack.emoji} ' : ''}${pack.name}${pack.on ? '' : ' 🔒'}',
+      style: AppText.body.copyWith(fontSize: 17, color: selected ? AppColors.ink : AppColors.cream),
+    );
     return GestureDetector(
       onTap: onTap,
       child: Opacity(
         opacity: pack.on ? 1 : .55,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.turquoise : Colors.white.withValues(alpha: .07),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: selected ? AppColors.turquoise : Colors.white24, width: 2),
-          ),
-          child: Text(
-            '${pack.emoji} ${pack.name}${pack.on ? '' : ' 🔒'}',
-            style: AppText.body.copyWith(fontSize: 17, color: selected ? AppColors.ink : AppColors.cream),
-          ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: selected ? AppColors.turquoise : Colors.white.withValues(alpha: .07),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: featured
+                      ? AppColors.gold
+                      : selected
+                      ? AppColors.turquoise
+                      : Colors.white24,
+                  width: 2,
+                ),
+              ),
+              child: switch (pack.art) {
+                null => name,
+                final art => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GameIcon(emoji: pack.emoji, asset: art, size: 20),
+                    const SizedBox(width: 6),
+                    name,
+                  ],
+                ),
+              },
+            ),
+            if (featured) PositionedDirectional(top: -10, start: -8, child: Image.asset(GameArt.star, width: 26, height: 26)),
+          ],
         ),
       ),
     );

@@ -98,7 +98,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
       if (mounted) {
         ref
           ..invalidate(onlineProvider)
-          ..invalidate(packsProvider)
+          ..invalidate(packCardsProvider)
           ..invalidate(questionBankProvider)
           ..invalidate(casesProvider);
       }
@@ -112,10 +112,11 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   }
 
   Future<void> _open() => _busyWith((wanted) async {
-    final settings = ref.read(settingsProvider);
+    final picked = ref.read(settingsProvider);
     final name = _name.text.trim(), emoji = _emoji;
-    final bank = ref.read(questionBankProvider.future), cases = ref.read(casesProvider.future);
+    final packs = ref.read(packsProvider.future), bank = ref.read(questionBankProvider.future), cases = ref.read(casesProvider.future);
     final conn = await ref.read(onlineProvider.future);
+    final settings = picked.copyWith(pack: packToPlay(await packs, picked.pack).id);
     final content = RoomContent(bank: await bank, cases: await cases, settings: settings);
     final host = await RoomHost.open(conn.backend, RoomPlayer(id: conn.uid, name: name, emoji: emoji), content);
     if (!wanted() || !mounted) {

@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../ads/ads.dart';
+import '../../content/packs.dart';
 import '../../content/question_bank.dart';
 import '../../content/seen_store.dart';
 import '../../core/nav.dart';
@@ -114,9 +115,11 @@ class _WinnerViewState extends ConsumerState<WinnerView> {
     await Ads.instance.betweenGames();
     if (!mounted) return;
     final g = widget.game;
+    final packs = await ref.read(packsProvider.future);
+    final settings = g.settings.copyWith(pack: packToPlay(packs, g.settings.pack).id);
     final bank = await ref.read(questionBankProvider.future);
     final seen = await ref.read(seenStoreProvider.future);
-    ref.read(gameProvider.notifier).start(roster: g.roster, settings: g.settings, teams: g.teams, bank: bank, seen: seen);
+    ref.read(gameProvider.notifier).start(roster: g.roster, settings: settings, teams: g.teams, bank: bank, seen: seen);
   }
 
   /// Three or more on the board and someone scored: show the podium.

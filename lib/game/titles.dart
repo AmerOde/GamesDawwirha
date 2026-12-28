@@ -90,8 +90,3 @@ List<AwardedTitle> awardTitles(GameState g, {int max = 5}) {
   }
   return out;
 }
-
-const _months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-
-/// "9 ديسمبر 2026": Gulf month names, Western digits like the rest of the app.
-String cardDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';

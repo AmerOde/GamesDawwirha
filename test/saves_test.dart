@@ -97,6 +97,7 @@ void main() {
           'onlineMe': 'online_me_v1',
           'openRoom': 'open_room_v1',
           'remote': 'remote_v1',
+          'lot': 'lot_v1',
         },
       );
     });

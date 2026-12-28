@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -11,6 +12,7 @@ import '../../core/remote.dart';
 import '../../core/remote_control.dart';
 import '../../core/telemetry.dart';
 import '../../core/theme.dart';
+import '../../core/times.dart';
 import '../../game/setup_providers.dart';
 import '../../harbouq/screens/world_screen.dart';
 import '../../widgets/big_button.dart';
@@ -92,7 +94,7 @@ class ClosedNotice extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'نرجع لكم ${whenBack(closed.to.toLocal(), DateTime.now())}',
+            'نرجع لكم ${whenIs(closed.to.toLocal(), clock.now())}',
             style: AppText.big.copyWith(color: AppColors.gold),
             textAlign: TextAlign.center,
           ),
@@ -106,27 +108,6 @@ class ClosedNotice extends StatelessWidget {
       ),
     );
   }
-}
-
-/// «الساعة 10:30 الصبح», with the day when that isn't today.
-@visibleForTesting
-String whenBack(DateTime at, DateTime now) {
-  const days = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
-  final ahead = DateUtils.dateOnly(at).difference(DateUtils.dateOnly(now)).inHours / 24;
-  final day = switch (ahead.round()) {
-    <= 0 => '',
-    1 => 'بكرة ',
-    _ => 'يوم ${days[at.weekday - 1]} ',
-  };
-  final hour = at.hour % 12 == 0 ? 12 : at.hour % 12;
-  final part = switch (at.hour) {
-    < 4 => 'بالليل',
-    < 12 => 'الصبح',
-    < 15 => 'الظهر',
-    < 18 => 'العصر',
-    _ => 'بالليل',
-  };
-  return '$dayالساعة $hour:${'${at.minute}'.padLeft(2, '0')} $part';
 }
 
 /// In place of the buttons when this version is too old to go on.

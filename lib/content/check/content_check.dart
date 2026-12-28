@@ -51,8 +51,11 @@ class _Check {
 
   void all() {
     final cards = <ContentPack>[];
-    _file('packs.json', (file) => cards.addAll(_items(file, 'packs', file.json['items'], ContentPack.fromJson)));
-    final playable = cards.where((p) => p.on);
+    _file('packs.json', (file) {
+      cards.addAll(_items(file, 'packs', file.json['items'], ContentPack.fromJson));
+      (file.json['items'] as List).whereType<Map<String, dynamic>>().forEach(_card);
+    });
+    final playable = cards.where((p) => p.opens);
     if (!playable.any((p) => p.id == ContentPack.baseId)) _say('packs.json', null, 'ما في باقة أساسية (base)');
     for (final pack in playable) {
       for (final name in pack.has) {
@@ -72,6 +75,19 @@ class _Check {
     for (final name in files.keys.where((name) => !_read.contains(name))) {
       _say(name, null, 'ما في شي باللعبة بيقرا هالملف. إذا كان لباقة، اكتبه بكرتها بـpacks.json');
     }
+  }
+
+  /// What is on the card [j] of a pack that the game would only pass over: a
+  /// misspelled "from" would open the pack right away.
+  void _card(Map<String, dynamic> j) {
+    void say(String what) => _say('packs.json', '${j['id']}', what);
+    for (final key in j.keys) {
+      if (!ContentPack.fields.contains(key)) say('ما في شي بكرت الباقة اسمه "$key"');
+      if (j['id'] == ContentPack.baseId && ContentPack.limits.contains(key)) say('الباقة الأساسية لازم تكون للكل ودايماً، فما بيزبط فيها "$key"');
+    }
+    final access = j['access'] ?? 'free';
+    if (access != 'free' && access != 'paid') say('"access" لازم يكون free أو paid، مش "$access"');
+    if (access == 'paid' && j['has'] != null) say('باقة مدفوعة: لا تكتب "has" ولا تحطّ أسئلتها هون، لأن أي حدا بيقدر يقرا هالملفات');
   }
 
   /// Checks the file [name], which has to be there.

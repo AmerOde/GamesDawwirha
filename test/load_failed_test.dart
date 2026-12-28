@@ -92,8 +92,8 @@ void main() {
           harbouqLevelsProvider.overrideWith((_, _) => liar()),
           harbouqStoreProvider.overrideWith((_) async => HarbouqStore.memory()),
           if (noPacks) ...[
-            packsProvider.overrideWith((_) => packs()),
-            questionBankProvider.overrideWith((ref) => ref.watch(packsProvider.future).then((_) => bank)),
+            packCardsProvider.overrideWith((_) => packs()),
+            questionBankProvider.overrideWith((ref) => ref.watch(packCardsProvider.future).then((_) => bank)),
           ] else
             questionBankProvider.overrideWith((_) => questions()),
           seenStoreProvider.overrideWith((_) async => SeenStore.memory()),

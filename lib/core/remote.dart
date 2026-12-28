@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 
 import 'numbers.dart';
 import 'telemetry.dart';
+import 'times.dart';
 import 'version.dart';
 
 /// Something with a true/false of its own that can switch it off from afar:
@@ -269,21 +270,6 @@ class Remote {
     ];
     return ahead.isEmpty ? null : ahead.reduce((a, b) => a.isBefore(b) ? a : b);
   }
-}
-
-/// Whether it is [from] or later, and not [to] yet. Without one of them that
-/// side is open.
-bool isNowIn(DateTime? from, DateTime? to) {
-  final now = clock.now();
-  return (from == null || !now.isBefore(from)) && (to == null || now.isBefore(to));
-}
-
-/// A moment written with its offset, «2027-02-08T00:00:00+03:00», so that it is
-/// the same moment on every phone.
-DateTime momentOf(Object? text) {
-  final at = DateTime.parse(text as String);
-  if (!at.isUtc) throw FormatException('الوقت بدون فرق التوقيت (+03:00)', text);
-  return at;
 }
 
 String _text(Map<String, dynamic> j, String key) => switch (j[key]) {

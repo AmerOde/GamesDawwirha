@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../core/times.dart';
 import '../../game/game_controller.dart';
 import '../../game/titles.dart';
 import '../../widgets/player_avatar.dart';

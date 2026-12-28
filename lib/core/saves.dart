@@ -47,7 +47,11 @@ enum Save {
   openRoom('open_room_v1'),
 
   /// The last switches and numbers that came from afar: `RemoteStore`.
-  remote('remote_v1');
+  remote('remote_v1'),
+
+  /// The number this phone drew, for packs that only some phones get:
+  /// `lotProvider`.
+  lot('lot_v1');
 
   const Save(this.key);
   final String key;

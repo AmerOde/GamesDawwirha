@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../core/telemetry.dart';
+import '../core/times.dart';
 
 /// One of the files under assets/content/, opened: the only way the game reads
 /// its questions, puzzles, cases and levels.
@@ -83,4 +84,14 @@ extension ItemJson on Map<String, dynamic> {
 
   /// The objects in a list.
   List<Map<String, dynamic>> objects(String key) => List<Map<String, dynamic>>.from(this[key] as List);
+
+  /// A moment (see [momentOf]), when there is one.
+  DateTime? moment(String key) {
+    if (this[key] == null) return null;
+    try {
+      return momentOf(this[key]);
+    } on FormatException catch (e) {
+      throw FormatException('"$key": ${e.message}');
+    }
+  }
 }

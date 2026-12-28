@@ -108,11 +108,12 @@ class QuestionBank {
 
   List<T> of<T extends ContentItem>(ContentKind<T> kind) => _items[kind] as List<T>? ?? <T>[];
 
-  /// Reads the files of every pack that can be played. One that is missing or
-  /// broken leaves its items out and is reported; only the base files of the
-  /// kinds a سهرة needs have to be there.
+  /// Reads the files of every pack that can be played, also when that is not
+  /// yet or not on this phone. One that is missing or broken leaves its items
+  /// out and is reported; only the base files of the kinds a سهرة needs have to
+  /// be there.
   static Future<QuestionBank> loadBundled(AssetBundle bundle, [List<ContentPack>? cards]) async {
-    final packs = (cards ?? await loadPacks(bundle)).where((p) => p.on).toList();
+    final packs = (cards ?? await loadPacks(bundle)).where((p) => p.opens).toList();
     Future<List<ContentItem>> load(ContentKind kind) async {
       final out = <ContentItem>[];
       for (final pack in packs.where((p) => p.has.contains(kind.file))) {
@@ -204,4 +205,4 @@ class QuestionDeck<T> {
   List<T> drawMany(int n) => [for (var i = 0; i < n; i++) draw()];
 }
 
-final questionBankProvider = FutureProvider<QuestionBank>((ref) async => QuestionBank.loadBundled(rootBundle, await ref.watch(packsProvider.future)));
+final questionBankProvider = FutureProvider<QuestionBank>((ref) async => QuestionBank.loadBundled(rootBundle, await ref.watch(packCardsProvider.future)));

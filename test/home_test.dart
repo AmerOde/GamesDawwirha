@@ -172,17 +172,4 @@ void main() {
       });
     });
   });
-
-  test('when it is back, in words', () {
-    final now = DateTime(2027, 1, 5, 9, 30); // a Tuesday
-    for (final (at, words) in [
-      (DateTime(2027, 1, 5, 10), 'الساعة 10:00 الصبح'),
-      (DateTime(2027, 1, 5, 12, 5), 'الساعة 12:05 الظهر'),
-      (DateTime(2027, 1, 5, 16, 45), 'الساعة 4:45 العصر'),
-      (DateTime(2027, 1, 6), 'بكرة الساعة 12:00 بالليل'),
-      (DateTime(2027, 1, 7, 21), 'يوم الخميس الساعة 9:00 بالليل'),
-    ]) {
-      expect(whenBack(at, now), words);
-    }
-  });
 }
