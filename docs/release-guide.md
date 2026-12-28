@@ -9,7 +9,11 @@
 هالأشياء ما بتتغيّر بعدين، أو بتاخد وقت:
 
 - 🖐️ **اسم الحزمة** (`com.majlisgame.majlis`): بعد أول رفع ما بيتغيّر أبداً. لو بدك غيره، هلق وقته (بيتغيّر بـ `android/app/build.gradle.kts` وبـ Firebase سوا).
-- 🖐️ **حساب مطوّر**: الحساب الشخصي اللي انعمل **بعد 13 نوفمبر 2023** لازم يعمل «اختبار مغلق» بـ 12 مختبر على الأقل، 14 يوم ورا بعض، قبل ما يقدر ينشر للكل ([شروط Google](https://support.google.com/googleplay/android-developer/answer/14151465)). حساب أقدم من هيك؟ تأكد إنه لسا مفتوح: الحساب اللي عمره أكثر من سنة وما انبعت منه ولا تطبيق، Google بتبعتله إيميلات تنبيه وبعدها بتسكّره ([الشرح](https://support.google.com/googleplay/android-developer/answer/11605267)).
+- 🖐️ **حساب مطوّر جديد.** حساب 2021 سكّرته Google بـ28 أغسطس 2025 لأنه ما كان مستعمل. الجديد:
+  1. **إيميل جوجل ثاني**، ما كان عليه حساب مطوّر من قبل. حسب ردود [منتدى Google Play](https://support.google.com/googleplay/android-developer/thread/398219088/unable-to-re-register-play-console-account-after-closure-due-to-inactivity?hl=en)، الإيميل اللي تسكّر عليه حساب ما بينفتح عليه حساب ثاني، وفي ناس دفعت وما انعمل إلها شي.
+  2. افتح <https://play.google.com/console/signup> واختار حساب **شخصي** (Personal). بدّه 25 دولار ببطاقة مش مسبقة الدفع، وهوية بنفس الاسم ([الشرح](https://support.google.com/googleplay/android-developer/answer/6112435)). اسمك القانوني وبلدك وإيميل المطوّر بيبيّنوا للناس بصفحة اللعبة ([الشرح](https://support.google.com/googleplay/android-developer/answer/13628312)).
+  3. **وثّق جوال أندرويد حقيقي** (10 أو أحدث، ومش محاكي) من تطبيق Play Console، وبحسابك ([الشرح](https://support.google.com/googleplay/android-developer/answer/14316361)).
+  4. **الاختبار المغلق:** 12 مختبر على الأقل، 14 يوم ورا بعض، قبل ما يقدر ينشر للكل ([الشروط](https://support.google.com/googleplay/android-developer/answer/14151465)). اجمع 15 أو أكثر، لأنه اللي بيطلع قبل الـ14 يوم ما بينحسب.
 - 🖐️ **«تاجر» أو لا** (Trader status): كل حسابات المطوّرين لازم تجاوب عليه بـPlay Console قبل **1 فبراير 2027**، وين ما كان التطبيق نازل. اللي ما بيجاوب ممكن يوقفوا تحديثاته أو يشيلوا تطبيقه. و«تاجر» بحساب شخصي بيبيّن رقمه وعنوانه للناس، فاقرأ [الشرح](https://support.google.com/googleplay/android-developer/answer/17594752) قبل ما تختار.
 - **أرقام الإعلانات**: الموجودة أرقام تجربة من Google وما بتدفع. بتنستبدل بثلاث أماكن:
   - `lib/ads/ads.dart`، الكلاس `AdIds`
@@ -75,7 +79,7 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 
 مرة وحدة بس، وببلاش (خطة Spark بتكفي). اعملهم بعد رفعة القسم 4.
 
-**أ. المفاتيح:** القسم 1 بـ`docs/remote-guide.md`.
+**أ. المفاتيح:** ✅ انعملت بـ28 ديسمبر 2026. كيف تستعملها: `docs/remote-guide.md`.
 
 **ب. الدخول بجوجل:** Firebase Console ← **Security** ← **Authentication** ← **Sign-in method** ← **Google** ← **Enable**، اختار إيميل الدعم، و**Save**. هالإيميل بيبيّن لأي حدا بيدخل من الصفحة، فاختار إيميل المشروع العام، مش الخاص.
 

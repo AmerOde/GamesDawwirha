@@ -6,13 +6,11 @@
 
 ---
 
-## 1. أول مرة 🖐️ (مرة وحدة بس)
+## 1. وين المفاتيح؟
 
-1. افتح [Remote Config](https://console.firebase.google.com/project/dawwirha-game/config).
-2. من قائمة ⋮ فوق اختار النشر من ملف (**Publish from a file**)، وأعطيه `tool/remote_config.json`. إذا طلب منك أول تعمل مفتاح واحد، اعمل أي واحد وبعدين انشر الملف: الملف بيحل محل كل شي.
-3. تأكد إنه بيّن 8 مجموعات، و`content_release` قيمته `0`.
+انعملت كلها بـ28 ديسمبر 2026 من الملف `tool/remote_config.json`، بنفس أرقام اللعبة. افتح [Remote Config](https://console.firebase.google.com/project/dawwirha-game/config)، ورح تشوف 8 مجموعات، و`content_release` قيمته `0`.
 
-من بعدها **الصفحة هي الأصل، مش الملف**. الملف بس لأول مرة. إذا نشرته مرة ثانية بيمحي كل تغييراتك.
+من هلأ **الصفحة هي الأصل، مش الملف**. لا تنشر الملف مرة ثانية: بيمحي كل تغييراتك.
 
 ## 2. كيف تغيّر شي
 
