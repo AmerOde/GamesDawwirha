@@ -10,6 +10,7 @@ import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/fit.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/pause_scope.dart';
 import '../../widgets/player_avatar.dart';
@@ -70,6 +71,21 @@ class PlayerChip extends StatelessWidget {
         ? InfoChip(text: '${player.emoji} $text', color: frame)
         : InfoChip(text: text, color: frame, picture: _face(player, InfoChip.pictureSize));
   }
+}
+
+/// The round in the top bar, with its picture.
+class RoundChip extends StatelessWidget {
+  const RoundChip(this.round, {super.key, required this.art, this.color = Colors.white24});
+  final RoundType round;
+  final String art;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => InfoChip(
+    text: round.label,
+    color: color,
+    picture: GameIcon(emoji: round.emoji, asset: art, size: InfoChip.pictureSize / 1.2),
+  );
 }
 
 /// [player]'s face inside a line of text, a portrait [size] across.

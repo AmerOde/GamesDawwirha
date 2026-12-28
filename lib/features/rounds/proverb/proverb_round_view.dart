@@ -11,6 +11,7 @@ import '../../../game/models.dart';
 import '../../../widgets/background_theme.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
+import '../../../widgets/game_icon.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../host/host_lines.dart';
@@ -111,7 +112,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    InfoChip(text: g.round.title),
+                    RoundChip(g.round, art: const ProverbRound().art),
                     const Spacer(),
                     _Dots(count: _items.length, index: _i),
                   ],
@@ -175,7 +176,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
                 ),
               ).animate().fadeIn().slideY(begin: .4),
             ] else
-              const Text('🙈', style: TextStyle(fontSize: 80)).animate().shake(),
+              const Salloum(mood: HostMood.facepalm, size: 130).animate().shake(),
             const SizedBox(height: 10),
             if (!_showMeaning)
               OutlinedButton.icon(
@@ -188,7 +189,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                 ),
-                icon: const Text('💡', style: TextStyle(fontSize: 22)),
+                icon: const GameIcon(emoji: '💡', asset: GameArt.bulb, size: 25),
                 label: Text('اشرح المثل', style: AppText.button.copyWith(color: AppColors.turquoise, fontSize: 20)),
               ),
           ],

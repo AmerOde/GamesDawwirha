@@ -15,6 +15,7 @@ import '../../widgets/background_theme.dart';
 import '../../widgets/fit.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/show_title.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../rounds/round_widgets.dart';
@@ -102,7 +103,7 @@ class _BetViewState extends ConsumerState<BetView> {
           child: Middle(
             children: [
               const GameIcon(emoji: '💰', asset: GameArt.bet, size: 96).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
-              Text('وقت الرهان!', style: AppText.logo.copyWith(fontSize: 56, color: AppColors.gold)).animate(delay: 200.ms).fadeIn(),
+              const ShowTitle('وقت الرهان!', size: 58).animate(delay: 200.ms).fadeIn(),
               const SizedBox(height: 14),
               for (final (i, r) in rules.indexed)
                 Padding(
@@ -304,7 +305,7 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
           child: Column(
             children: [
               const SizedBox(height: 16),
-              const Text('💰 الرهانات', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
+              const ScreenTitle('الرهانات', art: GameArt.bet, size: 44).animate().fadeIn().slideY(begin: -.4),
               const SizedBox(height: 8),
               _winnerBanner(gains).animate(delay: 500.ms).fadeIn().scale(begin: const Offset(.7, .7), curve: Curves.easeOutBack),
               const SizedBox(height: 12),

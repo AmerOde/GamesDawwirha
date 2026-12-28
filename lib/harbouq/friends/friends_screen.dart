@@ -15,6 +15,7 @@ import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/gold_panel.dart';
 import '../../widgets/load_failed.dart';
@@ -208,7 +209,10 @@ class _VersusCard extends StatelessWidget {
     Widget side({required String badge, required String name, required String sub, required bool crown}) => Expanded(
       child: Column(
         children: [
-          SizedBox(height: 28, child: crown ? const Text('👑', style: TextStyle(fontSize: 24)) : null),
+          SizedBox(
+            height: 30,
+            child: crown ? const GameIcon(emoji: '👑', asset: GameArt.crown, size: 25) : null,
+          ),
           CircleAvatar(
             radius: 34,
             backgroundColor: AppColors.gold,

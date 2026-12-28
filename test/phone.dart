@@ -40,8 +40,10 @@ class Phone {
   static final _shots = Platform.environment['SHOTS'];
   static const _plus = 'dev.fluttercommunity.plus';
 
-  /// Opens the app on [home], with [box] behind it, and closes both after [play].
-  Future<void> use(ProviderContainer box, Widget home, Future<void> Function() play) async {
+  /// Opens the app on [home], with [box] behind it, and closes both after
+  /// [play]. That begins when the screen has settled, or, with [atOnce], at its
+  /// very first frame.
+  Future<void> use(ProviderContainer box, Widget home, Future<void> Function() play, {bool atOnce = false}) async {
     final usual = FlutterError.onError;
     FlutterError.onError = _complain;
     try {
@@ -55,7 +57,7 @@ class Phone {
           ),
         ),
       );
-      await wait(2);
+      if (!atOnce) await wait(2);
       await play();
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
@@ -143,7 +145,7 @@ class Phone {
     await tester.pump();
     final image = await tester.runAsync(() => (_whole.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5));
     final png = await tester.runAsync(() => image!.toByteData(format: ui.ImageByteFormat.png));
-    File('$_shots/${name}_${'${screens.length}'.padLeft(3, '0')}_${screen.replaceAll(' ', '_')}.png')
+    File('$_shots/${name}_${'${screens.length}'.padLeft(3, '0')}_${screen.replaceAll(RegExp(r'[ ?]'), '_')}.png')
       ..createSync(recursive: true)
       ..writeAsBytesSync(png!.buffer.asUint8List());
   }

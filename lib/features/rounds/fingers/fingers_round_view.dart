@@ -11,8 +11,10 @@ import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
+import '../../../widgets/game_icon.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_title.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
@@ -105,7 +107,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    InfoChip(text: g.round.title),
+                    RoundChip(g.round, art: const FingersRound().art),
                     const Spacer(),
                     _Dots(count: _games.length, index: _i),
                   ],
@@ -134,7 +136,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
       case _Stage.judge:
         return Column(
           children: [
-            Text('👑 إصبع مين كان؟', style: AppText.big.copyWith(fontSize: 26)).animate().fadeIn().slideY(begin: -.3),
+            const ScreenTitle('إصبع مين كان؟', art: GameArt.crown, size: 32).animate().fadeIn().slideY(begin: -.3),
             const SizedBox(height: 8),
             Expanded(
               child: PlayerGrid(
@@ -174,7 +176,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
                 ),
               ).animate().fadeIn().slideY(begin: .4),
             ] else
-              const Text('🙈', style: TextStyle(fontSize: 90)).animate().shake(),
+              const Salloum(mood: HostMood.facepalm, size: 140).animate().shake(),
           ],
         );
     }
@@ -598,7 +600,7 @@ class FingerArenaState extends State<FingerArena> {
           mainAxisSize: MainAxisSize.min,
           children: [
             // A winner wears the crown on their finger; nothing in the middle.
-            if (!won) const Text('🙈', style: TextStyle(fontSize: 70)),
+            if (!won) const Salloum(mood: HostMood.facepalm, size: 110),
             if (_down.isNotEmpty) Text('ارفعوا أصابعكم 👆', style: AppText.body.copyWith(color: AppColors.sand)),
           ],
         );
@@ -613,7 +615,6 @@ class FingerArenaState extends State<FingerArena> {
     String? mark;
     if (f.winner) {
       fill = AppColors.gold;
-      mark = '👑';
     } else if (f.out) {
       fill = Colors.grey.shade700;
       mark = _phase == _Phase.boom || widget.game == FingerGame.bomb ? '💥' : '❌';
@@ -636,7 +637,11 @@ class FingerArenaState extends State<FingerArena> {
         border: Border.all(color: f.winner || spot ? Colors.white : f.color, width: 5),
         boxShadow: [if (f.winner || spot) const BoxShadow(color: AppColors.gold, blurRadius: 30, spreadRadius: 6)],
       ),
-      child: mark == null ? null : Text(mark, style: const TextStyle(fontSize: 40)),
+      child: f.winner
+          ? const GameIcon(emoji: '👑', asset: GameArt.bigCrown, size: 50)
+          : mark == null
+          ? null
+          : Text(mark, style: const TextStyle(fontSize: 40)),
     );
     if (f.winner) {
       dot = dot.animate().scale(begin: const Offset(.6, .6), end: const Offset(1.3, 1.3), curve: Curves.elasticOut, duration: 900.ms);

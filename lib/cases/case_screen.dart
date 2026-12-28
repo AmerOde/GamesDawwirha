@@ -572,7 +572,13 @@ class SuspectGrid extends StatelessWidget {
                     alignment: Alignment.center,
                     children: [
                       PlayerAvatar(emoji: s.emoji, color: c, size: 78),
-                      if (out) const Text('❌', style: TextStyle(fontSize: 54)),
+                      if (out)
+                        const Icon(
+                          Icons.close_rounded,
+                          size: 84,
+                          color: AppColors.coral,
+                          shadows: [Shadow(color: Color(0xFF2A0F3A), blurRadius: 6)],
+                        ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -754,7 +760,7 @@ class _PassView extends StatelessWidget {
         Expanded(
           child: Middle(
             children: [
-              const Text('📱', style: TextStyle(fontSize: 80)).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04),
+              const GameIcon(emoji: '📱', asset: GameArt.phone, size: 92).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04),
               const SizedBox(height: 10),
               Text('عطوا الجوال لـ', style: AppText.big),
               Text.rich(

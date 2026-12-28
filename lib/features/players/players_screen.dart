@@ -18,6 +18,7 @@ import '../host/salloum.dart';
 import '../rounds/round_widgets.dart';
 import '../setup/setup_screen.dart';
 import '../../widgets/game_icon_button.dart';
+import '../../widgets/show_title.dart';
 
 /// "مين معنا؟": add 1–10 players, each with a portrait (or emoji) and a color.
 class PlayersScreen extends ConsumerStatefulWidget {
@@ -235,11 +236,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                     GameIconButton.back(context),
                     const SizedBox(width: 4),
                     const Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text('مين معنا؟', style: AppText.title),
-                      ),
+                      child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: ShowTitle('مين معنا؟', size: 38)),
                     ),
                     if (roster.length > 1) ...[
                       GameIconButton(icon: Icons.delete_sweep_rounded, tooltip: 'امسح الكل', size: 40, onPressed: _clear),

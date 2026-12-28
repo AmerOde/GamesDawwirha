@@ -25,6 +25,7 @@ import 'room_screen.dart';
 import 'room_session.dart';
 import 'room_state.dart';
 import '../widgets/game_icon_button.dart';
+import '../widgets/show_title.dart';
 
 /// 🌐 Friends far away: open a room, or join one with its code. Everyone
 /// talks over their own WhatsApp call; the game runs on each phone.
@@ -153,7 +154,8 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
               Row(
                 children: [
                   GameIconButton.back(context),
-                  Text('🌐 العب عن بعد', style: AppText.title.copyWith(fontSize: 30)),
+                  const SizedBox(width: 4),
+                  const ScreenTitle('العب عن بعد', icon: Icons.public_rounded, size: 32),
                 ],
               ),
               const SizedBox(height: 6),

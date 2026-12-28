@@ -16,9 +16,11 @@ import '../../../game/titles.dart' show count;
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/countdown_ring.dart';
+import '../../../widgets/game_icon.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/pause_scope.dart';
 import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_title.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
@@ -228,7 +230,11 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
         Expanded(
           child: Middle(
             children: [
-              const Text('🤳', style: TextStyle(fontSize: 100)).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
+              const GameIcon(
+                emoji: '🤳',
+                asset: GameArt.phone,
+                size: 112,
+              ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
               const SizedBox(height: 8),
               Text(
                 'حط الجوال على جبينك',
@@ -309,7 +315,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
     return Column(
       children: [
         const SizedBox(height: 16),
-        Text('خلص الوقت! ⏰', style: AppText.title.copyWith(color: AppColors.gold)).animate().fadeIn().slideY(begin: -.4),
+        const ScreenTitle('خلص الوقت!', art: GameArt.alarm, size: 40).animate().fadeIn().slideY(begin: -.4),
         const SizedBox(height: 6),
         Text(
           '+$_points',
@@ -320,7 +326,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
         const SizedBox(height: 12),
         Expanded(
           child: _log.isEmpty
-              ? const Center(child: Text('ولا كلمة… 🙈', style: AppText.big))
+              ? const Center(child: Text('ولا كلمة…', style: AppText.big))
               : SingleChildScrollView(
                   child: Wrap(
                     alignment: WrapAlignment.center,

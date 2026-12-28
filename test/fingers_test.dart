@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/features/rounds/fingers/fingers_round_view.dart';
 import 'package:majlis/game/models.dart';
+import 'package:majlis/widgets/game_icon.dart';
 
 /// Drives the ✋ arena with real multi-touch, which the emulator cannot do.
 void main() {
@@ -43,7 +44,7 @@ void main() {
     await tester.pump();
     expect(r.finished, [true]);
     expect(r.clear, [1], reason: 'no finger left on the screen');
-    expect(find.text('👑'), findsWidgets);
+    expect(find.byWidgetPredicate((w) => w is GameIcon && w.asset == GameArt.bigCrown), findsOneWidget);
     await tidy(tester);
   });
 

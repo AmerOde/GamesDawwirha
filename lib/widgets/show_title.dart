@@ -3,6 +3,33 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'game_icon.dart';
+
+/// The name of a screen in golden letters, with its picture before it.
+class ScreenTitle extends StatelessWidget {
+  const ScreenTitle(this.text, {super.key, this.art, this.icon, this.size = 38});
+  final String text;
+  final String? art;
+
+  /// Where there is no picture of it.
+  final IconData? icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (art != null || icon != null) ...[
+          if (icon != null) Icon(icon, size: size * 1.05, color: AppColors.turquoise) else GameIcon(emoji: '', asset: art, size: size),
+          SizedBox(width: size * .18),
+        ],
+        ShowTitle(text, size: size),
+      ],
+    ),
+  );
+}
 
 /// Big golden letters with a thick dark line around them: they can lie on any
 /// picture. On one line, smaller where there is no room for that.

@@ -30,9 +30,15 @@ class GoldPanel extends StatelessWidget {
 
 /// A small gold-rimmed card: an icon, a label and a big value (or any widget).
 class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.icon, required this.label, this.value, this.content});
+  const StatTile({super.key, this.icon = '', this.art, this.head, required this.label, this.value, this.content});
 
   final String icon;
+
+  /// The picture that takes the place of [icon].
+  final String? art;
+
+  /// Something else in its place, 30 high.
+  final Widget? head;
   final String label;
   final String? value;
   final Widget? content;
@@ -45,7 +51,18 @@ class StatTile extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 20, height: 1.1)),
+          // As high as the emoji it stands for, so that all tiles in a row are.
+          if (art == null && head == null)
+            Text(icon, style: const TextStyle(fontSize: 20, height: 1.1))
+          else
+            SizedBox(
+              height: 22,
+              child: OverflowBox(
+                maxHeight: 32,
+                alignment: Alignment.bottomCenter,
+                child: head ?? GameIcon(emoji: icon, asset: art, size: 26),
+              ),
+            ),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(label, style: AppText.small.copyWith(fontSize: 14, color: AppColors.cream), maxLines: 1),

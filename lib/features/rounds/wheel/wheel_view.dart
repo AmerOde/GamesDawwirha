@@ -20,7 +20,6 @@ import '../../../widgets/ink_stamp.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/pause_scope.dart';
-import '../../../widgets/player_avatar.dart';
 import '../../../widgets/show_time.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
@@ -362,7 +361,7 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
         TopBar(
           children: [
             PlayerChip(_player, score: g.scoreOf(_player)),
-            const InfoChip(text: '🎡 عجلة الحكم', color: AppColors.coral),
+            const RoundChip(RoundType.wheel, art: GameArt.wheel, color: AppColors.coral),
           ],
         ),
         Expanded(

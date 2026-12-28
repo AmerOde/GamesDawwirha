@@ -47,6 +47,7 @@ abstract final class GameArt {
   static const crown = '$_awards/award_crown.png';
   static const trophy = '$_awards/award_trophy.png';
   static const star = '$_awards/award_star.png';
+  static const lightning = '$_awards/award_lightning.png';
 
   /// Gold, silver and bronze medals for ranks 1–3; null for the rest.
   static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.png' : null;
@@ -84,6 +85,8 @@ abstract final class GameArt {
   /// Out of the things that حربوق hides in his pictures.
   static const drum = 'assets/images/harbouq/eye/eye_drum.webp';
   static const finjan = 'assets/images/harbouq/eye/eye_finjan.webp';
+  static const alarm = 'assets/images/harbouq/eye/eye_alarm_clock.webp';
+  static const magnifier = 'assets/images/harbouq/eye/eye_magnifier.webp';
   static const bigWheel = '$_objects/obj_wheel.webp';
 
   /// The parts of عجلة الحكم, and the scroll that its dare is written on.
@@ -96,12 +99,22 @@ abstract final class GameArt {
   static const scrollPaper = '$_wheel/scroll_paper.webp';
   static const scrollBottom = '$_wheel/scroll_bottom.webp';
 
+  /// A phone, lit up.
+  static const phone = '$_wheel/dare_phone.webp';
+
   /// The picture of a kind of dares; null when the game doesn't know it.
   static String? dare(String? kind) => DareItem.kinds.containsKey(kind) ? '$_wheel/dare_$kind.webp' : null;
 
   static const _ui = 'assets/images/ui';
   static const lanternFrame = '$_ui/frame_lantern.webp';
   static const confettiBurst = '$_ui/confetti_burst.webp';
+
+  /// The name of the game as on its icon, see [GameLogo].
+  static const logoWord = '$_ui/logo_word.webp';
+  static const logoCrown = '$_ui/logo_crown.webp';
+
+  /// سلّوم from head to toe, with open arms.
+  static const welcome = 'assets/images/salloum/salloum_welcome.webp';
 }
 
 extension OnlineRoundArt on OnlineRound {

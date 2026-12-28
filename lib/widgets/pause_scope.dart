@@ -4,6 +4,8 @@ import '../core/theme.dart';
 import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
 import 'big_button.dart';
+import 'game_icon.dart';
+import 'show_title.dart';
 
 /// A running clock that can stand still for a while and then go on.
 abstract interface class Pausable {
@@ -127,8 +129,9 @@ class _Veil extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(),
-              const Text('⏸', style: TextStyle(fontSize: 90)),
-              Text('وقّفنا الوقت', style: AppText.logo.copyWith(fontSize: 46, color: AppColors.gold)),
+              const GameIcon(emoji: '⏸', asset: GameArt.hourglass, size: 96),
+              const SizedBox(height: 10),
+              const ShowTitle('وقّفنا الوقت', size: 48),
               const SizedBox(height: 26),
               const HostRow(mood: HostMood.happy, line: 'وين رحتوا؟ 😄 إذا جاهزين، نكمّل من وين ما وقفنا'),
               const Spacer(),

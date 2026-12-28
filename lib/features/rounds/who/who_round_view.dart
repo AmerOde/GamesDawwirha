@@ -13,9 +13,11 @@ import '../../../game/models.dart';
 import '../../../widgets/background_theme.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
+import '../../../widgets/game_icon.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../../widgets/round_progress.dart';
+import '../../../widgets/show_title.dart';
 import '../../game/pass_phone_view.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
@@ -136,7 +138,7 @@ class _WhoRoundViewState extends ConsumerState<WhoRoundView> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    InfoChip(text: widget.game.round.title),
+                    RoundChip(widget.game.round, art: const WhoRound().art),
                     const Spacer(),
                     InfoChip(text: 'سؤال ${_q + 1} من ${_questions.length}'),
                   ],
@@ -210,7 +212,7 @@ class _QuestionStage extends StatelessWidget {
         Expanded(
           child: Middle(
             children: [
-              const Text('مين فينا', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
+              const ShowTitle('مين فينا', size: 46).animate().fadeIn().slideY(begin: -.4),
               const SizedBox(height: 14),
               _QuestionCard(text: question.text).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
             ],
@@ -242,7 +244,7 @@ class _QuestionCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          if (!small) const Text('🤭', style: TextStyle(fontSize: 46)),
+          if (!small) const GameIcon(emoji: '🤭', asset: GameArt.who, size: 58),
           Text(text, style: small ? AppText.question.copyWith(fontSize: 20) : AppText.question.copyWith(fontSize: 28), textAlign: TextAlign.center),
         ],
       ),

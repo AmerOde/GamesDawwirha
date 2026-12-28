@@ -29,6 +29,7 @@ import '../daily/harbouq_daily.dart';
 import '../friends/challenge_code.dart';
 import '../friends/share_challenge.dart';
 import '../../core/share.dart';
+import '../../widgets/game_icon.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// After a level: stars, score, time, accuracy, the XP earned, and where to go next.
@@ -228,15 +229,15 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                             Row(
                               children: [
                                 Expanded(
-                                  child: StatTile(icon: '🎯', label: 'الدقة', value: '${(r.accuracy * 100).round()}٪'),
+                                  child: StatTile(icon: '🎯', art: GameArt.magnifier, label: 'الدقة', value: '${(r.accuracy * 100).round()}٪'),
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: StatTile(icon: '⏱️', label: 'الوقت', value: _time),
+                                  child: StatTile(icon: '⏱️', art: GameArt.hourglass, label: 'الوقت', value: _time),
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: StatTile(icon: '🏆', label: 'النقاط', value: '${r.score}'),
+                                  child: StatTile(icon: '🏆', art: GameArt.trophy, label: 'النقاط', value: '${r.score}'),
                                 ),
                               ],
                             ).animate(delay: 1400.ms).fadeIn().slideY(begin: .2),
@@ -634,7 +635,10 @@ class _Versus extends StatelessWidget {
     Widget side(String name, int score, bool winner) => Expanded(
       child: Column(
         children: [
-          if (winner) const Text('👑', style: TextStyle(fontSize: 26)) else const SizedBox(height: 34),
+          SizedBox(
+            height: 34,
+            child: winner ? const GameIcon(emoji: '👑', asset: GameArt.crown, size: 28) : null,
+          ),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(name, style: AppText.button.copyWith(fontSize: 18, color: winner ? AppColors.gold : AppColors.cream)),

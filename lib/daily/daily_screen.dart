@@ -23,6 +23,7 @@ import 'daily_puzzle.dart';
 import '../widgets/game_icon_button.dart';
 import '../core/share.dart';
 import '../widgets/fit.dart';
+import '../widgets/show_title.dart';
 
 /// 🔍 لغز اليوم: read سلّوم's clues, spell the answer from the tiles. The
 /// fewer clues, the better; a wrong guess costs a clue.
@@ -229,7 +230,7 @@ class _TopBar extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Row(
               children: [
-                Text('🔍 لغز اليوم', style: AppText.title.copyWith(fontSize: 30)),
+                const ScreenTitle('لغز اليوم', art: GameArt.daily, size: 32),
                 const SizedBox(width: 8),
                 Text('#${day + 1}', style: AppText.big.copyWith(fontSize: 22, color: AppColors.sand)),
               ],

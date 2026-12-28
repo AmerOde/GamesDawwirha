@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/nav.dart';
 import '../core/theme.dart';
 import '../widgets/background_theme.dart';
+import '../widgets/game_icon.dart';
 import '../widgets/load_failed.dart';
 import '../widgets/night_background.dart';
 import '../widgets/player_avatar.dart';
 import 'case_file.dart';
 import 'case_screen.dart';
 import '../widgets/game_icon_button.dart';
+import '../widgets/show_title.dart';
 
 /// 🕵️ القضية الغامضة (once قضايا سلّوم), in عالم حربوق: the case files. Two are open at the start; each one
 /// finished opens the next.
@@ -58,7 +60,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text('🕵️ القضية الغامضة', style: AppText.title.copyWith(fontSize: 30)),
+                  child: const ScreenTitle('القضية الغامضة', art: GameArt.mystery, size: 32),
                 ),
               ),
               InfoChip(text: '⭐ ${p.total}/${cases.length * 3}', color: AppColors.gold),

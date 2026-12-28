@@ -18,12 +18,15 @@ import '../../../widgets/big_button.dart';
 import '../../../widgets/countdown_ring.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/flip_card.dart';
+import '../../../widgets/game_icon.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_title.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../dialect/dialect_lines.dart';
+import '../registry.dart';
 import '../round_widgets.dart';
 import 'trivia_lines.dart';
 import 'trivia_round.dart';
@@ -237,7 +240,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                                 '⭐ السؤال الذهبي • النقاط دبل',
                                 style: AppText.big.copyWith(color: AppColors.gold),
                               ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1600.ms, color: AppColors.cream)
-                            : Text(g.round.title, style: AppText.big),
+                            : ScreenTitle(g.round.label, art: g.round.spec.art, size: 30),
                       ),
                       if (g.multiplier > 1) Text('🔥 الجولة الأخيرة: النقاط دبل', style: AppText.small.copyWith(color: AppColors.orange)),
                       SizedBox(height: fitted(context, 8, 24)),
@@ -281,7 +284,14 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                                           decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(14)),
-                                          child: Text('⚡ برق!', style: AppText.big.copyWith(color: AppColors.ink, fontSize: 26)),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const GameIcon(emoji: '⚡', asset: GameArt.lightning, size: 24),
+                                              const SizedBox(width: 4),
+                                              Text('برق!', style: AppText.big.copyWith(color: AppColors.ink, fontSize: 26)),
+                                            ],
+                                          ),
                                         ),
                                       )
                                       .animate()

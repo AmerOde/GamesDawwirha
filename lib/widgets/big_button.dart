@@ -15,6 +15,7 @@ class BigButton extends StatefulWidget {
     this.icon,
     this.height = 68,
     this.shine = false,
+    this.title = false,
   });
 
   final String label;
@@ -28,12 +29,17 @@ class BigButton extends StatefulWidget {
   /// action on a screen.
   final bool shine;
 
+  /// Its label in the letters of a title.
+  final bool title;
+
   @override
   State<BigButton> createState() => _BigButtonState();
 }
 
 class _BigButtonState extends State<BigButton> {
   bool _down = false;
+
+  static const _ink = Color(0xFF2A0F3A), _line = 2.5;
 
   Color get _shade => Color.lerp(widget.color, Colors.black, .35)!;
 
@@ -59,18 +65,32 @@ class _BigButtonState extends State<BigButton> {
           height: widget.height + depth,
           child: Stack(
             children: [
-              Positioned.fill(
-                top: depth,
+              // An ink line around all of it, as around everything painted here.
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 70),
+                left: 0,
+                right: 0,
+                top: _down ? depth : 0,
+                bottom: 0,
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.all(Radius.circular(24))),
+                ),
+              ),
+              Positioned(
+                left: _line,
+                right: _line,
+                top: depth + _line,
+                bottom: _line,
                 child: DecoratedBox(
                   decoration: BoxDecoration(color: _shade, borderRadius: BorderRadius.circular(22)),
                 ),
               ),
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 70),
-                left: 0,
-                right: 0,
-                top: _down ? depth : 0,
-                height: widget.height,
+                left: _line,
+                right: _line,
+                top: (_down ? depth : 0) + _line,
+                height: widget.height - 2 * _line,
                 child: ShineSweep(
                   enabled: widget.shine && enabled,
                   child: DecoratedBox(
@@ -79,9 +99,10 @@ class _BigButtonState extends State<BigButton> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color.lerp(widget.color, Colors.white, .18)!, widget.color],
+                        colors: [Color.lerp(widget.color, Colors.white, .24)!, widget.color, Color.lerp(widget.color, _shade, .22)!],
+                        stops: const [0, .55, 1],
                       ),
-                      border: Border.all(color: Color.lerp(widget.color, Colors.white, .35)!, width: 1.5),
+                      border: Border.all(color: Color.lerp(widget.color, Colors.white, .5)!, width: 1.8),
                     ),
                     child: Stack(
                       children: [
@@ -110,7 +131,17 @@ class _BigButtonState extends State<BigButton> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(widget.label, style: AppText.button.copyWith(color: widget.textColor)),
+                                  Text(
+                                    widget.label,
+                                    style: widget.title
+                                        ? AppText.logo.copyWith(
+                                            fontSize: 33,
+                                            height: 1.2,
+                                            color: widget.textColor,
+                                            shadows: [Shadow(color: _shade, offset: const Offset(0, 2.5))],
+                                          )
+                                        : AppText.button.copyWith(color: widget.textColor),
+                                  ),
                                   if (widget.icon != null) ...[const SizedBox(width: 10), Icon(widget.icon, color: widget.textColor, size: 26)],
                                 ],
                               ),

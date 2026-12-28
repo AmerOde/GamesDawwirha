@@ -31,6 +31,7 @@ import 'room_session.dart';
 import 'room_state.dart';
 import '../widgets/game_icon_button.dart';
 import '../core/share.dart';
+import '../widgets/show_title.dart';
 
 Color colorOf(RoomPlayer p) => playerColors[p.color % playerColors.length];
 
@@ -778,7 +779,11 @@ class _LobbyViewState extends ConsumerState<_LobbyView> {
                           PlayerAvatar(emoji: p.emoji, color: colorOf(p), size: 36),
                           const SizedBox(width: 6),
                           Text(p.name, style: AppText.button.copyWith(fontSize: 18, color: AppColors.cream)),
-                          if (p.id == s.hostId) const Text(' 👑', style: TextStyle(fontSize: 16)),
+                          if (p.id == s.hostId)
+                            const Padding(
+                              padding: EdgeInsetsDirectional.only(start: 5),
+                              child: GameIcon(emoji: '👑', asset: GameArt.crown, size: 20),
+                            ),
                           if (s.away.contains(p.id)) const Text(' 💤', style: TextStyle(fontSize: 16)),
                         ],
                       ),
@@ -1432,7 +1437,7 @@ class _ScoresView extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 6),
-        Text('📊 النتائج', style: AppText.title),
+        const ScreenTitle('النتائج', art: GameArt.bigTrophy, size: 42),
         HostRow(mood: HostMood.happy, line: last ? 'الجولة الأخيرة خلصت… مين الفايز؟ 🥁' : '${top.name} بالصدارة ${top.emoji}… بس اللعب ما خلص!', size: 70),
         const SizedBox(height: 10),
         Expanded(

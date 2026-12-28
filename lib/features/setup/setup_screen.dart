@@ -31,6 +31,7 @@ import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/setting_rows.dart';
+import '../../widgets/show_title.dart';
 import 'round_tiles.dart';
 
 /// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack.
@@ -118,13 +119,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                child: Row(
-                  children: [
-                    GameIconButton.back(context),
-                    const SizedBox(width: 4),
-                    const Text('إعداد السهرة', style: AppText.title),
-                  ],
-                ),
+                child: Row(children: [GameIconButton.back(context), const SizedBox(width: 4), const ShowTitle('إعداد السهرة', size: 38)]),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 22),

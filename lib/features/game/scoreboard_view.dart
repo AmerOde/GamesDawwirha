@@ -8,6 +8,7 @@ import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/gold_panel.dart';
+import '../../widgets/show_title.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/fade_edges.dart';
@@ -47,7 +48,9 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
     if (widget.game.roundIndex.isEven || _rows.last.score == top.score) {
       return (HostLines.pick(HostLines.leader, top.label), HostMood.cool);
     }
-    return (HostLines.pick(HostLines.last, _rows.last.label), HostMood.sarcastic);
+    // Of several in the last place, nobody knows yet who has to spin.
+    final wheel = widget.game.wheelAfterThisRound && _rows[_rows.length - 2].score > _rows.last.score;
+    return (HostLines.pick(wheel ? HostLines.lastBeforeWheel : HostLines.last, _rows.last.label), HostMood.sarcastic);
   }
 
   @override
@@ -79,7 +82,7 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
           child: Column(
             children: [
               const SizedBox(height: 18),
-              const Text('📊 النتائج', style: AppText.title).animate().fadeIn().slideY(begin: -.4),
+              const ScreenTitle('النتائج', art: GameArt.bigTrophy, size: 44).animate().fadeIn().slideY(begin: -.4),
               const SizedBox(height: 6),
               RoundProgress(current: g.roundIndex, total: g.roundCount, allDone: true),
               const SizedBox(height: 14),
@@ -145,6 +148,7 @@ class _Stats extends StatelessWidget {
         Expanded(
           child: StatTile(
             icon: '👑',
+            art: GameArt.crown,
             label: tie ? 'تعادل' : 'المتصدر',
             value: tie ? '🤝' : null,
             content: tie ? null : PlayerAvatar(emoji: top.emoji, avatar: top.avatar, color: top.color, size: 34),
@@ -152,15 +156,38 @@ class _Stats extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: StatTile(icon: '🏆', label: 'أعلى نقاط', value: '${top.score}'),
+          child: StatTile(icon: '🏆', art: GameArt.trophy, label: 'أعلى نقاط', value: '${top.score}'),
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: StatTile(icon: '👥', label: rows.any((r) => r.players.length > 1) ? 'الفرق' : 'اللاعبين', value: '${rows.length}'),
+          child: StatTile(head: _Faces(rows.take(3).toList()), label: rows.any((r) => r.players.length > 1) ? 'الفرق' : 'اللاعبين', value: '${rows.length}'),
         ),
       ],
     );
   }
+}
+
+/// A few of them, one behind the other.
+class _Faces extends StatelessWidget {
+  const _Faces(this.rows);
+  final List<Standing> rows;
+
+  static const _size = 28.0, _step = 19.0;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: _size + _step * (rows.length - 1),
+    height: _size,
+    child: Stack(
+      children: [
+        for (final (i, r) in rows.indexed.toList().reversed)
+          PositionedDirectional(
+            start: i * _step,
+            child: PlayerAvatar(emoji: r.emoji, avatar: r.avatar, color: r.color, size: _size),
+          ),
+      ],
+    ),
+  );
 }
 
 class _Bar extends StatelessWidget {
@@ -211,8 +238,8 @@ class _Bar extends StatelessWidget {
               PlayerAvatar(emoji: row.emoji, avatar: row.avatar, color: row.color, size: 44),
               if (leader)
                 Positioned(
-                  top: -20,
-                  child: const Text('👑', style: TextStyle(fontSize: 22))
+                  top: -22,
+                  child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 26)
                       .animate(delay: (900 + delay).ms)
                       .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 800.ms)
                       .then()

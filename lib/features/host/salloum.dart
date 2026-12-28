@@ -615,22 +615,26 @@ class _BubblePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final body = RRect.fromRectAndRadius(Rect.fromLTWH(0, fromAbove ? 10 : 0, size.width, size.height - 10), const Radius.circular(22));
     final tx = tailOnRight ? size.width - 36 : 36.0, middle = size.width / 2;
-    final path = Path()..addRRect(body);
-    if (fromAbove) {
-      path
-        ..moveTo(middle - 11, 12)
-        ..lineTo(middle, 0)
-        ..lineTo(middle + 11, 12)
-        ..close();
-    } else {
-      path
-        ..moveTo(tx - 9, size.height - 12)
-        ..lineTo(tx + (tailOnRight ? 10 : -10), size.height)
-        ..lineTo(tx + 9, size.height - 12)
-        ..close();
-    }
-    canvas.drawPath(path.shift(const Offset(0, 4)), Paint()..color = Colors.black.withValues(alpha: .25));
-    canvas.drawPath(path, Paint()..color = AppColors.cream);
+    final tail = Path()
+      ..addPolygon(
+        fromAbove
+            ? [Offset(middle - 11, 12), Offset(middle, 0), Offset(middle + 11, 12)]
+            : [Offset(tx - 10, size.height - 12), Offset(tx + (tailOnRight ? 11 : -11), size.height), Offset(tx + 10, size.height - 12)],
+        true,
+      );
+    // One shape, with an ink line around it like everything painted here.
+    final path = Path.combine(PathOperation.union, Path()..addRRect(body), tail);
+    canvas
+      ..drawPath(path.shift(const Offset(0, 5)), Paint()..color = Colors.black.withValues(alpha: .28))
+      ..drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = 5
+          ..color = const Color(0xFF2A0F3A),
+      )
+      ..drawPath(path, Paint()..color = AppColors.cream);
   }
 
   @override

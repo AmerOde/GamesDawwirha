@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/core/firebase_start.dart';
@@ -9,6 +10,9 @@ import 'package:majlis/core/remote_control.dart';
 import 'package:majlis/daily/daily_screen.dart';
 import 'package:majlis/features/home/home_notices.dart';
 import 'package:majlis/features/home/home_screen.dart';
+import 'package:majlis/features/home/home_stage.dart';
+import 'package:majlis/features/host/host_lines.dart';
+import 'package:majlis/features/host/salloum.dart';
 import 'package:majlis/features/players/players_screen.dart';
 import 'package:majlis/game/setup_providers.dart';
 import 'package:majlis/harbouq/screens/world_screen.dart';
@@ -16,6 +20,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fonts.dart';
+import 'party_helpers.dart';
 import 'phone.dart';
 
 /// The home screen when the console has something to say.
@@ -27,7 +32,7 @@ void main() {
   });
   tearDown(() => FirebaseStart.enabled = false);
 
-  const start = 'ابدأ السهرة', online = '🌐 أصحابك بعيدين؟ العبوا عن بعد', daily = 'لغز اليوم', world = 'عالم حربوق';
+  const start = 'ابدأ السهرة', online = 'أصحابك بعيدين؟ العبوا عن بعد', daily = 'لغز اليوم', world = 'عالم حربوق';
 
   /// A moment some time from now, as the console has it.
   String after(Duration d) => clock.now().add(d).toUtc().toIso8601String();
@@ -39,10 +44,15 @@ void main() {
     'maintenance': jsonEncode({'line': 'نرتّب المجلس ونرجع لكم', 'from': after(from), 'to': after(to)}),
   };
 
-  Future<void> open(WidgetTester tester, Map<String, String> console, Future<void> Function(Phone phone, ProviderContainer box) play) async {
+  Future<void> open(
+    WidgetTester tester,
+    Map<String, String> console,
+    Future<void> Function(Phone phone, ProviderContainer box) play, {
+    bool atOnce = false,
+  }) async {
     final box = ProviderContainer(overrides: [remoteStoreProvider.overrideWithValue(RemoteStore.memory()..keep(console))]);
     final phone = Phone(tester);
-    await phone.use(box, const HomeScreen(), () => play(phone, box));
+    await phone.use(box, const HomeScreen(), () => play(phone, box), atOnce: atOnce);
     expect(phone.problems, isEmpty);
   }
 
@@ -60,6 +70,52 @@ void main() {
         }
       });
     }
+  });
+
+  group('the entrance', () {
+    final buttons = [start, online, daily, world].map(find.text), bubble = find.byType(SpeechBubble);
+
+    /// How much of [f] can be seen: from 0 to 1.
+    double seen(WidgetTester tester, Finder f) =>
+        tester.widgetList<Opacity>(find.ancestor(of: f, matching: find.byType(Opacity))).fold(1, (all, o) => all * o.opacity);
+
+    testWidgets('brings everything on when the app starts, and only then', (tester) async {
+      await open(tester, {}, atOnce: true, (phone, _) async {
+        expect(buttons.map((b) => seen(tester, b)), everyElement(0));
+        expect(bubble, findsNothing);
+        await phone.wait(3);
+        expect(buttons.map((b) => seen(tester, b)), everyElement(1));
+        expect(bubble, findsOneWidget);
+        await phone.tap(find.text(start));
+        expect(find.byType(PlayersScreen), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await phone.wait(1);
+        expect(find.byType(PlayersScreen), findsNothing);
+        expect(buttons.map((b) => seen(tester, b)), everyElement(1));
+      });
+    });
+
+    testWidgets('is left out for whoever has turned the animations off', (tester) async {
+      noAnimations(tester);
+      await open(tester, {}, atOnce: true, (phone, _) async {
+        expect(buttons.map((b) => seen(tester, b)), everyElement(1));
+        expect(bubble, findsOneWidget);
+      });
+    });
+  });
+
+  testWidgets('سلّوم has something else to say every time he is touched', (tester) async {
+    await open(tester, {}, (phone, _) async {
+      await phone.wait(1);
+      String said() => tester.widget<SpeechBubble>(find.byType(SpeechBubble)).text;
+      for (var i = 0; i < 5; i++) {
+        final before = said();
+        await tester.tapAt(tester.getCenter(find.byType(HomeStage)));
+        await phone.wait(1);
+        expect(said(), isNot(before));
+        expect(HostLines.greeting, contains(said()));
+      }
+    });
   });
 
   testWidgets('an event opens the players with its pack', (tester) async {
