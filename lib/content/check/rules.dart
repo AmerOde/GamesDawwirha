@@ -86,6 +86,8 @@ Iterable<String> mistakesIn(Object item, {required bool Function(String path) ha
       if (!item.text.endsWith('؟')) yield 'السؤال ما بيخلص بـ«؟»';
     case ActWord():
       if (!ActWord.categories.containsKey(item.category)) yield 'ما في نوع كلمات اسمه "${item.category}"';
+    case DareItem():
+      if (!DareItem.kinds.containsKey(item.kind)) yield (item.kind ?? '').isEmpty ? '"kind" ناقص أو فاضي' : 'ما في نوع أحكام اسمه "${item.kind}"';
     case ProverbItem():
       if (!ProverbItem.regions.containsKey(item.region)) yield 'ما في منطقة اسمها "${item.region}"';
     case CaseFile():

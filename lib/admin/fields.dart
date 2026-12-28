@@ -228,7 +228,7 @@ final _fields = <String, List<Field>>{
     Field('meaning', 'معناه'),
     _family,
   ],
-  'dares': const [_id, _emoji, Field('text', 'الحكم'), _family],
+  'dares': const [_id, _emoji, Field('kind', 'النوع (صورته على العجلة)', choices: DareItem.kinds), Field('text', 'الحكم'), _family],
   'dialects': [
     _id,
     Field('dialect', 'اللهجة', choicesIn: (_, top) => _named(top['dialects'])),

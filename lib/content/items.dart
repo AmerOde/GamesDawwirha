@@ -147,14 +147,35 @@ class ProverbItem implements ContentItem {
 /// A light dare for عجلة الحكم.
 @immutable
 class DareItem implements ContentItem {
-  const DareItem({required this.id, required this.emoji, required this.text, required this.pack});
+  const DareItem({required this.id, required this.emoji, required this.text, required this.pack, this.kind});
 
-  factory DareItem.fromJson(Map<String, dynamic> j, String pack) => DareItem(id: j.text('id'), emoji: j.text('emoji'), text: j.text('text'), pack: pack);
+  factory DareItem.fromJson(Map<String, dynamic> j, String pack) =>
+      DareItem(id: j.text('id'), emoji: j.text('emoji'), kind: j['kind'] is String ? j['kind'] as String : null, text: j.text('text'), pack: pack);
 
   @override
   final String id;
   final String emoji;
+
+  /// What it is about, one of [kinds]: that is its picture on the wheel. One
+  /// without a kind the game knows is played all the same, with its [emoji].
+  final String? kind;
   final String text;
   @override
   final String pack;
+
+  /// How each kind is called.
+  static const kinds = {
+    'sing': '🎤 غناء',
+    'mimic': '🦜 تقليد',
+    'present': '📺 تقديم',
+    'act': '🎬 تمثيل',
+    'move': '👟 حركة',
+    'hush': '🤐 سكوت',
+    'race': '⏱️ سرعة',
+    'phone': '📱 جوال',
+    'serve': '☕ ضيافة',
+    'praise': '💐 كلام حلو',
+    'tell': '📖 سوالف',
+    'pardon': '🗝️ عفو',
+  };
 }

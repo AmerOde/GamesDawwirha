@@ -109,7 +109,11 @@ void main() {
       'who_youth.json': [('السؤال ما بيخلص بـ«؟»', (j) => j['text'] = 'أكثر واحد ينام')],
       'act_base.json': [('ما في نوع كلمات اسمه "x"', (j) => j['category'] = 'x')],
       'proverbs_family.json': [('ما في منطقة اسمها "x"', (j) => j['region'] = 'x'), ('"end" ناقص أو فاضي', (j) => j.remove('end'))],
-      'dares_jordan.json': [('"emoji" ناقص أو فاضي', (j) => j.remove('emoji'))],
+      'dares_jordan.json': [
+        ('"emoji" ناقص أو فاضي', (j) => j.remove('emoji')),
+        ('"kind" ناقص أو فاضي', (j) => j.remove('kind')),
+        ('ما في نوع أحكام اسمه "juggle"', (j) => j['kind'] = 'juggle'),
+      ],
       'dialects_base.json': [
         ('ما في لهجة اسمها "martian"', (j) => j['dialect'] = 'martian'),
         ('ملف الصوت مش موجود: audio/x.mp3', (j) => j['audio'] = 'audio/x.mp3'),
