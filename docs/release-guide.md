@@ -9,7 +9,8 @@
 هالأشياء ما بتتغيّر بعدين، أو بتاخد وقت:
 
 - 🖐️ **اسم الحزمة** (`com.majlisgame.majlis`): بعد أول رفع ما بيتغيّر أبداً. لو بدك غيره، هلق وقته (بيتغيّر بـ `android/app/build.gradle.kts` وبـ Firebase سوا).
-- 🖐️ **حساب مطوّر**: الحساب الشخصي الجديد لازم يعمل «اختبار مغلق» بـ 12 مختبر على الأقل، 14 يوم ورا بعض، قبل ما يقدر ينشر للكل ([شروط Google](https://support.google.com/googleplay/android-developer/answer/14151465)).
+- 🖐️ **حساب مطوّر**: الحساب الشخصي اللي انعمل **بعد 13 نوفمبر 2023** لازم يعمل «اختبار مغلق» بـ 12 مختبر على الأقل، 14 يوم ورا بعض، قبل ما يقدر ينشر للكل ([شروط Google](https://support.google.com/googleplay/android-developer/answer/14151465)). حساب أقدم من هيك؟ تأكد إنه لسا مفتوح: الحساب اللي عمره أكثر من سنة وما انبعت منه ولا تطبيق، Google بتبعتله إيميلات تنبيه وبعدها بتسكّره ([الشرح](https://support.google.com/googleplay/android-developer/answer/11605267)).
+- 🖐️ **«تاجر» أو لا** (Trader status): كل حسابات المطوّرين لازم تجاوب عليه بـPlay Console قبل **1 فبراير 2027**، وين ما كان التطبيق نازل. اللي ما بيجاوب ممكن يوقفوا تحديثاته أو يشيلوا تطبيقه. و«تاجر» بحساب شخصي بيبيّن رقمه وعنوانه للناس، فاقرأ [الشرح](https://support.google.com/googleplay/android-developer/answer/17594752) قبل ما تختار.
 - **أرقام الإعلانات**: الموجودة أرقام تجربة من Google وما بتدفع. بتنستبدل بثلاث أماكن:
   - `lib/ads/ads.dart`، الكلاس `AdIds`
   - `android/app/src/main/AndroidManifest.xml`، السطر `com.google.android.gms.ads.APPLICATION_ID`
