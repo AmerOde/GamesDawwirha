@@ -8,6 +8,7 @@ import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../widgets/keep_awake.dart';
 import '../../widgets/pause_scope.dart';
+import '../../widgets/wheel_wipe.dart';
 import '../host/host_lines.dart';
 import '../rounds/duel/duel_view.dart';
 import '../rounds/registry.dart';
@@ -63,10 +64,17 @@ class _Game extends ConsumerWidget {
         }
       },
       child: Scaffold(
-        body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 420),
-          switchInCurve: Curves.easeOutCubic,
-          transitionBuilder: zoomFadeTransition,
+        body: WheelWipe(
+          part: switch (game.phase) {
+            GamePhase.wheel || GamePhase.duel || GamePhase.bet || GamePhase.betReveal || GamePhase.finished => game.phase,
+            _ => game.roundIndex,
+          },
+          softly: (view) => AnimatedSwitcher(
+            duration: const Duration(milliseconds: 420),
+            switchInCurve: Curves.easeOutCubic,
+            transitionBuilder: zoomFadeTransition,
+            child: view,
+          ),
           child: view,
         ),
       ),

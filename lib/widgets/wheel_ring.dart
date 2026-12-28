@@ -68,6 +68,18 @@ class WheelRing extends StatelessWidget {
   static const pictureSize = 152.0, _out = 262.0;
   static Offset place(double angle) => hub + Offset(sin(angle), -cos(angle)) * _out;
 
+  /// Of the slices, clockwise.
+  static const colors = [
+    Color(0xFFFF6B08),
+    Color(0xFF7D12BE),
+    Color(0xFFFFC40A),
+    Color(0xFF06C4AE),
+    Color(0xFFFF4D57),
+    Color(0xFF089DFB),
+    Color(0xFFFF2F95),
+    Color(0xFF0B3AA0),
+  ];
+
   static const _disc = Rect.fromLTRB(484.3 - radius, 677 - radius, 484.3 + radius, 677 + radius);
 
   @override
@@ -149,17 +161,6 @@ class _Slices extends StatelessWidget {
   }
 }
 
-/// The colors of the slices, clockwise.
-const _colors = [
-  Color(0xFFFF6B08),
-  Color(0xFF7D12BE),
-  Color(0xFFFFC40A),
-  Color(0xFF06C4AE),
-  Color(0xFFFF4D57),
-  Color(0xFF089DFB),
-  Color(0xFFFF2F95),
-  Color(0xFF0B3AA0),
-];
 const _line = Color(0xFF3A1206), _goldDark = Color(0xFFE0850F), _goldLight = Color(0xFFFFF0B8);
 
 class _SlicesPainter extends CustomPainter {
@@ -170,7 +171,7 @@ class _SlicesPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero), r = size.width / 2, slice = 2 * pi / slices, box = Rect.fromCircle(center: c, radius: r);
     for (var i = 0; i < slices; i++) {
-      final from = -pi / 2 + i * slice, color = _colors[i % _colors.length];
+      final from = -pi / 2 + i * slice, color = WheelRing.colors[i % WheelRing.colors.length];
       canvas.drawArc(
         box,
         from,
@@ -274,7 +275,10 @@ class _OverSlices extends CustomPainter {
       ..drawCircle(
         c,
         r,
-        Paint()..shader = SweepGradient(colors: [for (var i = 0; i <= slices; i++) thin(_colors[i % slices % _colors.length], .88)]).createShader(box),
+        Paint()
+          ..shader = SweepGradient(
+            colors: [for (var i = 0; i <= slices; i++) thin(WheelRing.colors[i % slices % WheelRing.colors.length], .88)],
+          ).createShader(box),
       )
       ..restore()
       // Where the pictures and the pegs go round.
@@ -313,7 +317,7 @@ class _OverSlices extends CustomPainter {
     // Its picture is on its way out: only its color stays.
     final a = motion.angleOf(i, slices),
         spot = Rect.fromCircle(center: c + Offset(sin(a), -cos(a)) * WheelRing._out, radius: 112),
-        color = _colors[i % _colors.length];
+        color = WheelRing.colors[i % WheelRing.colors.length];
     canvas
       ..drawOval(spot, Paint()..shader = RadialGradient(colors: [color, color, color.withValues(alpha: 0)], stops: const [0, .74, 1]).createShader(spot))
       ..drawPath(wedge, Paint()..color = Colors.white.withValues(alpha: .85 * (1 - span(t, 0, .45, Curves.easeOut))));

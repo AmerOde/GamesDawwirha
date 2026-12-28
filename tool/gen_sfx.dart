@@ -3,6 +3,7 @@
 //      dart run tool/gen_sfx.dart show   the vote count of «مين فينا» and its newspaper
 //      dart run tool/gen_sfx.dart wheel  عجلة الحكم
 //      dart run tool/gen_sfx.dart duel   الثأر
+//      dart run tool/gen_sfx.dart wipe   the wheel between two parts of a night
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -130,7 +131,24 @@ void main(List<String> args) {
       ? wheel()
       : args.contains('duel')
       ? duel()
+      : args.contains('wipe')
+      ? wipe()
       : prototype();
+}
+
+void wipe() {
+  // The wheel closes over the screen with ever faster pegs, shuts with two
+  // notes under the name of the game, and opens again.
+  const pegs = [0.0, .078, .146, .203, .249, .285, .312];
+  write('wipe', mix([
+    for (final (i, _) in pegs.indexed) tone(880 + 60.0 * i, .05, f1: 600, decay: 85, vol: .14 + .04 * i),
+    noise(.37, vol: .55, sweep: true),
+    tone(160, .26, f1: 64, decay: 15, vol: .8),
+    noise(.06, vol: .7, decay: 70),
+    tone(587, .3, decay: 13, vol: .3),
+    tone(880, .42, decay: 9, vol: .3),
+    noise(.36, vol: .5, sweep: true),
+  ], [...pegs, 0, .33, .33, .35, .45, .52]));
 }
 
 void duel() {

@@ -37,6 +37,9 @@ enum Sound {
 
   /// الثأر: the lightning strikes between the two.
   thunder,
+
+  /// The wheel closes over the screen and opens again.
+  wipe,
 }
 
 class Sfx {
@@ -82,6 +85,7 @@ class Sfx {
     Sound.peg: 'peg',
     Sound.scroll: 'scroll',
     Sound.thunder: 'thunder',
+    Sound.wipe: 'wipe',
   };
 
   Future<void> init() async {
