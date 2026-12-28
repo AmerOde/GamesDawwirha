@@ -81,7 +81,7 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 
 **أ. المفاتيح:** ✅ انعملت بـ28 ديسمبر 2026. كيف تستعملها: `docs/remote-guide.md`.
 
-**ب. الدخول بجوجل:** Firebase Console ← **Security** ← **Authentication** ← **Sign-in method** ← **Google** ← **Enable**، اختار إيميل الدعم، و**Save**. هالإيميل بيبيّن لأي حدا بيدخل من الصفحة، فاختار إيميل المشروع العام، مش الخاص.
+**ب. الدخول بجوجل:** ✅ انفتح بـ28 ديسمبر 2026، وإيميل الدعم هو إيميل المشروع العام، لأنه بيبيّن لأي حدا بيدخل من الصفحة. لتغييره أو لتطفي الدخول: Firebase Console ← **Security** ← **Authentication** ← **Sign-in method** ← **Google**. وانتبه: لا تطفّي **Anonymous** اللي بنفس القائمة، الغرف ما بتشتغل بدونه.
 
 **ج. حسابك صاحب اللوحة:**
 1. افتح <https://dawwirha-game.firebaseapp.com/admin/> وادخل بحساب جوجل. رح تقولك «مش مسموح إله»، وتحتها رمز طويل. اكبس «انسخ الرمز».
