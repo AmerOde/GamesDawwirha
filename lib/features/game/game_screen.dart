@@ -7,9 +7,11 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
+import '../../widgets/game_dialog.dart';
 import '../../widgets/keep_awake.dart';
 import '../../widgets/music_spot.dart';
 import '../../widgets/pause_scope.dart';
+import '../../widgets/slab.dart';
 import '../../widgets/wheel_wipe.dart';
 import '../host/host_lines.dart';
 import '../rounds/duel/duel_view.dart';
@@ -95,20 +97,11 @@ class _Game extends ConsumerWidget {
     Sfx.instance.play(Sound.pop);
     final yes = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.nightMid,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-        title: const Text(HostLines.exitConfirm, style: AppText.big, textAlign: TextAlign.center),
-        actionsAlignment: MainAxisAlignment.spaceEvenly,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text('لا، نكمّل', style: AppText.button.copyWith(color: AppColors.turquoise)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text('إيه، اطلع', style: AppText.button.copyWith(color: AppColors.coral)),
-          ),
+      builder: (context) => GameDialog(
+        title: HostLines.exitConfirm,
+        choices: [
+          DialogChoice('لا، نكمّل', () => Navigator.pop(context, false)),
+          DialogChoice('إيه، اطلع', () => Navigator.pop(context, true), look: SlabLook.wrong),
         ],
       ),
     );

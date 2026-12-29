@@ -5,12 +5,12 @@ import '../../../content/question_bank.dart';
 import '../../../core/numbers.dart';
 import '../../../core/theme.dart';
 import '../../../game/models.dart';
+import '../../../widgets/answer_slab.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../../widgets/show_title.dart';
-import '../round_widgets.dart';
 import 'duel_intro.dart';
 
 /// A trivia item with its options shuffled once, so both duel halves show

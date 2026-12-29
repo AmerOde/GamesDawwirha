@@ -86,7 +86,7 @@ void main() {
       await phone.press('يلا نتّهم!');
       for (var i = 0; i < 3; i++) {
         await phone.see('to detective ${i + 1}');
-        await phone.press('أنا لاعب ${i + 1}، جاهز');
+        await phone.press('أنا لاعب ${i + 1}، جاهز!');
         await phone.see('detective ${i + 1}');
         await phone.tap(find.byKey(ValueKey('suspect-${c.suspects[i].id}')));
       }

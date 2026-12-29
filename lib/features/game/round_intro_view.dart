@@ -10,6 +10,8 @@ import '../../widgets/fit.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/round_poster.dart';
 import '../../widgets/round_progress.dart';
+import '../../widgets/rule_row.dart';
+import '../../widgets/slab.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../rounds/registry.dart';
@@ -62,11 +64,14 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                       rays: g.multiplier > 1 ? AppColors.orange : AppColors.gold,
                     ),
                     if (g.multiplier > 1)
-                      Container(
-                            margin: const EdgeInsets.only(top: 8),
-                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                            decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(18)),
-                            child: Text('🔥 الجولة الأخيرة: كل النقاط دبل', style: AppText.button.copyWith(fontSize: 20, color: Colors.white)),
+                      Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Slab(
+                              look: SlabLook.of(AppColors.orange, text: Colors.white),
+                              radius: 18,
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              child: Text('🔥 الجولة الأخيرة: كل النقاط دبل', style: AppText.button.copyWith(fontSize: 20, color: Colors.white)),
+                            ),
                           )
                           .animate(delay: (RoundPoster.named + 120).ms)
                           .fadeIn(duration: 100.ms)
@@ -74,18 +79,12 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                           .then()
                           .shimmer(duration: 1200.ms, color: AppColors.gold),
                     const SizedBox(height: 14),
-                    for (final (i, r) in _spec.rules(g).indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
-                            const SizedBox(width: 6),
-                            Flexible(child: Text(r, style: AppText.body.copyWith(fontSize: 19))),
-                          ],
-                        ),
-                      ).animate(delay: (RoundPoster.named + 120 * (i + 1)).ms).fadeIn().slideX(begin: .2),
+                    RuleList(
+                      children: [
+                        for (final (i, r) in _spec.rules(g).indexed)
+                          RuleRow(r, number: i + 1).animate(delay: (RoundPoster.named + 120 * (i + 1)).ms).fadeIn().slideX(begin: .2),
+                      ],
+                    ),
                   ],
                 ),
               ),

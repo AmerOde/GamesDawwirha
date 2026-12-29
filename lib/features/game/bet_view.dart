@@ -13,9 +13,12 @@ import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/fit.dart';
+import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/rule_row.dart';
 import '../../widgets/show_title.dart';
+import '../../widgets/slab.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../rounds/round_widgets.dart';
@@ -105,17 +108,11 @@ class _BetViewState extends ConsumerState<BetView> {
               const GameIcon(emoji: '💰', asset: GameArt.bet, size: 96).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 1000.ms),
               const ShowTitle('وقت الرهان!', size: 58).animate(delay: 200.ms).fadeIn(),
               const SizedBox(height: 14),
-              for (final (i, r) in rules.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.star_rounded, color: AppColors.turquoise, size: 22),
-                      const SizedBox(width: 6),
-                      Expanded(child: Text(r, style: AppText.body.copyWith(fontSize: 18))),
-                    ],
-                  ),
-                ).animate(delay: (400 + 120 * i).ms).fadeIn().slideX(begin: .2),
+              RuleList(
+                children: [
+                  for (final (i, r) in rules.indexed) RuleRow(r, number: i + 1, size: 18).animate(delay: (400 + 120 * i).ms).fadeIn().slideX(begin: .2),
+                ],
+              ),
             ],
           ),
         ),
@@ -137,33 +134,28 @@ class _BetViewState extends ConsumerState<BetView> {
         // One line each: the room is for the faces.
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                faceIn(_p, size: 36),
-                TextSpan(text: ' ${_p.name}'),
-              ],
-            ),
-            style: AppText.big.copyWith(color: _p.color),
-          ),
+          child: PlayerChip(_p, score: score),
         ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text('مين بيكسب الجولة الأخيرة؟', style: AppText.title.copyWith(fontSize: 30)),
-        ),
+        const SizedBox(height: 6),
+        const ShowTitle('مين بيكسب الجولة الأخيرة؟', size: 29),
         const SizedBox(height: 10),
         Expanded(
           child: g.isTeams
-              ? Row(
-                  children: [
-                    for (final t in Team.values) ...[if (t != Team.values.first) const SizedBox(width: 12), Expanded(child: _teamCard(t))],
-                  ],
+              ? Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 330),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [for (final t in Team.values) Expanded(child: _teamCard(t))],
+                    ),
+                  ),
                 )
               : PlayerGrid(
                   players: g.roster,
                   itemBuilder: (p, avatar) => PlayerPick(
                     player: p,
-                    size: avatar * .8,
+                    size: avatar,
                     selected: _pickPlayer == p.id,
                     dim: _pickPlayer != null && _pickPlayer != p.id,
                     onTap: () {
@@ -177,10 +169,11 @@ class _BetViewState extends ConsumerState<BetView> {
         ),
         const SizedBox(height: 12),
         if (_free)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .2), borderRadius: BorderRadius.circular(18)),
-            child: Text('🎁 رهان مجاني بـ${PartyNumbers.freeBet}: تكسب وما تخسر', style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
+          Slab(
+            look: SlabLook.right,
+            radius: 18,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Text('🎁 رهان مجاني بـ${PartyNumbers.freeBet}: تكسب وما تخسر', style: AppText.button.copyWith(fontSize: 19, color: Colors.white)),
           )
         else ...[
           Text('كم تراهن؟ (عندك $score)', style: AppText.body.copyWith(color: AppColors.sand)),
@@ -191,24 +184,17 @@ class _BetViewState extends ConsumerState<BetView> {
             alignment: WrapAlignment.center,
             children: [
               for (final a in choices)
-                ChoiceChip(
-                  label: Text(
+                PressSlab(
+                  key: ValueKey('stake-$a'),
+                  look: _amount == a ? SlabLook.gold : SlabLook.violet,
+                  radius: 18,
+                  depth: 5,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  onTap: () => setState(() => _amount = a),
+                  child: Text(
                     a == 0 ? 'ولا شي' : (a == score ? 'كلّه $a 🔥' : '$a'),
                     style: AppText.button.copyWith(fontSize: 19, color: _amount == a ? AppColors.ink : AppColors.cream),
                   ),
-                  selected: _amount == a,
-                  showCheckmark: false,
-                  selectedColor: AppColors.gold,
-                  backgroundColor: Colors.white.withValues(alpha: .08),
-                  side: BorderSide(color: _amount == a ? AppColors.gold : Colors.white24, width: 2),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  onSelected: (_) {
-                    Sfx.instance
-                      ..play(Sound.pop)
-                      ..tap();
-                    setState(() => _amount = a);
-                  },
                 ),
             ],
           ),
@@ -220,30 +206,46 @@ class _BetViewState extends ConsumerState<BetView> {
     );
   }
 
+  /// A team, and who is in it.
   Widget _teamCard(Team t) {
-    final on = _pickTeam == t;
-    return GestureDetector(
-      onTap: () {
-        Sfx.instance
-          ..play(Sound.pop)
-          ..tap();
-        setState(() => _pickTeam = t);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          color: on ? t.color.withValues(alpha: .35) : Colors.white.withValues(alpha: .07),
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: on ? t.color : Colors.white24, width: on ? 4 : 2),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(t.emoji, style: const TextStyle(fontSize: 64)),
-            FittedBox(
-              child: Text(t.label, style: AppText.big.copyWith(color: t.color)),
+    final on = _pickTeam == t, passed = !on && _pickTeam != null;
+    return PressSlab(
+      onTap: () => setState(() => _pickTeam = t),
+      radius: 26,
+      depth: 8,
+      look: on
+          ? SlabLook.of(t.color)
+          : passed
+          ? SlabLook.off
+          : SlabLook.lerp(SlabLook.violet, SlabLook.of(t.color, text: AppColors.cream), .22),
+      rim: on ? AppColors.gold : null,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      child: Opacity(
+        opacity: passed ? .4 : 1,
+        child: Center(
+          child: ShrinkToFit(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 9,
+              children: [
+                Medal(
+                  size: 96,
+                  core: SlabLook.of(t.color),
+                  child: Text(t.emoji, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 46, height: 1.2)),
+                ),
+                ShowTitle.cream(t.label, size: 28),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final p in g.roster)
+                      if (g.teamOf(p) == t) PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 42),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -341,40 +343,37 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
       final names = _winners.players.map((id) => g.playerById(id).name).join(' و');
       text = '⭐ $names كسب الجولة الأخيرة (+${gains[_winners.players.first]})';
     }
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.gold.withValues(alpha: .18),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.gold, width: 2),
-      ),
-      child: Text(
-        text,
-        style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream),
-        textAlign: TextAlign.center,
+      child: Slab(
+        look: _none ? SlabLook.night : SlabLook.gold,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: Text(
+          text,
+          style: AppText.button.copyWith(fontSize: 19, color: _none ? AppColors.cream : AppColors.ink),
+          textAlign: TextAlign.center,
+        ),
       ),
     );
   }
 
   Widget _row(Player p, Bet b, int delta) {
     final pick = b.player == null ? null : g.playerById(b.player!);
-    final (chip, color) = switch (delta) {
-      > 0 => ('✅ +$delta', AppColors.turquoise),
-      < 0 => ('❌ $delta', AppColors.coral),
-      _ => ('➖ 0', Colors.white38),
+    final (chip, color, look, sign) = switch (delta) {
+      > 0 => ('+$delta', AppColors.turquoise, SlabLook.right, Icons.check_rounded),
+      < 0 => ('$delta', AppColors.coral, SlabLook.wrong, Icons.close_rounded),
+      _ => ('0', null, SlabLook.off, Icons.remove_rounded),
     };
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(Colors.white.withValues(alpha: .08), AppColors.nightMid),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color, width: 2),
-      ),
+    return Slab(
+      look: SlabLook.night,
+      radius: 22,
+      rim: color,
+      padding: const EdgeInsets.fromLTRB(8, 5, 8, 5),
       child: Row(
+        spacing: 6,
         children: [
-          PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 42),
-          const SizedBox(width: 10),
+          PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 44),
+          const SizedBox(width: 2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,8 +404,9 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
           Text(
             chip,
             textDirection: TextDirection.ltr,
-            style: AppText.big.copyWith(fontSize: 22, color: color),
+            style: AppText.big.copyWith(fontSize: 24, color: color ?? AppColors.sand),
           ),
+          Medal.icon(sign, size: 30, look: look),
         ],
       ),
     );

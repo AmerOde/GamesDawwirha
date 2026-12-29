@@ -4,35 +4,44 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../ads/ads.dart';
 import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
+import '../../core/share.dart';
 import '../../core/telemetry.dart';
 import '../../core/theme.dart';
-import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/fit.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
-import '../../widgets/gold_panel.dart';
 import '../../widgets/juice.dart';
+import '../../widgets/medal.dart';
 import '../../widgets/music_spot.dart';
 import '../../widgets/night_background.dart';
-import '../engine/achievements.dart' show titleFor;
+import '../../widgets/show_card.dart';
+import '../../widgets/show_title.dart';
+import '../../widgets/slab.dart';
+import '../../widgets/tokens.dart';
+import '../../widgets/woven_title.dart';
+import '../daily/harbouq_daily.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../engine/scoring.dart';
+import '../friends/challenge_code.dart';
+import '../friends/share_challenge.dart';
 import '../harbouq_game.dart';
 import '../host/harbouq.dart';
 import '../host/harbouq_lines.dart';
+import '../widgets/landing_stars.dart';
+import '../widgets/level_up.dart';
+import '../widgets/loot.dart';
+import '../widgets/rank_plate.dart';
+import '../widgets/thing.dart';
 import 'play_screen.dart';
-import '../../ads/ads.dart';
-import '../daily/harbouq_daily.dart';
-import '../friends/challenge_code.dart';
-import '../friends/share_challenge.dart';
-import '../../core/share.dart';
-import '../../widgets/game_icon.dart';
-import 'package:share_plus/share_plus.dart';
 
 /// After a level: stars, score, time, accuracy, the XP earned, and where to go next.
 class HarbouqResultScreen extends ConsumerStatefulWidget {
@@ -42,6 +51,7 @@ class HarbouqResultScreen extends ConsumerStatefulWidget {
     required this.level,
     required this.result,
     required this.reward,
+    required this.progress,
     this.daily,
     this.challenge,
     this.duel,
@@ -50,6 +60,9 @@ class HarbouqResultScreen extends ConsumerStatefulWidget {
   final HarbouqLevel level;
   final LevelResult result;
   final LevelReward reward;
+
+  /// How far the player is with that.
+  final HarbouqProgress progress;
 
   /// The day, after the daily challenge.
   final int? daily;
@@ -72,6 +85,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
 
   /// What the rewarded ad added, once watched (null before).
   LevelReward? _doubled;
+  late HarbouqProgress _progress = widget.progress;
 
   bool get _plain => widget.daily == null && widget.challenge == null;
 
@@ -85,7 +99,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
   void initState() {
     super.initState();
     final passed = widget.result.passed;
-    // The stars land first (see _Stars), then the verdict.
+    // The stars land first (see LandingStars), then the verdict.
     _timers.add(
       Timer(_verdictAt, () {
         if (!mounted) return;
@@ -95,8 +109,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
         if (widget.result.stars == 3) _confetti.play();
       }),
     );
-    final up = widget.duel?.levelUp ?? widget.reward.levelUp;
-    if (up != null) _timers.add(Timer(_verdictAt + const Duration(milliseconds: 1300), () => _levelUp(up)));
+    if (_reached case final up?) _timers.add(Timer(_verdictAt + const Duration(milliseconds: 1300), () => _levelUp(up)));
     if (_plain) Ads.instance.levelFinished();
     Telemetry.event('harbouq_level_done', {
       'game': widget.game.id,
@@ -144,7 +157,10 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
     ref.invalidate(harbouqStoreProvider);
     if (!mounted) return;
     Sfx.instance.play(Sound.win);
-    setState(() => _doubled = got);
+    setState(() {
+      _doubled = got;
+      _progress = store.progress;
+    });
     final up = got.levelUp;
     if (up != null) _timers.add(Timer(const Duration(milliseconds: 600), () => _levelUp(up)));
   }
@@ -161,215 +177,121 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
     );
   }
 
-  String get _time {
-    final s = (widget.result.ms / 1000).round();
-    return '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
-  }
-
   @override
   Widget build(BuildContext context) {
-    final r = widget.result;
-    final levels = ref.watch(harbouqLevelsProvider(widget.game)).value;
-    final daily = widget.daily;
-    final challenge = widget.challenge;
-    final plain = daily == null && challenge == null;
-    final next = plain && r.passed ? levels?.after(widget.level.id) : null;
-    final duel = widget.duel;
-    final doubled = _doubled;
-    final xp = widget.reward.xp + (duel?.xp ?? 0) + (doubled?.xp ?? 0);
-    final levelUp = doubled?.levelUp ?? duel?.levelUp ?? widget.reward.levelUp;
-    final unlocked = [...widget.reward.achievements, ...?duel?.achievements, ...?doubled?.achievements];
+    final r = widget.result, daily = widget.daily, challenge = widget.challenge;
+    final next = _plain && r.passed ? ref.watch(harbouqLevelsProvider(widget.game)).value?.after(widget.level.id) : null;
     return MusicSpot(
       MusicLevel.low,
       // After the stars, and the new level if there is one.
-      after: Duration(seconds: levelUp == null ? 3 : 6),
+      after: Duration(seconds: _reached == null ? 3 : 6),
       child: Scaffold(
         body: NightBackground(
           scene: GameScene.harbouq,
           veil: SceneVeil.strong,
           child: Stack(
             children: [
+              if (r.passed)
+                Positioned(
+                  top: MediaQuery.paddingOf(context).top - 90,
+                  left: -40,
+                  right: -40,
+                  height: 430,
+                  child: const FittedBox(child: SunRays(size: 430, rays: 16)).animate(delay: 350.ms).fadeIn(duration: 600.ms),
+                ),
               SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 8),
-                      Row(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: _side),
+                      child: Row(
                         children: [
                           GameIconButton(icon: Icons.home_rounded, tooltip: 'عالم حربوق', onPressed: () => _leave(() => Navigator.of(context).pop())),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
                           Expanded(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                daily != null ? 'تحدي حربوق اليومي' : '${widget.game.title} • المرحلة ${widget.level.number}',
-                                style: AppText.button.copyWith(fontSize: 18, color: AppColors.cream),
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ShowTitle(daily != null ? 'تحدي حربوق اليومي' : widget.game.title, size: 28),
+                                if (daily == null)
+                                  Padding(
+                                    padding: const EdgeInsetsDirectional.only(start: 3),
+                                    child: Text('المرحلة ${widget.level.number} • ${widget.level.title}', style: AppText.small),
+                                  ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              const SizedBox(height: 8),
-                              _Stars(stars: r.stars, passed: r.passed),
-                              if (challenge != null) _Versus(mine: r.score, friend: challenge.name, theirs: challenge.score),
-                              Text(
-                                    daily != null
-                                        ? 'خلصت تحدي اليوم!'
-                                        : r.stars == 3
-                                        ? 'مبروك! ما فاتك شي'
-                                        : r.passed
-                                        ? 'عديت المرحلة!'
-                                        : 'ما عدّيتها هالمرة',
-                                    style: AppText.title.copyWith(fontSize: 32, color: r.passed ? AppColors.gold : AppColors.cream),
-                                  )
-                                  .animate(delay: _verdictAt)
-                                  .fadeIn(duration: 150.ms)
-                                  .scale(begin: const Offset(1.8, 1.8), curve: Curves.easeOutBack, duration: 450.ms),
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: StatTile(icon: '🎯', art: GameArt.magnifier, label: 'الدقة', value: '${(r.accuracy * 100).round()}٪'),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: StatTile(icon: '⏱️', art: GameArt.hourglass, label: 'الوقت', value: _time),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: StatTile(icon: '🏆', art: GameArt.trophy, label: 'النقاط', value: '${r.score}'),
-                                  ),
-                                ],
-                              ).animate(delay: 1400.ms).fadeIn().slideY(begin: .2),
-                              const SizedBox(height: 10),
-                              GoldPanel(
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        _Count(label: 'صح', value: r.correct, color: AppColors.turquoise),
-                                        _Count(label: 'غلط', value: r.wrong, color: AppColors.coral),
-                                        _Count(label: 'تلميحات', value: r.hints, color: AppColors.gold),
-                                      ],
-                                    ),
-                                    const Divider(color: Colors.white24, height: 20),
-                                    Text('مكافآتك', style: AppText.big.copyWith(fontSize: 20, color: AppColors.gold)),
-                                    const SizedBox(height: 6),
-                                    Wrap(
-                                      alignment: WrapAlignment.center,
-                                      spacing: 8,
-                                      runSpacing: 8,
-                                      children: [
-                                        _Reward(text: '\u2066+$xp XP\u2069', color: AppColors.turquoise),
-                                        if (widget.reward.times > 1) _Reward(text: '✨ الخبرة ×${widget.reward.times}', color: AppColors.orange),
-                                        if (widget.reward.newStars > 0) _Reward(text: '\u2066+${widget.reward.newStars} ⭐\u2069', color: AppColors.gold),
-                                        if (plain && widget.reward.newBest && widget.reward.firstClear == false && r.passed)
-                                          const _Reward(text: '🏅 أفضل نتيجة', color: AppColors.orange),
-                                        if (levelUp != null) _Reward(text: '⬆️ مستواك صار $levelUp', color: const Color(0xFFB57CFF)),
-                                        for (final a in unlocked) _Reward(text: '🏅 ${a.emoji} ${a.title}', color: const Color(0xFFE8A93C)),
-                                        if (doubled != null) const _Reward(text: '\u2066📺 ×2\u2069', color: AppColors.turquoise),
-                                      ],
-                                    ),
-                                    // Offered only when an ad is loaded, so the button always works.
-                                    if (plain && doubled == null && widget.reward.baseXp > 0)
-                                      ValueListenableBuilder<bool>(
-                                        valueListenable: Ads.instance.rewardedReady,
-                                        builder: (context, ready, _) => !ready
-                                            ? const SizedBox()
-                                            : Padding(
-                                                padding: const EdgeInsets.only(top: 10),
-                                                child: TextButton.icon(
-                                                  onPressed: _double,
-                                                  style: TextButton.styleFrom(
-                                                    backgroundColor: AppColors.turquoise.withValues(alpha: .18),
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius: BorderRadius.circular(14),
-                                                      side: const BorderSide(color: AppColors.turquoise, width: 1.5),
-                                                    ),
-                                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                                  ),
-                                                  icon: const Text('📺', style: TextStyle(fontSize: 18)),
-                                                  label: Text(
-                                                    'شوف إعلان وضاعف خبرتك \u2066+${widget.reward.baseXp} XP\u2069',
-                                                    style: AppText.small.copyWith(color: AppColors.turquoise, fontWeight: FontWeight.w800),
-                                                  ),
-                                                ),
-                                              ),
-                                      ),
-                                  ],
-                                ),
-                              ).animate(delay: 1550.ms).fadeIn().slideY(begin: .2),
-                              const SizedBox(height: 10),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Expanded(child: SpeechBubble(text: _line, maxWidth: 400)),
-                                  Harbouq(mood: HarbouqLines.mood(_event), size: 100),
-                                ],
-                              ).animate(delay: 1750.ms).fadeIn(),
-                            ],
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, room) => SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal: _side),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: room.maxHeight),
+                            child: Center(
+                              child: Squeeze(high: room.maxHeight, least: .7, child: _story()),
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      if (daily != null) ...[
-                        BigButton(label: 'شارك نتيجتك', icon: Icons.share_rounded, color: const Color(0xFF3FBF6B), onPressed: () => _shareDaily(daily)),
-                        const SizedBox(height: 6),
-                        Text('ارجع بكرة لتحدي جديد ☀️', style: AppText.small.copyWith(color: AppColors.cream)),
-                        const SizedBox(height: 14),
-                      ],
-                      if (challenge != null) ...[
-                        BigButton(
-                          label: 'ردّ عليه بنتيجتك',
-                          icon: Icons.reply_rounded,
-                          color: AppColors.coral,
-                          onPressed: () => shareChallenge(context, ref, game: widget.game, level: widget.level, score: r.score, answering: challenge),
-                        ),
-                        const SizedBox(height: 14),
-                      ],
-                      if (next != null)
-                        BigButton(
-                          label: 'المرحلة الجاية',
-                          icon: Icons.fast_forward_rounded,
-                          color: const Color(0xFF3FBF6B),
-                          onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: next.id))),
-                        ),
-                      const SizedBox(height: 8),
-                      if (plain)
-                        Row(
-                          children: [
-                            Expanded(
-                              child: BigButton(
-                                label: 'إعادة',
-                                icon: Icons.replay_rounded,
-                                color: next != null ? const Color(0xFF5A3274) : AppColors.orange,
-                                height: 56,
-                                onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level.id))),
-                              ),
-                            ),
-                            if (r.score > 0) ...[
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: BigButton(
-                                  label: 'تحدّى صاحبك',
-                                  icon: Icons.sports_kabaddi_rounded,
-                                  color: AppColors.coral,
-                                  height: 56,
-                                  onPressed: () => shareChallenge(context, ref, game: widget.game, level: widget.level, score: r.score),
-                                ),
-                              ),
-                            ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(_side, 6, _side, 12),
+                      child: Column(
+                        spacing: 10,
+                        children: [
+                          if (daily != null) ...[
+                            BigButton(label: 'شارك نتيجتك', icon: Icons.share_rounded, color: const Color(0xFF3FBF6B), onPressed: () => _shareDaily(daily)),
+                            Text('ارجع بكرة لتحدي جديد ☀️', style: AppText.small.copyWith(color: AppColors.cream)),
                           ],
-                        ),
-                      const SizedBox(height: 14),
-                    ],
-                  ),
+                          if (challenge != null)
+                            BigButton(
+                              label: 'ردّ عليه بنتيجتك',
+                              icon: Icons.reply_rounded,
+                              color: AppColors.coral,
+                              onPressed: () => shareChallenge(context, ref, game: widget.game, level: widget.level, score: r.score, answering: challenge),
+                            ),
+                          if (next != null)
+                            BigButton(
+                              label: 'المرحلة الجاية',
+                              height: 66,
+                              icon: Icons.fast_forward_rounded,
+                              color: const Color(0xFF3FBF6B),
+                              shine: true,
+                              onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: next.id))),
+                            ),
+                          if (_plain)
+                            Row(
+                              spacing: 10,
+                              children: [
+                                Expanded(
+                                  child: BigButton(
+                                    label: 'إعادة',
+                                    icon: Icons.replay_rounded,
+                                    color: next != null ? const Color(0xFF6A3FC4) : AppColors.orange,
+                                    height: 56,
+                                    onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level.id))),
+                                  ),
+                                ),
+                                if (r.score > 0)
+                                  Expanded(
+                                    child: BigButton(
+                                      label: 'تحدّى صاحبك',
+                                      icon: Icons.sports_kabaddi_rounded,
+                                      color: AppColors.coral,
+                                      height: 56,
+                                      onPressed: () => shareChallenge(context, ref, game: widget.game, level: widget.level, score: r.score),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Align(
@@ -386,7 +308,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
               ),
               if (_celebrating case final level?)
                 Positioned.fill(
-                  child: _LevelUpOverlay(key: ValueKey(level), level: level, onTap: () => _endLevelUp(level)),
+                  child: LevelUp(key: ValueKey(level), level: level, onTap: () => _endLevelUp(level)),
                 ),
             ],
           ),
@@ -394,233 +316,189 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
       ),
     );
   }
-}
 
-/// The player's level went up: rays, the new number slammed in, the new title.
-class _LevelUpOverlay extends StatelessWidget {
-  const _LevelUpOverlay({super.key, required this.level, required this.onTap});
-  final int level;
-  final VoidCallback onTap;
+  static const _side = 16.0;
 
-  static const _purple = Color(0xFFB57CFF);
+  /// The level reached by all of this, if there is a new one.
+  int? get _reached => _doubled?.levelUp ?? widget.duel?.levelUp ?? widget.reward.levelUp;
 
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: ColoredBox(
-        color: const Color(0xF2120A26),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+  /// What came of it: the stars on the card with the numbers and the rewards,
+  /// how far the player's own level is now, and what حربوق has to say.
+  Widget _story() {
+    final r = widget.result, challenge = widget.challenge;
+    final got = [widget.reward, ?widget.duel, ?_doubled], xp = got.fold(0, (sum, g) => sum + g.xp);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          alignment: Alignment.topCenter,
           children: [
-            Text(
-              'مستوى جديد!',
-              style: AppText.title.copyWith(
-                fontSize: 38,
-                color: AppColors.gold,
-                shadows: const [Shadow(color: Colors.black, blurRadius: 12)],
-              ),
-            ).animate().fadeIn(duration: 200.ms).slideY(begin: -.6, curve: Curves.easeOutBack, duration: 500.ms),
-            const SizedBox(height: 8),
-            SizedBox.square(
-              dimension: 200,
-              child: OverflowBox(
-                maxWidth: 380,
-                maxHeight: 380,
-                child: Stack(
-                  alignment: Alignment.center,
+            Padding(
+              padding: const EdgeInsets.only(top: LandingStars.high - 38),
+              child: ShowCard(
+                color: r.passed ? const Color(0xFF7A45D8) : const Color(0xFF574A7C),
+                fit: CardFit.hug,
+                high: 80,
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                band: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 32, 12, 2),
+                  child: Center(
+                    child: ShowTitle.cream(
+                      widget.daily != null
+                          ? 'خلصت تحدي اليوم!'
+                          : r.stars == 3
+                          ? 'مبروك! ما فاتك شي'
+                          : r.passed
+                          ? 'عديت المرحلة!'
+                          : 'ما عدّيتها هالمرة',
+                      size: 33,
+                    ).animate(delay: _verdictAt).fadeIn(duration: 150.ms).scale(begin: const Offset(1.8, 1.8), curve: Curves.easeOutBack, duration: 450.ms),
+                  ),
+                ),
+                child: Column(
+                  spacing: 7,
                   children: [
-                    const SunRays(size: 380, color: _purple, rays: 16).animate().fadeIn(duration: 400.ms),
-                    Container(
-                          width: 150,
-                          height: 150,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const RadialGradient(colors: [Color(0xFF8E5BDB), Color(0xFF4B2A85)]),
-                            border: Border.all(color: AppColors.gold, width: 5),
-                            boxShadow: [BoxShadow(color: _purple.withValues(alpha: .7), blurRadius: 40, spreadRadius: 6)],
-                          ),
-                          child: Text(
-                            '$level',
-                            style: AppText.logo.copyWith(
-                              fontSize: 78,
-                              color: AppColors.cream,
-                              height: 1.1,
-                              shadows: const [Shadow(color: Colors.black54, blurRadius: 8)],
-                            ),
-                          ),
-                        )
-                        .animate()
-                        .scale(begin: const Offset(2.6, 2.6), end: const Offset(1, 1), curve: Curves.easeInCubic, duration: 300.ms)
-                        .fadeIn(duration: 150.ms)
-                        .then()
-                        .shake(hz: 5, rotation: .04, duration: 300.ms)
-                        .then()
-                        .animate(onPlay: (c) => c.repeat(reverse: true))
-                        .scaleXY(begin: 1, end: 1.06, duration: 700.ms, curve: Curves.easeInOut),
+                    if (challenge != null) _Versus(mine: r.score, friend: challenge.name, theirs: challenge.score),
+                    _Facts(result: r).animate(delay: 1400.ms).fadeIn().slideY(begin: .15),
+                    const WovenTitle.onPaper('مكافآتك'),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final (i, loot) in _loot(xp, got).indexed)
+                          loot
+                              .animate(delay: (1600 + 130 * i).ms)
+                              .fadeIn(duration: 100.ms)
+                              .scale(begin: const Offset(.3, .3), curve: Curves.easeOutBack, duration: 380.ms),
+                      ],
+                    ),
+                    // Offered only when an ad is loaded, so the button always works.
+                    if (_plain && _doubled == null && widget.reward.baseXp > 0)
+                      ValueListenableBuilder<bool>(
+                        valueListenable: Ads.instance.rewardedReady,
+                        builder: (context, ready, _) => !ready
+                            ? const SizedBox()
+                            : PressSlab(
+                                look: SlabLook.right,
+                                radius: 16,
+                                depth: 5,
+                                onTap: _double,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                                child: FittedBox(
+                                  child: Row(
+                                    spacing: 7,
+                                    children: [
+                                      const Icon(Icons.smart_display_rounded, color: Colors.white, size: 24),
+                                      Text(
+                                        'شوف إعلان وضاعف خبرتك \u2066+${widget.reward.baseXp} XP\u2069',
+                                        style: AppText.button.copyWith(fontSize: 16.5, color: Colors.white),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                      ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text('لقبك الجديد', style: AppText.small.copyWith(color: Colors.white70)).animate(delay: 400.ms).fadeIn(),
-            Text(
-              titleFor(level),
-              style: AppText.big.copyWith(fontSize: 30, color: AppColors.cream),
-            ).animate(delay: 450.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.elasticOut, duration: 800.ms),
-            const SizedBox(height: 22),
-            Text('اضغط للمتابعة', style: AppText.small.copyWith(color: Colors.white54)).animate(delay: 1200.ms).fadeIn(),
+            ).animate().fadeIn(duration: 160.ms).scale(begin: const Offset(.85, .85), curve: Curves.easeOutBack, duration: 350.ms),
+            LandingStars(r.stars),
+          ],
+        ),
+        const SizedBox(height: 9),
+        RankPlate(_progress, gained: xp, high: 46).animate(delay: 1750.ms).fadeIn().slideY(begin: .2),
+        const SizedBox(height: 4),
+        HarbouqRow(mood: HarbouqLines.mood(_event), line: _line, size: 88).animate(delay: 1900.ms).fadeIn(),
+      ],
+    );
+  }
+
+  List<Widget> _loot(int xp, List<LevelReward> got) {
+    final reward = widget.reward;
+    return [
+      Loot(art: GameArt.lightning, text: '\u2066+$xp XP\u2069'),
+      if (reward.times > 1) Loot(art: GameArt.gift, text: 'الخبرة ×${reward.times}'),
+      if (reward.newStars > 0) Loot(head: const TokenRow.star(size: 25), text: '\u2066+${reward.newStars}\u2069'),
+      if (_plain && reward.newBest && !reward.firstClear && widget.result.passed) Loot(art: GameArt.medal(1), text: 'أفضل نتيجة'),
+      if (_reached case final level?)
+        Loot(
+          head: Medal.text('$level', size: 28, core: RankPlate.core),
+          text: 'مستوى جديد',
+        ),
+      for (final a in [for (final g in got) ...g.achievements]) Loot(look: SlabLook.gold, head: Thing(a.emoji, size: 25), text: a.title),
+      if (_doubled != null)
+        const Loot(
+          look: SlabLook.right,
+          head: Icon(Icons.smart_display_rounded, color: Colors.white, size: 24),
+          text: '×2',
+        ),
+    ];
+  }
+}
+
+/// The numbers of the level: the three that matter big, with their pictures,
+/// and under them what they come from.
+class _Facts extends StatelessWidget {
+  const _Facts({required this.result});
+  final LevelResult result;
+
+  String get _time {
+    final s = (result.ms / 1000).round();
+    return '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget fact(String art, String label, String value) => Expanded(
+      child: Column(
+        children: [
+          Image.asset(art, height: 35, filterQuality: FilterQuality.medium),
+          Text(value, style: AppText.big.copyWith(fontSize: 27, height: 1.2, color: AppColors.ink)),
+          Text(label, style: AppText.small.copyWith(fontSize: 14, height: 1.2, color: WovenTitle.ink)),
+        ],
+      ),
+    );
+    Widget count(Widget sign, int n, String what) => Flexible(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          spacing: 5,
+          children: [
+            sign,
+            Text('$n $what', style: AppText.button.copyWith(fontSize: 15.5, color: AppColors.ink)),
           ],
         ),
       ),
-    ).animate().fadeIn(duration: 220.ms);
-  }
-}
-
-/// The level's stars, landing one by one: each earned star slams in with a
-/// rising chime and a burst, a missed one just appears dark.
-class _Stars extends StatefulWidget {
-  const _Stars({required this.stars, required this.passed});
-  final int stars;
-  final bool passed;
-
-  @override
-  State<_Stars> createState() => _StarsState();
-}
-
-class _StarsState extends State<_Stars> {
-  final _keys = List.generate(3, (_) => GlobalKey());
-  final _timers = <Timer>[];
-
-  static Duration at(int i) => Duration(milliseconds: 350 + 300 * i);
-  static const _sounds = [Sound.star1, Sound.star2, Sound.star3];
-
-  @override
-  void initState() {
-    super.initState();
-    for (var i = 0; i < 3; i++) {
-      // The slam lands about 260 ms after the star starts falling.
-      _timers.add(Timer(at(i) + const Duration(milliseconds: 260), () => _land(i)));
-    }
-  }
-
-  void _land(int i) {
-    if (!mounted) return;
-    if (i >= widget.stars) {
-      Sfx.instance.play(Sound.tick);
-      return;
-    }
-    Sfx.instance.play(_sounds[i]);
-    i == 2 ? Sfx.instance.heavy() : Sfx.instance.light();
-    final c = Juice.centerOf(_keys[i]);
-    if (c != null) Juice.burst(context, c, colors: const [AppColors.gold, AppColors.orange, AppColors.cream], count: 16 + 6 * i, spread: 90.0 + 25 * i);
-  }
-
-  @override
-  void dispose() {
-    for (final t in _timers) {
-      t.cancel();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 112,
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          if (widget.passed)
-            OverflowBox(
-              maxWidth: 360,
-              maxHeight: 360,
-              child: const SunRays(size: 340, rays: 16).animate(delay: at(0)).fadeIn(duration: 600.ms),
-            ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (var i = 0; i < 3; i++)
-                Padding(
-                  padding: EdgeInsets.only(bottom: i == 1 ? 22 : 0),
-                  child: _star(i),
-                ),
-            ],
-          ),
-        ],
-      ),
     );
-  }
-
-  Widget _star(int i) {
-    final earned = i < widget.stars;
-    final star = ColorFiltered(
-      key: _keys[i],
-      // Stars not earned are dark silhouettes.
-      colorFilter: ColorFilter.mode(earned ? Colors.transparent : const Color(0xCC1E1440), BlendMode.srcATop),
-      child: Text(
-        '⭐',
-        style: TextStyle(
-          fontSize: i == 1 ? 74 : 56,
-          shadows: earned ? const [Shadow(color: Color(0xAAFFC93C), blurRadius: 24)] : null,
+    const line = SizedBox(width: 1.5, height: 62, child: ColoredBox(color: Color(0x33A35A08)));
+    return Column(
+      spacing: 7,
+      children: [
+        Row(
+          children: [
+            fact(GameArt.magnifier, 'الدقة', '${(result.accuracy * 100).round()}٪'),
+            line,
+            fact(GameArt.hourglass, 'الوقت', _time),
+            line,
+            fact(GameArt.bigTrophy, 'النقاط', '${result.score}'),
+          ],
         ),
-      ),
-    );
-    if (!earned) return star.animate(delay: at(i)).fadeIn(duration: 200.ms).scale(begin: const Offset(.4, .4), curve: Curves.easeOutBack, duration: 400.ms);
-    return star
-        .animate(delay: at(i))
-        .fadeIn(duration: 100.ms)
-        .scale(begin: const Offset(3, 3), end: const Offset(1, 1), curve: Curves.easeInCubic, duration: 260.ms)
-        .then()
-        .shake(hz: 5, rotation: .06, duration: 260.ms)
-        .then(delay: (900 + 200 * i).ms)
-        .animate(onPlay: (c) => c.repeat(reverse: true))
-        .rotate(begin: -.02, end: .02, duration: 1400.ms, curve: Curves.easeInOut);
-  }
-}
-
-class _Count extends StatelessWidget {
-  const _Count({required this.label, required this.value, required this.color});
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text('$value', style: AppText.big.copyWith(fontSize: 26, color: color, height: 1.1)),
-          Text(label, style: AppText.small),
-        ],
-      ),
-    );
-  }
-}
-
-class _Reward extends StatelessWidget {
-  const _Reward({required this.text, required this.color});
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .18),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color, width: 2),
-      ),
-      child: Text(
-        text,
-        textDirection: TextDirection.rtl,
-        style: AppText.button.copyWith(fontSize: 17, color: AppColors.cream),
-      ),
+        DecoratedBox(
+          decoration: BoxDecoration(color: const Color(0x1FA35A08), borderRadius: BorderRadius.circular(14)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                count(Medal.icon(Icons.check_rounded, size: 23, look: SlabLook.right), result.correct, 'صح'),
+                count(Medal.icon(Icons.close_rounded, size: 23, look: SlabLook.wrong), result.wrong, 'غلط'),
+                count(Image.asset(GameArt.bulb, height: 24, filterQuality: FilterQuality.medium), result.hints, 'تلميحات'),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -634,40 +512,55 @@ class _Versus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final verdict = mine > theirs
-        ? 'غلبت \u2068$friend\u2069! 🏆'
-        : mine < theirs
-        ? '\u2068$friend\u2069 غلبك هالمرة 😅'
-        : 'تعادل! 🤝';
     Widget side(String name, int score, bool winner) => Expanded(
-      child: Column(
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
         children: [
-          SizedBox(
-            height: 34,
-            child: winner ? const GameIcon(emoji: '👑', asset: GameArt.crown, size: 28) : null,
+          Slab(
+            look: winner ? SlabLook.gold : SlabLook.violet,
+            radius: 17,
+            padding: const EdgeInsets.fromLTRB(10, 9, 10, 1),
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(name, style: AppText.button.copyWith(fontSize: 18, height: 1.2, color: winner ? AppColors.ink : AppColors.cream)),
+                  ),
+                  Text('$score', style: AppText.big.copyWith(fontSize: 31, height: 1.2, color: winner ? AppColors.ink : AppColors.gold)),
+                ],
+              ),
+            ),
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(name, style: AppText.button.copyWith(fontSize: 18, color: winner ? AppColors.gold : AppColors.cream)),
-          ),
-          Text('$score', style: AppText.big.copyWith(fontSize: 30, color: winner ? AppColors.gold : AppColors.cream)),
+          if (winner) Positioned(top: -20, child: Image.asset(GameArt.crown, height: 32, filterQuality: FilterQuality.medium)),
         ],
       ),
     );
-    return GoldPanel(
-      child: Column(
-        children: [
-          Row(
-            children: [
-              side('أنت', mine, mine > theirs),
-              Text('VS', style: AppText.logo.copyWith(fontSize: 34, color: AppColors.orange)),
-              side(friend, theirs, theirs > mine),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(verdict, style: AppText.big.copyWith(fontSize: 22, color: AppColors.turquoise)),
-        ],
-      ),
+    return Column(
+      children: [
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            side('أنت', mine, mine > theirs),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Image.asset(GameArt.duel, height: 46, filterQuality: FilterQuality.medium),
+            ),
+            side(friend, theirs, theirs > mine),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          mine > theirs
+              ? 'غلبت \u2068$friend\u2069!'
+              : mine < theirs
+              ? '\u2068$friend\u2069 غلبك هالمرة'
+              : 'تعادل!',
+          style: AppText.big.copyWith(fontSize: 23, height: 1.25, color: mine < theirs ? SlabLook.wrong.face : SlabLook.right.side),
+        ),
+      ],
     ).animate(delay: 300.ms).fadeIn().scale(begin: const Offset(.8, .8));
   }
 }

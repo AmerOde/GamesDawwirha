@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'juice.dart';
+import 'medal.dart';
+import 'slab.dart';
 
 /// A player's emoji in a colored circle.
 class PlayerAvatar extends StatelessWidget {
@@ -26,7 +29,11 @@ class PlayerAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]),
         border: Border.all(color: ring ?? AppColors.cream, width: size > 90 ? 5 : (size < 28 ? 1.5 : 3)),
-        boxShadow: glow ? [BoxShadow(color: (ring ?? color).withValues(alpha: .6), blurRadius: size * .3)] : null,
+        boxShadow: [
+          if (glow) BoxShadow(color: (ring ?? color).withValues(alpha: .6), blurRadius: size * .3),
+          // The ink line around it, a little thicker below.
+          if (size >= 28) BoxShadow(color: Slab.ink, spreadRadius: size > 90 ? 3 : 1.6, offset: Offset(0, size > 90 ? 2 : 1)),
+        ],
       ),
       alignment: Alignment.center,
       child: avatar == null
@@ -59,11 +66,51 @@ class PlayerAvatar extends StatelessWidget {
   }
 }
 
-/// Small rounded label used in top bars.
-class InfoChip extends StatelessWidget {
-  const InfoChip({super.key, required this.text, this.color = Colors.white24, this.picture});
-  final String text;
+/// A player's portrait in a golden case, with their own color shining out from
+/// behind it: for when it is all about them.
+class PortraitMedal extends StatelessWidget {
+  const PortraitMedal({super.key, required this.emoji, this.avatar, required this.color, this.size = 150, this.rays = 2.15});
+  final String emoji;
+  final String? avatar;
   final Color color;
+  final double size;
+
+  /// How far the light shines, in times of its [size]. At 0 there is none.
+  final double rays;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
+      children: [
+        if (rays > 0)
+          Positioned.fill(
+            child: OverflowBox(
+              maxWidth: size * rays,
+              maxHeight: size * rays,
+              child: SunRays(size: size * rays, color: color),
+            ),
+          ),
+        Medal(size: size, core: SlabLook.of(color)),
+        Padding(
+          padding: EdgeInsets.only(bottom: size * .065),
+          child: PlayerAvatar(emoji: emoji, avatar: avatar, color: color, size: size * .79),
+        ),
+      ],
+    ),
+  );
+}
+
+/// A small plate with a few words on it, used in top bars.
+class InfoChip extends StatelessWidget {
+  const InfoChip({super.key, required this.text, this.color = plain, this.picture});
+  final String text;
+
+  /// The light around it.
+  final Color color;
+  static const plain = Colors.white24;
 
   /// Something round at the start, [pictureSize] across.
   final Widget? picture;
@@ -72,13 +119,12 @@ class InfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = Text(text, style: AppText.small.copyWith(color: AppColors.cream, fontSize: 16));
-    return Container(
-      padding: picture == null ? const EdgeInsets.symmetric(horizontal: 14, vertical: 8) : const EdgeInsetsDirectional.fromSTEB(4, 4, 14, 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color, width: 2),
-      ),
+    return Slab(
+      look: SlabLook.night,
+      radius: 18,
+      depth: 3,
+      rim: color == plain ? null : color,
+      padding: picture == null ? const EdgeInsets.symmetric(horizontal: 12, vertical: 5) : const EdgeInsetsDirectional.fromSTEB(4, 1, 12, 1),
       child: picture == null ? label : Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [picture!, label]),
     );
   }

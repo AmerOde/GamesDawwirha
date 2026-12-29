@@ -6,8 +6,12 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
+import '../../widgets/fit.dart';
+import '../../widgets/slab.dart';
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
+import '../widgets/board_bar.dart';
+import '../widgets/thing.dart';
 
 /// One اربطها ببعض board: things on one side, what goes with each on the
 /// other. Link them all with no more than [mistakes] wrong links.
@@ -64,6 +68,9 @@ class ConnectSpec extends GameSpec<ConnectBoard> {
 
 const _linkColors = [Color(0xFF3FBF6B), Color(0xFF4F8CFF), Color(0xFFB57CFF), AppColors.orange, AppColors.coral, AppColors.turquoise];
 
+/// How high a piece is, and what there is between two rows and the two sides.
+const _high = 60.0, _between = 11.0, _gutter = 58.0;
+
 class _ConnectView extends StatefulWidget {
   const _ConnectView({super.key, required this.board, required this.handle});
   final ConnectBoard board;
@@ -73,7 +80,7 @@ class _ConnectView extends StatefulWidget {
   State<_ConnectView> createState() => _ConnectViewState();
 }
 
-class _ConnectViewState extends State<_ConnectView> {
+class _ConnectViewState extends State<_ConnectView> with SingleTickerProviderStateMixin {
   late final _bs = widget.board.shuffledB();
 
   /// Linked pairs: index in [pairs] → link number, for its colour.
@@ -82,6 +89,19 @@ class _ConnectViewState extends State<_ConnectView> {
   String? _pickB;
   int _mistakes = 0;
   bool _done = false;
+
+  /// The two that did not belong together: they shake their heads.
+  ({int a, String b})? _missed;
+  late final _shake = AnimationController(vsync: this, duration: const Duration(milliseconds: 450))
+    ..addStatusListener((s) {
+      if (s.isCompleted) setState(() => _missed = null);
+    });
+
+  @override
+  void dispose() {
+    _shake.dispose();
+    super.dispose();
+  }
 
   int _pairOfB(String b) => widget.board.pairs.indexWhere((p) => p.b == b);
 
@@ -118,7 +138,11 @@ class _ConnectViewState extends State<_ConnectView> {
     }
     _mistakes++;
     Sfx.instance.play(Sound.wrong);
-    setState(() => _pickA = _pickB = null);
+    setState(() {
+      _missed = (a: a, b: b);
+      _pickA = _pickB = null;
+    });
+    _shake.forward(from: 0);
     if (_mistakes > widget.board.mistakes) {
       _done = true;
       widget.handle.answer(false);
@@ -127,98 +151,189 @@ class _ConnectViewState extends State<_ConnectView> {
 
   @override
   Widget build(BuildContext context) {
-    final pairs = widget.board.pairs;
-    final answered = widget.handle.answered;
-    // Once answered, every link shows; the ones the player missed in grey.
-    Color? colorOfPair(int i) {
-      final n = _linked[i];
-      if (n != null) return _linkColors[n % _linkColors.length];
-      return answered ? Colors.white38 : null;
+    final pairs = widget.board.pairs, answered = widget.handle.answered;
+    final painted = Thing.allPainted([for (final p in pairs) p.a]);
+    Color? colorOf(int pair) => switch (_linked[pair]) {
+      final n? => _linkColors[n % _linkColors.length],
+      null => null,
+    };
+
+    Widget chip(String text, int pair, {required bool picked, required bool missed, required VoidCallback onTap}) {
+      final color = colorOf(pair);
+      final piece = _Chip(
+        text: text,
+        painted: painted,
+        look: missed
+            ? SlabLook.wrong
+            : color != null
+            ? SlabLook.of(color, text: Colors.white)
+            : answered
+            ? SlabLook.off
+            : picked
+            ? SlabLook.gold
+            : SlabLook.violet,
+        picked: picked,
+        onTap: color != null || answered ? null : onTap,
+      );
+      return AnimatedBuilder(
+        animation: _shake,
+        child: piece,
+        builder: (_, child) {
+          final t = _shake.value;
+          return Transform.translate(offset: Offset(missed ? 7 * sin(6 * pi * t) * (1 - t) : 0, 0), child: child);
+        },
+      );
     }
 
-    final left = widget.board.mistakes - _mistakes;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.cream,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.gold, width: 2.5),
+        const SizedBox(height: 2),
+        BoardBar(label: 'الروابط', found: _linked.length, of: pairs.length, left: max(0, widget.board.mistakes - _mistakes)),
+        const SizedBox(height: 10),
+        Center(
+          child: Slab(
+            look: SlabLook.gold,
+            radius: 17,
+            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 1),
+            child: Text(widget.board.title, style: AppText.big.copyWith(fontSize: 23, height: 1.5, color: AppColors.ink)),
           ),
-          child: Text(
-            widget.board.title,
-            textAlign: TextAlign.center,
-            style: AppText.button.copyWith(fontSize: 19, color: AppColors.ink),
-          ),
-        ).animate().fadeIn().slideY(begin: -.15),
-        const SizedBox(height: 6),
-        Text(
-          answered ? '' : 'غلطات مسموحة: ${max(0, left)}',
-          textAlign: TextAlign.center,
-          style: AppText.small.copyWith(color: left <= 0 ? AppColors.coral : AppColors.gold),
+        ).animate().fadeIn(duration: 200.ms).slideY(begin: -.3, curve: Curves.easeOutBack),
+        const SizedBox(height: 14),
+        Stack(
+          children: [
+            Column(
+              spacing: _between,
+              children: [
+                for (var r = 0; r < pairs.length; r++)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: chip(pairs[r].a, r, picked: _pickA == r, missed: _missed?.a == r, onTap: () => _tapA(r)),
+                      ),
+                      const SizedBox(width: _gutter),
+                      Expanded(
+                        child: chip(_bs[r], _pairOfB(_bs[r]), picked: _pickB == _bs[r], missed: _missed?.b == _bs[r], onTap: () => _tapB(_bs[r])),
+                      ),
+                    ],
+                  ).animate(delay: (80 * r).ms).fadeIn(duration: 200.ms).slideX(begin: .1, curve: Curves.easeOutBack),
+              ],
+            ),
+            // Once it is over all of them show: those the player missed are grey.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey((_linked.length, answered)),
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 380),
+                  curve: Curves.easeOut,
+                  builder: (_, t, _) => CustomPaint(
+                    painter: _Strings([
+                      for (final (i, p) in pairs.indexed)
+                        if (colorOf(i) ?? (answered ? const Color(0xFF9184B8) : null) case final color?)
+                          (
+                            from: i,
+                            to: _bs.indexOf(p.b),
+                            color: color,
+                            drawn: _linked[i] == null || (_linked[i] == _linked.length - 1 && !(answered && !_won)) ? t : 1.0,
+                          ),
+                    ], rows: pairs.length),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        for (var r = 0; r < pairs.length; r++) ...[
-          Row(
-            children: [
-              Expanded(
-                child: _Chip(text: pairs[r].a, selected: _pickA == r, link: colorOfPair(r), onTap: () => _tapA(r)),
-              ),
-              const SizedBox(width: 6),
-              const Icon(Icons.more_horiz_rounded, color: Colors.white30),
-              const SizedBox(width: 6),
-              Expanded(
-                child: _Chip(text: _bs[r], selected: _pickB == _bs[r], link: colorOfPair(_pairOfB(_bs[r])), onTap: () => _tapB(_bs[r])),
-              ),
-            ],
-          ).animate(delay: (80 * r).ms).fadeIn().slideX(begin: .1),
-          const SizedBox(height: 8),
-        ],
       ],
     );
   }
+
+  bool get _won => _linked.length == widget.board.pairs.length;
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text, required this.selected, required this.link, required this.onTap});
-  final String text;
-  final bool selected;
+/// The strings between the two sides, tied to a peg at both ends.
+class _Strings extends CustomPainter {
+  const _Strings(this.strings, {required this.rows});
 
-  /// The colour of its link once linked (or shown), else null.
-  final Color? link;
-  final VoidCallback onTap;
+  /// From which row on the right to which on the left, and how much of it is there.
+  final List<({int from, int to, Color color, double drawn})> strings;
+  final int rows;
 
   @override
-  Widget build(BuildContext context) {
-    final emojiOnly = text.runes.every((r) => r > 0x2000);
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        height: 62,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: link ?? (selected ? AppColors.gold : const Color(0xFF3E2160)),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: selected || link != null ? Colors.white : AppColors.gold.withValues(alpha: .75), width: 2.5),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: .3), offset: const Offset(0, 3)),
-            if (selected) BoxShadow(color: AppColors.gold.withValues(alpha: .6), blurRadius: 14),
-          ],
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            text,
-            style: emojiOnly
-                ? const TextStyle(fontSize: 34)
-                : AppText.button.copyWith(fontSize: 18, color: selected || link != null ? AppColors.ink : AppColors.cream),
-          ),
+  void paint(Canvas canvas, Size size) {
+    final right = (size.width + _gutter) / 2, left = (size.width - _gutter) / 2;
+    double y(int row) => row * (_high + _between) + (_high - 5) / 2;
+    for (var r = 0; r < rows; r++) {
+      _peg(canvas, Offset(right, y(r)));
+      _peg(canvas, Offset(left, y(r)));
+    }
+    for (final s in strings) {
+      final from = Offset(right, y(s.from)), to = Offset(left, y(s.to));
+      final whole = Path()
+        ..moveTo(from.dx, from.dy)
+        ..cubicTo(from.dx - 34, from.dy, to.dx + 34, to.dy, to.dx, to.dy);
+      final string = s.drawn >= 1 ? whole : _part(whole, s.drawn);
+      Paint pen(Color color, double wide) => Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = wide
+        ..color = color;
+      canvas
+        ..drawPath(string, pen(Slab.ink, 9))
+        ..drawPath(string, pen(s.color, 5))
+        ..drawPath(string.shift(const Offset(0, -1)), pen(Colors.white.withValues(alpha: .45), 1.4));
+      _knot(canvas, from, s.color);
+      if (s.drawn >= 1) _knot(canvas, to, s.color);
+    }
+  }
+
+  static Path _part(Path whole, double part) {
+    final line = whole.computeMetrics().first;
+    return line.extractPath(0, line.length * part);
+  }
+
+  static void _peg(Canvas canvas, Offset at) => canvas
+    ..drawCircle(at + const Offset(0, 1.5), 8, Paint()..color = Slab.ink)
+    ..drawCircle(at, 6.2, Paint()..color = AppColors.gold)
+    ..drawCircle(at, 3, Paint()..color = Slab.ink);
+
+  static void _knot(Canvas canvas, Offset at, Color color) => canvas
+    ..drawCircle(at + const Offset(0, 1), 9.5, Paint()..color = Slab.ink)
+    ..drawCircle(at, 7.2, Paint()..color = color)
+    ..drawCircle(at - const Offset(1.6, 2), 2.4, Paint()..color = Colors.white.withValues(alpha: .6));
+
+  @override
+  bool shouldRepaint(_Strings old) => true;
+}
+
+/// One of the pieces to link: a word, or the picture of a thing.
+class _Chip extends StatelessWidget {
+  const _Chip({required this.text, required this.painted, required this.look, required this.picked, required this.onTap});
+  final String text;
+  final bool painted, picked;
+  final SlabLook look;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => AnimatedScale(
+    scale: picked ? 1.05 : 1,
+    duration: const Duration(milliseconds: 160),
+    curve: Curves.easeOutBack,
+    child: SizedBox(
+      height: _high,
+      child: PressSlab(
+        look: look,
+        radius: 18,
+        depth: 5,
+        quiet: true,
+        onTap: onTap,
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        child: Center(
+          child: text.runes.every((r) => r > 0x2000)
+              ? Thing(text, size: 42, painted: painted)
+              : FitText(text, style: AppText.button.copyWith(fontSize: 20, height: 1.15, color: look.text)),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

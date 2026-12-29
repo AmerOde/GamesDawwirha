@@ -14,13 +14,17 @@ import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../game/titles.dart' show count;
 import '../../../widgets/big_button.dart';
-import '../../../widgets/fit.dart';
+import '../../../widgets/category_look.dart';
 import '../../../widgets/countdown_ring.dart';
+import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
+import '../../../widgets/medal.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/pause_scope.dart';
 import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_card.dart';
 import '../../../widgets/show_title.dart';
+import '../../../widgets/slab.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
@@ -205,9 +209,15 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
               alignment: Alignment.center,
               child: _flash == null
                   ? null
-                  : Text(
-                      _flash == TiltAction.correct ? 'صح! ✅' : 'تخطّي ⏭️',
-                      style: AppText.logo.copyWith(fontSize: 76, color: Colors.white),
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _flash == TiltAction.correct
+                            ? Medal.icon(Icons.check_rounded, size: 150, core: SlabLook.right)
+                            : Medal.icon(Icons.skip_next_rounded, size: 150, core: SlabLook.of(AppColors.orange, text: Colors.white)),
+                        const SizedBox(height: 10),
+                        ShowTitle.cream(_flash == TiltAction.correct ? 'صح!' : 'تخطّي', size: 84),
+                      ],
                     ).animate().scale(begin: const Offset(.5, .5), curve: Curves.easeOutBack, duration: 300.ms),
             ),
           ),
@@ -236,11 +246,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
                 size: 112,
               ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
               const SizedBox(height: 8),
-              Text(
-                'حط الجوال على جبينك',
-                style: AppText.logo.copyWith(fontSize: 40, color: AppColors.gold),
-                textAlign: TextAlign.center,
-              ),
+              const ShowTitle('حط الجوال على جبينك', size: 40),
               const Text('والشاشة لجهة الربع، لا تطالع فيها!', style: AppText.body, textAlign: TextAlign.center),
               const SizedBox(height: 22),
               if (_twist != null) _TwistBanner(twist: _twist, points: PartyNumbers.twistPoints * g.multiplier) else const _TiltHint(),
@@ -259,38 +265,44 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
     return Column(
       children: [
         const SizedBox(height: 10),
-        TopBar(
-          children: [
-            InfoChip(text: '✅ $_guessed', color: AppColors.turquoise),
-            CountdownRing(controller: _timer, seconds: PartyNumbers.actSeconds, urgentFrom: 10, onTimeUp: _timeUp, size: 78),
-            PlayerChip(_player),
-          ],
-        ),
+        TopBar(children: [PlayerChip(_player), _Guessed(_guessed)]),
         if (_twist != null) ...[
           const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(color: AppColors.coral, borderRadius: BorderRadius.circular(16)),
-            child: Text('${_twist.emoji} ${_twist.label}', style: AppText.button.copyWith(fontSize: 22, color: Colors.white)),
+          Slab(
+            look: SlabLook.of(AppColors.coral, text: Colors.white),
+            radius: 18,
+            depth: 4,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: Text('${_twist.emoji} ${_twist.label}', style: AppText.button.copyWith(fontSize: 21, color: Colors.white)),
           ),
         ],
-        const Spacer(),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .1), borderRadius: BorderRadius.circular(14)),
-          child: Text(_word.categoryLabel, style: AppText.body.copyWith(color: AppColors.sand)),
-        ),
-        const SizedBox(height: 10),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-          child: FittedBox(
-            key: ValueKey(_word.id),
-            fit: BoxFit.scaleDown,
-            child: Text(_word.text, style: AppText.logo.copyWith(fontSize: 96, color: AppColors.cream, height: 1.3)),
+        // The word on a card as big as the room for it, with the clock on its
+        // edge: it is read from the other side of the majlis.
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 440),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 52, bottom: 14),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                      child: _WordCard(key: ValueKey(_word.id), word: _word),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    child: CountdownRing(controller: _timer, seconds: PartyNumbers.actSeconds, urgentFrom: 10, onTimeUp: _timeUp, size: 92),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
-        const Spacer(),
         // Fallback for phones without a sensor, or a friend tapping for you.
         Row(
           children: [
@@ -317,10 +329,9 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
         const SizedBox(height: 16),
         const ScreenTitle('خلص الوقت!', art: GameArt.alarm, size: 40).animate().fadeIn().slideY(begin: -.4),
         const SizedBox(height: 6),
-        Text(
-          '+$_points',
+        Directionality(
           textDirection: TextDirection.ltr,
-          style: AppText.logo.copyWith(fontSize: 64, color: good ? AppColors.gold : AppColors.sand),
+          child: good ? ShowTitle('+$_points', size: 66) : ShowTitle.cream('+$_points', size: 66),
         ).animate().scale(begin: const Offset(.3, .3), curve: Curves.elasticOut, duration: 900.ms),
         Text(_guessed == 0 ? 'ولا كلمة!' : '${_player.name} حزّر ${count(_guessed, 'كلمة', 'كلمتين', 'كلمات')}', style: AppText.body),
         const SizedBox(height: 12),
@@ -334,14 +345,21 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
                     runSpacing: 8,
                     children: [
                       for (final (i, (w, ok)) in _log.indexed)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: ok ? AppColors.turquoise.withValues(alpha: .22) : Colors.white.withValues(alpha: .06),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: ok ? AppColors.turquoise : Colors.white24, width: 2),
+                        Slab(
+                          look: ok ? SlabLook.right : SlabLook.night,
+                          radius: 18,
+                          depth: 4,
+                          padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 13, 4),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 6,
+                            children: [
+                              Icon(ok ? Icons.check_circle_rounded : Icons.skip_next_rounded, size: 22, color: ok ? Colors.white : AppColors.sand),
+                              Flexible(
+                                child: Text(w.text, style: AppText.body.copyWith(fontSize: 18, height: 1.3, color: ok ? Colors.white : AppColors.sand)),
+                              ),
+                            ],
                           ),
-                          child: Text('${ok ? '✅' : '⏭️'} ${w.text}', style: AppText.body.copyWith(fontSize: 18, color: ok ? AppColors.cream : AppColors.sand)),
                         ).animate(delay: (60 * i).ms).fadeIn().scale(begin: const Offset(.7, .7)),
                     ],
                   ),
@@ -363,6 +381,53 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
   }
 }
 
+/// How many words they have got so far.
+class _Guessed extends StatelessWidget {
+  const _Guessed(this.count);
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Slab(
+    look: SlabLook.night,
+    radius: 20,
+    depth: 3,
+    padding: const EdgeInsetsDirectional.fromSTEB(4, 2, 14, 2),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        Medal.icon(Icons.check_rounded, size: 30, look: SlabLook.right),
+        Text('$count', style: AppText.big.copyWith(fontSize: 24, height: 1.3)),
+      ],
+    ),
+  ).animate(key: ValueKey(count)).scaleXY(begin: count == 0 ? 1 : 1.3, end: 1, duration: 500.ms, curve: Curves.elasticOut);
+}
+
+/// The word that the majlis acts out.
+class _WordCard extends StatelessWidget {
+  const _WordCard({super.key, required this.word});
+  final ActWord word;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = CategoryLook.of(word.category);
+    return TopicCard(
+      color: look.color,
+      label: CategoryLook.nameIn(word.categoryLabel),
+      art: look.art,
+      artHigh: 84,
+      clock: 96,
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(word.text, style: AppText.logo.copyWith(fontSize: 110, color: AppColors.ink, height: 1.3)),
+        ),
+      ),
+    );
+  }
+}
+
 /// The turn's twist, big enough for the whole room to read.
 class _TwistBanner extends StatelessWidget {
   const _TwistBanner({required this.twist, required this.points});
@@ -373,22 +438,22 @@ class _TwistBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      decoration: BoxDecoration(
-        color: AppColors.coral.withValues(alpha: .18),
-        border: Border.all(color: AppColors.coral, width: 2.5),
-        borderRadius: BorderRadius.circular(22),
-      ),
+    return TopicCard(
+      color: const Color(0xFFDD4250),
+      label: 'تحدّي هالدور',
+      art: GameArt.lightning,
+      fit: CardFit.hug,
+      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
       child: Column(
         children: [
-          Text('🎲 تحدّي هالدور', style: AppText.small.copyWith(color: AppColors.sand)),
-          const SizedBox(height: 2),
-          Text('${twist.emoji} ${twist.label}', style: AppText.logo.copyWith(fontSize: 34, color: AppColors.cream)),
-          Text(twist.rule, style: AppText.body, textAlign: TextAlign.center),
+          Text('${twist.emoji} ${twist.label}', style: AppText.logo.copyWith(fontSize: 33, height: 1.3, color: const Color(0xFFC22F40))),
+          Text(
+            twist.rule,
+            style: AppText.body.copyWith(color: AppColors.ink),
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 4),
-          Text('كل كلمة بـ$points', style: AppText.small.copyWith(color: AppColors.gold)),
+          Text('كل كلمة بـ$points', style: AppText.body.copyWith(fontSize: 17, color: const Color(0xFFA2501A))),
         ],
       ),
     ).animate().scale(begin: const Offset(.6, .6), curve: Curves.elasticOut, duration: 900.ms).shake(delay: 900.ms, hz: 4, rotation: .03);
@@ -400,27 +465,29 @@ class _TiltHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget item(String emoji, String text, Color c, double dir) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: c.withValues(alpha: .15),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: c, width: 2),
-        ),
+    Widget item(IconData way, String text, SlabLook look, double dir) => Expanded(
+      child: Slab(
+        look: SlabLook.violet,
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Column(
           children: [
-            Text(
-              emoji,
-              style: const TextStyle(fontSize: 34),
-            ).animate(onPlay: (ctl) => ctl.repeat(reverse: true)).moveY(begin: 0, end: 8 * dir, duration: 600.ms, curve: Curves.easeInOut),
-            Text(text, style: AppText.body.copyWith(fontSize: 18)),
+            Medal.icon(
+              way,
+              size: 50,
+              look: look,
+            ).animate(onPlay: (ctl) => ctl.repeat(reverse: true)).moveY(begin: -2 * dir, end: 5 * dir, duration: 600.ms, curve: Curves.easeInOut),
+            const SizedBox(height: 7),
+            Text(text, style: AppText.body.copyWith(fontSize: 18, height: 1.2)),
           ],
         ),
       ),
     );
     return Row(
-      children: [item('👇', 'ميّل لتحت = صح', AppColors.turquoise, 1), const SizedBox(width: 12), item('👆', 'ميّل لفوق = تخطّي', AppColors.orange, -1)],
+      children: [
+        item(Icons.arrow_downward_rounded, 'ميّل لتحت = صح', SlabLook.right, 1),
+        const SizedBox(width: 12),
+        item(Icons.arrow_upward_rounded, 'ميّل لفوق = تخطّي', SlabLook.of(AppColors.orange, text: Colors.white), -1),
+      ],
     );
   }
 }

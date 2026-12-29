@@ -18,13 +18,19 @@ abstract class HarbouqChallenge {
 
 /// Lets a game's view report back to the play screen.
 class ChallengeHandle {
-  ChallengeHandle({required this.answer, required this.answered});
+  ChallengeHandle({required this.answer, required this.answered, this.room = double.infinity, this.place});
 
   /// Call once with whether the player got it right.
   final void Function(bool correct) answer;
 
   /// True after the answer, so the view can show the right one and lock taps.
   final bool answered;
+
+  /// How high the view can be with all of it in sight, while it is played.
+  final double room;
+
+  /// For the piece that was the right answer: it is brought into sight then.
+  final GlobalKey? place;
 }
 
 /// One game: how to read its challenges and how to draw one.

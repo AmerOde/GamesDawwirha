@@ -1,0 +1,183 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../core/theme.dart';
+import 'fit.dart';
+import 'medal.dart';
+import 'slab.dart';
+
+/// How an answer stands.
+enum AnswerState {
+  /// The question is not out yet: only its place is there, with the light off.
+  waiting,
+
+  /// Can be picked.
+  open,
+
+  /// Was picked, and nobody knows yet whether it is right.
+  picked,
+  right,
+  wrong,
+
+  /// Neither right nor picked.
+  passed,
+}
+
+/// An answer to press: a thick piece with its letter on a coin. When the right
+/// one is known, the coin turns into the sign for that.
+class AnswerSlab extends StatefulWidget {
+  const AnswerSlab({super.key, this.text = '', this.picture, required this.place, this.state = AnswerState.open, this.onTap, this.size = 24});
+  final String text;
+
+  /// In place of [text].
+  final Widget? picture;
+
+  /// Which of the answers it is: 0 for أ.
+  final int place;
+  final AnswerState state;
+  final VoidCallback? onTap;
+
+  /// How big its letters are, where there is room for that.
+  final double size;
+
+  static const letters = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+
+  @override
+  State<AnswerSlab> createState() => _AnswerSlabState();
+}
+
+class _AnswerSlabState extends State<AnswerSlab> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
+
+  /// How far the coin sticks out above and at the side.
+  static const _out = 8.0, _coin = 34.0;
+
+  @override
+  void didUpdateWidget(AnswerSlab old) {
+    super.didUpdateWidget(old);
+    if (old.state != widget.state && (widget.state == AnswerState.right || widget.state == AnswerState.wrong)) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AnswerSlab(:text, :picture, :place, :state, :onTap, :size) = widget;
+    final look = switch (state) {
+      AnswerState.open => SlabLook.violet,
+      AnswerState.picked => SlabLook.gold,
+      AnswerState.right => SlabLook.right,
+      AnswerState.wrong => SlabLook.wrong,
+      AnswerState.waiting || AnswerState.passed => SlabLook.off,
+    };
+    final coin = switch (state) {
+      AnswerState.right => Medal.icon(Icons.check_rounded, key: const ValueKey('right'), size: _coin + 4, look: SlabLook.right),
+      AnswerState.wrong => Medal.icon(Icons.close_rounded, key: const ValueKey('wrong'), size: _coin + 4, look: SlabLook.wrong),
+      AnswerState.open => Medal.text(AnswerSlab.letters[place % AnswerSlab.letters.length], key: const ValueKey('letter'), size: _coin),
+      AnswerState.picked => Medal.text(
+        AnswerSlab.letters[place % AnswerSlab.letters.length],
+        key: const ValueKey('picked'),
+        size: _coin + 2,
+        look: SlabLook.violet,
+      ),
+      _ => Medal.text(AnswerSlab.letters[place % AnswerSlab.letters.length], key: const ValueKey('off'), size: _coin, look: SlabLook.off),
+    };
+    final tile = Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.expand,
+      children: [
+        PressSlab(
+          look: look,
+          quiet: true,
+          onTap: state == AnswerState.open ? onTap : null,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          child: Center(
+            child: state == AnswerState.waiting
+                ? null
+                : picture ??
+                      AnswerText(
+                        text,
+                        style: AppText.button.copyWith(fontSize: size, color: look.text),
+                      ),
+          ),
+        ),
+        PositionedDirectional(
+          top: -_out,
+          start: -_out,
+          child: IgnorePointer(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutBack,
+              transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+              child: coin,
+            ),
+          ),
+        ),
+      ],
+    );
+    // The right one jumps for joy, the wrong one shakes its head.
+    return AnimatedBuilder(
+      animation: _c,
+      child: tile,
+      builder: (_, child) {
+        final t = _c.value;
+        return switch (state) {
+          AnswerState.right => Transform.scale(scale: 1 + .08 * sin(pi * t), child: child),
+          _ => Transform.translate(offset: Offset(9 * sin(6 * pi * t) * (1 - t), 0), child: child),
+        };
+      },
+    );
+  }
+}
+
+/// The answers two by two. The rows share whatever height there is, so that a
+/// short phone never clips the last one.
+class AnswerGrid extends StatelessWidget {
+  const AnswerGrid({super.key, required this.count, required this.slab, this.high = 74, this.gap = 16});
+  final int count;
+
+  /// The answer at a place, an [AnswerSlab].
+  final Widget Function(int i) slab;
+
+  /// How high a row is at the most, and how much is free between two.
+  final double high, gap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, room) {
+      final rows = (count / 2).ceil(), all = room.maxHeight.isFinite ? (room.maxHeight - gap * (rows - 1)) / rows : high;
+      return Column(
+        mainAxisSize: room.maxHeight.isFinite ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: gap,
+        children: [
+          for (var r = 0; r < count; r += 2)
+            SizedBox(
+              height: min(all, high),
+              child: Row(spacing: 14, children: [for (var i = r; i < min(r + 2, count); i++) Expanded(child: slab(i))]),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// An answer on its button. A long one takes two lines, not tiny letters.
+class AnswerText extends StatelessWidget {
+  const AnswerText(this.text, {super.key, required this.style});
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => text.length > 14
+      ? FitText(text, style: style.copyWith(fontSize: style.fontSize! * .85, height: 1.2))
+      : FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(text, style: style),
+        );
+}

@@ -20,14 +20,14 @@ class StampDown extends StatelessWidget {
   );
 }
 
-/// What a red rubber stamp leaves.
+/// What a rubber stamp leaves, a red one most of the time.
 class InkStamp extends StatelessWidget {
-  const InkStamp(this.text, {super.key, this.size = 31, this.paper = const Color(0xFFFFF7E3)});
+  const InkStamp(this.text, {super.key, this.size = 31, this.paper = const Color(0xFFFFF7E3), this.ink = red});
   final String text;
   final double size;
-  final Color paper;
+  final Color paper, ink;
 
-  static const red = Color(0xFFE0303F);
+  static const red = Color(0xFFE0303F), green = Color(0xFF16845F);
 
   @override
   Widget build(BuildContext context) => Container(
@@ -35,11 +35,11 @@ class InkStamp extends StatelessWidget {
     decoration: BoxDecoration(
       color: paper.withValues(alpha: .93),
       borderRadius: BorderRadius.circular(size * .29),
-      border: Border.all(color: red, width: size * .13),
+      border: Border.all(color: ink, width: size * .13),
     ),
     child: Text(
       text,
-      style: AppText.logo.copyWith(fontSize: size, height: 1.25, color: red),
+      style: AppText.logo.copyWith(fontSize: size, height: 1.25, color: ink),
     ),
   );
 }

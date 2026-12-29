@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,16 +11,22 @@ import '../../../core/sfx.dart';
 import '../../../core/theme.dart';
 import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
+import '../../../widgets/answer_slab.dart';
 import '../../../widgets/background_theme.dart';
 import '../../../widgets/big_button.dart';
+import '../../../widgets/category_look.dart';
 import '../../../widgets/countdown_ring.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/flip_card.dart';
 import '../../../widgets/game_icon.dart';
+import '../../../widgets/ink_stamp.dart';
 import '../../../widgets/juice.dart';
+import '../../../widgets/medal.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_card.dart';
 import '../../../widgets/show_title.dart';
+import '../../../widgets/slab.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../dialect/dialect_lines.dart';
@@ -216,7 +220,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                   padding: const EdgeInsets.symmetric(horizontal: 22),
                   child: Column(
                     children: [
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       TopBar(
                         children: [
                           KeyedSubtree(
@@ -232,104 +236,13 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                           InfoChip(text: 'جولة ${g.roundIndex + 1}/${g.roundCount} • دور ${g.turnIndex + 1}/${g.turnOrder.length}'),
                         ],
                       ),
-                      const SizedBox(height: 14),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: _golden
-                            ? Text(
-                                '⭐ السؤال الذهبي • النقاط دبل',
-                                style: AppText.big.copyWith(color: AppColors.gold),
-                              ).animate(onPlay: (c) => c.repeat()).shimmer(duration: 1600.ms, color: AppColors.cream)
-                            : ScreenTitle(g.round.label, art: g.round.spec.art, size: 30),
-                      ),
-                      if (g.multiplier > 1) Text('🔥 الجولة الأخيرة: النقاط دبل', style: AppText.small.copyWith(color: AppColors.orange)),
-                      SizedBox(height: fitted(context, 8, 24)),
-                      // The card, with the timer sitting on its top edge.
-                      Stack(
-                        clipBehavior: Clip.none,
-                        alignment: Alignment.topCenter,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 40),
-                            child: _GoldenGlow(
-                              on: _golden,
-                              child: FlipCard(
-                                height: fitted(context, 205, 250),
-                                onFlipped: _onFlipped,
-                                front: _CardFront(question: _q, golden: _golden, listen: _listen, revealed: _phase == _Phase.revealed, onReplay: _play),
-                              ),
-                            ),
-                          ),
-                          AnimatedOpacity(
-                            opacity: _phase == _Phase.closed ? 0 : 1,
-                            duration: const Duration(milliseconds: 250),
-                            child: CountdownRing(
-                              controller: _timer,
-                              seconds: g.triviaSeconds,
-                              onTimeUp: _timeUp,
-                              size: 84,
-                              onSecond: (left) {
-                                final u = left <= 5 && left > 0;
-                                if (u != _urgent) setState(() => _urgent = u);
-                              },
-                            ),
-                          ),
-                          if (_phase == _Phase.revealed && _gained > 0 && _fast)
-                            Positioned(
-                              top: 6,
-                              left: 0,
-                              child:
-                                  Transform.rotate(
-                                        angle: -.12,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                                          decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(14)),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const GameIcon(emoji: '⚡', asset: GameArt.lightning, size: 24),
-                                              const SizedBox(width: 4),
-                                              Text('برق!', style: AppText.big.copyWith(color: AppColors.ink, fontSize: 26)),
-                                            ],
-                                          ),
-                                        ),
-                                      )
-                                      .animate()
-                                      .scale(begin: const Offset(.3, .3), curve: Curves.elasticOut, duration: 700.ms)
-                                      .moveY(begin: 20, end: -24, duration: 900.ms, curve: Curves.easeOut),
-                            ),
-                          if (_phase == _Phase.revealed && _picked == null)
-                            Positioned(
-                              top: 150,
-                              child: Transform.rotate(
-                                angle: -.18,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: AppColors.coral, width: 5),
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: AppColors.cream.withValues(alpha: .9),
-                                  ),
-                                  child: Text('خلص الوقت!', style: AppText.logo.copyWith(fontSize: 46, color: AppColors.coral)),
-                                ),
-                              ).animate().scale(begin: const Offset(2.4, 2.4), curve: Curves.easeOutBack, duration: 380.ms).fadeIn(),
-                            ),
-                        ],
-                      ),
-                      SizedBox(height: fitted(context, 14, 22)),
+                      SizedBox(height: fitted(context, 8, 14)),
+                      _title(g),
+                      SizedBox(height: fitted(context, 4, 14)),
+                      _card(context, g),
+                      SizedBox(height: fitted(context, 16, 24)),
                       Expanded(
-                        child: _phase == _Phase.closed
-                            ? const Center(
-                                child: Text('👆 اكبس على الكرت', style: AppText.big),
-                              ).animate(onPlay: (c) => c.repeat(reverse: true)).fadeIn().moveY(begin: 0, end: -8, duration: 700.ms)
-                            : _OptionsGrid(
-                                options: _options,
-                                answer: _q.answer,
-                                picked: _picked,
-                                revealed: _phase == _Phase.revealed,
-                                onPick: _answer,
-                                keys: _tileKeys,
-                              ),
+                        child: _Answers(options: _options, answer: _q.answer, picked: _picked, phase: _phase, onPick: _answer, keys: _tileKeys),
                       ),
                       const SizedBox(height: 6),
                       HostRow(mood: _mood, line: _line, size: fitted(context, 92, 104)),
@@ -358,25 +271,141 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
       ),
     );
   }
+
+  Widget _title(GameState g) => Column(
+    children: [
+      if (_golden)
+        const ScreenTitle(
+          'السؤال الذهبي • النقاط دبل',
+          art: GameArt.star,
+          size: 28,
+        ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.04, duration: 700.ms, curve: Curves.easeInOut)
+      else
+        ScreenTitle(g.round.label, art: g.round.spec.art, size: 30),
+      if (g.multiplier > 1) Text('🔥 الجولة الأخيرة: النقاط دبل', style: AppText.small.copyWith(color: AppColors.orange)),
+    ],
+  );
+
+  /// The card, with the clock on its upper edge.
+  Widget _card(BuildContext context, GameState g) => Stack(
+    clipBehavior: Clip.none,
+    alignment: Alignment.topCenter,
+    children: [
+      if (_golden) const Positioned.fill(child: OverflowBox(maxWidth: 560, maxHeight: 560, child: SunRays(size: 560))),
+      Padding(
+        padding: const EdgeInsets.only(top: 38),
+        child: FlipCard(
+          height: fitted(context, 210, 258),
+          onFlipped: _onFlipped,
+          back: _CardBack(golden: _golden),
+          front: _CardFront(question: _q, golden: _golden, listen: _listen, revealed: _phase == _Phase.revealed, onReplay: _play),
+        ),
+      ),
+      AnimatedOpacity(
+        opacity: _phase == _Phase.closed ? 0 : 1,
+        duration: const Duration(milliseconds: 160),
+        child: AnimatedScale(
+          scale: _phase == _Phase.closed ? .5 : 1,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeOutBack,
+          child: CountdownRing(
+            controller: _timer,
+            seconds: g.triviaSeconds,
+            onTimeUp: _timeUp,
+            size: 88,
+            onSecond: (left) {
+              final u = left <= 5 && left > 0;
+              if (u != _urgent) setState(() => _urgent = u);
+            },
+          ),
+        ),
+      ),
+      if (_phase == _Phase.revealed && _gained > 0 && _fast)
+        Positioned(
+          bottom: -14,
+          left: -6,
+          child: Transform.rotate(angle: -.1, child: const _Flash()).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 800.ms),
+        ),
+      if (_phase == _Phase.revealed && _picked == null)
+        // Over the edge of the card, not over the question.
+        Positioned(
+          bottom: -10,
+          child: Transform.rotate(
+            angle: -.08,
+            child: const InkStamp('خلص الوقت!', size: 36),
+          ).animate().scale(begin: const Offset(2.4, 2.4), curve: Curves.easeOutBack, duration: 380.ms).fadeIn(),
+        ),
+    ],
+  );
 }
 
-/// A pulsing gold halo around the golden question's card.
-class _GoldenGlow extends StatelessWidget {
-  const _GoldenGlow({required this.on, required this.child});
-  final bool on;
-  final Widget child;
+/// What a quick answer gets.
+class _Flash extends StatelessWidget {
+  const _Flash();
 
   @override
-  Widget build(BuildContext context) {
-    if (!on) return child;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .55), blurRadius: 34, spreadRadius: 4)],
-      ),
-      child: child,
-    ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.015, duration: 900.ms);
-  }
+  Widget build(BuildContext context) => Slab(
+    look: SlabLook.gold,
+    radius: 16,
+    depth: 4,
+    padding: const EdgeInsetsDirectional.fromSTEB(6, 0, 12, 0),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const GameIcon(emoji: '⚡', asset: GameArt.lightning, size: 26),
+        const SizedBox(width: 4),
+        Text('برق!', style: AppText.big.copyWith(color: AppColors.ink, fontSize: 25)),
+      ],
+    ),
+  );
+}
+
+/// The colors of the golden question.
+const _goldenColor = Color(0xFFE59A14);
+
+class _CardBack extends StatelessWidget {
+  const _CardBack({required this.golden});
+  final bool golden;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (golden)
+        ShowCardBack(
+          color: _goldenColor,
+          medal: const Medal(
+            size: ShowCardBack.size,
+            core: SlabLook.violet,
+            child: GameIcon(emoji: '⭐', asset: GameArt.star, size: 56),
+          ),
+        )
+      else
+        const ShowCardBack(),
+      const Align(alignment: Alignment(0, .8), child: _TapHere()),
+    ],
+  );
+}
+
+/// Says what to do with the closed card.
+class _TapHere extends StatelessWidget {
+  const _TapHere();
+
+  @override
+  Widget build(BuildContext context) => Slab(
+    look: SlabLook.paper,
+    radius: 17,
+    depth: 4,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 1),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        const Icon(Icons.touch_app_rounded, size: 22, color: AppColors.cardBack2),
+        Text('اكبس على الكرت', style: AppText.big.copyWith(fontSize: 20, color: AppColors.ink)),
+      ],
+    ),
+  ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 2, end: -4, duration: 700.ms, curve: Curves.easeInOut);
 }
 
 class _CardFront extends StatelessWidget {
@@ -392,46 +421,29 @@ class _CardFront extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 52, 22, 14),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+    final look = CategoryLook.of(question.category), color = golden ? _goldenColor : look.color;
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.expand,
+      children: [
+        TopicCard(
+          color: color,
+          label: CategoryLook.nameIn(question.categoryLabel),
+          art: look.art,
+          clock: 92,
+          child: Middle(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .18), borderRadius: BorderRadius.circular(12)),
-                child: Text(question.categoryLabel, style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
-              ),
-              if (golden) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(12)),
-                  child: Text(
-                    '⭐ ×2',
-                    textDirection: TextDirection.ltr,
-                    style: AppText.small.copyWith(color: AppColors.ink),
-                  ),
-                ),
+              if (listen && !revealed)
+                _ReplayButton(onTap: onReplay)
+              else ...[
+                if (question.audio != null) Text('من وين هاللهجة؟', style: AppText.small.copyWith(color: SlabLook.deep(color, .8))),
+                Text(question.text, style: AppText.question.copyWith(fontSize: 30, height: 1.4), textAlign: TextAlign.center),
               ],
             ],
           ),
-          Expanded(
-            child: Middle(
-              children: [
-                if (listen && !revealed)
-                  _ReplayButton(onTap: onReplay)
-                else ...[
-                  if (question.audio != null) Text('من وين هاللهجة؟', style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
-                  Text(question.text, style: AppText.question, textAlign: TextAlign.center),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        if (golden) PositionedDirectional(bottom: -8, end: -8, child: Medal.text('×2', size: 58)),
+      ],
     );
   }
 }
@@ -448,15 +460,10 @@ class _ReplayButton extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 78,
-            height: 78,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.turquoise,
-              boxShadow: [BoxShadow(color: AppColors.turquoise.withValues(alpha: .5), blurRadius: 18, spreadRadius: 2)],
-            ),
-            child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 42),
+          Medal.icon(
+            Icons.volume_up_rounded,
+            size: 92,
+            core: SlabLook.of(AppColors.turquoise, text: Colors.white),
           ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.07, duration: 700.ms, curve: Curves.easeInOut),
           const SizedBox(height: 8),
           Text('من وين هاللهجة؟ • اكبس وعيدها', style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
@@ -466,102 +473,42 @@ class _ReplayButton extends StatelessWidget {
   }
 }
 
-class _OptionsGrid extends StatelessWidget {
-  const _OptionsGrid({required this.options, required this.answer, required this.picked, required this.revealed, required this.onPick, required this.keys});
+class _Answers extends StatelessWidget {
+  const _Answers({required this.options, required this.answer, required this.picked, required this.phase, required this.onPick, required this.keys});
 
   final Map<String, GlobalKey> keys;
 
   final List<String> options;
   final String answer;
   final String? picked;
-  final bool revealed;
+  final _Phase phase;
   final ValueChanged<String> onPick;
 
   @override
   Widget build(BuildContext context) {
-    Widget tile(int i) {
-      final o = options[i];
-      return Expanded(
-        child: _OptionTile(
-          key: keys[o],
-          text: o,
-          state: !revealed
-              ? _OptState.idle
-              : o == answer
-              ? _OptState.correct
-              : o == picked
-              ? _OptState.wrong
-              : _OptState.dim,
-          onTap: () => onPick(o),
-        ).animate(delay: (80 * i).ms).fadeIn(duration: 200.ms).slideY(begin: .5, curve: Curves.easeOutBack),
-      );
-    }
-
-    // Two rows that share whatever height the screen has left, so short
-    // phones never clip the second row.
-    return LayoutBuilder(
-      builder: (context, c) {
-        final rowH = min((c.maxHeight - 12) / 2, 72.0);
-        return Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (final r in [0, 2]) ...[
-              if (r > 0) const SizedBox(height: 12),
-              SizedBox(
-                height: rowH,
-                child: Row(children: [tile(r), const SizedBox(width: 12), tile(r + 1)]),
-              ),
-            ],
-          ],
-        );
+    final closed = phase == _Phase.closed;
+    return AnswerGrid(
+      count: options.length,
+      slab: (i) {
+        final o = options[i];
+        return AnswerSlab(
+              key: keys[o],
+              text: o,
+              place: i,
+              state: switch (phase) {
+                _Phase.closed => AnswerState.waiting,
+                _Phase.answering => AnswerState.open,
+                _Phase.revealed when o == answer => AnswerState.right,
+                _Phase.revealed when o == picked => AnswerState.wrong,
+                _Phase.revealed => AnswerState.passed,
+              },
+              onTap: () => onPick(o),
+            )
+            // They light up one after the other when the card is open.
+            .animate(key: ValueKey(closed), delay: (70 * i).ms)
+            .fadeIn(begin: closed ? 0 : .4, duration: 180.ms)
+            .scaleXY(begin: closed ? 1 : .86, end: 1, duration: 320.ms, curve: Curves.easeOutBack);
       },
     );
-  }
-}
-
-enum _OptState { idle, correct, wrong, dim }
-
-class _OptionTile extends StatelessWidget {
-  const _OptionTile({super.key, required this.text, required this.state, required this.onTap});
-  final String text;
-  final _OptState state;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (bg, fg, icon) = switch (state) {
-      _OptState.idle => (AppColors.cream, AppColors.ink, null),
-      _OptState.correct => (AppColors.turquoise, AppColors.ink, Icons.check_circle_rounded),
-      _OptState.wrong => (AppColors.coral, Colors.white, Icons.cancel_rounded),
-      _OptState.dim => (AppColors.cream.withValues(alpha: .25), AppColors.cream.withValues(alpha: .5), null),
-    };
-    Widget tile = GestureDetector(
-      onTap: state == _OptState.idle ? onTap : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [BoxShadow(color: Color.lerp(bg, Colors.black, .45)!, offset: const Offset(0, 5))],
-        ),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[Icon(icon, color: fg, size: 24), const SizedBox(width: 6)],
-            Flexible(
-              child: AnswerText(text, style: AppText.button.copyWith(color: fg, fontSize: 24)),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (state == _OptState.correct) {
-      tile = tile.animate().scaleXY(begin: 1, end: 1.08, duration: 160.ms).then().scaleXY(begin: 1.08, end: 1, duration: 200.ms);
-    } else if (state == _OptState.wrong) {
-      tile = tile.animate().shake(hz: 6, offset: const Offset(8, 0), duration: 450.ms);
-    }
-    return tile;
   }
 }

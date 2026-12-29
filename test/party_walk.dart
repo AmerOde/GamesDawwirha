@@ -11,6 +11,7 @@ import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/widgets/big_button.dart';
 import 'package:majlis/widgets/flip_card.dart';
+import 'package:majlis/widgets/slab.dart';
 
 import 'phone.dart';
 
@@ -100,8 +101,8 @@ class PartyWalk {
           await _ready();
           await phone.see('bet');
           await phone.tap(s.isTeams ? find.text(Team.values[i % 2].label).last : find.byType(PlayerPick).at(i));
-          final chips = find.byType(ChoiceChip);
-          if (chips.evaluate().isNotEmpty) await phone.tap(chips.last);
+          final stakes = find.byWidgetPredicate((w) => w is PressSlab && w.key != null);
+          if (stakes.evaluate().isNotEmpty) await phone.tap(stakes.last);
           await phone.see('bet chosen');
           await phone.press('راهنت 🤫');
         }
@@ -166,7 +167,7 @@ class PartyWalk {
       await phone.see('proverb end');
       await phone.tap(i == 2 ? find.byType(TextButton) : find.byType(PlayerPick).at(i % roster.length));
       await phone.see('proverb winner');
-      await phone.tap(find.byType(OutlinedButton));
+      await phone.tap(find.text('اشرح المثل'));
       await phone.see('proverb meaning');
       await _next();
     }

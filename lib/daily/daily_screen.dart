@@ -8,24 +8,30 @@ import 'package:share_plus/share_plus.dart';
 
 import '../core/music.dart';
 import '../core/numbers.dart';
+import '../core/share.dart';
 import '../core/sfx.dart';
 import '../core/telemetry.dart';
 import '../core/theme.dart';
 import '../features/host/host_lines.dart';
 import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
-import '../widgets/player_avatar.dart';
-import '../widgets/big_button.dart';
-import '../widgets/game_icon.dart';
 import '../widgets/background_theme.dart';
+import '../widgets/big_button.dart';
+import '../widgets/category_look.dart';
+import '../widgets/fit.dart';
+import '../widgets/game_icon.dart';
+import '../widgets/game_icon_button.dart';
 import '../widgets/load_failed.dart';
+import '../widgets/medal.dart';
 import '../widgets/music_spot.dart';
 import '../widgets/night_background.dart';
-import 'daily_puzzle.dart';
-import '../widgets/game_icon_button.dart';
-import '../core/share.dart';
-import '../widgets/fit.dart';
+import '../widgets/player_avatar.dart';
+import '../widgets/scroll_shade.dart';
+import '../widgets/show_card.dart';
 import '../widgets/show_title.dart';
+import '../widgets/slab.dart';
+import '../widgets/step_coins.dart';
+import 'daily_puzzle.dart';
 
 /// 🔍 لغز اليوم: read سلّوم's clues, spell the answer from the tiles. The
 /// fewer clues, the better; a wrong guess costs a clue.
@@ -150,7 +156,7 @@ class _DailyBoardState extends State<DailyBoard> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Column(
         children: [
           const SizedBox(height: 6),
@@ -176,30 +182,24 @@ class _DailyBoardState extends State<DailyBoard> {
   Widget _playing({required bool host}) {
     return Column(
       children: [
-        Row(
-          children: [
-            InfoChip(text: _p.categoryLabel),
-            const Spacer(),
-            _ClueSteps(attempt: _a),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Expanded(child: _ClueList(attempt: _a)),
-        if (host) ...[const SizedBox(height: 6), HostRow(mood: _mood, line: _line, size: fitted(context, 60, 72))],
+        const SizedBox(height: 4),
+        Expanded(child: _ClueCard(attempt: _a)),
+        if (host) ...[const SizedBox(height: 4), HostRow(mood: _mood, line: _line, size: fitted(context, 60, 72))],
         const SizedBox(height: 10),
         _Slots(
           puzzle: _p,
           letters: [for (final t in _slots) t == null ? null : _tiles[t]],
           onTap: _clearSlot,
         ).animate(key: ValueKey(_shake), target: _shake == 0 ? 0 : 1).shake(hz: 5, offset: const Offset(10, 0), duration: 450.ms),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         _TileGrid(tiles: _tiles, used: {for (final t in _slots) ?t}, onTap: _tap),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Row(
           children: [
             Expanded(
               child: BigButton(
-                label: _a.canHint ? 'تلميح جديد 💡' : 'خلصت التلميحات',
+                label: _a.canHint ? 'تلميح جديد' : 'خلصت التلميحات',
+                sign: _a.canHint ? GameArt.bulb : null,
                 color: AppColors.gold,
                 textColor: AppColors.ink,
                 height: 56,
@@ -227,18 +227,21 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      spacing: 8,
       children: [
         GameIconButton.back(context),
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
+          child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Row(
-              children: [
-                const ScreenTitle('لغز اليوم', art: GameArt.daily, size: 32),
-                const SizedBox(width: 8),
-                Text('#${day + 1}', style: AppText.big.copyWith(fontSize: 22, color: AppColors.sand)),
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                spacing: 8,
+                children: [
+                  const ScreenTitle('لغز اليوم', art: GameArt.daily, size: 34),
+                  Text('#${day + 1}', style: AppText.big.copyWith(fontSize: 21, color: AppColors.cream)),
+                ],
+              ),
             ),
           ),
         ),
@@ -248,87 +251,106 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// Five boxes: clues used so far light up.
-class _ClueSteps extends StatelessWidget {
-  const _ClueSteps({required this.attempt});
+/// What is asked for on the band, with a coin per clue: those that are used
+/// up, the one it is at, and those still to come. On the paper the clues so
+/// far: the newest big, and under it the ones before.
+class _ClueCard extends StatelessWidget {
+  const _ClueCard({required this.attempt});
   final DailyAttempt attempt;
+
+  static const _band = 50.0, _art = 68.0;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final look = CategoryLook.of(attempt.puzzle.category), clues = attempt.puzzle.clues, n = attempt.revealed;
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        for (var i = 1; i <= DailyNumbers.clues; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: 18,
-            height: 18,
-            decoration: BoxDecoration(
-              color: i < attempt.revealed ? AppColors.coral : (i == attempt.revealed ? AppColors.gold : Colors.white12),
-              borderRadius: BorderRadius.circular(5),
+        ShowCard(
+          color: look.color,
+          high: _band,
+          padding: EdgeInsets.zero,
+          band: Row(
+            spacing: 8,
+            children: [
+              const SizedBox(width: 4),
+              Expanded(
+                flex: 5,
+                child: Align(alignment: AlignmentDirectional.centerStart, child: ShowTitle.cream(CategoryLook.nameIn(attempt.puzzle.categoryLabel), size: 27)),
+              ),
+              Flexible(
+                flex: 6,
+                child: StepCoins(count: DailyNumbers.clues, index: n - 1, marks: [for (var i = 1; i < n; i++) false], size: 23),
+              ),
+              const SizedBox(width: _art + 2),
+            ],
+          ),
+          child: LayoutBuilder(
+            builder: (_, room) => SingleChildScrollView(
+              key: ValueKey(n),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: room.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 9, 14, 7),
+                          child: Center(
+                            child: Text(clues[n - 1], textAlign: TextAlign.center, style: AppText.question.copyWith(fontSize: 25, height: 1.35))
+                                .animate(key: ValueKey(n))
+                                .fadeIn(duration: 200.ms)
+                                .scale(begin: const Offset(.7, .7), curve: Curves.easeOutBack, duration: 350.ms),
+                          ),
+                        ),
+                      ),
+                      for (var i = n - 2; i >= 0; i--) _OldClue(number: i + 1, text: clues[i]),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-      ],
-    );
-  }
-}
-
-/// The clues so far, newest on top and brightest.
-class _ClueList extends StatelessWidget {
-  const _ClueList({required this.attempt});
-  final DailyAttempt attempt;
-
-  @override
-  Widget build(BuildContext context) {
-    final clues = attempt.puzzle.clues;
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        for (var i = attempt.revealed - 1; i >= 0; i--)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _ClueCard(number: i + 1, text: clues[i], newest: i == attempt.revealed - 1),
+        ),
+        PositionedDirectional(
+          top: _band - _art * .9,
+          end: 16,
+          child: IgnorePointer(
+            child: Transform.rotate(
+              angle: -.12,
+              child: Image.asset(look.art, height: _art, filterQuality: FilterQuality.medium),
+            ),
           ),
+        ),
       ],
     );
   }
 }
 
-class _ClueCard extends StatelessWidget {
-  const _ClueCard({required this.number, required this.text, required this.newest});
+/// A clue that did not help: small, at the lower end of the paper.
+class _OldClue extends StatelessWidget {
+  const _OldClue({required this.number, required this.text});
   final int number;
   final String text;
-  final bool newest;
 
   @override
-  Widget build(BuildContext context) {
-    final card = Container(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-      decoration: BoxDecoration(
-        color: newest ? AppColors.cream : Colors.white.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: newest ? AppColors.gold : Colors.white12, width: newest ? 3 : 2),
-      ),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      border: Border(top: BorderSide(color: Color(0x40A35A08), width: 1.5)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 9,
         children: [
-          Container(
-            width: 30,
-            height: 30,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: newest ? AppColors.orange : Colors.white12, shape: BoxShape.circle),
-            child: Text('$number', style: AppText.button.copyWith(fontSize: 17, color: Colors.white)),
-          ),
-          const SizedBox(width: 10),
+          Medal.text('$number', size: 25, look: SlabLook.paper),
           Expanded(
-            child: Text(text, style: newest ? AppText.question.copyWith(fontSize: 22) : AppText.body.copyWith(color: AppColors.sand)),
+            child: Text(text, style: AppText.body.copyWith(fontSize: 16.5, height: 1.3, color: const Color(0xFF6B4A33))),
           ),
         ],
       ),
-    );
-    if (!newest) return card;
-    return card.animate(key: ValueKey(number)).fadeIn(duration: 250.ms).slideY(begin: -.3, curve: Curves.easeOutBack);
-  }
+    ),
+  );
 }
 
 /// The answer's boxes, right to left, with a gap between words. Where that
@@ -341,7 +363,7 @@ class _Slots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = puzzle.words;
+    final words = puzzle.words, next = letters.indexOf(null);
     return LayoutBuilder(
       builder: (context, c) {
         double fit(int boxes, int gaps) => (c.maxWidth - 6 * boxes - 18 * gaps) / boxes;
@@ -357,24 +379,21 @@ class _Slots extends StatelessWidget {
             final l = letters[idx];
             boxes.add(
               GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: () => onTap(idx),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  width: size,
-                  height: size * 1.15,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: l == null ? Colors.white.withValues(alpha: .06) : AppColors.cream,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: l == null ? Colors.white30 : AppColors.gold, width: 2.5),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: SizedBox(
+                    width: size,
+                    height: size * 1.15,
+                    child: l == null
+                        ? CustomPaint(painter: _HolePainter(next: idx == next))
+                        : _LetterTile(
+                            l,
+                            size: size,
+                            rim: AppColors.gold,
+                          ).animate().scale(begin: const Offset(.4, .4), curve: Curves.easeOutBack, duration: 200.ms),
                   ),
-                  child: l == null
-                      ? null
-                      : Text(
-                          l,
-                          style: AppText.big.copyWith(fontSize: size * .6, color: AppColors.ink, height: 1.2),
-                        ).animate().scale(begin: const Offset(.4, .4), curve: Curves.easeOutBack, duration: 200.ms),
                 ),
               ),
             );
@@ -385,6 +404,53 @@ class _Slots extends StatelessWidget {
       },
     );
   }
+}
+
+/// Where a letter goes: a hole in the board. The [next] one has light around it.
+class _HolePainter extends CustomPainter {
+  const _HolePainter({required this.next});
+  final bool next;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final hole = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.width * .26));
+    canvas
+      ..drawRRect(hole, Paint()..color = const Color(0xD9160A30))
+      ..drawRRect(
+        hole.deflate(1.2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = next ? 2.6 : 2
+          ..color = next ? AppColors.gold : const Color(0xFF6B51A8),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_HolePainter old) => old.next != next;
+}
+
+/// A letter on a thick piece of ivory.
+class _LetterTile extends StatelessWidget {
+  const _LetterTile(this.letter, {required this.size, this.rim});
+  final String letter;
+  final double size;
+  final Color? rim;
+
+  @override
+  Widget build(BuildContext context) => Slab(
+    look: SlabLook.paper,
+    radius: size * .26,
+    depth: size * .1,
+    rim: rim,
+    gloss: false,
+    child: Center(
+      child: Text(
+        letter,
+        textScaler: TextScaler.noScaling,
+        style: AppText.big.copyWith(fontSize: size * .58, color: AppColors.ink, height: 1.2),
+      ),
+    ),
+  );
 }
 
 class _TileGrid extends StatelessWidget {
@@ -398,34 +464,35 @@ class _TileGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final perRow = (tiles.length / 2).ceil().clamp(6, 8);
-        final size = ((c.maxWidth - 8 * (perRow - 1)) / perRow).clamp(36.0, 54.0);
+        final size = ((c.maxWidth - 7 * (perRow - 1)) / perRow).clamp(36.0, 56.0);
         return Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: 7,
+          runSpacing: 7,
           alignment: WrapAlignment.center,
           children: [
             for (final (i, t) in tiles.indexed)
-              GestureDetector(
+              SizedBox(
                 key: ValueKey('tile-$i'),
-                onTap: used.contains(i) ? null : () => onTap(i),
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 150),
-                  opacity: used.contains(i) ? .18 : 1,
-                  child: Container(
-                    width: size,
-                    height: size,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.turquoise,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: const [BoxShadow(color: Color(0xFF138A7B), offset: Offset(0, 4))],
-                    ),
-                    child: Text(
-                      t,
-                      style: AppText.big.copyWith(fontSize: size * .55, color: AppColors.ink, height: 1.2),
-                    ),
-                  ),
-                ),
+                width: size,
+                height: size * 1.04,
+                child: used.contains(i)
+                    ? const CustomPaint(painter: _HolePainter(next: false))
+                    : PressSlab(
+                        look: SlabLook.paper,
+                        radius: size * .26,
+                        depth: size * .1,
+                        gloss: false,
+                        // It has a sound of its own.
+                        quiet: true,
+                        onTap: () => onTap(i),
+                        child: Center(
+                          child: Text(
+                            t,
+                            textScaler: TextScaler.noScaling,
+                            style: AppText.big.copyWith(fontSize: size * .54, color: AppColors.ink, height: 1.2),
+                          ),
+                        ),
+                      ),
               ),
           ],
         );
@@ -477,105 +544,136 @@ class _DoneViewState extends State<_DoneView> {
 
   @override
   Widget build(BuildContext context) {
-    final a = widget.attempt;
-    final s = widget.stats;
+    final a = widget.attempt, s = widget.stats, look = CategoryLook.of(a.puzzle.category);
     final streak = s.streakOn(widget.day);
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 18),
-      children: [
-        const SizedBox(height: 6),
-        if (_won)
-          const Center(
-            child: GameIcon(emoji: '🏆', asset: GameArt.trophy, size: 64),
-          ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
-        Center(
-          child: Text(
-            _won ? '🎉 حلّيته!' : '😅 غلبك اليوم',
-            style: AppText.logo.copyWith(fontSize: 48, color: _won ? AppColors.gold : AppColors.coral),
-          ).animate().scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 900.ms),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          decoration: BoxDecoration(
-            color: AppColors.cream,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.gold, width: 3),
-          ),
-          child: Column(
-            children: [
-              Text(a.puzzle.categoryLabel, style: AppText.small.copyWith(color: const Color(0xFFA2501A))),
-              Text(a.puzzle.answer, style: AppText.logo.copyWith(fontSize: 52, color: AppColors.ink, height: 1.3)),
-              if (a.puzzle.fact.isNotEmpty)
-                Text(
-                  '💡 ${a.puzzle.fact}',
-                  style: AppText.body.copyWith(color: AppColors.ink, fontSize: 17),
-                  textAlign: TextAlign.center,
+    return ScrollShade(
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 18),
+        children: [
+          SizedBox(
+            height: 84,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 10,
+              children: [
+                if (_won)
+                  Image.asset(
+                    GameArt.bigTrophy,
+                    height: 76,
+                    filterQuality: FilterQuality.medium,
+                  ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
+                Flexible(
+                  child:
+                      (_won ? const ShowTitle('حلّيته!', size: 56) : const ShowTitle('غلبك اليوم', size: 52, color: Color(0xFFFF7A86), edge: Color(0xFF8E1230)))
+                          .animate()
+                          .scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 900.ms),
                 ),
-            ],
+              ],
+            ),
           ),
-        ).animate(delay: 200.ms).fadeIn().slideY(begin: .2),
-        const SizedBox(height: 14),
-        _Squares(attempt: a),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            _Stat(value: '${s.played}', label: 'لعبت'),
-            _Stat(value: '${s.played == 0 ? 0 : (100 * s.won / s.played).round()}%', label: 'حلّيت'),
-            _Stat(value: '🔥 $streak', label: 'ورا بعض'),
-            _Stat(value: '${s.best}', label: 'أطول سلسلة'),
-          ],
-        ),
-        const SizedBox(height: 12),
-        HostRow(mood: _won ? HostMood.celebrating : HostMood.sad, line: _line, size: 76),
-        const SizedBox(height: 12),
-        Center(child: Text('اللغز الجاي بعد', style: AppText.small)),
-        Center(
-          child: Text(
-            _countdown,
-            textDirection: TextDirection.ltr,
-            style: AppText.big.copyWith(fontSize: 34, color: AppColors.turquoise),
+          const SizedBox(height: 8),
+          TopicCard(
+            color: look.color,
+            label: CategoryLook.nameIn(a.puzzle.categoryLabel),
+            art: look.art,
+            fit: CardFit.hug,
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+            child: Column(
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(a.puzzle.answer, style: AppText.logo.copyWith(fontSize: 54, color: AppColors.ink, height: 1.25)),
+                ),
+                if (a.puzzle.fact.isNotEmpty)
+                  Row(
+                    spacing: 9,
+                    children: [
+                      Image.asset(GameArt.bulb, height: 36, filterQuality: FilterQuality.medium),
+                      Expanded(
+                        child: Text(a.puzzle.fact, style: AppText.body.copyWith(color: AppColors.ink, fontSize: 16.5, height: 1.35)),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ).animate(delay: 200.ms).fadeIn().slideY(begin: .2),
+          const SizedBox(height: 12),
+          Center(child: _Marks(attempt: a)),
+          const SizedBox(height: 12),
+          Slab(
+            look: SlabLook.night,
+            rim: AppColors.gold,
+            radius: 20,
+            padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
+            child: Row(
+              children: [
+                _Stat(value: '${s.played}', label: 'لعبت'),
+                _Stat(value: '${s.played == 0 ? 0 : (100 * s.won / s.played).round()}%', label: 'حلّيت'),
+                _Stat(value: '$streak', label: 'ورا بعض'),
+                _Stat(value: '${s.best}', label: 'أطول سلسلة'),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        BigButton(
-          label: 'شارك نتيجتك',
-          icon: Icons.ios_share_rounded,
-          color: AppColors.turquoise,
-          textColor: AppColors.ink,
-          onPressed: () => shareOut('daily', ShareParams(text: shareText(a, widget.day, streak), sharePositionOrigin: shareOrigin(context))),
-        ),
-      ],
+          const SizedBox(height: 10),
+          HostRow(mood: _won ? HostMood.celebrating : HostMood.sad, line: _line, size: 76),
+          const SizedBox(height: 12),
+          Center(
+            child: Slab(
+              look: SlabLook.night,
+              radius: 18,
+              depth: 4,
+              padding: const EdgeInsetsDirectional.fromSTEB(9, 3, 16, 3),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  spacing: 9,
+                  children: [
+                    Image.asset(GameArt.hourglass, height: 36, filterQuality: FilterQuality.medium),
+                    Text('اللغز الجاي بعد', style: AppText.button.copyWith(fontSize: 17, color: AppColors.cream)),
+                    Text(
+                      _countdown,
+                      textDirection: TextDirection.ltr,
+                      style: AppText.big.copyWith(fontSize: 27, height: 1.3, color: AppColors.gold),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          BigButton(
+            label: 'شارك نتيجتك',
+            icon: Icons.ios_share_rounded,
+            color: AppColors.turquoise,
+            textColor: AppColors.ink,
+            shine: true,
+            onPressed: () => shareOut('daily', ShareParams(text: shareText(a, widget.day, streak), sharePositionOrigin: shareOrigin(context))),
+          ),
+        ],
+      ),
     );
   }
 }
 
-/// The squares from the share text, drawn as boxes: old Androids cannot
-/// draw the colored square emoji.
-class _Squares extends StatelessWidget {
-  const _Squares({required this.attempt});
+/// The squares from the share text, as coins: a check for the clue that gave
+/// it away, a cross for those before, and the light is off where none was needed.
+class _Marks extends StatelessWidget {
+  const _Marks({required this.attempt});
   final DailyAttempt attempt;
 
   @override
   Widget build(BuildContext context) {
     final marks = attempt.squares.runes.map(String.fromCharCode).toList();
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 9,
       children: [
         for (final (i, m) in marks.indexed)
-          Container(
-            width: 40,
-            height: 40,
-            margin: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: BoxDecoration(
-              color: switch (m) {
-                '🟩' => AppColors.turquoise,
-                '🟥' => AppColors.coral,
-                _ => Colors.white12,
-              },
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ).animate(delay: (300 + 120 * i).ms).scale(begin: const Offset(0, 0), curve: Curves.easeOutBack),
+          switch (m) {
+            '🟩' => Medal.icon(Icons.check_rounded, size: 44, look: SlabLook.right),
+            '🟥' => Medal.icon(Icons.close_rounded, size: 40, look: SlabLook.wrong),
+            _ => Medal.text('${i + 1}', size: 40, look: SlabLook.off),
+          }.animate(delay: (300 + 120 * i).ms).scale(begin: const Offset(0, 0), curve: Curves.easeOutBack),
       ],
     );
   }
@@ -587,14 +685,19 @@ class _Stat extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          Text(value, textDirection: TextDirection.ltr, style: AppText.big.copyWith(fontSize: 26)),
-          Text(label, style: AppText.small),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      children: [
+        Text(
+          value,
+          textDirection: TextDirection.ltr,
+          style: AppText.big.copyWith(fontSize: 27, height: 1.25, color: AppColors.gold),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label, style: AppText.small.copyWith(fontSize: 14, height: 1.25, color: AppColors.cream)),
+        ),
+      ],
+    ),
+  );
 }

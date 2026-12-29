@@ -21,14 +21,17 @@ import '../../harbouq/host/harbouq.dart';
 import '../../harbouq/screens/world_screen.dart';
 import '../../online/online_screen.dart';
 import '../../online/online_setup.dart';
-import '../../widgets/player_avatar.dart';
+import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
-import '../../widgets/background_theme.dart';
 import '../../widgets/juice.dart';
+import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/player_avatar.dart';
 import '../../widgets/show_time.dart';
+import '../../widgets/slab.dart';
+import '../../widgets/tokens.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../players/players_screen.dart';
@@ -227,25 +230,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
           840,
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: PressScale(
+            child: PressSlab(
+              look: SlabLook.of(const Color(0xFF3F63D8), text: Colors.white),
+              radius: 19,
+              depth: 5,
               onTap: () => pushScreen(context, const OnlineScreen()),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
-                decoration: BoxDecoration(
-                  color: AppColors.turquoise.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(40),
-                  border: Border.all(color: AppColors.turquoise.withValues(alpha: .7), width: 1.5),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.public_rounded, color: AppColors.turquoise, size: 22),
-                      const SizedBox(width: 7),
-                      Text('أصحابك بعيدين؟ العبوا عن بعد', style: AppText.button.copyWith(fontSize: 17, color: AppColors.turquoise)),
-                    ],
-                  ),
+              padding: const EdgeInsetsDirectional.fromSTEB(11, 2, 15, 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  spacing: 9,
+                  children: [
+                    Image.asset(GameArt.chat, height: 31, filterQuality: FilterQuality.medium),
+                    Text('أصحابك بعيدين؟ العبوا عن بعد', style: AppText.button.copyWith(fontSize: 17.5, color: Colors.white)),
+                  ],
                 ),
               ),
             ),
@@ -253,7 +251,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
         ),
       // For playing alone: سلّوم's daily puzzle and حربوق's world.
       if (daily || harbouq) ...[
-        const SizedBox(height: 24),
+        const SizedBox(height: 27),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -302,12 +300,15 @@ class _DailyButton extends ConsumerWidget {
     final done = stats != null && stats.day == today && stats.outcome != DailyOutcome.playing;
     final streak = stats?.streakOn(today) ?? 0;
     return _ModeCard(
-      art: GameArt.daily,
+      art: Image.asset(GameArt.daily, filterQuality: FilterQuality.medium),
       title: 'لغز اليوم',
-      subtitle: done ? 'حلّيته ✅ تعال بكرة' : 'لحالك؟ حلّ لغز',
-      color: AppColors.turquoise,
-      active: !done,
-      chip: streak > 0 ? InfoChip(text: '🔥 $streak', color: AppColors.orange) : null,
+      below: [Text(done ? 'حلّيته! تعال بكرة' : 'لحالك؟ حلّ لغز', style: _ModeCard.small)],
+      color: const Color(0xFF0E9087),
+      corner: streak > 0
+          ? InfoChip(text: '🔥 $streak', color: AppColors.orange)
+          : done
+          ? Medal.icon(Icons.check_rounded, size: 27, look: SlabLook.right)
+          : null,
       onTap: () async {
         await pushScreen(context, const DailyScreen());
         // Back from the puzzle: refresh the streak and the "done" mark.
@@ -326,12 +327,16 @@ class _HarbouqButton extends ConsumerWidget {
     final p = ref.watch(harbouqStoreProvider).value?.progress;
     final caseStars = ref.watch(caseStoreProvider).value?.progress.total ?? 0;
     return _ModeCard(
-      art: HarbouqMood.investigate.asset,
-      bust: true,
+      art: const HarbouqMedal(mood: HarbouqMood.investigate, size: _ModeCard.high),
       title: 'عالم حربوق',
-      subtitle: p == null || p.xp == 0 ? 'تحديات ذكاء لحالك' : 'مستواك ${p.playerLevel} • ⭐ ${p.totalStars + caseStars}',
-      color: AppColors.gold,
-      active: true,
+      below: p == null || p.xp == 0
+          ? [Text('تحديات ذكاء لحالك', style: _ModeCard.small)]
+          : [
+              Text('مستواك ${p.playerLevel}', style: _ModeCard.small),
+              const TokenRow.star(size: 17),
+              Text('${p.totalStars + caseStars}', style: _ModeCard.small),
+            ],
+      color: const Color(0xFF7A45D8),
       onTap: () async {
         await pushScreen(context, const HarbouqWorldScreen());
         ref.invalidate(harbouqStoreProvider);
@@ -340,93 +345,57 @@ class _HarbouqButton extends ConsumerWidget {
   }
 }
 
-/// Something to play alone. Its picture is bigger than the card.
+/// Something to play alone. Its picture leans out over the card.
 class _ModeCard extends StatelessWidget {
-  const _ModeCard({
-    required this.art,
-    this.bust = false,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.active,
-    required this.onTap,
-    this.chip,
-  });
-  final String art;
-
-  /// The picture ends at a shoulder and a chest. The one is at the edge of the
-  /// card, the other fades out.
-  final bool bust;
+  const _ModeCard({required this.art, required this.title, required this.below, required this.color, required this.onTap, this.corner});
+  final Widget art;
   final String title;
-  final String subtitle;
-  final Color color;
-  final bool active;
-  final VoidCallback onTap;
-  final Widget? chip;
 
-  static const _art = 78.0;
-  static const _fade = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0x00FFFFFF)], stops: [.76, .98]);
+  /// What is under the title, one after the other.
+  final List<Widget> below;
+  final Color color;
+  final VoidCallback onTap;
+  final Widget? corner;
+
+  /// How high the picture is, and how much of that is on the card.
+  static const high = 82.0, _on = 47.0;
+
+  static final small = AppText.small.copyWith(fontSize: 14.5, height: 1.3, color: const Color(0xFFFFEFC9));
 
   @override
-  Widget build(BuildContext context) {
-    final picture = Image.asset(
-      art,
-      width: _art,
-      height: _art,
-      fit: BoxFit.contain,
-      alignment: Alignment.bottomCenter,
-      cacheHeight: (_art * MediaQuery.devicePixelRatioOf(context)).round(),
-      filterQuality: FilterQuality.medium,
-      errorBuilder: (_, _, _) => const SizedBox(),
-    );
-    return PressScale(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        fit: StackFit.passthrough,
-        children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 50, 12, 9),
-            decoration: BoxDecoration(
-              // Tinted glass in the card's own color, brighter when it has
-              // something waiting.
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  color.withValues(alpha: active ? .42 : .14),
-                  const Color(0xFF1E1440).withValues(alpha: .82),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: active ? color : Colors.white24, width: 2.5),
-              boxShadow: [if (active) BoxShadow(color: color.withValues(alpha: .35), blurRadius: 18, spreadRadius: -2)],
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    fit: StackFit.passthrough,
+    children: [
+      PressSlab(
+        look: SlabLook.of(color, text: Colors.white),
+        radius: 23,
+        onTap: onTap,
+        padding: const EdgeInsets.fromLTRB(11, _on, 11, 4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // One line each, or the card would keep room for the two they
+            // would take if they didn't shrink.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(title, maxLines: 1, style: AppText.big.copyWith(fontSize: 24, height: 1.25, color: Colors.white)),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // One line each, or the card would keep room for the two they
-                // would take if they didn't shrink.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(title, maxLines: 1, style: AppText.button.copyWith(fontSize: 21, height: 1.25, color: AppColors.cream)),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(subtitle, maxLines: 1, style: AppText.small.copyWith(fontSize: 14)),
-                ),
-              ],
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(spacing: 5, children: below),
             ),
-          ),
-          PositionedDirectional(
-            top: 50 - _art,
-            end: bust ? 2.5 : 8,
-            child: bust ? ShaderMask(blendMode: BlendMode.dstIn, shaderCallback: _fade.createShader, child: picture) : picture,
-          ),
-          if (chip != null) PositionedDirectional(top: 9, start: 10, child: chip!),
-        ],
+          ],
+        ),
       ),
-    );
-  }
+      PositionedDirectional(
+        top: _on - high,
+        end: 7,
+        height: high,
+        child: IgnorePointer(child: art),
+      ),
+      if (corner case final corner?) PositionedDirectional(top: 9, start: 9, child: IgnorePointer(child: corner)),
+    ],
+  );
 }

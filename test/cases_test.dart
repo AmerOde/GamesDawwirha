@@ -103,7 +103,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('ألعبها لحالي 🕵️'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('📌 الأدلة'), findsOneWidget);
+    expect(find.text('الأدلة'), findsOneWidget);
     await tester.tap(find.text('اتّهم 👉'));
     await tester.pump(const Duration(seconds: 1));
     final innocent = all[0].suspects.firstWhere((s) => s.id != all[0].culprit);
@@ -112,7 +112,7 @@ void main() {
     expect(find.text('بقت لك محاولة وحدة ☝️'), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('suspect-${all[0].culprit}')));
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('🎉 كشفته!'), findsOneWidget);
+    expect(find.text('كشفته!'), findsOneWidget);
     expect(store.progress.starsFor(all[0].id), 2);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
@@ -152,9 +152,9 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('المحققين الشاطرين 🕵️'), findsOneWidget);
-    expect(find.text('✅'), findsOneWidget);
-    expect(find.text('❌'), findsOneWidget);
+    expect(find.text('المحققين الشاطرين'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
     expect(store.progress.isDone(c.id), isTrue);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));

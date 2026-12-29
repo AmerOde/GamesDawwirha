@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/features/rounds/round_widgets.dart';
 import 'package:majlis/main.dart';
 import 'package:majlis/widgets/big_button.dart';
+import 'package:majlis/widgets/slab.dart';
 
 /// The real app on a phone of any size, used the way a player does: by what
 /// is on the screen. It writes down in [problems] what would have stopped or
@@ -126,8 +127,8 @@ class Phone {
         b.onPressed!();
       case final PlayerPick p:
         p.onTap!();
-      case final ChoiceChip c:
-        c.onSelected!(true);
+      case final PressSlab s:
+        s.onTap!();
       default:
         final around = find.ancestor(of: f, matching: find.byType(GestureDetector)), inside = find.descendant(of: f, matching: find.byType(GestureDetector));
         tester.widget<GestureDetector>((inside.evaluate().isEmpty ? around : inside).first).onTap!();
@@ -187,9 +188,11 @@ class Phone {
   }
 
   /// The texts on the screen, with the size of their letters on the glass.
+  /// What has yet to appear is not there.
   Map<RenderObject, ({String said, double size, bool cut})> _texts() {
     final texts = <RenderObject, ({String said, double size, bool cut})>{};
     void look(RenderObject o) {
+      if (o is RenderAnimatedOpacity && o.opacity.value == 0 || o is RenderOpacity && o.opacity == 0) return;
       if (o is RenderParagraph) {
         final said = o.text.toPlainText(includePlaceholders: false).replaceAll('\n', ' ');
         if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(said)) {

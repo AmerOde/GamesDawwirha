@@ -6,9 +6,16 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
+import '../../widgets/game_icon.dart';
+import '../../widgets/ink_stamp.dart';
+import '../../widgets/medal.dart';
+import '../../widgets/show_title.dart';
+import '../../widgets/slab.dart';
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
 import '../suspects.dart';
+import '../widgets/note_card.dart';
+import '../widgets/testimony.dart';
 
 /// One مين الكذّاب؟ puzzle: a short story, three or four statements, and
 /// exactly one of them is a lie.
@@ -95,25 +102,29 @@ class _LiarViewState extends State<_LiarView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The story, on a note card.
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          decoration: BoxDecoration(
-            color: AppColors.cream,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.gold, width: 2.5),
+        NoteCard(
+          color: const Color(0xFFD9404F),
+          label: 'القصة',
+          art: GameArt.magnifier,
+          child: Text(
+            p.story,
+            style: AppText.body.copyWith(color: AppColors.ink, fontSize: 18, height: 1.45, fontWeight: FontWeight.w800),
           ),
-          child: Text(p.story, style: AppText.body.copyWith(color: AppColors.ink, fontSize: 17, height: 1.5)),
-        ).animate().fadeIn().slideY(begin: -.15),
-        const SizedBox(height: 10),
-        Text(
-          answered ? '' : 'اضغط على الكذّاب 👇',
-          textAlign: TextAlign.center,
-          style: AppText.small.copyWith(color: AppColors.gold),
+        ).animate().fadeIn(duration: 200.ms).slideY(begin: -.15, curve: Curves.easeOutBack),
+        // Once it is known there is nothing to ask, and less room.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          child: answered
+              ? const SizedBox(width: double.infinity, height: 10)
+              : const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 4),
+                  child: SizedBox(height: 26, child: Center(child: ShowTitle('مين فيهم الكذّاب؟', size: 21))),
+                ),
         ),
-        const SizedBox(height: 6),
         for (final (i, s) in _order.indexed) ...[
           _StatementCard(
+            key: s.who == p.liar ? widget.handle.place : null,
             who: s.who,
             says: s.says,
             state: !answered
@@ -124,7 +135,7 @@ class _LiarViewState extends State<_LiarView> {
                 ? _CardState.wrongPick
                 : _CardState.cleared,
             onTap: () => _pick(s.who),
-          ).animate(delay: (120 * i).ms).fadeIn().slideX(begin: .15),
+          ).animate(delay: (120 * i).ms).fadeIn(duration: 200.ms).slideX(begin: .15, curve: Curves.easeOutBack),
           const SizedBox(height: 8),
         ],
       ],
@@ -134,8 +145,9 @@ class _LiarViewState extends State<_LiarView> {
 
 enum _CardState { idle, liar, wrongPick, cleared }
 
+/// Someone's file: the photo, the name, and what they swear to.
 class _StatementCard extends StatelessWidget {
-  const _StatementCard({required this.who, required this.says, required this.state, required this.onTap});
+  const _StatementCard({super.key, required this.who, required this.says, required this.state, required this.onTap});
   final Suspect who;
   final String says;
   final _CardState state;
@@ -143,54 +155,37 @@ class _StatementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = switch (state) {
-      _CardState.idle => AppColors.gold.withValues(alpha: .7),
-      _CardState.liar => AppColors.coral,
-      _CardState.wrongPick => AppColors.sand,
-      _CardState.cleared => Colors.white24,
-    };
-    Widget card = GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2868), Color(0xFF2E1846)]),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: border, width: state == _CardState.liar ? 3.5 : 2.5),
-          boxShadow: [if (state == _CardState.liar) BoxShadow(color: AppColors.coral.withValues(alpha: .5), blurRadius: 16)],
+    final liar = state == _CardState.liar, quiet = state == _CardState.cleared || state == _CardState.wrongPick;
+    final card = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Testimony(
+          photo: SuspectPhoto(suspect: who, size: Testimony.size, dim: quiet),
+          name: who.name,
+          says: says,
+          color: liar ? Colors.white : AppColors.gold,
+          look: liar ? SlabLook.wrong : SlabLook.violet,
+          rim: liar ? AppColors.gold : null,
+          quiet: quiet,
+          onTap: state == _CardState.idle ? onTap : null,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SuspectPortrait(suspect: who, size: 62),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(who.name, style: AppText.button.copyWith(fontSize: 17, color: AppColors.gold)),
-                      const Spacer(),
-                      if (state == _CardState.liar)
-                        Text(
-                          '🤥 الكذّاب',
-                          style: AppText.small.copyWith(color: AppColors.coral, fontWeight: FontWeight.w800),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text('«$says»', style: AppText.body.copyWith(fontSize: 16, height: 1.45)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+        if (liar)
+          PositionedDirectional(
+            top: -7,
+            end: 8,
+            child: Transform.rotate(
+              angle: -.12,
+              child: const InkStamp('كذّاب!', size: 24),
+            ).animate(delay: 250.ms).fadeIn(duration: 90.ms).scale(begin: const Offset(2.4, 2.4), curve: Curves.easeInCubic, duration: 220.ms),
+          ),
+        if (state == _CardState.wrongPick)
+          PositionedDirectional(
+            top: -6,
+            start: -4,
+            child: Medal.icon(Icons.close_rounded, size: 34, look: SlabLook.wrong).animate().scale(curve: Curves.easeOutBack),
+          ),
+      ],
     );
-    if (state == _CardState.wrongPick) card = card.animate().shakeX(hz: 5, amount: 5, duration: 450.ms);
-    if (state == _CardState.cleared) card = Opacity(opacity: .55, child: card);
-    return card;
+    return state == _CardState.wrongPick ? card.animate().shakeX(hz: 5, amount: 5, duration: 450.ms) : card;
   }
 }

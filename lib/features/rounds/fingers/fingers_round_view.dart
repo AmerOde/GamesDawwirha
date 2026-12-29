@@ -12,9 +12,12 @@ import '../../../game/models.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
+import '../../../widgets/medal.dart';
 import '../../../widgets/night_background.dart';
-import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_card.dart';
 import '../../../widgets/show_title.dart';
+import '../../../widgets/slab.dart';
+import '../../../widgets/step_coins.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
@@ -109,7 +112,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
                   children: [
                     RoundChip(g.round, art: const FingersRound().art),
                     const Spacer(),
-                    _Dots(count: _games.length, index: _i),
+                    StepCoins(count: _games.length, index: _i),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -141,7 +144,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
             Expanded(
               child: PlayerGrid(
                 players: g.roster,
-                itemBuilder: (p, avatar) => PlayerPick(player: p, size: avatar * .8, onTap: () => _judge(p)),
+                itemBuilder: (p, avatar) => PlayerPick(player: p, size: avatar, onTap: () => _judge(p)),
               ),
             ),
           ],
@@ -150,33 +153,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (_winner != null) ...[
-              PlayerAvatar(
-                emoji: _winner!.emoji,
-                avatar: _winner!.avatar,
-                color: _winner!.color,
-                size: 110,
-                glow: true,
-                ring: AppColors.gold,
-              ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
-              const SizedBox(height: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(_winner!.name, style: AppText.logo.copyWith(fontSize: 40, color: _winner!.color)),
-                    const SizedBox(width: 12),
-                    Text(
-                      '+$_points',
-                      textDirection: TextDirection.ltr,
-                      style: AppText.logo.copyWith(fontSize: 40, color: AppColors.gold),
-                    ),
-                  ],
-                ),
-              ).animate().fadeIn().slideY(begin: .4),
-            ] else
-              const Salloum(mood: HostMood.facepalm, size: 140).animate().shake(),
+            if (_winner != null) ...[WhoGotIt(_winner!, points: _points, size: 140)] else const Salloum(mood: HostMood.facepalm, size: 140).animate().shake(),
           ],
         );
     }
@@ -227,36 +204,45 @@ class _RuleBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 10),
-      decoration: BoxDecoration(
-        color: AppColors.cream,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.gold, width: 3),
-      ),
-      child: Column(
+    final (color, art) = switch (game) {
+      FingerGame.reaction => (const Color(0xFF2B78D6), GameArt.lightning),
+      FingerGame.bomb => (const Color(0xFFCB3A3F), null),
+      FingerGame.luck => (const Color(0xFF2E9A44), null),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('${game.emoji} ${game.label}', style: AppText.logo.copyWith(fontSize: 28, color: AppColors.ink, height: 1.3)),
-              const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(12)),
-                child: Text(
-                  '+${game.points * multiplier}',
-                  textDirection: TextDirection.ltr,
-                  style: AppText.button.copyWith(fontSize: 17, color: Colors.white),
-                ),
-              ),
-            ],
+          TopicCard(
+            color: color,
+            label: game.label,
+            high: 44,
+            artHigh: 60,
+            picture: GameIcon(emoji: game.emoji, asset: art, size: 48),
+            fit: CardFit.hug,
+            padding: const EdgeInsets.fromLTRB(12, 7, 12, 5),
+            child: Text(
+              game.rule,
+              style: AppText.body.copyWith(color: AppColors.ink, fontSize: 17, height: 1.3),
+              textAlign: TextAlign.center,
+            ),
           ),
-          Text(
-            game.rule,
-            style: AppText.body.copyWith(color: AppColors.ink, fontSize: 17),
-            textAlign: TextAlign.center,
+          PositionedDirectional(
+            top: 6,
+            start: 16,
+            child: Slab(
+              look: SlabLook.gold,
+              radius: 15,
+              depth: 3,
+              shadow: false,
+              padding: const EdgeInsets.symmetric(horizontal: 9),
+              child: Text(
+                '+${game.points * multiplier}',
+                textDirection: TextDirection.ltr,
+                style: AppText.big.copyWith(fontSize: 21, height: 1.3, color: AppColors.ink),
+              ),
+            ),
           ),
         ],
       ),
@@ -264,32 +250,26 @@ class _RuleBanner extends StatelessWidget {
   }
 }
 
-class _Dots extends StatelessWidget {
-  const _Dots({required this.count, required this.index});
-  final int count;
-  final int index;
+// The arena ------------------------------------------------------------
+
+/// Faint rings on the glass, around the middle of it.
+class _Rings extends CustomPainter {
+  const _Rings();
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < count; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: i == index ? 22 : 10,
-            height: 10,
-            decoration: BoxDecoration(
-              color: i < index ? AppColors.turquoise : (i == index ? AppColors.gold : Colors.white24),
-              borderRadius: BorderRadius.circular(6),
-            ),
-          ),
-      ],
-    );
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 14
+      ..color = Colors.white.withValues(alpha: .045);
+    for (var r = 58.0; r < size.longestSide * .62; r += 52) {
+      canvas.drawCircle(size.center(Offset.zero), r, pen);
+    }
   }
-}
 
-// The arena ------------------------------------------------------------
+  @override
+  bool shouldRepaint(_Rings old) => false;
+}
 
 enum _Phase { gather, armed, go, bomb, boom, luck, done }
 
@@ -527,11 +507,11 @@ class FingerArenaState extends State<FingerArena> {
 
   // Drawing ------------------------------------------------------------
 
-  Color get _bg => switch (_phase) {
-    _Phase.armed => const Color(0xFF7A1E3A),
-    _Phase.go => const Color(0xFF1E8C5A),
-    _Phase.boom => const Color(0xFFE5532F),
-    _ => Colors.white.withValues(alpha: .06),
+  SlabLook get _look => switch (_phase) {
+    _Phase.armed => const SlabLook(light: Color(0xFFB53257), face: Color(0xFF7A1E3A), side: Color(0xFF3F0A1B)),
+    _Phase.go => const SlabLook(light: Color(0xFF37C98A), face: Color(0xFF1E8C5A), side: Color(0xFF0B4A2D)),
+    _Phase.boom => const SlabLook(light: Color(0xFFFFA04A), face: Color(0xFFE5532F), side: Color(0xFF7E1F0C)),
+    _ => const SlabLook(light: Color(0xFF3B2674), face: Color(0xFF231248), side: Color(0xFF12072B)),
   };
 
   @override
@@ -542,18 +522,16 @@ class FingerArenaState extends State<FingerArena> {
       onPointerMove: _move,
       onPointerUp: _up,
       onPointerCancel: _up,
-      child: AnimatedContainer(
+      child: TweenAnimationBuilder<SlabLook>(
+        tween: SlabLookTween(end: _look),
         duration: Duration(milliseconds: _phase == _Phase.go ? 60 : 300),
-        decoration: BoxDecoration(
-          color: _bg,
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: _phase == _Phase.done ? AppColors.gold : Colors.white24, width: 3),
-        ),
+        builder: (_, look, child) => Slab(look: look, radius: 30, depth: 7, gloss: false, rim: _phase == _Phase.done ? AppColors.gold : null, child: child),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(27),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
+              const Positioned.fill(child: CustomPaint(painter: _Rings())),
               Positioned.fill(
                 child: IgnorePointer(child: Center(child: _center())),
               ),
@@ -566,25 +544,25 @@ class FingerArenaState extends State<FingerArena> {
   }
 
   Widget _center() {
-    final big = AppText.logo.copyWith(fontSize: 44, height: 1.3);
     switch (_phase) {
       case _Phase.gather:
         final n = _fingers.length;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              '✋',
-              style: TextStyle(fontSize: 80),
+            const GameIcon(
+              emoji: '✋',
+              asset: GameArt.fingers,
+              size: 84,
             ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: -6, end: 6, duration: 700.ms, curve: Curves.easeInOut),
-            Text(n == 0 ? 'حطّوا أصابعكم هنا' : '$n ${n == 1 ? 'إصبع' : 'أصابع'}', style: big.copyWith(fontSize: 34)),
+            ShowTitle.cream(n == 0 ? 'حطّوا أصابعكم هنا' : '$n ${n == 1 ? 'إصبع' : 'أصابع'}', size: 33),
             Text(n < minFingers ? 'نحتاج $minFingers على الأقل' : 'ثبّتوا… بنبدأ 🔒', style: AppText.body.copyWith(color: AppColors.sand)),
           ],
         );
       case _Phase.armed:
-        return Text('🔴 لا تشيلون!', style: big).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.06, duration: 500.ms);
+        return const ShowTitle.cream('لا تشيلون!', size: 48).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.06, duration: 500.ms);
       case _Phase.go:
-        return Text('⚡ شيلوا!!', style: big.copyWith(fontSize: 60)).animate().scale(begin: const Offset(1.8, 1.8), duration: 200.ms);
+        return const ScreenTitle('شيلوا!!', art: GameArt.lightning, size: 64).animate().scale(begin: const Offset(1.8, 1.8), duration: 200.ms);
       case _Phase.bomb:
         return const Text(
           '💣',
@@ -593,7 +571,7 @@ class FingerArenaState extends State<FingerArena> {
       case _Phase.boom:
         return const Text('💥', style: TextStyle(fontSize: 150)).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 700.ms);
       case _Phase.luck:
-        return Text('🍀', style: big.copyWith(fontSize: 90)).animate(onPlay: (c) => c.repeat()).rotate(duration: 900.ms);
+        return const Text('🍀', style: TextStyle(fontSize: 90)).animate(onPlay: (c) => c.repeat()).rotate(duration: 900.ms);
       case _Phase.done:
         final won = _fingers.values.any((f) => f.winner);
         return Column(
@@ -612,19 +590,22 @@ class FingerArenaState extends State<FingerArena> {
     final spot = _phase == _Phase.luck && _spot == pointer;
     final safe = f.liftedAt != null && !f.winner;
     final Color fill;
-    String? mark;
+    Widget? mark;
     if (f.winner) {
       fill = AppColors.gold;
+      mark = const GameIcon(emoji: '👑', asset: GameArt.bigCrown, size: 50);
     } else if (f.out) {
-      fill = Colors.grey.shade700;
-      mark = _phase == _Phase.boom || widget.game == FingerGame.bomb ? '💥' : '❌';
+      fill = const Color(0xFF55496E);
+      mark = _phase == _Phase.boom || widget.game == FingerGame.bomb
+          ? const Text('💥', style: TextStyle(fontSize: 40))
+          : Medal.icon(Icons.close_rounded, size: 52, look: SlabLook.wrong);
     } else if (spot) {
       fill = AppColors.gold;
     } else if (safe) {
       fill = f.color.withValues(alpha: .25);
-      mark = '👍';
+      mark = Medal.icon(Icons.check_rounded, size: 52, look: SlabLook.right);
     } else {
-      fill = f.color.withValues(alpha: .45);
+      fill = f.color.withValues(alpha: .5);
     }
     Widget dot = AnimatedContainer(
       duration: const Duration(milliseconds: 120),
@@ -634,14 +615,13 @@ class FingerArenaState extends State<FingerArena> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: fill,
-        border: Border.all(color: f.winner || spot ? Colors.white : f.color, width: 5),
-        boxShadow: [if (f.winner || spot) const BoxShadow(color: AppColors.gold, blurRadius: 30, spreadRadius: 6)],
+        border: Border.all(color: f.winner || spot ? Colors.white : f.color, width: 6),
+        boxShadow: [
+          if (f.winner || spot) const BoxShadow(color: AppColors.gold, blurRadius: 30, spreadRadius: 6),
+          const BoxShadow(color: Slab.ink, spreadRadius: 2.5, offset: Offset(0, 2)),
+        ],
       ),
-      child: f.winner
-          ? const GameIcon(emoji: '👑', asset: GameArt.bigCrown, size: 50)
-          : mark == null
-          ? null
-          : Text(mark, style: const TextStyle(fontSize: 40)),
+      child: mark,
     );
     if (f.winner) {
       dot = dot.animate().scale(begin: const Offset(.6, .6), end: const Offset(1.3, 1.3), curve: Curves.elasticOut, duration: 900.ms);

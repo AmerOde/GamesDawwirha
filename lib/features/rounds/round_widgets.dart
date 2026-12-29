@@ -11,9 +11,11 @@ import '../../game/models.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/fit.dart';
 import '../../widgets/game_icon.dart';
-import '../../widgets/juice.dart';
+import '../../widgets/name_plate.dart';
 import '../../widgets/pause_scope.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/show_title.dart';
+import '../../widgets/slab.dart';
 import '../host/salloum.dart';
 
 /// سلّوم with a speech bubble, the bubble animating when the line changes.
@@ -64,18 +66,13 @@ class PlayerChip extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final text = score == null ? player.name : '${player.name} • $score';
-    final frame = color ?? player.color;
-    return player.avatar == null
-        ? InfoChip(text: '${player.emoji} $text', color: frame)
-        : InfoChip(text: text, color: frame, picture: _face(player, InfoChip.pictureSize));
-  }
+  Widget build(BuildContext context) =>
+      NamePlate(emoji: player.emoji, avatar: player.avatar, name: player.name, color: player.color, score: score, rim: color, ring: color);
 }
 
 /// The round in the top bar, with its picture.
 class RoundChip extends StatelessWidget {
-  const RoundChip(this.round, {super.key, required this.art, this.color = Colors.white24});
+  const RoundChip(this.round, {super.key, required this.art, this.color = InfoChip.plain});
   final RoundType round;
   final String art;
   final Color color;
@@ -112,6 +109,75 @@ class TopBar extends StatelessWidget {
   );
 }
 
+/// Whose turn it is with the phone: big, in the light of their own color.
+class PersonNext extends StatelessWidget {
+  const PersonNext({super.key, required this.player, this.team, required this.title, this.size = 150});
+  final Player player;
+  final Team? team;
+  final String title;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ShowTitle.cream(title, size: 30).animate().fadeIn().slideY(begin: -.4),
+      const SizedBox(height: 16),
+      PortraitMedal(
+        emoji: player.emoji,
+        avatar: player.avatar,
+        color: player.color,
+        size: size,
+      ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms).then().shake(hz: 3, rotation: .05, duration: 600.ms),
+      const SizedBox(height: 12),
+      ShowTitle(
+        player.name,
+        size: 60,
+        color: Color.lerp(player.color, Colors.white, .12)!,
+        edge: SlabLook.deep(player.color, .6),
+      ).animate(delay: 200.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
+      if (team case final team?) ...[
+        const SizedBox(height: 6),
+        InfoChip(text: '${team.emoji} ${team.label}', color: team.color).animate(delay: 400.ms).fadeIn(),
+      ],
+    ],
+  );
+}
+
+/// The one who got the points of a step, and how many.
+class WhoGotIt extends StatelessWidget {
+  const WhoGotIt(this.player, {super.key, required this.points, this.size = 112});
+  final Player player;
+  final int points;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      PortraitMedal(
+        emoji: player.emoji,
+        avatar: player.avatar,
+        color: player.color,
+        size: size,
+      ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
+      const SizedBox(height: 4),
+      // Separate texts: a Latin name next to "+150" scrambles the bidi order.
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            ShowTitle(player.name, size: 34, color: Color.lerp(player.color, Colors.white, .12)!, edge: SlabLook.deep(player.color, .6)),
+            Directionality(textDirection: TextDirection.ltr, child: ShowTitle('+$points', size: 36)),
+          ],
+        ),
+      ).animate().fadeIn().slideY(begin: .4),
+    ],
+  );
+}
+
 /// "سلّم الجوال لـ…" inside a group round (secret voting and the like).
 class HandOffPanel extends StatelessWidget {
   const HandOffPanel({super.key, required this.player, required this.onReady, this.team, this.hint, this.title = 'سلّم الجوال لـ'});
@@ -131,30 +197,7 @@ class HandOffPanel extends StatelessWidget {
           child: Middle(
             alignment: const Alignment(0, -.2),
             children: [
-              Text(title, style: AppText.big).animate().fadeIn().slideY(begin: -.4),
-              const SizedBox(height: 16),
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  // The player's own color, shining out behind them.
-                  SizedBox.square(
-                    dimension: 140,
-                    child: OverflowBox(maxWidth: 280, maxHeight: 280, child: SunRays(size: 280, color: player.color)),
-                  ).animate().fadeIn(duration: 500.ms),
-                  PlayerAvatar(
-                    emoji: player.emoji,
-                    avatar: player.avatar,
-                    color: player.color,
-                    size: 140,
-                    glow: true,
-                  ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
-                ],
-              ),
-              const SizedBox(height: 8),
-              FittedBox(
-                child: Text(player.name, style: AppText.logo.copyWith(fontSize: 60, color: player.color)),
-              ).animate(delay: 200.ms).fadeIn().scale(begin: const Offset(.6, .6), curve: Curves.easeOutBack),
-              if (team != null) InfoChip(text: '${team!.emoji} ${team!.label}', color: team!.color),
+              PersonNext(player: player, team: team, title: title),
               if (hint != null) ...[
                 const SizedBox(height: 14),
                 Text(
@@ -257,16 +300,19 @@ class PlayerPick extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PressSlab(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        decoration: BoxDecoration(
-          color: selected ? player.color.withValues(alpha: .35) : Colors.white.withValues(alpha: dim ? .03 : .08),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: selected ? player.color : Colors.white12, width: selected ? 3 : 2),
-        ),
+      quiet: true,
+      radius: 22,
+      look: selected
+          ? SlabLook.of(player.color)
+          : dim
+          ? SlabLook.off
+          // A touch of their own color.
+          : SlabLook.lerp(SlabLook.violet, SlabLook.of(player.color, text: AppColors.cream), .22),
+      rim: selected ? AppColors.gold : null,
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      child: Center(
         child: Opacity(
           opacity: dim ? .35 : 1,
           child: LayoutBuilder(
@@ -284,7 +330,7 @@ class PlayerPick extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           narrow ? player.name.replaceFirst(' ', '\n') : player.name,
-                          style: AppText.body.copyWith(fontSize: 18, height: narrow ? 1.15 : null),
+                          style: AppText.big.copyWith(fontSize: 20, height: narrow ? 1.15 : 1.25, color: selected ? SlabLook.of(player.color).text : null),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -300,21 +346,6 @@ class PlayerPick extends StatelessWidget {
   }
 }
 
-/// An answer on its button. A long one takes two lines, not tiny letters.
-class AnswerText extends StatelessWidget {
-  const AnswerText(this.text, {super.key, required this.style});
-  final String text;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) => text.length > 14
-      ? FitText(text, style: style.copyWith(fontSize: style.fontSize! * .85, height: 1.2))
-      : FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(text, style: style),
-        );
-}
-
 /// Lays player chips out in a grid that fits 2–10 players on short screens.
 class PlayerGrid extends StatelessWidget {
   const PlayerGrid({super.key, required this.players, required this.itemBuilder});
@@ -326,17 +357,19 @@ class PlayerGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         const gap = 10.0;
-        int rows(int cols) => (players.length / cols).ceil();
-        double high(int cols) => (c.maxHeight - gap * (rows(cols) - 1)) / rows(cols);
-        var cols = players.length <= 4 ? 2 : 3;
-        // A big group on a short screen: more to a row, before the rows get too
-        // low for a face and a name.
-        for (var more = cols + 1; more <= 5 && high(cols) < 76; more++) {
-          if (rows(more) < rows(cols)) cols = more;
+        double wide(int cols) => (c.maxWidth - gap * (cols - 1)) / cols;
+        double high(int cols) {
+          final rows = (players.length / cols).ceil();
+          return min((c.maxHeight - gap * (rows - 1)) / rows, 150);
         }
-        final cellW = (c.maxWidth - gap * (cols - 1)) / cols;
-        final cellH = min(high(cols), 150.0);
-        final avatar = (cellH - 56).clamp(30.0, 72.0);
+
+        // As many to a row as gives the biggest faces, each over its name.
+        double face(int cols) => min(min(high(cols) - 56, wide(cols) - 22), 72);
+        var cols = 2;
+        for (var more = 3; more <= 5; more++) {
+          if (face(more) > face(cols) + 2) cols = more;
+        }
+        final cellW = wide(cols), cellH = max(high(cols), 0.0), avatar = max(face(cols), 24.0);
         return Center(
           child: Wrap(
             spacing: gap,

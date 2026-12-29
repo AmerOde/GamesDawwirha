@@ -192,7 +192,7 @@ void main() {
             await phone.seeAll('case ${c.id}');
             await phone.press('ألعبها لحالي 🕵️');
             await phone.seeAll('case ${c.id} clues');
-            await phone.press('');
+            await phone.tap(find.text('تلميح'));
             await phone.see('case ${c.id} hint');
             await phone.press('اتّهم 👉');
             await phone.tap(find.byKey(ValueKey('suspect-${c.suspects.firstWhere((s) => s.id != c.culprit).id}')));
@@ -223,7 +223,7 @@ void main() {
             await phone.press('يلا نتّهم!');
             for (var i = 0; i < (known ? longNames.length : 4); i++) {
               await phone.see('to detective ${i + 1}');
-              await phone.tap(phone.button((l) => l.endsWith('جاهز')));
+              await phone.tap(phone.button((l) => l.contains('جاهز')));
               await phone.see('detective ${i + 1}');
               await phone.tap(find.byKey(ValueKey('suspect-${cases.first.suspects[i % 4].id}')));
             }

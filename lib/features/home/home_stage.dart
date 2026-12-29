@@ -113,13 +113,14 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
       final glass = (4 * k * phone.devicePixelRatio).ceil() / 4;
       return MediaQuery(
         data: phone.copyWith(devicePixelRatio: glass),
-        child: Builder(builder: (context) => _show(context, size, glass)),
+        child: Builder(builder: (context) => _show(context, size, glass, (.75 / k).clamp(1, 1.35))),
       );
     },
   );
 
-  /// All of it, in a box of [size]. There are [glass] pixels to a unit.
-  Widget _show(BuildContext context, Size size, double glass) {
+  /// All of it, in a box of [size]. There are [glass] pixels to a unit. Where
+  /// all of it is small, what he says is [louder], to be read all the same.
+  Widget _show(BuildContext context, Size size, double glass, double louder) {
     final more = size.height - _least.height, middle = size.width / 2;
     final tall = min(400 + .55 * more, 480.0), top = size.height - 118 - .535 * tall, wide = tall * _Welcome.aspect;
     const wheel = 384.0;
@@ -191,7 +192,9 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
                 top: top - 58,
                 width: 160,
                 height: 98,
-                child: IgnorePointer(child: _bubble()),
+                child: IgnorePointer(
+                  child: Transform.scale(scale: louder, alignment: Alignment.bottomRight, child: _bubble()),
+                ),
               ),
             ],
           ),

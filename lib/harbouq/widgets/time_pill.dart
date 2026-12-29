@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../core/sfx.dart';
-import '../../core/theme.dart';
+import '../../widgets/countdown_ring.dart';
 
 /// Starts, stops and reads a [TimePill].
 class TimePillController {
@@ -13,7 +13,7 @@ class TimePillController {
   void stop() => _state?._stop();
 }
 
-/// A "⏱ 01:30" countdown. Silent until the last five seconds; pauses while the
+/// The clock of a challenge. Silent until the last five seconds; pauses while the
 /// app is in the background so leaving the game never burns the clock.
 class TimePill extends StatefulWidget {
   const TimePill({super.key, required this.controller, required this.seconds, required this.onTimeUp});
@@ -91,27 +91,14 @@ class _TimePillState extends State<TimePill> with SingleTickerProviderStateMixin
   Widget build(BuildContext context) {
     final left = (widget.seconds - _elapsed.inSeconds).clamp(0, widget.seconds);
     final urgent = left <= 5;
-    final text = '${(left ~/ 60).toString().padLeft(2, '0')}:${(left % 60).toString().padLeft(2, '0')}';
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFF3A1F55),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: urgent ? AppColors.coral : AppColors.gold, width: 2.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            text,
-            textDirection: TextDirection.ltr,
-            style: AppText.big.copyWith(fontSize: 22, height: 1.2, color: urgent ? AppColors.coral : AppColors.cream),
-          ),
-          const SizedBox(width: 6),
-          Icon(Icons.timer_rounded, color: urgent ? AppColors.coral : AppColors.gold, size: 24),
-        ],
-      ),
+    // In the last seconds each of them gives it a jolt.
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(urgent ? left : -1),
+      tween: Tween(begin: urgent && left > 0 ? 1.16 : 1, end: 1),
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOut,
+      builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+      child: ClockFace(left: left / widget.seconds, seconds: left, size: 66, urgent: urgent),
     );
   }
 }

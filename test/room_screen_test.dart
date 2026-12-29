@@ -5,6 +5,7 @@ import 'package:majlis/online/room_engine.dart';
 import 'package:majlis/online/room_screen.dart';
 import 'package:majlis/online/room_session.dart';
 import 'package:majlis/online/room_state.dart';
+import 'package:majlis/widgets/countdown_ring.dart';
 
 import 'online_helpers.dart';
 
@@ -55,10 +56,7 @@ class Guest {
   List<Object?> get said => [for (final m in rooms.sent) m.body['type']];
 
   /// What the countdown shows.
-  int get clock {
-    final ring = find.ancestor(of: find.byType(CircularProgressIndicator), matching: find.byType(Stack)).first;
-    return int.parse(tester.widget<Text>(find.descendant(of: ring, matching: find.byType(Text))).data!);
-  }
+  int get clock => tester.widget<ClockFace>(find.byType(ClockFace)).seconds;
 
   Future<void> away(bool yes) async {
     final states = yes

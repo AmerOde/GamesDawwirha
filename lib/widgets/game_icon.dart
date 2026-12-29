@@ -48,6 +48,7 @@ abstract final class GameArt {
   static const trophy = '$_awards/award_trophy.png';
   static const star = '$_awards/award_star.png';
   static const lightning = '$_awards/award_lightning.png';
+  static const gift = '$_awards/award_gift.png';
 
   /// Gold, silver and bronze medals for ranks 1–3; null for the rest.
   static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.png' : null;
@@ -87,6 +88,8 @@ abstract final class GameArt {
   static const finjan = 'assets/images/harbouq/eye/eye_finjan.webp';
   static const alarm = 'assets/images/harbouq/eye/eye_alarm_clock.webp';
   static const magnifier = 'assets/images/harbouq/eye/eye_magnifier.webp';
+  static const topHat = 'assets/images/harbouq/eye/eye_top_hat.webp';
+  static const key = 'assets/images/harbouq/eye/eye_old_key.webp';
   static const bigWheel = '$_objects/obj_wheel.webp';
 
   /// The parts of عجلة الحكم, and the scroll that its dare is written on.

@@ -7,8 +7,16 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
+import '../../widgets/answer_slab.dart';
+import '../../widgets/fill_bar.dart';
+import '../../widgets/fit.dart';
+import '../../widgets/game_icon.dart';
+import '../../widgets/medal.dart';
+import '../../widgets/slab.dart';
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
+import '../widgets/note_card.dart';
+import '../widgets/thing.dart';
 
 /// One وش الناقص؟ round: look at the things, one of them goes, pick it.
 class MissingRound extends HarbouqChallenge {
@@ -127,142 +135,173 @@ class _MissingViewState extends State<_MissingView> {
 
   @override
   Widget build(BuildContext context) {
-    final r = widget.round;
-    final answered = widget.handle.answered;
-    final looking = _looking && !answered;
+    final r = widget.round, answered = widget.handle.answered, looking = _looking && !answered;
+    final painted = Thing.allPainted([...r.things, ...r.decoys]);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          looking ? '👀 احفظها زين…' : 'وش اللي اختفى؟',
-          textAlign: TextAlign.center,
-          style: AppText.button.copyWith(fontSize: 20, color: AppColors.gold),
-        ),
-        if (looking) ...[
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 1, end: 0),
-              duration: r.look.seconds,
-              builder: (_, v, _) => LinearProgressIndicator(value: v, minHeight: 8, color: AppColors.gold, backgroundColor: Colors.white12),
+        NoteCard(
+          color: const Color(0xFFE0711A),
+          label: looking ? 'احفظها زين!' : 'وش اللي اختفى؟',
+          art: GameArt.magnifier,
+          padding: const EdgeInsets.fromLTRB(10, 26, 10, 10),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 350),
+            switchInCurve: Curves.easeOutBack,
+            transitionBuilder: (child, a) => FadeTransition(
+              opacity: a,
+              child: ScaleTransition(scale: a.drive(Tween(begin: .8, end: 1)), child: child),
             ),
+            child: _Tray(key: ValueKey(looking), things: looking ? r.things : _rest, painted: painted, gone: looking ? null : r.missing, found: answered),
           ),
-        ],
-        const SizedBox(height: 10),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          child: _Tray(key: ValueKey(looking), things: looking ? r.things : _rest, gap: !looking),
-        ),
-        const SizedBox(height: 14),
-        if (looking)
-          Center(
-            child: TextButton(
-              onPressed: _stopLooking,
-              child: Text('حفظتها ✋', style: AppText.button.copyWith(fontSize: 18, color: AppColors.turquoise)),
-            ),
-          )
-        else
-          Row(
-            children: [
-              for (final (i, c) in _choices.indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: _Choice(
-                    picture: c,
-                    state: !answered
-                        ? 0
-                        : c == r.missing
-                        ? 1
-                        : c == _picked
-                        ? 2
-                        : 3,
-                    onTap: () => _pick(c),
-                  ).animate(delay: (80 * i).ms).fadeIn().slideY(begin: .3),
+        ).animate().fadeIn(duration: 200.ms).slideY(begin: -.15, curve: Curves.easeOutBack),
+        const SizedBox(height: 18),
+        // Both take the same room, so that nothing jumps.
+        SizedBox(
+          height: 90,
+          child: looking
+              ? _Looking(seconds: r.look, onDone: _stopLooking)
+              : Padding(
+                  // The letters stick out of the choices.
+                  padding: const EdgeInsetsDirectional.only(start: 5),
+                  child: Row(
+                    spacing: 13,
+                    children: [
+                      for (final (i, c) in _choices.indexed)
+                        Expanded(
+                          child: SizedBox(
+                            key: c == r.missing ? widget.handle.place : null,
+                            height: 88,
+                            child: AnswerSlab(
+                              picture: Thing(c, size: 50, painted: painted),
+                              place: i,
+                              state: !answered
+                                  ? AnswerState.open
+                                  : c == r.missing
+                                  ? AnswerState.right
+                                  : c == _picked
+                                  ? AnswerState.wrong
+                                  : AnswerState.passed,
+                              onTap: () => _pick(c),
+                            ),
+                          ).animate(delay: (80 * i).ms).fadeIn(duration: 160.ms).scale(begin: const Offset(.7, .7), curve: Curves.easeOutBack),
+                        ),
+                    ],
+                  ),
                 ),
-              ],
-            ],
-          ),
+        ),
       ],
     );
   }
 }
 
-/// The things on a cream tray; once one is gone, a dashed gap shows where
-/// "something" was (not which place, when the rest are reshuffled).
+/// The time to look, and the way out for who needs less of it.
+class _Looking extends StatelessWidget {
+  const _Looking({required this.seconds, required this.onDone});
+  final int seconds;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Row(
+        spacing: 6,
+        children: [
+          Image.asset(GameArt.hourglass, height: 32, filterQuality: FilterQuality.medium),
+          Expanded(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 1, end: 0),
+              duration: Duration(seconds: seconds),
+              builder: (_, left, _) => FillBar(left, color: left > .34 ? AppColors.gold : AppColors.coral, high: 18),
+            ),
+          ),
+        ],
+      ),
+      PressSlab(
+        look: SlabLook.right,
+        radius: 17,
+        quiet: true,
+        onTap: onDone,
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 2),
+        child: Text('حفظتها!', style: AppText.big.copyWith(fontSize: 21, height: 1.5, color: Colors.white)),
+      ),
+    ],
+  );
+}
+
+/// The things on the paper. Once one of them is [gone] its place is the last
+/// one: where it was is not given away.
 class _Tray extends StatelessWidget {
-  const _Tray({super.key, required this.things, required this.gap});
+  const _Tray({super.key, required this.things, required this.painted, required this.gone, required this.found});
   final List<String> things;
-  final bool gap;
+  final bool painted;
+  final String? gone;
+
+  /// It is known what it was: there it is again.
+  final bool found;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.cream,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.gold, width: 2.5),
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 10,
-        runSpacing: 10,
-        children: [
-          for (final t in things)
-            SizedBox(
-              width: 64,
-              height: 64,
-              child: FittedBox(child: Text(t, style: const TextStyle(fontSize: 48))),
-            ),
-          if (gap)
-            Container(
-              width: 64,
-              height: 64,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.ink.withValues(alpha: .35), width: 2),
+    final count = things.length + (gone == null ? 0 : 1);
+    final side = switch (count) {
+      <= 6 => fitted(context, 76, 92),
+      <= 8 => fitted(context, 64, 70),
+      _ => fitted(context, 58, 78),
+    };
+    final across = count > 6 && count <= 8 ? 4 : 3, gap = across == 4 ? 7.0 : 14.0;
+    return Center(
+      child: SizedBox(
+        width: across * side + (across - 1) * gap,
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: gap,
+          runSpacing: 8,
+          children: [
+            for (final (i, t) in things.indexed)
+              CustomPaint(
+                painter: const _Standing(),
+                child: Thing(t, size: side, painted: painted),
+              ).animate(delay: (50 * i).ms).scale(begin: const Offset(.6, .6), duration: 260.ms, curve: Curves.easeOutBack),
+            if (gone case final gone?)
+              SizedBox.square(
+                dimension: side,
+                child: found
+                    ? DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: SlabLook.right.light.withValues(alpha: .4),
+                          border: Border.all(color: SlabLook.right.face, width: 4),
+                        ),
+                        child: Center(
+                          child: Thing(gone, size: side * .74, painted: painted),
+                        ),
+                      ).animate().scale(begin: const Offset(.3, .3), duration: 600.ms, curve: Curves.elasticOut)
+                    : Center(
+                        child: Medal.text(
+                          '؟',
+                          size: side * .8,
+                          core: SlabLook.violet,
+                        ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .92, end: 1.08, duration: 600.ms, curve: Curves.easeInOut),
+                      ),
               ),
-              child: Text('؟', style: AppText.big.copyWith(fontSize: 30, color: AppColors.ink.withValues(alpha: .5))),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _Choice extends StatelessWidget {
-  const _Choice({required this.picture, required this.state, required this.onTap});
-  final String picture;
-
-  /// 0 waiting, 1 the right one, 2 the wrong pick, 3 not picked.
-  final int state;
-  final VoidCallback onTap;
+/// What a thing that stands on the paper has under it.
+class _Standing extends CustomPainter {
+  const _Standing();
 
   @override
-  Widget build(BuildContext context) {
-    Widget b = GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        height: 84,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: switch (state) {
-            1 => AppColors.turquoise,
-            2 => AppColors.coral,
-            _ => const Color(0xFF3E2160),
-          },
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: state == 0 || state == 3 ? AppColors.gold : Colors.white, width: 2.5),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .3), offset: const Offset(0, 4))],
-        ),
-        child: FittedBox(child: Text(picture, style: const TextStyle(fontSize: 44))),
-      ),
-    );
-    if (state == 2) b = b.animate().shakeX(hz: 5, amount: 5, duration: 450.ms);
-    if (state == 3) b = Opacity(opacity: .45, child: b);
-    return b;
-  }
+  void paint(Canvas canvas, Size size) => canvas.drawOval(
+    Rect.fromCenter(center: Offset(size.width / 2, size.height * .94), width: size.width * .66, height: size.height * .13),
+    Paint()..color = const Color(0x2E7A4300),
+  );
+
+  @override
+  bool shouldRepaint(_Standing old) => false;
 }

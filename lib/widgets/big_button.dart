@@ -16,6 +16,8 @@ class BigButton extends StatefulWidget {
     this.height = 68,
     this.shine = false,
     this.title = false,
+    this.art,
+    this.sign,
   });
 
   final String label;
@@ -31,6 +33,12 @@ class BigButton extends StatefulWidget {
 
   /// Its label in the letters of a title.
   final bool title;
+
+  /// A picture of what it leads to, at its start.
+  final String? art;
+
+  /// Something painted before the label, where an [icon] would be too plain.
+  final String? sign;
 
   @override
   State<BigButton> createState() => _BigButtonState();
@@ -123,14 +131,36 @@ class _BigButtonState extends State<BigButton> {
                             ),
                           ),
                         ),
+                        if (widget.art case final art?)
+                          PositionedDirectional(
+                            start: 5,
+                            top: 5,
+                            bottom: 5,
+                            child: AspectRatio(
+                              aspectRatio: 1.3,
+                              child: Container(
+                                clipBehavior: Clip.antiAlias,
+                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(16)),
+                                foregroundDecoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: _ink, width: 2),
+                                ),
+                                child: Image.asset(art, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                              ),
+                            ),
+                          ),
                         Center(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            padding: EdgeInsetsDirectional.only(start: widget.art == null ? 10 : widget.height * 1.3, end: 10),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  if (widget.sign case final sign?) ...[
+                                    Image.asset(sign, height: widget.height * .62, filterQuality: FilterQuality.medium),
+                                    const SizedBox(width: 9),
+                                  ],
                                   Text(
                                     widget.label,
                                     style: widget.title

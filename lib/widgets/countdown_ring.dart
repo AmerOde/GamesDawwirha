@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../core/sfx.dart';
 import '../core/theme.dart';
+import 'medal.dart';
 import 'pause_scope.dart';
+import 'slab.dart';
 
 /// Controls a [CountdownRing] from its parent screen.
 class CountdownController {
@@ -17,8 +19,9 @@ class CountdownController {
   int get elapsedMs => _state?._elapsedMs ?? 0;
 }
 
-/// A circular countdown: ticks every second, turns red, shakes and buzzes in
-/// the last [urgentFrom] seconds. Stands still under a paused [PauseScope].
+/// A clock in a golden case that runs out: ticks every second, turns red,
+/// shakes and buzzes in the last [urgentFrom] seconds. Stands still under a
+/// paused [PauseScope].
 class CountdownRing extends StatefulWidget {
   const CountdownRing({super.key, required this.controller, required this.seconds, required this.onTimeUp, this.urgentFrom = 5, this.size = 92, this.onSecond});
 
@@ -98,7 +101,6 @@ class _CountdownRingState extends State<CountdownRing> with SingleTickerProvider
       animation: _c,
       builder: (_, _) {
         final urgent = _secondsLeft <= widget.urgentFrom && _c.isAnimating;
-        final color = urgent ? AppColors.coral : AppColors.turquoise;
         // Shake and pulse in the last seconds.
         final elapsed = _c.value * widget.seconds;
         final dx = urgent ? sin(elapsed * 2 * pi * 6) * 3.5 : 0.0;
@@ -107,18 +109,7 @@ class _CountdownRingState extends State<CountdownRing> with SingleTickerProvider
           offset: Offset(dx, 0),
           child: Transform.scale(
             scale: pulse,
-            child: SizedBox.square(
-              dimension: widget.size,
-              child: CustomPaint(
-                painter: _RingPainter(1 - _c.value, color),
-                child: Center(
-                  child: Text(
-                    '$_secondsLeft',
-                    style: TextStyle(fontFamily: AppFonts.display, fontSize: widget.size * .42, height: 1.3, color: urgent ? AppColors.coral : AppColors.cream),
-                  ),
-                ),
-              ),
-            ),
+            child: ClockFace(left: 1 - _c.value, seconds: _secondsLeft, size: widget.size, urgent: urgent),
           ),
         );
       },
@@ -126,37 +117,70 @@ class _CountdownRingState extends State<CountdownRing> with SingleTickerProvider
   }
 }
 
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.left, this.color);
+/// The clock itself, with [seconds] on it: [left] of its light is still on.
+class ClockFace extends StatelessWidget {
+  const ClockFace({super.key, required this.left, required this.seconds, required this.size, this.urgent = false});
+  final double left, size;
+  final int seconds;
+  final bool urgent;
+
+  static const _calm = SlabLook(light: Color(0xFF3B2470), face: Color(0xFF1D1040), side: Color(0xFF0E0624));
+  static const _alarm = SlabLook(light: Color(0xFF8E2A44), face: Color(0xFF4E1029), side: Color(0xFF2A0615));
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: MedalPainter(look: SlabLook.gold, core: urgent ? _alarm : _calm, ring: size * .075),
+    foregroundPainter: _LightPainter(
+      left,
+      urgent
+          ? AppColors.coral
+          : left < .5
+          ? AppColors.gold
+          : AppColors.turquoise,
+    ),
+    child: SizedBox.square(
+      dimension: size,
+      child: Center(
+        child: Text(
+          '$seconds',
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            fontFamily: AppFonts.display,
+            fontSize: size * (seconds > 99 ? .29 : .39),
+            height: 1.3,
+            color: urgent ? const Color(0xFFFFC9CC) : AppColors.cream,
+            shadows: const [Shadow(color: Color(0xFF0B0420), offset: Offset(0, 2))],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _LightPainter extends CustomPainter {
+  _LightPainter(this.left, this.color);
   final double left;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width / 2 - 6;
-    canvas.drawCircle(c, r + 6, Paint()..color = AppColors.nightTop);
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..color = Colors.white.withValues(alpha: .12)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 9,
-    );
-    canvas.drawArc(
-      Rect.fromCircle(center: c, radius: r),
-      -pi / 2,
-      -2 * pi * left, // drains counter-clockwise
-      false,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 9
-        ..strokeCap = StrokeCap.round,
-    );
+    final s = size.width, c = size.center(Offset(0, -s * .03)), r = s * .315, wide = s * .078;
+    final box = Rect.fromCircle(center: c, radius: r);
+    Paint pen(Color color, double width) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(c, r, pen(const Color(0xFF0B0420), wide));
+    if (left <= 0) return;
+    // It drains counter-clockwise.
+    final sweep = -2 * pi * left, end = -pi / 2 + sweep;
+    canvas
+      ..drawArc(box, -pi / 2, sweep, false, pen(color, wide * .82))
+      ..drawArc(box, -pi / 2, sweep, false, pen(Color.lerp(color, Colors.white, .55)!, wide * .26))
+      ..drawCircle(c + Offset(cos(end), sin(end)) * r, wide * .62, Paint()..color = Colors.white);
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.left != left || old.color != color;
+  bool shouldRepaint(_LightPainter old) => old.left != left || old.color != color;
 }

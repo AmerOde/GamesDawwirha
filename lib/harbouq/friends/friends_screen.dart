@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../cases/case_file.dart';
 
+import '../../cases/case_file.dart';
 import '../../core/nav.dart';
 import '../../core/remote.dart';
 import '../../core/remote_control.dart';
@@ -15,16 +15,25 @@ import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_dialog.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
-import '../../widgets/gold_panel.dart';
+import '../../widgets/gold_frame.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/load_failed.dart';
+import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/sadu.dart';
+import '../../widgets/show_title.dart';
+import '../../widgets/slab.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../harbouq_game.dart';
 import '../host/harbouq.dart';
 import '../screens/play_screen.dart';
+import '../widgets/loot.dart';
+import '../widgets/note_card.dart';
+import '../widgets/rank_plate.dart';
 import 'challenge_code.dart';
 import 'share_challenge.dart';
 
@@ -144,52 +153,156 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
   Widget build(BuildContext context) {
     final p = ref.watch(harbouqStoreProvider).value?.progress ?? const HarbouqProgress();
     final friends = p.friends.values.toList()..sort((a, b) => b.duels.compareTo(a.duels));
-    final rival = friends.isEmpty ? null : friends.first;
+    // It scrolls on behind the bars of the phone.
+    final bars = MediaQuery.paddingOf(context);
     return Scaffold(
       body: NightBackground(
         scene: GameScene.harbouq,
         veil: SceneVeil.strong,
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
-              Row(
-                children: [
-                  GameIconButton.back(context),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text('تحدي الأصدقاء', style: AppText.title.copyWith(fontSize: 30))),
-                ],
-              ),
-              Text(
-                'نافس أصحابك وشارك نتيجتك!',
-                style: AppText.small.copyWith(color: AppColors.cream),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 10),
-              _VersusCard(progress: p, rival: rival).animate().fadeIn().scale(begin: const Offset(.9, .9)),
-              const SizedBox(height: 10),
-              _FriendsRow(friends: friends, onAdd: _openCode),
-              const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
-                      child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
-                    ),
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(14, bars.top + 8, 14, bars.bottom + 24),
+          children: [
+            Row(
+              children: [
+                GameIconButton.back(context),
+                Expanded(
+                  child: Column(
+                    children: [
+                      const ShowTitle('تحدي الأصدقاء', size: 38),
+                      Text('نافس أصحابك وشارك نتيجتك!', style: AppText.small.copyWith(color: AppColors.cream)),
+                    ],
                   ),
-                  Harbouq(mood: _mood, size: 96),
+                ),
+                // As wide as the button on the other side.
+                const SizedBox(width: 44),
+              ],
+            ),
+            const SizedBox(height: 14),
+            _VersusCard(
+              progress: p,
+              rival: friends.firstOrNull,
+            ).animate().fadeIn(duration: 200.ms).scale(begin: const Offset(.9, .9), curve: Curves.easeOutBack),
+            const SizedBox(height: 14),
+            _FriendsRow(friends: friends, onAdd: _openCode),
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: SpeechBubble(key: ValueKey(_line), text: _line, tailOnRight: false, maxWidth: 400),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                HarbouqMedal(mood: _mood, size: 100),
+              ],
+            ),
+            const SizedBox(height: 12),
+            BigButton(label: 'عندي تحدي من صاحبي', icon: Icons.content_paste_rounded, color: AppColors.coral, shine: true, onPressed: _openCode),
+            const SizedBox(height: 12),
+            _Action(
+              art: GameArt.bigTrophy,
+              color: const Color(0xFF3F63D8),
+              title: 'تحدي النتيجة',
+              sub: 'تحدّاهم بأعلى نتيجة بآخر مرحلة لعبتها',
+              onTap: () => _scoreChallenge(p),
+            ),
+            _Action(art: GameArt.chat, color: const Color(0xFF2A9E58), title: 'دعوة أصدقاء', sub: 'ادعهم يلعبون معك', onTap: _invite),
+            _Action(art: GameArt.star, color: const Color(0xFFD9691B), title: 'مشاركة نتيجتي', sub: 'لقبك ومستواك ونجومك', onTap: () => _shareMine(p)),
+            const SizedBox(height: 10),
+            const _Rewards(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// You against the friend you have played most, on two halves of a stage.
+class _VersusCard extends StatelessWidget {
+  const _VersusCard({required this.progress, required this.rival});
+  final HarbouqProgress progress;
+  final FriendRecord? rival;
+
+  static const _medal = 86.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = rival;
+    Widget side({required Widget medal, required String name, required String sub, required bool crown}) => Expanded(
+      child: Column(
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              medal,
+              if (crown) Positioned(top: -25, child: Image.asset(GameArt.crown, height: 38, filterQuality: FilterQuality.medium)),
+            ],
+          ),
+          const SizedBox(height: 5),
+          ShowTitle.cream(name, size: 25),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(sub, style: AppText.small.copyWith(fontSize: 14, height: 1.2, color: const Color(0xFFFFEFC9))),
+          ),
+        ],
+      ),
+    );
+    return GoldFrame(
+      radius: 26,
+      child: CustomPaint(
+        painter: const _StagePainter(),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 24, 8, 12),
+          child: Row(
+            children: [
+              side(
+                medal: Medal(
+                  size: _medal,
+                  core: RankPlate.core,
+                  child: Image.asset(GameArt.magnifier, height: _medal * .56, filterQuality: FilterQuality.medium),
+                ),
+                name: 'أنت',
+                sub: '${progress.title} • ${progress.playerLevel}',
+                crown: r != null && r.wins > r.losses,
+              ),
+              Column(
+                children: [
+                  Image.asset(
+                    GameArt.duel,
+                    height: 66,
+                    filterQuality: FilterQuality.medium,
+                  ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.08, duration: 900.ms, curve: Curves.easeInOut),
+                  if (r != null)
+                    Slab(
+                      look: SlabLook.gold,
+                      radius: 13,
+                      depth: 4,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        '${r.losses} - ${r.wins}',
+                        textDirection: TextDirection.ltr,
+                        style: AppText.big.copyWith(fontSize: 21, height: 1.35, color: AppColors.ink),
+                      ),
+                    ),
                 ],
               ),
-              const SizedBox(height: 10),
-              BigButton(label: 'عندي تحدي من صاحبي', icon: Icons.content_paste_rounded, color: AppColors.coral, onPressed: _openCode),
-              const SizedBox(height: 8),
-              _Action(emoji: '🏆', title: 'تحدي النتيجة', sub: 'تحدّاهم بأعلى نتيجة بآخر مرحلة لعبتها', onTap: () => _scoreChallenge(p)),
-              _Action(emoji: '👥', title: 'دعوة أصدقاء', sub: 'ادعهم يلعبون معك', onTap: _invite),
-              _Action(emoji: '📤', title: 'مشاركة نتيجتي', sub: 'لقبك ومستواك ونجومك', onTap: () => _shareMine(p)),
-              const SizedBox(height: 8),
-              const _Rewards(),
+              if (r == null)
+                side(
+                  medal: Medal.text('؟', size: _medal, core: SlabLook.night),
+                  name: 'منافسك',
+                  sub: 'تحدّى أول صاحب',
+                  crown: false,
+                )
+              else
+                side(
+                  medal: Medal.text(r.name.characters.first, size: _medal, core: SlabLook.wrong),
+                  name: r.name,
+                  sub: 'آخر نتيجة: ${r.lastScore}',
+                  crown: r.losses > r.wins,
+                ),
             ],
           ),
         ),
@@ -198,58 +311,38 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
   }
 }
 
-class _VersusCard extends StatelessWidget {
-  const _VersusCard({required this.progress, required this.rival});
-  final HarbouqProgress progress;
-  final FriendRecord? rival;
+/// The two halves: yours is violet, theirs red, with a slanted golden edge
+/// between them.
+class _StagePainter extends CustomPainter {
+  const _StagePainter();
 
   @override
-  Widget build(BuildContext context) {
-    final r = rival;
-    Widget side({required String badge, required String name, required String sub, required bool crown}) => Expanded(
-      child: Column(
-        children: [
-          SizedBox(
-            height: 30,
-            child: crown ? const GameIcon(emoji: '👑', asset: GameArt.crown, size: 25) : null,
-          ),
-          CircleAvatar(
-            radius: 34,
-            backgroundColor: AppColors.gold,
-            child: CircleAvatar(
-              radius: 31,
-              backgroundColor: const Color(0xFF4A2868),
-              child: Text(badge, style: AppText.big.copyWith(fontSize: 28)),
-            ),
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(name, style: AppText.button.copyWith(fontSize: 18)),
-          ),
-          Text(sub, style: AppText.small.copyWith(fontSize: 13, color: AppColors.gold)),
-        ],
-      ),
-    );
-    return GoldPanel(
-      child: Row(
-        children: [
-          side(badge: '🕵️', name: 'أنت', sub: '${progress.title} • ${progress.playerLevel}', crown: r != null && r.wins > r.losses),
-          Column(
-            children: [
-              Text('VS', style: AppText.logo.copyWith(fontSize: 40, color: AppColors.orange)),
-              if (r != null) Text('\u2066${r.losses} - ${r.wins}\u2069', style: AppText.big.copyWith(fontSize: 20, color: AppColors.cream)),
-            ],
-          ),
-          if (r == null)
-            side(badge: '؟', name: 'منافسك', sub: 'تحدّى أول صاحب', crown: false)
-          else
-            side(badge: r.name.characters.first, name: r.name, sub: 'آخر نتيجة: ${r.lastScore}', crown: r.losses > r.wins),
-        ],
-      ),
-    );
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size, slant = size.height * .16, middle = size.width / 2;
+    Paint light(Color near, Color far, Alignment from) => Paint()..shader = RadialGradient(center: from, radius: 1.1, colors: [near, far]).createShader(box);
+    final theirs = Path()..addPolygon([Offset.zero, Offset(middle + slant, 0), Offset(middle - slant, size.height), Offset(0, size.height)], true);
+    canvas
+      ..drawRect(box, light(const Color(0xFF9A63F2), const Color(0xFF3C1C82), const Alignment(.55, -.3)))
+      ..save()
+      ..clipPath(theirs)
+      ..drawRect(box, light(const Color(0xFFF0586A), const Color(0xFF7C1530), const Alignment(-.55, -.3)))
+      ..restore();
+    Sadu.field(canvas, box, Colors.white.withValues(alpha: .07), step: 26);
+    Paint edge(Color color, double wide) => Paint()
+      ..color = color
+      ..strokeWidth = wide;
+    final from = Offset(middle + slant * 1.1, -size.height * .05), to = Offset(middle - slant * 1.1, size.height * 1.05);
+    canvas
+      ..drawLine(from, to, edge(const Color(0xFF3A1206), 9))
+      ..drawLine(from, to, edge(AppColors.gold, 4.5));
   }
+
+  @override
+  bool shouldRepaint(_StagePainter old) => false;
 }
+
+/// The colors of the friends, one after the other.
+const _friendLooks = [SlabLook.wrong, SlabLook.right, RankPlate.core, SlabLook.violet];
 
 class _FriendsRow extends StatelessWidget {
   const _FriendsRow({required this.friends, required this.onAdd});
@@ -257,47 +350,51 @@ class _FriendsRow extends StatelessWidget {
   final VoidCallback onAdd;
 
   @override
-  Widget build(BuildContext context) {
-    return GoldPanel(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'أصدقاؤك',
-            textAlign: TextAlign.center,
-            style: AppText.button.copyWith(fontSize: 18, color: AppColors.gold),
-          ),
-          const SizedBox(height: 6),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    alignment: Alignment.topCenter,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 15),
+        child: Slab(
+          look: SlabLook.night,
+          rim: AppColors.gold,
+          radius: 24,
+          padding: const EdgeInsets.fromLTRB(6, 22, 6, 9),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
               children: [
-                _Bubble(
-                  onTap: onAdd,
-                  label: 'إضافة صديق',
-                  child: const Icon(Icons.add_rounded, color: AppColors.gold, size: 30),
-                ),
-                for (final f in friends)
-                  _Bubble(
-                    label: f.name,
-                    sub: '\u2066${f.wins}-${f.losses}\u2069',
-                    child: Text(f.name.characters.first, style: AppText.big.copyWith(fontSize: 26)),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Bubble(onTap: onAdd, label: 'إضافة صديق', child: Medal.icon(Icons.add_rounded, size: 60)),
+                      for (final (i, f) in friends.indexed)
+                        _Bubble(
+                          label: f.name,
+                          sub: '${f.wins}-${f.losses}',
+                          child: Medal.text(f.name.characters.first, size: 60, core: _friendLooks[i % _friendLooks.length]),
+                        ),
+                    ],
                   ),
+                ),
+                if (friends.isEmpty) Text('لما تلعب تحدي صاحب، يطلع هنا', style: AppText.small.copyWith(fontSize: 14, color: const Color(0xFFC3B6E0))),
               ],
             ),
           ),
-          if (friends.isEmpty)
-            Text(
-              'لما تلعب تحدي صاحب، يطلع هنا',
-              textAlign: TextAlign.center,
-              style: AppText.small.copyWith(fontSize: 13, color: Colors.white60),
-            ),
-        ],
+        ),
       ),
-    );
-  }
+      Slab(
+        look: SlabLook.gold,
+        radius: 14,
+        depth: 4,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        child: Text('أصدقاؤك', style: AppText.big.copyWith(fontSize: 19, height: 1.45, color: AppColors.ink)),
+      ),
+    ],
+  );
 }
 
 class _Bubble extends StatelessWidget {
@@ -308,82 +405,65 @@ class _Bubble extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 86,
-        child: Column(
-          children: [
-            Container(
-              width: 54,
-              height: 54,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFF4A2868),
-                border: Border.all(color: AppColors.gold, width: 2),
-              ),
-              child: child,
+  Widget build(BuildContext context) => PressScale(
+    onTap: onTap,
+    child: SizedBox(
+      width: 88,
+      child: Column(
+        children: [
+          child,
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: AppText.small.copyWith(fontSize: 14, height: 1.2, color: AppColors.cream)),
             ),
-            const SizedBox(height: 2),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(label, style: AppText.small.copyWith(fontSize: 12)),
-              ),
+          ),
+          if (sub case final sub?)
+            Text(
+              sub,
+              textDirection: TextDirection.ltr,
+              style: AppText.big.copyWith(fontSize: 15, height: 1.2, color: AppColors.gold),
             ),
-            if (sub != null) Text(sub!, style: AppText.small.copyWith(fontSize: 11, color: AppColors.gold)),
-          ],
-        ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _Action extends StatelessWidget {
-  const _Action({required this.emoji, required this.title, required this.sub, required this.onTap});
-  final String emoji, title, sub;
+  const _Action({required this.art, required this.color, required this.title, required this.sub, required this.onTap});
+  final String art, title, sub;
+  final Color color;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: GestureDetector(
-        onTap: () {
-          Sfx.instance.tap();
-          onTap();
-        },
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          decoration: BoxDecoration(
-            color: AppColors.cream,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.gold, width: 2.5),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .3), offset: const Offset(0, 4))],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 9),
+    child: PressSlab(
+      look: SlabLook.of(color, text: Colors.white),
+      radius: 21,
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+      child: Row(
+        spacing: 12,
+        children: [
+          Image.asset(art, width: 50, height: 50, filterQuality: FilterQuality.medium),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppText.big.copyWith(fontSize: 22, height: 1.25, color: Colors.white)),
+                Text(sub, style: AppText.small.copyWith(fontSize: 14, height: 1.25, color: const Color(0xFFFFEFC9))),
+              ],
+            ),
           ),
-          child: Row(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 32)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppText.button.copyWith(fontSize: 19, color: AppColors.ink)),
-                    Text(sub, style: AppText.small.copyWith(fontSize: 13, color: AppColors.ink.withValues(alpha: .7))),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.ink),
-            ],
-          ),
-        ),
+          const Icon(Icons.chevron_right_rounded, color: Colors.white, size: 30),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _Rewards extends ConsumerWidget {
@@ -392,21 +472,29 @@ class _Rewards extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final remote = ref.watch(remoteProvider);
-    return GoldPanel(
+    Widget line(Widget sign, String text) => Row(
+      spacing: 10,
+      children: [
+        SizedBox(
+          width: 104,
+          child: FittedBox(fit: BoxFit.scaleDown, child: sign),
+        ),
+        Expanded(
+          child: Text(text, style: AppText.button.copyWith(fontSize: 16, height: 1.35, color: AppColors.ink)),
+        ),
+      ],
+    );
+    return NoteCard(
+      color: const Color(0xFF7A45D8),
+      label: 'مكافآت الأصدقاء',
+      art: GameArt.gift,
+      padding: const EdgeInsets.fromLTRB(10, 26, 12, 10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
         children: [
-          Text('🎁 مكافآت الأصدقاء', style: AppText.button.copyWith(fontSize: 18, color: AppColors.gold)),
-          const SizedBox(height: 4),
-          for (final line in [
-            'كل تحدي تلعبه: \u2066+${remote[Dial.xpDuel] * remote.xpTimes} XP\u2069',
-            'إذا غلبت صاحبك: \u2066+${remote[Dial.xpDuelWin] * remote.xpTimes} XP\u2069 زيادة',
-            'إنجاز «غلبت صاحبك» و«الشلّة» لما تتحدى ٥ أصحاب',
-          ])
-            Padding(
-              padding: const EdgeInsets.only(top: 3),
-              child: Text('• $line', style: AppText.small.copyWith(fontSize: 14, color: AppColors.cream)),
-            ),
+          line(Loot(art: GameArt.lightning, text: '\u2066+${remote[Dial.xpDuel] * remote.xpTimes} XP\u2069'), 'كل تحدي تلعبه'),
+          line(Loot(art: GameArt.lightning, text: '\u2066+${remote[Dial.xpDuelWin] * remote.xpTimes} XP\u2069'), 'زيادة إذا غلبت صاحبك'),
+          line(Image.asset(GameArt.trophy, height: 38, filterQuality: FilterQuality.medium), 'إنجاز «غلبت صاحبك»، و«الشلّة» لما تتحدى ٥ أصحاب'),
         ],
       ),
     );
@@ -436,50 +524,32 @@ class _PasteDialogState extends State<_PasteDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: const Color(0xFF2E1846),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.gold, width: 2),
-      ),
-      title: Text('الصق رسالة التحدي', style: AppText.big.copyWith(fontSize: 22, color: AppColors.gold)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _c,
-            minLines: 3,
-            maxLines: 5,
-            style: AppText.small.copyWith(color: AppColors.ink),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: AppColors.cream,
-              hintText: 'الرسالة اللي فيها HRB-…',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-            ),
+  Widget build(BuildContext context) => GameDialog(
+    title: 'الصق رسالة التحدي',
+    color: const Color(0xFFD9404F),
+    choices: [DialogChoice('افتح', () => Navigator.of(context).pop(_c.text)), DialogChoice.quiet('إلغاء', () => Navigator.of(context).pop())],
+    child: Column(
+      spacing: 10,
+      children: [
+        PaperField(controller: _c, lines: 3, hint: 'الرسالة اللي فيها HRB-…'),
+        PressSlab(
+          look: SlabLook.gold,
+          radius: 15,
+          depth: 4,
+          onTap: _paste,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 7,
+            children: [
+              const Icon(Icons.content_paste_rounded, color: AppColors.ink, size: 21),
+              Text('لصق', style: AppText.button.copyWith(fontSize: 18, color: AppColors.ink)),
+            ],
           ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _paste,
-            icon: const Icon(Icons.content_paste_rounded, color: AppColors.gold),
-            label: Text('لصق', style: AppText.button.copyWith(fontSize: 16, color: AppColors.gold)),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text('إلغاء', style: AppText.button.copyWith(fontSize: 16, color: Colors.white60)),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(_c.text),
-          child: Text('افتح', style: AppText.button.copyWith(fontSize: 18, color: AppColors.turquoise)),
         ),
       ],
-    );
-  }
+    ),
+  );
 }
 
 class _ChallengeDialog extends StatelessWidget {
@@ -490,36 +560,31 @@ class _ChallengeDialog extends StatelessWidget {
   final int number;
 
   @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: const Color(0xFF2E1846),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.gold, width: 2),
-      ),
-      title: Text('⚔️ ${code.name} يتحدّاك!', style: AppText.big.copyWith(fontSize: 22, color: AppColors.gold)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.asset(code.game.asset, width: 150, height: 110, fit: BoxFit.cover),
+  Widget build(BuildContext context) => GameDialog(
+    title: '${code.name} يتحدّاك!',
+    color: const Color(0xFFD9404F),
+    art: GameArt.duel,
+    choices: [DialogChoice('قبلت التحدي!', () => Navigator.of(context).pop(true)), DialogChoice.quiet('بعدين', () => Navigator.of(context).pop(false))],
+    child: Column(
+      spacing: 6,
+      children: [
+        SizedBox(
+          width: 206,
+          height: 136,
+          child: GoldFrame(
+            wide: 6,
+            radius: 18,
+            child: Image.asset(code.game.asset, fit: BoxFit.cover, width: double.infinity, height: double.infinity, filterQuality: FilterQuality.medium),
           ),
-          const SizedBox(height: 8),
-          Text('${code.game.title} • المرحلة $number', style: AppText.button.copyWith(fontSize: 18)),
-          Text('نتيجته: ${code.score} نقطة', style: AppText.big.copyWith(fontSize: 24, color: AppColors.turquoise)),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text('بعدين', style: AppText.button.copyWith(fontSize: 16, color: Colors.white60)),
         ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text('قبلت التحدي!', style: AppText.button.copyWith(fontSize: 18, color: AppColors.coral)),
+        const SizedBox(height: 2),
+        Text(
+          '${code.game.title} • المرحلة $number',
+          textAlign: TextAlign.center,
+          style: AppText.button.copyWith(fontSize: 18, color: AppColors.ink),
         ),
+        Text('نتيجته: ${code.score} نقطة', style: AppText.big.copyWith(fontSize: 27, height: 1.25, color: SlabLook.right.side)),
       ],
-    );
-  }
+    ),
+  );
 }

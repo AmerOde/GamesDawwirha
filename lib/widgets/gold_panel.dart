@@ -2,30 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'game_icon.dart';
+import 'slab.dart';
 
-/// The deep-purple panel with a gold rim used for info cards.
+/// The thick, deep-purple panel with a golden rim used for info cards.
 class GoldPanel extends StatelessWidget {
-  const GoldPanel({super.key, required this.child, this.padding = const EdgeInsets.all(14), this.radius = 22});
+  const GoldPanel({super.key, required this.child, this.padding = const EdgeInsets.all(12), this.radius = 22});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
 
+  static const look = SlabLook(light: Color(0xFF583080), face: Color(0xFF331A55), side: Color(0xFF7A4508));
+
   @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: AppColors.gold, width: 2.5),
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2868), Color(0xFF2E1846)]),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 12, offset: const Offset(0, 5)),
-          BoxShadow(color: AppColors.gold.withValues(alpha: .15), blurRadius: 14),
-        ],
-      ),
-      child: Padding(padding: padding, child: child),
-    );
-  }
+  Widget build(BuildContext context) => Slab(look: look, radius: radius, rim: AppColors.gold, wide: 2.6, gloss: false, padding: padding, child: child);
 }
 
 /// A small gold-rimmed card: an icon, a label and a big value (or any widget).

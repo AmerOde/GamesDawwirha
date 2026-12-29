@@ -17,6 +17,7 @@ import '../../../widgets/game_icon.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../../widgets/round_progress.dart';
+import '../../../widgets/show_card.dart';
 import '../../../widgets/show_title.dart';
 import '../../game/pass_phone_view.dart';
 import '../../host/host_lines.dart';
@@ -211,11 +212,7 @@ class _QuestionStage extends StatelessWidget {
         ScoreStrip(game: game),
         Expanded(
           child: Middle(
-            children: [
-              const ShowTitle('مين فينا', size: 46).animate().fadeIn().slideY(begin: -.4),
-              const SizedBox(height: 14),
-              _QuestionCard(text: question.text).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms),
-            ],
+            children: [_QuestionCard(text: question.text).animate().scale(begin: const Offset(.7, .7), curve: Curves.elasticOut, duration: 900.ms)],
           ),
         ),
         HostRow(mood: HostMood.cheeky, line: line),
@@ -234,18 +231,41 @@ class _QuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: small ? 14 : 34),
-      decoration: BoxDecoration(
-        color: AppColors.cream,
-        borderRadius: BorderRadius.circular(small ? 20 : 28),
-        boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8))],
-      ),
-      child: Column(
+    const color = Color(0xFFC23A7A);
+    if (small) {
+      return ShowCard(
+        color: color,
+        fit: CardFit.hug,
+        padding: const EdgeInsets.fromLTRB(12, 9, 12, 7),
+        child: Text(text, style: AppText.question.copyWith(fontSize: 20, height: 1.35), textAlign: TextAlign.center),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 40),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.topCenter,
         children: [
-          if (!small) const GameIcon(emoji: '🤭', asset: GameArt.who, size: 58),
-          Text(text, style: small ? AppText.question.copyWith(fontSize: 20) : AppText.question.copyWith(fontSize: 28), textAlign: TextAlign.center),
+          ShowCard(
+            color: color,
+            fit: CardFit.hug,
+            high: 74,
+            band: const Padding(
+              padding: EdgeInsets.fromLTRB(16, 22, 16, 2),
+              child: Center(child: ShowTitle('مين فينا', size: 40)),
+            ),
+            padding: const EdgeInsets.fromLTRB(16, 26, 16, 26),
+            child: Text(text, style: AppText.question.copyWith(fontSize: 30, height: 1.4), textAlign: TextAlign.center),
+          ),
+          // Laughing at all of them, from the edge of the card.
+          Positioned(
+            top: -46,
+            child: const GameIcon(
+              emoji: '🤭',
+              asset: GameArt.who,
+              size: 66,
+            ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.02, end: .02, duration: 700.ms, curve: Curves.easeInOut),
+          ),
         ],
       ),
     );
@@ -265,14 +285,9 @@ class _VoteStage extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: 14),
-        Text.rich(
-          TextSpan(
-            children: [
-              faceIn(voter, size: 28),
-              TextSpan(text: ' ${voter.name}، صوّت سرّاً:'),
-            ],
-          ),
-          style: AppText.body.copyWith(color: voter.color, fontSize: 20),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [PlayerChip(voter), const ShowTitle.cream('صوّت سرّاً', size: 26)]),
         ),
         const SizedBox(height: 8),
         _QuestionCard(text: question.text, small: true),
@@ -345,7 +360,7 @@ class _LockedStageState extends State<_LockedStage> with SingleTickerProviderSta
             },
           ),
           const SizedBox(height: 14),
-          Text('صوتك انحفظ!', style: AppText.logo.copyWith(fontSize: 48, color: AppColors.turquoise)),
+          const ShowTitle('صوتك انحفظ!', size: 46),
           const Text('عطه اللي بعدك', style: AppText.body),
         ],
       ),

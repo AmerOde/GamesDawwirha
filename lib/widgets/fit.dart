@@ -43,19 +43,33 @@ class FitPhone extends StatelessWidget {
             viewPadding: phone.viewPadding / k,
             viewInsets: phone.viewInsets / k,
           ),
-          child: child,
+          child: _Room(room.height / k, child: child),
         ),
       ),
     );
   }
 }
 
+/// How high the room of the phone is. A [SafeArea] tells what is inside it that
+/// there are no bars, so nobody there could work it out.
+class _Room extends InheritedWidget {
+  const _Room(this.high, {required super.child});
+  final double high;
+
+  static double of(BuildContext context) {
+    if (context.dependOnInheritedWidgetOfExactType<_Room>() case final room?) return room.high;
+    final phone = MediaQuery.of(context);
+    return phone.size.height - phone.viewPadding.vertical;
+  }
+
+  @override
+  bool updateShouldNotify(_Room old) => old.high != high;
+}
+
 /// A size for this phone: [snug] where there is just enough room, [roomy] on a
 /// tall one, and in between on those between.
 double fitted(BuildContext context, double snug, double roomy) {
-  final phone = MediaQuery.of(context);
-  final room = phone.size.height - phone.viewPadding.vertical;
-  final t = (room - FitPhone.least.height) / (FitPhone._tall - FitPhone.least.height);
+  final t = (_Room.of(context) - FitPhone.least.height) / (FitPhone._tall - FitPhone.least.height);
   return lerpDouble(snug, roomy, t.clamp(0, 1))!;
 }
 
@@ -89,6 +103,20 @@ class ShrinkToFit extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderShrinkToFit(_wholeWords);
 }
 
+/// Shows [child] at its own size and, when that is higher than [high], drawn
+/// smaller as a whole: nothing in it changes its place. Never under [least] of
+/// its size, though: then it is higher after all, and can be scrolled.
+class Squeeze extends SingleChildRenderObjectWidget {
+  const Squeeze({super.key, required this.high, this.least = .75, required Widget super.child});
+  final double high, least;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderSqueeze(high, least);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderSqueeze).set(high, least);
+}
+
 /// A text that gets as big as its box allows, on as many lines as it takes.
 class FitText extends StatelessWidget {
   const FitText(this.text, {super.key, required this.style});
@@ -101,11 +129,68 @@ class FitText extends StatelessWidget {
   );
 }
 
-class _RenderShrinkToFit extends RenderProxyBox {
+/// Draws its child at [_k] of its size.
+abstract class _RenderSmaller extends RenderProxyBox {
+  double _k = 1;
+
+  /// Where the child begins, when it does not take all of the width.
+  double get _left => 0;
+  Matrix4 get _transform => Matrix4.translationValues(_left, 0, 0)..scaleByDouble(_k, _k, 1, 1);
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) => transform.multiply(_transform);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) => result.addWithPaintTransform(
+    transform: _transform,
+    position: position,
+    hitTest: (r, p) => super.hitTestChildren(r, position: p),
+  );
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (_k == 1) {
+      layer = null;
+      return super.paint(context, offset);
+    }
+    layer = context.pushTransform(needsCompositing, offset, _transform, super.paint, oldLayer: layer as TransformLayer?);
+  }
+}
+
+class _RenderSqueeze extends _RenderSmaller {
+  _RenderSqueeze(this._high, this._least);
+  double _high, _least;
+
+  void set(double high, double least) {
+    if (high == _high && least == _least) return;
+    _high = high;
+    _least = least;
+    markNeedsLayout();
+  }
+
+  @override
+  double get _left => (size.width - child!.size.width * _k) / 2;
+
+  double _smaller(Size full) => full.height <= _high ? 1 : max(_high / full.height, _least);
+
+  @override
+  void performLayout() {
+    child!.layout(constraints.copyWith(minHeight: 0, maxHeight: double.infinity), parentUsesSize: true);
+    final full = child!.size;
+    _k = _smaller(full);
+    size = constraints.constrain(Size(full.width, full.height * _k));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final full = child!.getDryLayout(constraints.copyWith(minHeight: 0, maxHeight: double.infinity));
+    return constraints.constrain(Size(full.width, full.height * _smaller(full)));
+  }
+}
+
+class _RenderShrinkToFit extends _RenderSmaller {
   _RenderShrinkToFit(this._wholeWords);
   final bool _wholeWords;
-  double _k = 1;
-  Matrix4 get _transform => Matrix4.diagonal3Values(_k, _k, 1);
 
   /// The biggest it can be, down to half its size: below that nobody could read it.
   (Size, double) _fit(BoxConstraints room, ChildLayouter layout) {
@@ -127,23 +212,4 @@ class _RenderShrinkToFit extends RenderProxyBox {
 
   @override
   Size computeDryLayout(BoxConstraints constraints) => _fit(constraints, ChildLayoutHelper.dryLayoutChild).$1;
-
-  @override
-  void applyPaintTransform(RenderObject child, Matrix4 transform) => transform.multiply(_transform);
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) => result.addWithPaintTransform(
-    transform: _transform,
-    position: position,
-    hitTest: (r, p) => super.hitTestChildren(r, position: p),
-  );
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    if (_k == 1) {
-      layer = null;
-      return super.paint(context, offset);
-    }
-    layer = context.pushTransform(needsCompositing, offset, _transform, super.paint, oldLayer: layer as TransformLayer?);
-  }
 }

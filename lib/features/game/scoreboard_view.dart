@@ -8,10 +8,10 @@ import '../../game/game_controller.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/gold_panel.dart';
+import '../../widgets/score_bar.dart';
+import '../../widgets/scroll_shade.dart';
 import '../../widgets/show_title.dart';
-import '../../widgets/juice.dart';
 import '../../widgets/background_theme.dart';
-import '../../widgets/fade_edges.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/round_progress.dart';
@@ -90,19 +90,23 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
               if (_rows.length > 1) _Stats(rows: _rows).animate(delay: 200.ms).fadeIn().slideY(begin: -.2),
               const SizedBox(height: 14),
               Expanded(
-                child: FadeEdges(
+                child: ScrollShade(
                   child: ListView.separated(
                     itemCount: _rows.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (_, i) {
                       final r = _rows[i];
                       final rank = _rankOf(r);
                       final before = _before[r.label];
-                      return _Bar(
+                      return ScoreBar(
                         rank: rank,
                         from: before?.$1 ?? 0,
                         climbed: before != null && rank < before.$2,
-                        row: r,
+                        emoji: r.emoji,
+                        avatar: r.avatar,
+                        name: r.label,
+                        color: r.color,
+                        score: r.score,
                         fraction: r.score / best,
                         leader: r.score == _rows.first.score && r.score > 0,
                         delay: 150 * i,
@@ -188,136 +192,4 @@ class _Faces extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _Bar extends StatelessWidget {
-  const _Bar({
-    required this.rank,
-    required this.row,
-    required this.fraction,
-    required this.leader,
-    required this.delay,
-    required this.from,
-    required this.climbed,
-  });
-  final int rank;
-
-  /// The score at the last scoreboard: the number rolls up from here.
-  final int from;
-
-  /// Moved up the table since the last scoreboard.
-  final bool climbed;
-  final Standing row;
-  final double fraction;
-  final bool leader;
-  final int delay;
-
-  @override
-  Widget build(BuildContext context) {
-    final bar = Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        // Opaque, so the moon never shows through the rows.
-        color: Color.alphaBlend(Colors.white.withValues(alpha: leader ? .14 : .07), AppColors.nightMid),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: leader ? AppColors.gold : Colors.white12, width: 2),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 36,
-            child: GameArt.medal(rank) == null
-                ? Text('$rank', style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.sand))
-                : GameIcon(emoji: '🏅', asset: GameArt.medal(rank), size: 28),
-          ),
-          // The leader wears a bouncing crown.
-          Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.topCenter,
-            children: [
-              PlayerAvatar(emoji: row.emoji, avatar: row.avatar, color: row.color, size: 44),
-              if (leader)
-                Positioned(
-                  top: -22,
-                  child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 26)
-                      .animate(delay: (900 + delay).ms)
-                      .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 800.ms)
-                      .then()
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .moveY(begin: 0, end: -4, duration: 700.ms, curve: Curves.easeInOut),
-                ),
-            ],
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(row.label, style: AppText.body.copyWith(fontSize: 19)),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    if (climbed)
-                      const Icon(
-                        Icons.arrow_upward_rounded,
-                        color: AppColors.turquoise,
-                        size: 18,
-                      ).animate(delay: (1000 + delay).ms).fadeIn().moveY(begin: 10, curve: Curves.easeOutBack),
-                    if (row.score > from)
-                      Container(
-                        margin: const EdgeInsetsDirectional.only(end: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                        decoration: BoxDecoration(color: AppColors.turquoise.withValues(alpha: .2), borderRadius: BorderRadius.circular(10)),
-                        child: Text(
-                          '+${row.score - from}',
-                          textDirection: TextDirection.ltr,
-                          style: AppText.small.copyWith(color: AppColors.turquoise, fontSize: 15),
-                        ),
-                      ).animate(delay: (300 + delay).ms).fadeIn().scale(begin: const Offset(.4, .4), curve: Curves.elasticOut, duration: 700.ms),
-                    CountUp(
-                      value: row.score,
-                      from: from,
-                      delay: Duration(milliseconds: 250 + delay),
-                      style: AppText.big.copyWith(fontSize: 24, color: leader ? AppColors.gold : AppColors.cream),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                // The bar grows to its share of the leader's score.
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    height: 10,
-                    child: Stack(
-                      children: [
-                        Container(color: Colors.white12),
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0, end: fraction.clamp(0, 1)),
-                          duration: Duration(milliseconds: 900 + delay),
-                          curve: Curves.easeOutCubic,
-                          builder: (_, v, _) => FractionallySizedBox(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: v,
-                            child: Container(color: row.color),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    // The leader's row catches the light now and then.
-    return leader ? ShineSweep(every: const Duration(milliseconds: 4000), child: bar) : bar;
-  }
 }

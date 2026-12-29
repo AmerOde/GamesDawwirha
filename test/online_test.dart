@@ -9,6 +9,7 @@ import 'package:majlis/online/room_engine.dart';
 import 'package:majlis/online/room_screen.dart';
 import 'package:majlis/online/room_session.dart';
 import 'package:majlis/online/room_state.dart';
+import 'package:majlis/widgets/code_tiles.dart';
 
 import 'online_helpers.dart';
 
@@ -211,7 +212,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text(h.code), findsOneWidget);
+    expect(tester.widget<CodeTiles>(find.byType(CodeTiles)).code, h.code);
     expect(find.text('ننتظر أصحابك يدخلون…'), findsOneWidget);
     final friend = RoomClient(backend, h.code, 'p1');
     await friend.join('علي', '😎');
@@ -219,7 +220,7 @@ void main() {
     expect(find.text('علي'), findsOneWidget);
     await tester.tap(find.text('يلا نبدأ!'));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('الجولة 1 من 5'), findsOneWidget);
+    expect(find.text('الجولة 1 / 5'), findsOneWidget);
     await tester.tap(find.text('يلا!'));
     await tester.pump(const Duration(seconds: 1));
     final s = h.engine.state;

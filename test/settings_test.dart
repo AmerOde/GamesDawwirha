@@ -27,7 +27,7 @@ void main() {
   });
 
   /// The switch beside [title].
-  Finder switchOf(String title) => find.descendant(of: find.byWidgetPredicate((w) => w is SwitchRow && w.title == title), matching: find.byType(Switch));
+  Finder switchOf(String title) => find.descendant(of: find.byWidgetPredicate((w) => w is SwitchRow && w.title == title), matching: find.byType(GameSwitch));
 
   /// [size] in dp, with the letters [scale] times as big as the phone's usual.
   Future<void> open(WidgetTester tester, Widget screen, {Size size = const Size(390, 844), double scale = 1}) async {
@@ -67,7 +67,7 @@ void main() {
 
   testWidgets('the music has its own switch, which waits while all the sounds are off', (tester) async {
     await open(tester, const SettingsScreen());
-    bool isOn() => tester.widget<Switch>(switchOf('الموسيقى')).value;
+    bool isOn() => tester.widget<GameSwitch>(switchOf('الموسيقى')).value;
     expect(isOn(), isTrue);
     await tester.tap(switchOf('الموسيقى'));
     await tester.pump();
@@ -79,7 +79,7 @@ void main() {
 
     await tester.tap(switchOf('أصوات اللعبة'));
     await tester.pump();
-    expect((isOn(), tester.widget<Switch>(switchOf('الموسيقى')).onChanged), (false, null));
+    expect((isOn(), tester.widget<GameSwitch>(switchOf('الموسيقى')).enabled), (false, false));
     expect(Music.instance.enabled.value, isTrue, reason: 'what was chosen stays for when the sounds are back');
   });
 
@@ -89,7 +89,7 @@ void main() {
     UsageStats.on.value = false;
     await tester.pump();
     expect(find.text('إحصائيات وتقارير أعطال'), findsOneWidget);
-    expect(tester.widget<Switch>(switchOf('إحصائيات وتقارير أعطال')).value, isFalse);
+    expect(tester.widget<GameSwitch>(switchOf('إحصائيات وتقارير أعطال')).value, isFalse);
   });
 
   testWidgets('«راسلنا» copies the address', (tester) async {

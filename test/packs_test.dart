@@ -342,7 +342,7 @@ void main() {
       for (final name in ['فهد', 'نورة', 'سعد']) {
         box.read(rosterProvider.notifier).add(name);
       }
-      final phone = Phone(tester, size: const Size(450, 1600));
+      final phone = Phone(tester, size: const Size(450, 1800));
       await withClock(Clock.fixed(now), () => phone.use(box, home, () => play(phone, box)));
       expect(phone.problems, isEmpty);
     }
@@ -360,9 +360,14 @@ void main() {
         card('youth'),
       ];
       await open(tester, const SetupScreen(), cards, {'packs_off': 'youth', 'featured_pack': 'family'}, (phone, box) async {
-        Finder chip(String id, {bool locked = false}) => find.text('🎲 $id${locked ? ' 🔒' : ''}');
+        Finder chip(String id, {bool locked = false}) => find.byWidgetPredicate((w) => w is PackChip && w.pack.id == id && w.pack.on != locked);
         for (final id in ['base', 'family']) {
           expect(chip(id), findsOneWidget, reason: id);
+          expect(
+            find.descendant(of: chip(id), matching: find.text(id)),
+            findsOneWidget,
+            reason: id,
+          );
         }
         for (final (id, says) in [
           ('ramadan', 'تفتح الساعة 12:00 بالليل'),
@@ -370,17 +375,19 @@ void main() {
           ('songs', 'تحتاج نسخة أحدث من اللعبة'),
           ('travel', 'جاية قريب'),
         ]) {
+          expect(
+            find.descendant(of: chip(id, locked: true), matching: find.byIcon(Icons.lock_rounded)),
+            findsOneWidget,
+            reason: id,
+          );
           await phone.tap(chip(id, locked: true));
           expect(find.textContaining('باقة $id 🎲 $says'), findsOneWidget);
           expect(box.read(settingsProvider).pack, 'base', reason: id);
         }
         for (final id in ['later', 'over', 'youth']) {
-          expect(find.textContaining('🎲 $id'), findsNothing, reason: id);
+          expect(find.text(id), findsNothing, reason: id);
         }
-        final star = find.descendant(
-          of: find.ancestor(of: chip('family'), matching: find.byType(Stack)).first,
-          matching: find.byType(Image),
-        );
+        final star = find.descendant(of: chip('family'), matching: find.byType(Image));
         expect((tester.widget<Image>(star).image as AssetImage).assetName, GameArt.star);
         await phone.tap(chip('family'));
         expect(box.read(settingsProvider).pack, 'family');

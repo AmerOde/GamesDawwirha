@@ -33,13 +33,13 @@ void main() {
     final a = await tester.startGesture(const Offset(100, 200), pointer: 1);
     final b = await tester.startGesture(const Offset(300, 400), pointer: 2);
     await tester.pump(const Duration(milliseconds: 1700));
-    expect(find.text('🔴 لا تشيلون!'), findsOneWidget);
+    expect(find.text('لا تشيلون!'), findsOneWidget);
     await a.up();
     await tester.pump();
-    expect(find.text('❌'), findsOneWidget, reason: 'too early');
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget, reason: 'too early');
     expect(r.finished, isEmpty);
     await tester.pump(const Duration(seconds: 6));
-    expect(find.text('⚡ شيلوا!!'), findsOneWidget);
+    expect(find.text('شيلوا!!'), findsOneWidget);
     await b.up();
     await tester.pump();
     expect(r.finished, [true]);

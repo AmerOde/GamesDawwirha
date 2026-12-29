@@ -6,9 +6,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../content/content_file.dart';
 import '../../core/sfx.dart';
-import '../../core/theme.dart';
+import '../../widgets/medal.dart';
+import '../../widgets/slab.dart';
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
+import '../widgets/board_bar.dart';
+import '../widgets/small_card.dart';
+import '../widgets/thing.dart';
 
 /// One ذاكرتك حديد؟ board: pairs of pictures face down. Match them all before
 /// the time runs out, with no more than [misses] wrong flips.
@@ -114,48 +118,49 @@ class _MemoryViewState extends State<_MemoryView> {
 
   @override
   Widget build(BuildContext context) {
-    final answered = widget.handle.answered;
-    final baseCols = _cards.length <= 12 ? 3 : 4;
-    final left = widget.board.misses - _misses;
+    final answered = widget.handle.answered, painted = Thing.allPainted(widget.board.pictures);
+    final missed = _open.length == 2;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          answered ? '' : 'غلطات مسموحة: ${max(0, left)}',
-          textAlign: TextAlign.center,
-          style: AppText.small.copyWith(color: left <= 1 ? AppColors.coral : AppColors.gold),
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 2),
+        BoardBar(label: 'الأزواج', found: _matched.length ~/ 2, of: widget.board.pictures.length, left: max(0, widget.board.misses - _misses)),
+        const SizedBox(height: 12),
         LayoutBuilder(
           builder: (context, box) {
-            // Fit the whole board on screen: short phones get smaller cards, or
-            // one more column, so no row hides under حربوق or needs scrolling.
-            final room = max(220.0, MediaQuery.sizeOf(context).height - 300);
-            double cell(int c) {
-              final rows = (_cards.length / c).ceil();
-              final byWidth = (min(box.maxWidth, c * 104.0) - (c - 1) * 8) / c;
-              final byHeight = (room - (rows - 1) * 8) / rows;
-              return min(byWidth, byHeight);
+            // The whole board is in sight, under the bar. On short phones the
+            // cards are smaller, or there is one more column.
+            const gap = 8.0;
+            final room = max(220.0, widget.handle.room - BoardBar.high - 14);
+            double cell(int columns) {
+              final rows = (_cards.length / columns).ceil();
+              return min((box.maxWidth - (columns - 1) * gap) / columns, (room - (rows - 1) * gap) / rows);
             }
 
-            final cols = cell(baseCols + 1) > cell(baseCols) ? baseCols + 1 : baseCols;
+            final usual = _cards.length <= 12 ? 3 : 4, columns = cell(usual + 1) > cell(usual) ? usual + 1 : usual;
+            final side = min(cell(columns), 116.0);
             return Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: cols * cell(cols) + (cols - 1) * 8),
-                child: GridView.count(
-                  crossAxisCount: cols,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
+              child: SizedBox(
+                width: columns * side + (columns - 1) * gap,
+                child: Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
                   children: [
-                    for (var i = 0; i < _cards.length; i++)
-                      _Card(
-                        picture: _cards[i],
-                        faceUp: answered || _matched.contains(i) || _open.contains(i),
-                        matched: _matched.contains(i),
-                        onTap: () => _flip(i),
-                      ).animate(delay: (30 * i).ms).fadeIn().scale(begin: const Offset(.7, .7)),
+                    for (final (i, picture) in _cards.indexed)
+                      SizedBox.square(
+                        dimension: side,
+                        child: _Card(
+                          picture: Thing(picture, size: side * .6, painted: painted),
+                          side: _matched.contains(i)
+                              ? CardSide.matched
+                              : _open.contains(i)
+                              ? (missed ? CardSide.missed : CardSide.open)
+                              : answered
+                              ? CardSide.open
+                              : CardSide.back,
+                          onTap: () => _flip(i),
+                        ),
+                      ).animate(delay: (30 * i).ms).fadeIn(duration: 120.ms).scale(begin: const Offset(.5, .5), duration: 280.ms, curve: Curves.easeOutBack),
                   ],
                 ),
               ),
@@ -167,38 +172,86 @@ class _MemoryViewState extends State<_MemoryView> {
   }
 }
 
-class _Card extends StatelessWidget {
-  const _Card({required this.picture, required this.faceUp, required this.matched, required this.onTap});
-  final String picture;
-  final bool faceUp;
-  final bool matched;
+/// A card that turns over in the air. When both of a pair lie open, they jump
+/// for joy or shake their heads.
+class _Card extends StatefulWidget {
+  const _Card({required this.picture, required this.side, required this.onTap});
+  final Widget picture;
+  final CardSide side;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 260),
-        transitionBuilder: (child, a) => AnimatedBuilder(
-          animation: a,
-          child: child,
-          builder: (_, c) => Transform(alignment: Alignment.center, transform: Matrix4.identity()..scaleByDouble(a.value, 1, 1, 1), child: c),
-        ),
-        child: Container(
-          key: ValueKey(faceUp),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: faceUp ? (matched ? const Color(0xFFD9F7F0) : AppColors.cream) : const Color(0xFF4A2868),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: matched ? AppColors.turquoise : AppColors.gold, width: 2.5),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .3), offset: const Offset(0, 3))],
-          ),
-          child: faceUp
-              ? FittedBox(child: Text(picture, style: const TextStyle(fontSize: 40)))
-              : Text('؟', style: AppText.big.copyWith(fontSize: 30, color: AppColors.gold)),
-        ),
-      ),
-    );
+  State<_Card> createState() => _CardState();
+}
+
+class _CardState extends State<_Card> with TickerProviderStateMixin {
+  static const _color = Color(0xFF6A3FC4), _turning = Duration(milliseconds: 320);
+  late final _turn = AnimationController(vsync: this, duration: _turning, value: widget.side == CardSide.back ? 0 : 1);
+
+  /// What comes of it, from when the second one begins to turn.
+  late final _outcome = AnimationController(vsync: this, duration: _turning * 2.2);
+  static const _known = 1 / 2.2;
+
+  @override
+  void didUpdateWidget(_Card old) {
+    super.didUpdateWidget(old);
+    if (old.side == widget.side) return;
+    widget.side == CardSide.back ? _turn.reverse() : _turn.forward();
+    if (widget.side.tint != null) _outcome.forward(from: 0);
   }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    _outcome.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: widget.onTap,
+    child: AnimatedBuilder(
+      animation: Listenable.merge([_turn, _outcome]),
+      child: Align(alignment: const Alignment(0, -.32), child: widget.picture),
+      builder: (_, picture) {
+        final t = Curves.easeInOut.transform(_turn.value), open = t > .5;
+        final after = ((_outcome.value - _known) / (1 - _known)).clamp(0.0, 1.0), known = widget.side.tint != null && after > 0;
+        final matched = known && widget.side == CardSide.matched;
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..translateByDouble(known && !matched ? 5 * sin(5 * pi * after) * (1 - after) : 0, 0, 0, 1)
+            ..scaleByDouble(matched ? 1 + .12 * sin(pi * after) : 1, matched ? 1 + .12 * sin(pi * after) : 1, 1, 1)
+            ..setEntry(3, 2, .0018)
+            ..rotateY((open ? t - 1 : t) * pi),
+          child: CustomPaint(
+            painter: SmallCardPainter(
+              _color,
+              !open
+                  ? CardSide.back
+                  : known
+                  ? widget.side
+                  : CardSide.open,
+            ),
+            child: Stack(
+              clipBehavior: Clip.none,
+              fit: StackFit.expand,
+              children: [
+                if (open) picture!,
+                if (matched)
+                  PositionedDirectional(
+                    top: -5,
+                    start: -5,
+                    child: Transform.scale(
+                      scale: Curves.easeOutBack.transform(after),
+                      child: Medal.icon(Icons.check_rounded, size: 30, look: SlabLook.right),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
 }

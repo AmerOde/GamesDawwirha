@@ -25,7 +25,7 @@ import '../../widgets/content_pictures.dart';
 import '../../widgets/cover_picture.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/background_theme.dart';
-import '../../widgets/fade_edges.dart';
+import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/wheel_wipe.dart';
@@ -33,8 +33,11 @@ import '../game/game_screen.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../../widgets/game_icon_button.dart';
+import '../../widgets/scroll_shade.dart';
 import '../../widgets/setting_rows.dart';
 import '../../widgets/show_title.dart';
+import '../../widgets/slab.dart';
+import '../../widgets/woven_title.dart';
 import 'round_tiles.dart';
 
 /// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack.
@@ -70,6 +73,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   void _say(String line) => setState(() => _line = line);
+
+  /// What is between two things in a row.
+  static const _between = 9.0;
 
   /// An iPhone follows five fingers at once; an iPad and Android phones ten.
   int? get _touches => defaultTargetPlatform == TargetPlatform.iOS && MediaQuery.sizeOf(context).shortestSide < 600 ? 5 : null;
@@ -141,11 +147,19 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
-                child: Row(children: [GameIconButton.back(context), const SizedBox(width: 4), const ShowTitle('إعداد السهرة', size: 38)]),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    GameIconButton.back(context),
+                    const Expanded(
+                      child: Align(alignment: AlignmentDirectional.centerStart, child: ShowTitle('إعداد السهرة', size: 40)),
+                    ),
+                  ],
+                ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -176,35 +190,40 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 6),
               Expanded(
-                // The list fades out above the start button instead of being
-                // cut under it.
-                child: FadeEdges(
+                child: ScrollShade(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(22, 14, 22, 36),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
                     children: [
                       if (group) ...[
                         const _SectionTitle('نوع السهرة'),
                         Row(
+                          spacing: _between,
                           children: [
                             Expanded(
-                              child: _ChoiceCard(
-                                icon: _Face(playerAvatars[2], AppColors.gold),
+                              child: _Choice(
+                                picture: PlayerAvatar(emoji: '', avatar: playerAvatars[2], color: AppColors.gold, size: 50),
                                 label: 'كل واحد لحاله',
                                 selected: s.mode == GameMode.solo,
                                 onTap: () => settings.update((x) => x.copyWith(mode: GameMode.solo)),
                               ),
                             ),
-                            const SizedBox(width: 12),
                             Expanded(
-                              child: _ChoiceCard(
-                                icon: SizedBox(
-                                  width: 74,
-                                  height: 48,
+                              child: _Choice(
+                                picture: SizedBox(
+                                  width: 86,
+                                  height: 50,
                                   child: Stack(
                                     children: [
-                                      Positioned(left: 0, child: _Face(playerAvatars[4], Team.tea.color)),
-                                      Positioned(right: 0, child: _Face(playerAvatars[0], Team.coffee.color)),
+                                      Positioned(
+                                        left: 0,
+                                        child: PlayerAvatar(emoji: '', avatar: playerAvatars[4], color: Team.tea.color, size: 50),
+                                      ),
+                                      Positioned(
+                                        right: 0,
+                                        child: PlayerAvatar(emoji: '', avatar: playerAvatars[0], color: Team.coffee.color, size: 50),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -219,46 +238,35 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           ],
                         ),
                         if (s.mode == GameMode.teams) ...[
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 12),
                           _TeamsEditor(roster: roster, teams: teams).animate().fadeIn().slideY(begin: -.1),
                         ],
-                        const SizedBox(height: 22),
+                        const SizedBox(height: 18),
                       ],
                       const _SectionTitle('طول السهرة'),
                       Row(
+                        spacing: _between,
                         children: [
-                          for (final (i, l) in GameLength.values.indexed) ...[
-                            if (i > 0) const SizedBox(width: 10),
+                          for (final l in GameLength.values)
                             Expanded(
-                              child: _ChoiceCard(
+                              child: _Choice(
                                 label: l.label,
                                 sub: '${remote[l.rounds]} جولات',
                                 selected: s.length == l,
                                 onTap: () => settings.update((x) => x.copyWith(length: l)),
                               ),
                             ),
-                          ],
                         ],
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 18),
+                      const _SectionTitle('الفقرات'),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Row(
                           children: [
                             Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: AlignmentDirectional.centerStart,
-                                child: Row(
-                                  children: [
-                                    Text('الفقرات', style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
-                                    const SizedBox(width: 8),
-                                    Text('(${s.rounds.length} من ${ok.length})', style: AppText.small.copyWith(color: AppColors.turquoise)),
-                                  ],
-                                ),
-                              ),
+                              child: Text('(${s.rounds.length} من ${ok.length})', style: AppText.button.copyWith(fontSize: 17, color: AppColors.cream)),
                             ),
-                            const SizedBox(width: 8),
                             _MiniToggle(
                               label: 'الكل',
                               icon: Icons.done_all_rounded,
@@ -350,15 +358,16 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           },
                         ),
                       ],
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 18),
                       const _SectionTitle('الباقة'),
                       Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
+                        alignment: WrapAlignment.center,
+                        spacing: 9,
+                        runSpacing: 9,
                         children: [
                           for (final p in packs)
                             if (p.shown)
-                              _PackChip(pack: p, selected: p == packToPlay(packs, s.pack), featured: p.id == remote.featuredPack, onTap: () => _pickPack(p)),
+                              PackChip(pack: p, selected: p == packToPlay(packs, s.pack), featured: p.id == remote.featuredPack, onTap: () => _pickPack(p)),
                         ],
                       ),
                     ],
@@ -366,7 +375,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
                 child: BigButton(
                   label: _starting ? 'لحظة…' : 'يلا نبدأ',
                   shine: !_starting,
@@ -382,7 +391,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 }
 
-/// A small pill button next to a section title (select all / clear).
+/// A small button for all the rounds at once. Its light is off when that is
+/// how it stands already.
 class _MiniToggle extends StatelessWidget {
   const _MiniToggle({required this.label, required this.icon, required this.active, required this.onTap});
   final String label;
@@ -392,34 +402,20 @@ class _MiniToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: active
-          ? null
-          : () {
-              Sfx.instance
-                ..play(Sound.pop)
-                ..tap();
-              onTap();
-            },
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 200),
-        opacity: active ? .45 : 1,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .07),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.turquoise.withValues(alpha: .8), width: 1.5),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: AppColors.turquoise),
-              const SizedBox(width: 4),
-              Text(label, style: AppText.small.copyWith(fontSize: 14, color: AppColors.cream)),
-            ],
-          ),
-        ),
+    final look = active ? SlabLook.off : SlabLook.violet;
+    return PressSlab(
+      look: look,
+      radius: 14,
+      depth: 4,
+      onTap: active ? null : onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 5,
+        children: [
+          Icon(icon, size: 18, color: active ? look.text : AppColors.gold),
+          Text(label, style: AppText.button.copyWith(fontSize: 16, color: look.text)),
+        ],
       ),
     );
   }
@@ -430,132 +426,150 @@ class _SectionTitle extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Text(text, style: AppText.big.copyWith(fontSize: 24, color: AppColors.sand)),
-  );
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 9), child: WovenTitle(text, size: 27));
 }
 
-class _ChoiceCard extends StatelessWidget {
-  const _ChoiceCard({required this.label, required this.selected, required this.onTap, this.icon, this.sub});
+/// One of two or three to pick from. The one that is picked is lit.
+class _Choice extends StatelessWidget {
+  const _Choice({required this.label, required this.selected, required this.onTap, this.picture, this.sub});
   final String label;
-
-  /// A picture above the label.
-  final Widget? icon;
+  final Widget? picture;
   final String? sub;
   final bool selected;
   final VoidCallback onTap;
 
+  static final _lit = SlabLook.of(AppColors.orange, text: Colors.white);
+
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        if (!selected) {
-          Sfx.instance
-            ..play(Sound.pop)
-            ..tap();
-        }
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.orange : Colors.white.withValues(alpha: .07),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? AppColors.gold : Colors.white24, width: 2),
-          boxShadow: selected ? [BoxShadow(color: AppColors.orange.withValues(alpha: .45), blurRadius: 16)] : null,
-        ),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    child: PressSlab(
+      look: selected ? _lit : SlabLook.night,
+      rim: selected ? AppColors.gold : null,
+      radius: 20,
+      quiet: selected,
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
+      child: SizedBox(
+        width: double.infinity,
         child: Column(
           children: [
-            if (icon != null) ...[icon!, const SizedBox(height: 6)],
-            Text(label, style: AppText.button.copyWith(fontSize: 19, color: selected ? Colors.white : AppColors.cream)),
-            if (sub != null) Text(sub!, style: AppText.small.copyWith(color: selected ? Colors.white : AppColors.sand)),
+            if (picture case final picture?) ...[picture, const SizedBox(height: 4)],
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: AppText.big.copyWith(fontSize: 21, height: 1.3, color: selected ? Colors.white : AppColors.cream)),
+            ),
+            if (sub case final sub?) Text(sub, style: AppText.small.copyWith(fontSize: 14.5, height: 1.25, color: selected ? Colors.white : AppColors.sand)),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }
 
+/// Who is in which team: a tap sends someone over to the other.
 class _TeamsEditor extends ConsumerWidget {
   const _TeamsEditor({required this.roster, required this.teams});
   final List<Player> roster;
   final Map<int, Team> teams;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Column(
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, t) in Team.values.indexed) ...[
-              if (i > 0) const SizedBox(width: 12),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: t.color.withValues(alpha: .12),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: t.color, width: 2),
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    spacing: 10,
+    children: [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 9,
+        children: [
+          for (final t in Team.values)
+            Expanded(
+              child: Stack(
+                alignment: Alignment.topCenter,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 15),
+                    child: Slab(
+                      look: SlabLook.night,
+                      rim: t.color,
+                      radius: 22,
+                      gloss: false,
+                      padding: const EdgeInsets.fromLTRB(7, 26, 7, 7),
+                      child: Column(
+                        spacing: 6,
+                        children: [
+                          for (final p in roster.where((p) => teams[p.id] == t))
+                            _TeamMember(key: ValueKey(p.id), player: p, onTap: () => ref.read(teamsProvider.notifier).toggle(p)),
+                        ],
+                      ),
+                    ),
                   ),
-                  child: Column(
-                    children: [
-                      Text('${t.emoji} ${t.label}', style: AppText.button.copyWith(fontSize: 18, color: t.color)),
-                      const SizedBox(height: 8),
-                      for (final p in roster.where((p) => teams[p.id] == t))
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: GestureDetector(
-                            onTap: () {
-                              Sfx.instance
-                                ..play(Sound.pop)
-                                ..tap();
-                              ref.read(teamsProvider.notifier).toggle(p);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .08), borderRadius: BorderRadius.circular(14)),
-                              child: Row(
-                                children: [
-                                  PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 30),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      alignment: AlignmentDirectional.centerStart,
-                                      child: Text(p.name, style: AppText.body.copyWith(fontSize: 16)),
-                                    ),
-                                  ),
-                                  Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.cream.withValues(alpha: .6)),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+                  Slab(
+                    look: SlabLook.of(t.color, text: AppColors.ink),
+                    radius: 15,
+                    depth: 4,
+                    padding: const EdgeInsets.symmetric(horizontal: 13),
+                    child: Text('${t.emoji} ${t.label}', style: AppText.button.copyWith(fontSize: 17, height: 1.6, color: AppColors.ink)),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
+        ],
+      ),
+      PressSlab(
+        look: SlabLook.gold,
+        radius: 17,
+        depth: 5,
+        quiet: true,
+        onTap: () {
+          Sfx.instance.play(Sound.whoosh);
+          ref.read(teamsProvider.notifier).shuffle();
+        },
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 7,
+          children: [
+            const Icon(Icons.shuffle_rounded, color: AppColors.ink, size: 22),
+            Text('خلط الفرق', style: AppText.button.copyWith(fontSize: 17.5, color: AppColors.ink)),
           ],
         ),
-        TextButton.icon(
-          onPressed: () {
-            Sfx.instance.play(Sound.whoosh);
-            ref.read(teamsProvider.notifier).shuffle();
-          },
-          icon: const Icon(Icons.shuffle_rounded, color: AppColors.gold),
-          label: Text('خلط الفرق', style: AppText.button.copyWith(fontSize: 17, color: AppColors.gold)),
-        ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }
 
-class _PackChip extends StatelessWidget {
-  const _PackChip({required this.pack, required this.selected, required this.featured, required this.onTap});
+class _TeamMember extends StatelessWidget {
+  const _TeamMember({super.key, required this.player, required this.onTap});
+  final Player player;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => PressSlab(
+    radius: 17,
+    depth: 4,
+    onTap: onTap,
+    padding: const EdgeInsetsDirectional.fromSTEB(3, 2, 8, 2),
+    child: Row(
+      spacing: 7,
+      children: [
+        PlayerAvatar(emoji: player.emoji, avatar: player.avatar, color: player.color, size: 36),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(player.name, style: AppText.big.copyWith(fontSize: 18, height: 1.3)),
+          ),
+        ),
+        const Icon(Icons.swap_horiz_rounded, size: 20, color: AppColors.gold),
+      ],
+    ),
+  );
+}
+
+/// A pack of questions: its sign on a coin, and its name.
+class PackChip extends StatelessWidget {
+  const PackChip({super.key, required this.pack, required this.selected, required this.featured, required this.onTap});
   final ContentPack pack;
   final bool selected;
 
@@ -563,74 +577,52 @@ class _PackChip extends StatelessWidget {
   final bool featured;
   final VoidCallback onTap;
 
+  static const _coin = 40.0;
+
   @override
   Widget build(BuildContext context) {
-    final name = Text(
-      '${pack.art == null ? '${pack.emoji} ' : ''}${pack.name}${pack.on ? '' : ' 🔒'}',
-      style: AppText.body.copyWith(fontSize: 17, color: selected ? AppColors.ink : AppColors.cream),
-    );
-    return GestureDetector(
-      onTap: onTap,
-      child: Opacity(
-        opacity: pack.on ? 1 : .55,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: selected ? AppColors.turquoise : Colors.white.withValues(alpha: .07),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: featured
-                      ? AppColors.gold
-                      : selected
-                      ? AppColors.turquoise
-                      : Colors.white24,
-                  width: 2,
+    final look = !pack.on
+        ? SlabLook.off
+        : selected
+        ? SlabLook.right
+        : SlabLook.violet;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          PressSlab(
+            look: look,
+            rim: featured ? AppColors.gold : null,
+            radius: 19,
+            depth: 5,
+            // What says that it is closed has a sound of its own.
+            quiet: !pack.on,
+            onTap: onTap,
+            padding: const EdgeInsetsDirectional.fromSTEB(5, 3, 13, 3),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 7,
+              children: [
+                Medal(
+                  size: _coin,
+                  look: pack.on ? SlabLook.gold : SlabLook.off,
+                  core: SlabLook.night,
+                  child: pack.art == null
+                      ? Text(pack.emoji, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 18, height: 1.2))
+                      : ContentPictures(
+                          child: GameIcon(emoji: pack.emoji, asset: pack.art, size: 20),
+                        ),
                 ),
-              ),
-              child: switch (pack.art) {
-                null => name,
-                final art => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ContentPictures(
-                      child: GameIcon(emoji: pack.emoji, asset: art, size: 20),
-                    ),
-                    const SizedBox(width: 6),
-                    name,
-                  ],
-                ),
-              },
+                Text(pack.name, style: AppText.big.copyWith(fontSize: 19, height: 1.3, color: look.text)),
+                if (!pack.on) Icon(Icons.lock_rounded, size: 18, color: look.text),
+              ],
             ),
-            if (featured) PositionedDirectional(top: -10, start: -8, child: Image.asset(GameArt.star, width: 26, height: 26)),
-          ],
-        ),
+          ),
+          if (featured) PositionedDirectional(top: -10, start: -6, child: IgnorePointer(child: Image.asset(GameArt.star, width: 26, height: 26))),
+        ],
       ),
-    );
-  }
-}
-
-/// A player's face in a coloured ring, for the mode cards.
-class _Face extends StatelessWidget {
-  const _Face(this.asset, this.ring);
-  final String asset;
-  final Color ring;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 48,
-      height: 48,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: ring,
-        border: Border.all(color: Colors.white, width: 2),
-        boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 6, offset: Offset(0, 2))],
-      ),
-      child: ClipOval(child: Image.asset(asset, fit: BoxFit.cover)),
     );
   }
 }

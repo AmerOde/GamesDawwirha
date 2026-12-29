@@ -168,7 +168,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         expect(tester.takeException(), isNull, reason: '${p.id} «${p.answer}» $size $outcome');
         if (outcome == DailyOutcome.playing) {
-          expect(tester.getSize(find.byType(ListView)).height, greaterThan(70), reason: '${p.id} «${p.answer}» $size: the clue must be readable');
+          expect(tester.getSize(find.byType(SingleChildScrollView)).height, greaterThan(70), reason: '${p.id} «${p.answer}» $size: the clue must be readable');
         }
       }
     }
@@ -203,7 +203,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('🎉 حلّيته!'), findsOneWidget);
+    expect(find.text('حلّيته!'), findsOneWidget);
     expect(store.stats.won, 1);
     expect(store.stats.dist.first, 1);
     await tester.pumpWidget(const SizedBox());

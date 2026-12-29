@@ -12,12 +12,21 @@ import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/fit.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
+import '../../widgets/juice.dart';
+import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/show_title.dart';
+import '../../widgets/slab.dart';
+import '../../widgets/tokens.dart';
 import '../engine/progress.dart';
 import '../harbouq_game.dart';
 import '../host/harbouq.dart';
 import '../host/harbouq_lines.dart';
+import '../widgets/evidence_board.dart';
+import '../widgets/rank_plate.dart';
 import 'levels_screen.dart';
 import 'achievements_screen.dart';
 import 'play_screen.dart';
@@ -94,134 +103,155 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
     final p = ref.watch(harbouqStoreProvider).value?.progress ?? const HarbouqProgress();
     final caseStars = ref.watch(caseStoreProvider).value?.progress.total ?? 0;
     final last = p.lastGame == null ? null : HarbouqGame.byId(p.lastGame!);
+    // Where to go on, or where to begin.
+    final next = [?last, if (last == null) ...HarbouqGame.values].where((g) => g != HarbouqGame.mystery && remote.isOn(g)).firstOrNull;
+    final played = p.dailyDoneOn(today()), host = fitted(context, 150, 176);
     return Scaffold(
       body: NightBackground(
         scene: GameScene.harbouq,
         child: SafeArea(
-          child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                sliver: SliverList.list(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+            child: Column(
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        GameIconButton.back(context),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => pushScreen(context, const HarbouqAchievementsScreen()),
-                            child: _PlayerCard(progress: p),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        _Chip(text: '⭐ ${p.totalStars + caseStars}'),
-                      ],
+                    GameIconButton.back(context),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: PressScale(onTap: () => pushScreen(context, const HarbouqAchievementsScreen()), child: RankPlate(p)),
                     ),
-                    const SizedBox(height: 6),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Harbouq(mood: _mood, size: 150).animate().slideX(begin: .4, curve: Curves.easeOutBack, duration: 600.ms),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              ShaderMask(
-                                shaderCallback: (r) => const LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [AppColors.gold, AppColors.orange],
-                                ).createShader(r),
-                                child: Text('عالم حربوق', style: AppText.logo.copyWith(fontSize: 46, color: Colors.white)),
-                              ).animate().scale(begin: const Offset(.5, .5), curve: Curves.elasticOut, duration: 900.ms),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text('ألغاز • تحقيق • ملاحظة • ذكاء', style: AppText.small.copyWith(color: AppColors.cream), maxLines: 1),
+                    const SizedBox(width: 6),
+                    CountPlate('${p.totalStars + caseStars}'),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // What is below covers the end of him.
+                    Transform.translate(
+                      offset: Offset(0, next == null ? 0 : 14),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.center,
+                        children: [
+                          // The light of the lanterns, so that he stands out.
+                          Positioned.fill(
+                            child: OverflowBox(
+                              maxWidth: host * 1.75,
+                              maxHeight: host * 1.75,
+                              child: const DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: RadialGradient(colors: [Color(0xD9FFC04A), Color(0x73FF9A2E), Color(0x00FF9A2E)], stops: [.1, .55, 1]),
+                                ),
+                                child: SizedBox.expand(),
                               ),
-                              const SizedBox(height: 8),
-                              AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 250),
-                                child: SpeechBubble(key: ValueKey(_line), text: _line, tailOnRight: true, maxWidth: 260),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (last != null && remote.isOn(last) && last != HarbouqGame.mystery) ...[
-                      const SizedBox(height: 8),
-                      BigButton(
-                        label: 'تابع: ${last.title}',
-                        shine: true,
-                        icon: Icons.play_arrow_rounded,
-                        color: const Color(0xFF3FBF6B),
-                        height: 56,
-                        onPressed: () => _open(last),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        if (remote.isOn(Part.harbouqDaily)) ...[
-                          Expanded(
-                            child: _Tile(
-                              emoji: p.dailyDoneOn(today()) ? '✅' : '☀️',
-                              title: 'تحدي اليوم',
-                              sub: p.dailyDoneOn(today()) ? (p.dailyStreak > 1 ? '🔥 ${p.dailyStreak} أيام' : 'خلصته اليوم') : 'جديد!',
-                              hot: !p.dailyDoneOn(today()),
-                              onTap: () => _daily(p),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          Harbouq(mood: _mood, size: host).animate().slideX(begin: .4, curve: Curves.easeOutBack, duration: 600.ms),
                         ],
-                        Expanded(
-                          child: _Tile(
-                            emoji: '⚔️',
-                            title: 'الأصدقاء',
-                            sub: p.friends.isEmpty
-                                ? 'تحدّاهم'
-                                : p.friends.length == 1
-                                ? 'صاحب واحد'
-                                : p.friends.length == 2
-                                ? 'صاحبين'
-                                : '${p.friends.length} أصحاب',
-                            onTap: () => pushScreen(context, const HarbouqFriendsScreen()),
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          const ShowTitle('عالم حربوق', size: 54).animate().scale(begin: const Offset(.5, .5), curve: Curves.elasticOut, duration: 900.ms),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('ألغاز • تحقيق • ملاحظة • ذكاء', style: AppText.small.copyWith(color: AppColors.cream), maxLines: 1),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _Tile(
-                            emoji: '🏅',
-                            title: 'إنجازاتي',
-                            sub: '${p.earned.length} / ${achievements.length}',
-                            onTap: () => pushScreen(context, const HarbouqAchievementsScreen()),
+                          const SizedBox(height: 8),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 250),
+                            child: SpeechBubble(key: ValueKey(_line), text: _line, tailOnRight: true, maxWidth: 260),
                           ),
-                        ),
-                      ],
-                    ).animate(delay: 300.ms).fadeIn().slideY(begin: .2),
-                    const SizedBox(height: 12),
+                          const SizedBox(height: 6),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                sliver: SliverGrid.count(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: .95,
+                if (next != null) ...[
+                  const SizedBox(height: 6),
+                  BigButton(
+                    label: '${last == null ? 'ابدأ' : 'تابع'}: ${next.title}',
+                    shine: true,
+                    icon: Icons.play_arrow_rounded,
+                    color: const Color(0xFF2FB45F),
+                    height: 60,
+                    art: next.asset,
+                    onPressed: () => _open(next),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Row(
+                  spacing: 9,
                   children: [
-                    for (final (i, g) in HarbouqGame.values.indexed)
-                      _GameCard(
-                        game: g,
-                        stars: g == HarbouqGame.mystery ? caseStars : p.starsIn(g),
-                        on: remote.isOn(g),
-                        onTap: () => _open(g),
-                      ).animate(delay: (80 * i).ms).fadeIn().scale(begin: const Offset(.85, .85), curve: Curves.easeOutBack),
+                    if (remote.isOn(Part.harbouqDaily))
+                      Expanded(
+                        child: _Shortcut(
+                          art: GameArt.daily,
+                          title: 'تحدي اليوم',
+                          sub: played ? (p.dailyStreak > 1 ? '${p.dailyStreak} أيام ورا بعض' : 'خلصته اليوم') : 'خمس أسئلة',
+                          color: const Color(0xFFE0701C),
+                          hot: !played,
+                          done: played,
+                          onTap: () => _daily(p),
+                        ),
+                      ),
+                    Expanded(
+                      child: _Shortcut(
+                        art: GameArt.duel,
+                        title: 'الأصدقاء',
+                        sub: p.friends.isEmpty
+                            ? 'تحدّاهم'
+                            : p.friends.length == 1
+                            ? 'صاحب واحد'
+                            : p.friends.length == 2
+                            ? 'صاحبين'
+                            : '${p.friends.length} أصحاب',
+                        color: const Color(0xFFC4314F),
+                        onTap: () => pushScreen(context, const HarbouqFriendsScreen()),
+                      ),
+                    ),
+                    Expanded(
+                      child: _Shortcut(
+                        art: GameArt.trophy,
+                        title: 'إنجازاتي',
+                        sub: '${p.earned.length} من ${achievements.length}',
+                        color: const Color(0xFF3F63D8),
+                        onTap: () => pushScreen(context, const HarbouqAchievementsScreen()),
+                      ),
+                    ),
                   ],
+                ).animate(delay: 300.ms).fadeIn().slideY(begin: .2),
+                const SizedBox(height: 14),
+                EvidenceBoard(
+                  title: 'اختر قضيتك',
+                  count: HarbouqGame.values.length,
+                  photo: (i) {
+                    final g = HarbouqGame.values[i], stars = g == HarbouqGame.mystery ? caseStars : p.starsIn(g);
+                    return PinnedPhoto(
+                      picture: Image.asset(g.asset, fit: BoxFit.cover, filterQuality: FilterQuality.medium),
+                      title: g.title,
+                      turn: const [1.4, -1.6, -1.2, 1.5][i % 4],
+                      stamp: remote.isOn(g) ? null : 'راجعة قريب',
+                      onTap: () => _open(g),
+                      below: stars > 0
+                          ? Row(
+                              spacing: 5,
+                              children: [
+                                const TokenRow.star(size: 19),
+                                Text('$stars', style: AppText.big.copyWith(fontSize: 18, height: 1.2, color: AppColors.ink)),
+                              ],
+                            )
+                          : Text(g.tagline, style: AppText.small.copyWith(fontSize: 14, color: const Color(0xFF7A5A3A))),
+                    );
+                  },
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -229,205 +259,79 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
   }
 }
 
-class _PlayerCard extends StatelessWidget {
-  const _PlayerCard({required this.progress});
-  final HarbouqProgress progress;
+/// One of the three ways on under حربوق: its picture leans out over it.
+class _Shortcut extends StatelessWidget {
+  const _Shortcut({required this.art, required this.title, required this.sub, required this.color, required this.onTap, this.hot = false, this.done = false});
+  final String art, title, sub;
+  final Color color;
+  final VoidCallback onTap;
+
+  /// Something new is waiting there.
+  final bool hot;
+
+  /// Nothing more to do there today.
+  final bool done;
+
+  static const _art = 66.0;
 
   @override
   Widget build(BuildContext context) {
-    final p = progress;
-    final f = p.xpForNextLevel == 0 ? 0.0 : p.xpIntoLevel / p.xpForNextLevel;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2E1846).withValues(alpha: .9),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.gold, width: 2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final tile = SizedBox(
+      height: 112,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          // Side by side, or one under the other when the card is narrow.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 6,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text('المستوى ${p.playerLevel} • ${p.title}', style: AppText.button.copyWith(fontSize: 16, color: AppColors.gold)),
+          Positioned.fill(
+            top: 20,
+            child: PressSlab(
+              look: SlabLook.of(color, text: Colors.white),
+              radius: 22,
+              onTap: onTap,
+              padding: const EdgeInsets.fromLTRB(6, _art - 22, 6, 2),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(title, style: AppText.big.copyWith(fontSize: 19, height: 1.2, color: Colors.white)),
+                    ),
+                  ),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(sub, style: AppText.small.copyWith(fontSize: 13, height: 1.2, color: const Color(0xFFFFEFC9))),
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                '${p.xpIntoLevel} / ${p.xpForNextLevel} XP',
-                textDirection: TextDirection.ltr,
-                style: AppText.small.copyWith(fontSize: 12, color: AppColors.cream),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: f.clamp(0, 1),
-              minHeight: 9,
-              backgroundColor: Colors.white12,
-              valueColor: const AlwaysStoppedAnimation(AppColors.gold),
             ),
           ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: _art,
+            child: IgnorePointer(child: Image.asset(art, filterQuality: FilterQuality.medium)),
+          ),
+          if (hot || done)
+            PositionedDirectional(
+              top: 13,
+              end: -3,
+              child: IgnorePointer(
+                child: done
+                    ? Medal.icon(Icons.check_rounded, size: 28, look: SlabLook.right)
+                    : Slab(
+                        look: SlabLook.gold,
+                        radius: 11,
+                        depth: 2,
+                        padding: const EdgeInsets.symmetric(horizontal: 7),
+                        child: Text('جديد!', style: AppText.big.copyWith(fontSize: 14, height: 1.4, color: AppColors.ink)),
+                      ),
+              ),
+            ),
         ],
       ),
     );
-  }
-}
-
-/// A small square button under حربوق: the daily, friends, achievements.
-class _Tile extends StatelessWidget {
-  const _Tile({required this.emoji, required this.title, required this.sub, required this.onTap, this.hot = false});
-  final String emoji, title, sub;
-  final VoidCallback onTap;
-
-  /// Glows to say something new is waiting.
-  final bool hot;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget t = GestureDetector(
-      onTap: () {
-        Sfx.instance.tap();
-        onTap();
-      },
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF5A3274), Color(0xFF2E1846)]),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: hot ? AppColors.orange : AppColors.gold, width: hot ? 3 : 2),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: .35), offset: const Offset(0, 4)),
-            if (hot) BoxShadow(color: AppColors.orange.withValues(alpha: .5), blurRadius: 14),
-          ],
-        ),
-        child: Column(
-          children: [
-            Text(emoji, style: const TextStyle(fontSize: 30)),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(title, style: AppText.button.copyWith(fontSize: 16)),
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(sub, style: AppText.small.copyWith(fontSize: 12, color: hot ? AppColors.orange : AppColors.gold)),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (hot) t = t.animate(onPlay: (c) => c.repeat(reverse: true)).scale(end: const Offset(1.04, 1.04), duration: 900.ms);
-    return t;
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF2E1846).withValues(alpha: .9),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.gold, width: 2),
-      ),
-      child: Text(text, style: AppText.button.copyWith(fontSize: 16, color: AppColors.cream)),
-    );
-  }
-}
-
-class _GameCard extends StatelessWidget {
-  const _GameCard({required this.game, required this.stars, required this.on, required this.onTap});
-  final HarbouqGame game;
-  final int stars;
-
-  /// Not switched off from afar.
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final px = (200 * MediaQuery.devicePixelRatioOf(context)).round();
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.gold, width: 3),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .4), blurRadius: 10, offset: const Offset(0, 5))],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(19),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // The picture sits in its own padded frame and the name plate
-              // below it, so neither the art's edges nor its bottom get hidden.
-              DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2C7A), Color(0xFF2A1850)]),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(7),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(game.asset, fit: BoxFit.cover, width: double.infinity, cacheWidth: px),
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.cream,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.gold, width: 2),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(game.title, style: AppText.button.copyWith(fontSize: 18, color: AppColors.ink)),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (!on) Container(color: const Color(0xFF1E1440).withValues(alpha: .55)),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: on ? (stars > 0 ? _Badge(text: '⭐ $stars') : const SizedBox()) : const _Badge(text: '🔒 راجعة قريب'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: const Color(0xFF1E1440).withValues(alpha: .85), borderRadius: BorderRadius.circular(12)),
-      child: Text(text, style: AppText.small.copyWith(fontSize: 13, color: AppColors.cream)),
-    );
+    return hot ? tile.animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.035, duration: 800.ms, curve: Curves.easeInOut) : tile;
   }
 }

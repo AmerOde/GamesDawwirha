@@ -422,7 +422,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       for (final p in packCards) {
-        expect(find.text('${p.emoji} ${p.name}${p.on ? '' : ' 🔒'}'), findsOneWidget);
+        expect(find.descendant(of: find.byType(PackChip), matching: find.text(p.name)), findsOneWidget);
       }
       await tester.tap(find.text('يلا نبدأ'));
       await tester.pump();

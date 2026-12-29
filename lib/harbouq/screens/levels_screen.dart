@@ -5,16 +5,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
-import '../../features/host/salloum.dart' show SpeechBubble;
 import '../../widgets/background_theme.dart';
+import '../../widgets/fit.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/load_failed.dart';
 import '../../widgets/night_background.dart';
+import '../../widgets/show_card.dart';
+import '../../widgets/show_title.dart';
+import '../../widgets/slab.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../harbouq_game.dart';
 import '../host/harbouq.dart';
 import '../host/harbouq_lines.dart';
+import '../widgets/rank_plate.dart';
+import '../widgets/trail.dart';
 import 'play_screen.dart';
 
 /// A game's levels: stars and best score on each, locked until the one
@@ -29,6 +34,14 @@ class HarbouqLevelsScreen extends ConsumerStatefulWidget {
 
 class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
   String? _line;
+
+  TrailStop _stop(HarbouqLevel level, bool open, LevelRecord rec) => TrailStop(
+    number: level.number,
+    title: level.title,
+    note: rec.best > 0 ? 'أفضل نتيجة: ${rec.best}' : (open ? 'جاهزة' : 'تنفتح بنجمة في اللي قبلها'),
+    stars: rec.stars,
+    open: open,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -49,57 +62,36 @@ class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
                 Row(
                   children: [
                     GameIconButton.back(context),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(g.title, style: AppText.title.copyWith(fontSize: 32, color: AppColors.gold)),
-                    ),
-                    Text('⭐ ${p.starsIn(g)} / ${levels.length * 3}', style: AppText.button.copyWith(fontSize: 18, color: AppColors.cream)),
+                    const SizedBox(width: 10),
+                    Expanded(child: Center(child: ShowTitle(g.title, size: 36))),
+                    const SizedBox(width: 6),
+                    CountPlate('${p.starsIn(g)}/${levels.length * 3}'),
                   ],
                 ),
                 const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
-                  child: Image.asset(g.asset, height: 130, width: double.infinity, fit: BoxFit.cover),
-                ).animate().fadeIn().scale(begin: const Offset(.9, .9)),
+                _Cover(g).animate().fadeIn().scale(begin: const Offset(.9, .9), curve: Curves.easeOutBack),
                 const SizedBox(height: 6),
-                Text(g.tagline, style: AppText.small.copyWith(color: AppColors.cream)),
-                const SizedBox(height: 10),
                 Expanded(
                   child: loaded.hasError && levels.isEmpty
                       ? LoadFailed(back: false, onRetry: () => ref.invalidate(harbouqLevelsProvider(g)))
-                      : ListView.separated(
-                          itemCount: levels.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
-                          itemBuilder: (_, i) {
-                            final level = levels[i];
-                            final open = p.isOpen(g, level.id, before: i == 0 ? null : levels[i - 1].id);
-                            final rec = p.record(g, level.id);
-                            return _LevelTile(
-                              number: level.number,
-                              title: level.title,
-                              stars: rec.stars,
-                              best: rec.best,
-                              open: open,
-                              color: g.color,
-                              onTap: () {
-                                if (!open) {
-                                  Sfx.instance.play(Sound.wrong);
-                                  setState(() => _line = HarbouqLines.line(HarbouqEvent.locked));
-                                  return;
-                                }
-                                pushScreen(context, HarbouqPlayScreen(game: g, level: level.id));
-                              },
-                            ).animate(delay: (100 * i).ms).fadeIn().slideX(begin: .2);
+                      : Trail(
+                          color: g.color,
+                          stops: [
+                            for (final (i, level) in levels.indexed)
+                              _stop(level, p.isOpen(g, level.id, before: i == 0 ? null : levels[i - 1].id), p.record(g, level.id)),
+                          ],
+                          onTap: (i) {
+                            if (!p.isOpen(g, levels[i].id, before: i == 0 ? null : levels[i - 1].id)) {
+                              Sfx.instance.play(Sound.wrong);
+                              setState(() => _line = HarbouqLines.line(HarbouqEvent.locked));
+                              return;
+                            }
+                            Sfx.instance.tap();
+                            pushScreen(context, HarbouqPlayScreen(game: g, level: levels[i].id));
                           },
                         ),
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(child: SpeechBubble(text: _line ?? 'كل مرحلة أصعب من اللي قبلها… جاهز؟', maxWidth: 400)),
-                    Harbouq(mood: _line == null ? HarbouqMood.investigate : HarbouqMood.thinking, size: 90),
-                  ],
-                ),
+                HarbouqRow(mood: _line == null ? HarbouqMood.investigate : HarbouqMood.thinking, line: _line ?? 'كل مرحلة أصعب من اللي قبلها… جاهز؟'),
                 const SizedBox(height: 14),
               ],
             ),
@@ -110,75 +102,35 @@ class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
   }
 }
 
-class _LevelTile extends StatelessWidget {
-  const _LevelTile({
-    required this.number,
-    required this.title,
-    required this.stars,
-    required this.best,
-    required this.open,
-    required this.color,
-    required this.onTap,
-  });
-  final int number;
-  final String title;
-  final int stars;
-  final int best;
-  final bool open;
-  final Color color;
-  final VoidCallback onTap;
+/// The picture of the game in a golden frame, and what it is about.
+class _Cover extends StatelessWidget {
+  const _Cover(this.game);
+  final HarbouqGame game;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Opacity(
-        opacity: open ? 1 : .55,
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A2868), Color(0xFF2E1846)]),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: open ? AppColors.gold : Colors.white24, width: 2.5),
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.bottomCenter,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: ShowCard(
+          color: game.color,
+          band: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(ShowCard.radius - ShowCard.gold)),
+            child: Image.asset(game.asset, fit: BoxFit.cover, width: double.infinity, filterQuality: FilterQuality.medium),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: open ? color : const Color(0xFF3A1F55),
-                  border: Border.all(color: AppColors.gold, width: 2.5),
-                ),
-                child: open
-                    ? Text('$number', style: AppText.big.copyWith(fontSize: 26, height: 1.2, color: AppColors.ink))
-                    : const Icon(Icons.lock_rounded, color: AppColors.sand),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppText.button.copyWith(fontSize: 19, color: AppColors.cream)),
-                    Text(best > 0 ? 'أفضل نتيجة: $best' : (open ? 'جاهزة' : 'تنفتح بنجمة في اللي قبلها'), style: AppText.small),
-                  ],
-                ),
-              ),
-              Row(
-                children: [
-                  for (var s = 0; s < 3; s++)
-                    Opacity(
-                      opacity: s < stars ? 1 : .25,
-                      child: const Text('⭐', style: TextStyle(fontSize: 20)),
-                    ),
-                ],
-              ),
-            ],
-          ),
+          high: fitted(context, 112, 142),
+          fit: CardFit.hug,
+          padding: EdgeInsets.zero,
         ),
       ),
-    );
-  }
+      Slab(
+        look: SlabLook.gold,
+        radius: 14,
+        depth: 4,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Text(game.tagline, style: AppText.big.copyWith(fontSize: 19, height: 1.45, color: AppColors.ink)),
+      ),
+    ],
+  );
 }

@@ -18,8 +18,9 @@ import '../../game/setup_providers.dart';
 import '../../harbouq/screens/world_screen.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/gold_panel.dart';
-import '../../widgets/juice.dart';
+import '../../widgets/medal.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/slab.dart';
 import '../players/players_screen.dart';
 
 /// Something special is on: Ramadan, a final, a weekend of double XP. It leads
@@ -44,40 +45,56 @@ class EventCard extends ConsumerWidget {
     }
 
     final leads = event.pack != null || world;
-    return PressScale(
+    return PressSlab(
+      look: SlabLook.of(const Color(0xFFB02F7C), text: Colors.white),
+      rim: AppColors.gold,
+      radius: 22,
       onTap: leads ? open : null,
-      child: GoldPanel(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 12, 8),
-        child: Row(
-          children: [
-            Text(event.emoji, style: const TextStyle(fontSize: 32)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(event.title, style: AppText.button.copyWith(fontSize: 20, color: AppColors.gold)),
-                  ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(event.line, style: AppText.small.copyWith(fontSize: 14, color: AppColors.cream)),
-                  ),
-                ],
-              ),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 7, 9, 7),
+      child: Row(
+        spacing: 10,
+        children: [
+          Medal(
+            size: 58,
+            core: SlabLook.night,
+            child: Text(event.emoji, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 27, height: 1.2)),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Row(
+                  spacing: 6,
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(event.title, style: AppText.big.copyWith(fontSize: 22, height: 1.2, color: const Color(0xFFFFDC7A))),
+                      ),
+                    ),
+                    if (event.xpTimes > 1)
+                      Slab(
+                        look: SlabLook.gold,
+                        radius: 12,
+                        depth: 3,
+                        padding: const EdgeInsets.symmetric(horizontal: 9),
+                        child: Text('\u2066XP ×${event.xpTimes}\u2069', style: AppText.big.copyWith(fontSize: 15.5, height: 1.3, color: AppColors.ink)),
+                      ),
+                  ],
+                ),
+                Text(event.line, style: AppText.small.copyWith(fontSize: 14, height: 1.25, color: const Color(0xFFFFEFF8))),
+              ],
             ),
-            if (event.xpTimes > 1) ...[const SizedBox(width: 8), InfoChip(text: '\u2066XP ×${event.xpTimes}\u2069', color: AppColors.orange)],
-            if (leads) ...[
-              const SizedBox(width: 8),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: AppColors.gold,
-                size: 18,
-              ).animate(onPlay: (c) => c.repeat(reverse: true)).moveX(begin: 0, end: -5, duration: 600.ms),
-            ],
-          ],
-        ),
+          ),
+          if (leads)
+            const Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: Color(0xFFFFDC7A),
+              size: 19,
+            ).animate(onPlay: (c) => c.repeat(reverse: true)).moveX(begin: 0, end: -5, duration: 600.ms),
+        ],
       ),
     );
   }

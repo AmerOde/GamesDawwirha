@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// A picture with its light [on], or grey and in the dark when it is off.
 class LitPicture extends StatelessWidget {
@@ -11,7 +12,7 @@ class LitPicture extends StatelessWidget {
     tween: Tween(end: on ? 1 : 0),
     duration: const Duration(milliseconds: 260),
     child: child,
-    builder: (_, light, child) => ColorFiltered(colorFilter: filter(.12 + .88 * light, .42 + .58 * light), child: child),
+    builder: (_, light, child) => _Filtered(filter: light == 1 ? null : filter(.12 + .88 * light, .42 + .58 * light), child: child),
   );
 
   /// [color] of 0 is grey, [light] of 0 is black.
@@ -25,5 +26,47 @@ class LitPicture extends StatelessWidget {
       0,
     ];
     return ColorFilter.matrix([...row(1, 0, 0), ...row(0, 1, 0), ...row(0, 0, 1), 0, 0, 0, 1, 0]);
+  }
+}
+
+/// A `ColorFiltered` that costs nothing while there is no [filter]: with one,
+/// the child is drawn on a layer of its own in every frame.
+class _Filtered extends SingleChildRenderObjectWidget {
+  const _Filtered({required this.filter, super.child});
+  final ColorFilter? filter;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFiltered(filter);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderFiltered).filter = filter;
+}
+
+class _RenderFiltered extends RenderProxyBox {
+  _RenderFiltered(this._filter);
+  ColorFilter? _filter;
+
+  set filter(ColorFilter? f) {
+    if (f == _filter) return;
+    final layered = alwaysNeedsCompositing;
+    _filter = f;
+    if (alwaysNeedsCompositing != layered) markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
+  }
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _filter != null;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final f = _filter;
+    if (f == null) {
+      layer = null;
+      return super.paint(context, offset);
+    }
+    final on = (layer as ColorFilterLayer?) ?? ColorFilterLayer();
+    on.colorFilter = f;
+    context.pushLayer(on, super.paint, offset);
+    layer = on;
   }
 }

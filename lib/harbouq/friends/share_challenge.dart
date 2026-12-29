@@ -6,7 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/numbers.dart';
 import '../../core/share.dart';
-import '../../core/theme.dart';
+import '../../widgets/game_dialog.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../harbouq_game.dart';
@@ -70,46 +70,10 @@ class _NameDialogState extends State<_NameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: const Color(0xFF2E1846),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.gold, width: 2),
-      ),
-      title: Text('وش اسمك؟', style: AppText.big.copyWith(color: AppColors.gold)),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('أصحابك بيشوفونه على التحدي', style: AppText.small.copyWith(color: AppColors.cream)),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _c,
-            autofocus: true,
-            maxLength: NameNumbers.friend,
-            style: AppText.body.copyWith(color: AppColors.ink),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: AppColors.cream,
-              hintText: 'اسمك',
-              counterText: '',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-            onSubmitted: (v) => Navigator.of(context).pop(v),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text('بعدين', style: AppText.button.copyWith(fontSize: 16, color: Colors.white60)),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(_c.text),
-          child: Text('تمام', style: AppText.button.copyWith(fontSize: 18, color: AppColors.turquoise)),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => GameDialog(
+    title: 'وش اسمك؟',
+    text: 'أصحابك بيشوفونه على التحدي',
+    choices: [DialogChoice('تمام', () => Navigator.of(context).pop(_c.text)), DialogChoice.quiet('بعدين', () => Navigator.of(context).pop())],
+    child: PaperField(controller: _c, autofocus: true, maxLength: NameNumbers.friend, hint: 'اسمك', onSubmitted: (v) => Navigator.of(context).pop(v)),
+  );
 }
