@@ -1,10 +1,12 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 import 'dart:ui' show PointMode, lerpDouble;
 
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../../widgets/show_time.dart';
+import '../../../widgets/still_paint.dart';
 
 /// How the lightning of ⚔️ الثأر parts the screen between the two players.
 @immutable
@@ -181,7 +183,7 @@ class _SplitFieldState extends ImplicitlyAnimatedWidgetState<SplitField> {
         return Stack(
           fit: StackFit.expand,
           children: [
-            RepaintBoundary(child: CustomPaint(painter: _HalvesPainter(pose))),
+            RepaintBoundary(child: StillPaint(painter: _HalvesPainter(pose))),
             stands!,
             RepaintBoundary(child: _Bolt(pose)),
           ],
@@ -219,9 +221,14 @@ class _BoltState extends State<_Bolt> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => CustomPaint(painter: _BoltPainter(widget.pose, _alive));
 }
 
-class _HalvesPainter extends CustomPainter {
+class _HalvesPainter extends StillPainter {
   const _HalvesPainter(this.pose);
   final SplitPose pose;
+
+  @override
+  Object get traits => pose.copyWith(bolt: 0);
+  @override
+  double over(Size size) => 0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -288,9 +295,43 @@ class _HalvesPainter extends CustomPainter {
     final hsl = HSLColor.fromColor(c);
     return hsl.withLightness(hsl.lightness * .56).toColor();
   }
+}
 
-  @override
-  bool shouldRepaint(_HalvesPainter old) => old.pose != pose;
+/// A piece of the lightning, one stroke long, that is drawn over and over: all
+/// of it is a single thing to draw, however wide the light around it is.
+class _Strokes {
+  _Strokes(this._draw);
+
+  /// Draws the lightning along [line].
+  final void Function(Canvas canvas, Path line) _draw;
+
+  /// How far it is to the edge from the middle, and how sharp the picture is.
+  static const _far = 64.0, _sharp = 3.0;
+
+  late final _paint = Paint()
+    ..shader = ImageShader(
+      _make(),
+      TileMode.repeated,
+      TileMode.clamp,
+      (Matrix4.translationValues(0, -_far, 0)..scaleByDouble(1 / _sharp, 1 / _sharp, 1, 1)).storage,
+      filterQuality: FilterQuality.low,
+    );
+
+  ui.Image _make() {
+    // It lies across, from the middle of the lightning on.
+    const lying = SplitPose(middle: Offset.zero, angle: 0, floor: 0, first: _gone, second: _gone);
+    final recorder = ui.PictureRecorder(), canvas = Canvas(recorder)..scale(_sharp);
+    _draw(canvas..translate(0, _far), Path()..addPolygon(lying._line(const Size.square(SplitPose._stroke * 3)), false));
+    final picture = recorder.endRecording(), image = picture.toImageSync((SplitPose._stroke * _sharp).round(), (2 * _far * _sharp).round());
+    picture.dispose();
+    return image;
+  }
+
+  /// So [much] of it is seen, as far as [reach] on both sides of the origin.
+  void paint(Canvas canvas, double reach, double much) =>
+      canvas.drawRect(Rect.fromLTRB(-reach, -_far, reach, _far), _paint..color = Colors.black.withValues(alpha: much.clamp(0, 1)));
+
+  static const _gone = Color(0x00000000);
 }
 
 class _BoltPainter extends CustomPainter {
@@ -301,9 +342,29 @@ class _BoltPainter extends CustomPainter {
   static const _ink = Color(0xFF2A0F3A), _core = Color(0xFFFFF7D6);
 
   /// The light around it: how wide, and how much of it is left there. They are
-  /// plain lines, one inside the other. A blur as long as the screen would be
-  /// too much for a small phone, which draws it anew in every frame.
-  static const _light = [(74.0, .05), (68.0, .085), (62.0, .14), (56.0, .21), (50.0, .3), (44.0, .4), (38.0, .51), (32.0, .62), (26.0, .72)];
+  /// plain lines, one inside the other.
+  static const _rings = [(74.0, .05), (68.0, .085), (62.0, .14), (56.0, .21), (50.0, .3), (44.0, .4), (38.0, .51), (32.0, .62), (26.0, .72)];
+
+  static final _light = _Strokes((canvas, line) {
+    var under = 0.0;
+    for (final (wide, all) in _rings) {
+      canvas.drawPath(line, _pen(wide, AppColors.gold.withValues(alpha: (all - under) / (1 - under)))..strokeJoin = StrokeJoin.round);
+      under = all;
+    }
+  });
+  static final _body = _Strokes(
+    (canvas, line) => canvas
+      ..drawPath(line, _pen(18, _ink))
+      ..drawPath(line, _pen(11.5, const Color(0xFFFFB81F)))
+      ..drawPath(line, _pen(5, _core)),
+  );
+  static final _hot = _Strokes((canvas, line) => canvas.drawPath(line, _pen(6.8, _core)));
+
+  static Paint _pen(double wide, Color color) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = wide
+    ..strokeMiterLimit = 5
+    ..color = color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -311,9 +372,8 @@ class _BoltPainter extends CustomPainter {
     // Not there while the halves are away from each other.
     final here = pose.bolt > 0 ? 1 - span(pose.apart, 0, 60) : 0.0;
     if (here <= 0) return;
-    canvas
-      ..save()
-      ..clipPath(pose._room(size));
+    canvas.save();
+    if (pose.floor - pose.slant.abs() / 2 < size.height) canvas.clipPath(pose._room(size));
     final t = time.value, along = pose._along, reach = size.longestSide;
     if (pose.bolt < 1) {
       // As far as it has come, from its beginning at the edge of the screen.
@@ -321,24 +381,19 @@ class _BoltPainter extends CustomPainter {
       final side = pose.across * reach, end = pose.middle + along * to;
       canvas.clipPath(Path()..addPolygon([end + side, end - side, end - side - along * reach * 2, end + side - along * reach * 2], true));
     }
-    final line = Path()..addPolygon(pose._line(size), false);
     // It flickers: two waves that never meet at the same place.
     final live = .5 + .5 * sin(2 * pi * t * 23) * sin(2 * pi * t * 9);
-    Paint pen(double wide, Color color) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = wide
-      ..strokeMiterLimit = 5
-      ..color = color.withValues(alpha: color.a * here);
-    var under = 0.0;
-    for (final (wide, part) in _light) {
-      final all = part * (.34 + .3 * live);
-      canvas.drawPath(line, pen(wide - 4 + 8 * live, AppColors.gold.withValues(alpha: (all - under) / (1 - under)))..strokeJoin = StrokeJoin.round);
-      under = all;
-    }
     canvas
-      ..drawPath(line, pen(18, _ink))
-      ..drawPath(line, pen(11.5, const Color(0xFFFFB81F)))
-      ..drawPath(line, pen(5 + 1.6 * live, _core));
+      ..save()
+      ..translate(pose.middle.dx, pose.middle.dy)
+      ..rotate(pose.angle)
+      ..save()
+      ..scale(1, .94 + .12 * live);
+    _light.paint(canvas, reach, (.34 + .3 * live) * here);
+    canvas.restore();
+    _body.paint(canvas, reach, here);
+    _hot.paint(canvas, reach, live * here);
+    canvas.restore();
     _twigs(canvas, size, here);
     canvas.restore();
   }

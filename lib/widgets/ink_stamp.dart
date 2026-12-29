@@ -11,13 +11,14 @@ class StampDown extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: down,
-    child: Transform.rotate(
+  Widget build(BuildContext context) {
+    final stamp = Transform.rotate(
       angle: angle,
       child: Transform.scale(scale: 2.6 - 1.6 * Curves.easeIn.transform(down), child: child),
-    ),
-  );
+    );
+    // Once it is on the paper it is a part of it, and on no layer of its own.
+    return down < 1 ? Opacity(opacity: down, child: stamp) : stamp;
+  }
 }
 
 /// What a rubber stamp leaves, a red one most of the time.

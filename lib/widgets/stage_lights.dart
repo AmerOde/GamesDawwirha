@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -33,31 +34,7 @@ class Beam {
   void paint(Canvas canvas) {
     final way = to - from, long = way.distance;
     if (power <= 0 || long < 1) return;
-    final side = Offset(-way.dy, way.dx) / long;
-    // Cones inside each other: soft at the edges, bright in the middle. They
-    // fade out inside of the spot, so their end is no line across it.
-    const cones = 13, bright = .36 / cones;
-    final lands = (1 - radius / long).clamp(0.0, .98);
-    for (var i = 0; i < cones; i++) {
-      final wide = 1 - .9 * i / (cones - 1);
-      final near = side * radius * .12 * wide, far = side * radius * .96 * wide;
-      canvas.drawPath(
-        Path()
-          ..moveTo(from.dx + near.dx, from.dy + near.dy)
-          ..lineTo(to.dx + far.dx, to.dy + far.dy)
-          ..lineTo(to.dx - far.dx, to.dy - far.dy)
-          ..lineTo(from.dx - near.dx, from.dy - near.dy)
-          ..close(),
-        Paint()
-          ..blendMode = BlendMode.plus
-          ..shader = ui.Gradient.linear(
-            from,
-            to,
-            [_air.withValues(alpha: bright * 2.1 * power), _air.withValues(alpha: bright * .9 * power), _air.withValues(alpha: 0)],
-            [0, lands, 1],
-          ),
-      );
-    }
+    _cone(canvas, way, long);
     final spot = Rect.fromCircle(center: to, radius: radius * 1.12);
     canvas.drawOval(
       spot,
@@ -72,6 +49,52 @@ class Beam {
           stops: const [0, .78, 1],
         ).createShader(spot),
     );
+  }
+
+  /// Where the cone has its rows of points, up to where it lands: the closer
+  /// together the faster it grows wider. After that there are two more.
+  static const _rows = [0, .03, .08, .15, .25, .38, .54, .76, 1];
+
+  /// And in each row, from one edge to the other: soft there, and bright in
+  /// between.
+  static const _across = [(-1.0, .02), (-.7, .35), (-.4, .68), (-.1, 1.0), (.1, 1.0), (.4, .68), (.7, .35), (1.0, .02)];
+
+  static final _corners = Uint16List.fromList([
+    for (var row = 0; row < _rows.length + 1; row++)
+      for (var i = row * _across.length; i < (row + 1) * _across.length - 1; i++) ...[
+        i,
+        i + 1,
+        i + _across.length,
+        i + 1,
+        i + _across.length,
+        i + _across.length + 1,
+      ],
+  ]);
+
+  /// All of it in one go: it is on the screen in every frame of a show, and as
+  /// big as that. It fades out inside of the spot, so its end is no line across.
+  void _cone(Canvas canvas, Offset way, double long) {
+    final side = Offset(-way.dy, way.dx) / long * radius, lands = (1 - radius / long).clamp(0.0, .98);
+    final points = Float32List((_rows.length + 2) * _across.length * 2), colors = Int32List(points.length ~/ 2);
+    var i = 0;
+    void row(double at, double bright) {
+      final middle = from + way * at, wide = side * (.12 + .84 * at);
+      for (final (out, light) in _across) {
+        points
+          ..[i * 2] = middle.dx + wide.dx * out
+          ..[i * 2 + 1] = middle.dy + wide.dy * out;
+        colors[i++] = _air.withValues(alpha: .36 * bright * light * power).toARGB32();
+      }
+    }
+
+    for (final down in _rows) {
+      row(down * lands, 2.1 - 1.2 * down);
+    }
+    row((1 + lands) / 2, .45);
+    row(1, 0);
+    final cone = ui.Vertices.raw(ui.VertexMode.triangles, points, colors: colors, indices: _corners);
+    canvas.drawVertices(cone, BlendMode.dst, Paint()..blendMode = BlendMode.plus);
+    cone.dispose();
   }
 }
 

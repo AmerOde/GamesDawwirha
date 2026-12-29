@@ -16,6 +16,7 @@ import '../../../widgets/ink_stamp.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../../widgets/stage_lights.dart';
+import '../../../widgets/still_paint.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
@@ -169,24 +170,30 @@ class _WhoFrontPageState extends State<WhoFrontPage> with TickerProviderStateMix
               const SizedBox(height: 10),
               Expanded(
                 child: LayoutBuilder(
-                  builder: (_, room) {
+                  builder: (context, room) {
                     final wide = min(room.maxWidth, 520.0), high = (room.maxHeight * _Page.width / wide).clamp(_Page.least, _Page.most);
+                    final phone = MediaQuery.of(context);
                     return Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: wide),
                         child: FittedBox(
                           child: _flying(
-                            RepaintBoundary(
-                              child: SizedBox(
-                                width: _Page.width,
-                                height: high,
-                                child: _Page(
-                                  question: widget.question,
-                                  result: widget.result,
-                                  game: widget.game,
-                                  chosen: _chosen,
-                                  after: _after,
-                                  stampAt: _stampAt / 3000,
+                            // The pictures of it are as sharp as it is big.
+                            MediaQuery(
+                              data: phone.copyWith(devicePixelRatio: phone.devicePixelRatio * wide / _Page.width),
+                              child: StillCard(
+                                over: _SheetPainter.shade,
+                                child: SizedBox(
+                                  width: _Page.width,
+                                  height: high,
+                                  child: _Page(
+                                    question: widget.question,
+                                    result: widget.result,
+                                    game: widget.game,
+                                    chosen: _chosen,
+                                    after: _after,
+                                    stampAt: _stampAt / 3000,
+                                  ),
                                 ),
                               ),
                             ),
@@ -264,7 +271,7 @@ class _Page extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = result, everyone = chosen.length == 1 && r.top == r.total - 1;
-    return CustomPaint(
+    return StillPaint(
       painter: const _SheetPainter(),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
@@ -382,7 +389,7 @@ class _Photo extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 if (chosen.isEmpty) ...[
-                  const CustomPaint(painter: _PosterPainter(Color(0xFF7A4BD0))),
+                  const StillPaint(painter: _PosterPainter(Color(0xFF7A4BD0))),
                   Padding(
                     padding: EdgeInsets.only(top: 10, bottom: band - 14),
                     child: Image(
@@ -399,7 +406,7 @@ class _Photo extends StatelessWidget {
                         if (i > 0) Container(width: 3.5, color: _ink),
                         Expanded(
                           child: ClipRect(
-                            child: CustomPaint(
+                            child: StillPaint(
                               painter: _PosterPainter(p.color),
                               child: Padding(
                                 padding: EdgeInsets.only(top: 9, bottom: band - 22),
@@ -558,8 +565,17 @@ class _Stamp extends StatelessWidget {
 
 /// The paper: cut in little teeth at the top and the bottom, folded once, with
 /// another page behind it.
-class _SheetPainter extends CustomPainter {
+class _SheetPainter extends StillPainter {
   const _SheetPainter();
+
+  /// How far its shadow falls.
+  static const shade = 54.0;
+
+  @override
+  Object get traits => _SheetPainter;
+
+  @override
+  double over(Size size) => shade;
 
   Path _sheet(Rect r) {
     const teeth = 34;
@@ -624,15 +640,18 @@ class _SheetPainter extends CustomPainter {
       )
       ..drawPath(sheet, line);
   }
-
-  @override
-  bool shouldRepaint(_SheetPainter old) => false;
 }
 
 /// The wall behind a face on the front page: rays in its color, printed in dots.
-class _PosterPainter extends CustomPainter {
+class _PosterPainter extends StillPainter {
   const _PosterPainter(this.color);
   final Color color;
+
+  @override
+  Object get traits => color;
+
+  @override
+  double over(Size size) => 0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -659,7 +678,4 @@ class _PosterPainter extends CustomPainter {
       }
     }
   }
-
-  @override
-  bool shouldRepaint(_PosterPainter old) => old.color != color;
 }
