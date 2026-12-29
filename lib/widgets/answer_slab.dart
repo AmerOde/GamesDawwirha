@@ -50,8 +50,8 @@ class AnswerSlab extends StatefulWidget {
 class _AnswerSlabState extends State<AnswerSlab> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
 
-  /// How far the coin sticks out above and at the side.
-  static const _out = 8.0, _coin = 34.0;
+  /// How big the coin is, and how far it sticks out above and at the side.
+  static const _coin = 34.0, _out = 10.0;
 
   @override
   void didUpdateWidget(AnswerSlab old) {
@@ -76,8 +76,8 @@ class _AnswerSlabState extends State<AnswerSlab> with SingleTickerProviderStateM
       AnswerState.waiting || AnswerState.passed => SlabLook.off,
     };
     final coin = switch (state) {
-      AnswerState.right => Medal.icon(Icons.check_rounded, key: const ValueKey('right'), size: _coin + 4, look: SlabLook.right),
-      AnswerState.wrong => Medal.icon(Icons.close_rounded, key: const ValueKey('wrong'), size: _coin + 4, look: SlabLook.wrong),
+      AnswerState.right => Medal.icon(Icons.check_rounded, key: const ValueKey('right'), size: _coin + 2, look: SlabLook.right),
+      AnswerState.wrong => Medal.icon(Icons.close_rounded, key: const ValueKey('wrong'), size: _coin + 2, look: SlabLook.wrong),
       AnswerState.open => Medal.text(AnswerSlab.letters[place % AnswerSlab.letters.length], key: const ValueKey('letter'), size: _coin),
       AnswerState.picked => Medal.text(
         AnswerSlab.letters[place % AnswerSlab.letters.length],
@@ -95,16 +95,21 @@ class _AnswerSlabState extends State<AnswerSlab> with SingleTickerProviderStateM
           look: look,
           quiet: true,
           onTap: state == AnswerState.open ? onTap : null,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          child: Center(
-            child: state == AnswerState.waiting
-                ? null
-                : picture ??
-                      AnswerText(
-                        text,
-                        style: AppText.button.copyWith(fontSize: size, color: look.text),
-                      ),
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: picture != null
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Center(child: picture),
+                )
+              : CustomSingleChildLayout(
+                  delegate: const _Beside(_coin + 2 - _out + 1, 12),
+                  child: state == AnswerState.waiting
+                      ? null
+                      : AnswerText(
+                          text,
+                          style: AppText.button.copyWith(fontSize: size, color: look.text),
+                        ),
+                ),
         ),
         PositionedDirectional(
           top: -_out,
@@ -133,6 +138,27 @@ class _AnswerSlabState extends State<AnswerSlab> with SingleTickerProviderStateM
       },
     );
   }
+}
+
+/// In the middle of the button, but never under the coin: what is too wide for
+/// that uses the room at the other side.
+class _Beside extends SingleChildLayoutDelegate {
+  const _Beside(this.coin, this.free);
+
+  /// How much is taken at the side of the coin, and how much stays free at the
+  /// other.
+  final double coin, free;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints room) => BoxConstraints.loose(Size(max(0, room.maxWidth - coin - free), room.maxHeight));
+
+  // The game is read from right to left: the coin is on the right.
+  @override
+  Offset getPositionForChild(Size size, Size child) =>
+      Offset(min((size.width - child.width) / 2, size.width - coin - child.width), (size.height - child.height) / 2);
+
+  @override
+  bool shouldRelayout(_Beside old) => old.coin != coin || old.free != free;
 }
 
 /// The answers two by two. The rows share whatever height there is, so that a
@@ -167,17 +193,13 @@ class AnswerGrid extends StatelessWidget {
   );
 }
 
-/// An answer on its button. A long one takes two lines, not tiny letters.
+/// An answer on its button. A long one takes two lines, where that keeps its
+/// letters bigger.
 class AnswerText extends StatelessWidget {
   const AnswerText(this.text, {super.key, required this.style});
   final String text;
   final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => text.length > 14
-      ? FitText(text, style: style.copyWith(fontSize: style.fontSize! * .85, height: 1.2))
-      : FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(text, style: style),
-        );
+  Widget build(BuildContext context) => FitText(text, style: style.copyWith(height: 1.2), line: .84);
 }

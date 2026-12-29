@@ -5,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/fill_bar.dart';
 import '../../widgets/game_icon.dart';
@@ -52,7 +53,7 @@ class HarbouqAchievementsScreen extends ConsumerWidget {
                 const SizedBox(width: 8),
                 const Expanded(child: Center(child: ShowTitle('إنجازاتي', size: 40))),
                 const SizedBox(width: 6),
-                CountPlate('$earned/${achievements.length}', sign: Image.asset(GameArt.trophy, height: 27, filterQuality: FilterQuality.medium)),
+                CountPlate('$earned/${achievements.length}', sign: const ArtImage(GameArt.trophy, height: 27)),
               ],
             ),
             const SizedBox(height: 14),
@@ -152,7 +153,7 @@ class _Stats extends StatelessWidget {
     final p = progress;
     final answered = p.stat(Stat.correct) + p.stat(Stat.wrong);
     final accuracy = answered == 0 ? '—' : '${(100 * p.stat(Stat.correct) / answered).round()}٪';
-    Widget art(String file) => Image.asset(file, filterQuality: FilterQuality.medium);
+    Widget art(String file) => ArtImage(file, height: _Stat.high);
     final tiles = [
       _Stat(Medal.icon(Icons.check_rounded, size: 34, look: SlabLook.right), 'أجوبة صح', '${p.stat(Stat.correct)}'),
       _Stat(art(GameArt.magnifier), 'الدقة', accuracy),

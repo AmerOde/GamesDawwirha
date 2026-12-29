@@ -8,6 +8,7 @@ import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../widgets/answer_slab.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/fill_bar.dart';
 import '../../widgets/fit.dart';
 import '../../widgets/game_icon.dart';
@@ -209,7 +210,7 @@ class _Looking extends StatelessWidget {
       Row(
         spacing: 6,
         children: [
-          Image.asset(GameArt.hourglass, height: 32, filterQuality: FilterQuality.medium),
+          const ArtImage(GameArt.hourglass, height: 32),
           Expanded(
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 1, end: 0),

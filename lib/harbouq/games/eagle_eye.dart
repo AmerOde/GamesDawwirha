@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../content/content_file.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/content_pictures.dart';
 import '../../widgets/gold_frame.dart';
 import '../../widgets/medal.dart';
@@ -85,6 +86,7 @@ const eyeArt = <String, String>{
   '🐶': 'puppy',
   '🏺': 'pot',
   '☕': 'finjan',
+  '🫖': 'dallah',
   '🕯️': 'candle',
   '🕰️': 'mantel_clock',
   '📚': 'books',
@@ -412,7 +414,7 @@ class _Scene extends StatelessWidget {
             null => null,
           };
     Widget pic = art != null
-        ? Image.asset('assets/images/harbouq/eye/$art', width: side, height: side, fit: BoxFit.contain)
+        ? ArtImage('assets/images/harbouq/eye/$art', width: side, height: side)
         : FittedBox(child: Text(look, style: const TextStyle(fontSize: 60)));
     if (flip) pic = Transform.flip(flipX: true, child: pic);
     // A soft light behind each thing, so it reads on a busy background.

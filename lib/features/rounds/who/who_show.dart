@@ -13,6 +13,7 @@ import '../../../widgets/juice.dart';
 import '../../../widgets/pause_scope.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../../widgets/show_time.dart';
+import '../../../widgets/slab.dart';
 import '../../../widgets/stage_lights.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
@@ -226,16 +227,13 @@ class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, Pausab
     right: 0,
     top: 10,
     height: _Set.plate,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.nightTop.withValues(alpha: .72),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.gold.withValues(alpha: .55), width: 2),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        child: Center(child: FitText(widget.question, style: AppText.body.copyWith(fontSize: 19, height: 1.3))),
-      ),
+    child: Slab(
+      look: SlabLook.night,
+      radius: 21,
+      rim: AppColors.gold,
+      wide: 2.5,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      child: Center(child: FitText(widget.question, style: AppText.body.copyWith(fontSize: 20, height: 1.3))),
     ),
   );
 
@@ -375,7 +373,7 @@ class _Set {
   final CountPlan? plan;
 
   /// How high the question at the top is, and a name under its face.
-  static const plate = 62.0, name = 30.0;
+  static const plate = 72.0, name = 30.0;
   static const _gap = 14.0;
 
   /// How long the last vote takes to come up.

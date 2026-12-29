@@ -88,6 +88,7 @@ class _RoomRevealState extends State<RoomReveal> {
                                   mood: _says.$1,
                                   line: _says.$2,
                                   size: size,
+                                  delay: 500.ms,
                                 ).animate(delay: 500.ms).fadeIn(duration: 200.ms).slideY(begin: .25, curve: Curves.easeOutBack),
                               ),
                             ),

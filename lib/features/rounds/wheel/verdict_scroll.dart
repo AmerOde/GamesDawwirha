@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../widgets/art_image.dart';
 import '../../../widgets/game_icon.dart';
 
 /// The scroll that a dare is written on, between two golden rods. It comes
@@ -33,9 +34,13 @@ class VerdictScroll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final px = (width * MediaQuery.devicePixelRatioOf(context)).round(), top = sheet(width), out = paper * open;
-    Widget art(String asset) =>
-        Image.asset(asset, fit: BoxFit.fill, cacheWidth: px, filterQuality: FilterQuality.medium, errorBuilder: (_, _, _) => const _Plain());
+    final top = sheet(width), out = paper * open;
+    Widget art(String asset) => Image(
+      image: artFor(context, asset, wide: width),
+      fit: BoxFit.fill,
+      filterQuality: FilterQuality.medium,
+      errorBuilder: (_, _, _) => const _Plain(),
+    );
     return SizedBox(
       width: width,
       height: shut(width) + paper,

@@ -314,16 +314,17 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
       if (_phase == _Phase.revealed && _gained > 0 && _fast)
         Positioned(
           bottom: -14,
-          left: -6,
+          // Beside the ×2 of the golden question, not over it.
+          left: _golden ? 45 : -6,
           child: Transform.rotate(angle: -.1, child: const _Flash()).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 800.ms),
         ),
       if (_phase == _Phase.revealed && _picked == null)
-        // Over the edge of the card, not over the question.
+        // On the clock, not over the question.
         Positioned(
-          bottom: -10,
+          top: 24,
           child: Transform.rotate(
             angle: -.08,
-            child: const InkStamp('خلص الوقت!', size: 36),
+            child: const InkStamp('خلص الوقت!', size: 29),
           ).animate().scale(begin: const Offset(2.4, 2.4), curve: Curves.easeOutBack, duration: 380.ms).fadeIn(),
         ),
     ],
@@ -433,7 +434,7 @@ class _CardFront extends StatelessWidget {
             ],
           ),
         ),
-        if (golden) PositionedDirectional(bottom: -8, end: -8, child: Medal.text('×2', size: 58)),
+        if (golden) PositionedDirectional(bottom: -10, end: -9, child: Medal.text('×2', size: 52)),
       ],
     );
   }

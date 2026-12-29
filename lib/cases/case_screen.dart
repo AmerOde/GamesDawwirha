@@ -20,6 +20,7 @@ import '../harbouq/widgets/landing_stars.dart';
 import '../harbouq/widgets/loot.dart';
 import '../harbouq/widgets/rank_plate.dart';
 import '../harbouq/widgets/thing.dart';
+import '../widgets/art_image.dart';
 import '../widgets/background_theme.dart';
 import '../widgets/big_button.dart';
 import '../widgets/fit.dart';
@@ -89,9 +90,17 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
 
   void _start(bool group) {
     _group = group;
-    _line = HostLines.pick(HostLines.caseLook);
-    _go(_Stage.investigate);
+    _turn(_Stage.investigate);
   }
+
+  /// Over to the clues, or to the suspects. A hint is not forgotten there.
+  void _turn(_Stage to) {
+    _line = _a.hintUsed ? _hinted : HostLines.pick(to == _Stage.accuse ? HostLines.caseAccuse : HostLines.caseLook);
+    _mood = _a.hintUsed ? HarbouqMood.idea : HarbouqMood.thinking;
+    _go(to);
+  }
+
+  String get _hinted => '💡 ${_c.hint}';
 
   void _hint() {
     Sfx.instance
@@ -99,7 +108,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
       ..light();
     setState(() {
       _a.hint();
-      _line = '💡 ${_c.hint}';
+      _line = _hinted;
       _mood = HarbouqMood.idea;
     });
   }
@@ -186,7 +195,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
       canPop: _stage == _Stage.intro || _stage == _Stage.done || _revealed,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        if (_stage == _Stage.accuse || _stage == _Stage.groupSetup) _go(_Stage.investigate);
+        if (_stage == _Stage.accuse || _stage == _Stage.groupSetup) _turn(_Stage.investigate);
         if (_stage == _Stage.investigate) _go(_Stage.intro);
         if (_stage == _Stage.pass || _stage == _Stage.pick) {
           _picks.clear();
@@ -269,7 +278,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           icon: Icons.gavel_rounded,
           color: AppColors.coral,
           height: 60,
-          onPressed: () => _go(_group ? _Stage.groupSetup : _Stage.accuse),
+          onPressed: () => _group ? _go(_Stage.groupSetup) : _turn(_Stage.accuse),
         ),
         const SizedBox(height: 14),
       ],
@@ -295,7 +304,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           ),
         HarbouqRow(mood: _mood, line: _line, size: fitted(context, 78, 92)),
         const SizedBox(height: 10),
-        BigButton(label: 'ارجع للأدلة', icon: Icons.search_rounded, color: const Color(0xFF6A3FC4), height: 58, onPressed: () => _go(_Stage.investigate)),
+        BigButton(label: 'ارجع للأدلة', icon: Icons.search_rounded, color: const Color(0xFF6A3FC4), height: 58, onPressed: () => _turn(_Stage.investigate)),
         const SizedBox(height: 14),
       ],
     );
@@ -334,10 +343,9 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     if (!_revealed) {
       return Middle(
         children: [
-          Image.asset(
+          const ArtImage(
             GameArt.drum,
             height: 150,
-            filterQuality: FilterQuality.medium,
           ).restless((a) => a.scaleXY(begin: .9, end: 1.12, duration: 250.ms).rotate(begin: -.02, end: .02, duration: 250.ms)),
           const SizedBox(height: 22),
           HarbouqRow(mood: _mood, line: _line),

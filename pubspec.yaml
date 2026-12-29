@@ -84,18 +84,28 @@ flutter:
     - assets/music/
     - assets/content/
     - assets/images/salloum/
+    - assets/images/salloum/small/
     - assets/images/rounds/
+    - assets/images/rounds/tiny/
     - assets/images/covers/
+    - assets/images/covers/small/
     - assets/images/objects/
+    - assets/images/objects/small/
+    - assets/images/objects/tiny/
     - assets/images/wheel/
     - assets/images/awards/
+    - assets/images/awards/tiny/
     - assets/images/backgrounds/
     - assets/images/avatars/
+    - assets/images/avatars/small/
+    - assets/images/avatars/tiny/
     - assets/images/ui/
     - assets/images/harbouq/
+    - assets/images/harbouq/small/
     - assets/images/harbouq/games/
     - assets/images/harbouq/suspects/
     - assets/images/harbouq/eye/
+    - assets/images/harbouq/eye/tiny/
     - assets/content/harbouq/
     - assets/audio/dialects/
     # A phone has emoji of its own. A browser gets the game's after the first

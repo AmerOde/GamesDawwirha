@@ -23,6 +23,7 @@ import '../../../widgets/medal.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/pause_scope.dart';
 import '../../../widgets/player_avatar.dart';
+import '../../../widgets/scroll_shade.dart';
 import '../../../widgets/show_card.dart';
 import '../../../widgets/show_title.dart';
 import '../../../widgets/slab.dart';
@@ -336,47 +337,98 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
           textDirection: TextDirection.ltr,
           child: good ? ShowTitle('+$_points', size: 66) : ShowTitle.cream('+$_points', size: 66),
         ).animate().scale(begin: const Offset(.3, .3), curve: Curves.elasticOut, duration: 900.ms),
-        Text(_guessed == 0 ? 'ولا كلمة!' : '${_player.name} حزّر ${count(_guessed, 'كلمة', 'كلمتين', 'كلمات')}', style: AppText.body),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Expanded(
-          child: _log.isEmpty
-              ? const Center(child: Text('ولا كلمة…', style: AppText.big))
-              : SingleChildScrollView(
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final (i, (w, ok)) in _log.indexed)
-                        Slab(
-                          look: ok ? SlabLook.right : SlabLook.night,
-                          radius: 18,
-                          depth: 4,
-                          padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 13, 4),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: 6,
-                            children: [
-                              Icon(
-                                ok ? Icons.check_circle_rounded : Icons.keyboard_double_arrow_left_rounded,
-                                size: 22,
-                                color: ok ? Colors.white : AppColors.sand,
-                              ),
-                              Flexible(
-                                child: Text(w.text, style: AppText.body.copyWith(fontSize: 18, height: 1.3, color: ok ? Colors.white : AppColors.sand)),
-                              ),
-                            ],
-                          ),
-                        ).animate(delay: (60 * i).ms).fadeIn().scale(begin: const Offset(.7, .7)),
-                    ],
-                  ),
-                ),
+          child: Center(
+            child: _TurnCard(player: _player, words: _log).animate().fadeIn(duration: 200.ms).scaleXY(begin: .85, curve: Curves.easeOutBack, duration: 450.ms),
+          ),
         ),
+        const SizedBox(height: 8),
         HostRow(mood: good ? HostMood.celebrating : HostMood.facepalm, line: _doneLine),
         const SizedBox(height: 10),
         NextButton(game: g, last: g.isLastTurn, label: 'اللي بعده', onPressed: () => ref.read(gameProvider.notifier).endTurn()),
         const SizedBox(height: 14),
       ],
+    );
+  }
+}
+
+/// What came out of a turn: whose it was, and all its words on the paper.
+class _TurnCard extends StatelessWidget {
+  const _TurnCard({required this.player, required this.words});
+  final Player player;
+
+  /// Each with whether it was guessed.
+  final List<(ActWord, bool)> words;
+
+  /// How big the portrait is, how far it leans out over the card, and how high
+  /// the band is that it is on.
+  static const _face = 96.0, _out = 30.0, _band = 58.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final got = words.where((w) => w.$2).length;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: _out),
+          child: ShowCard(
+            color: player.color,
+            fit: CardFit.shrink,
+            high: _band,
+            band: Padding(
+              padding: const EdgeInsetsDirectional.only(start: _face + 8, end: 10),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: ShowTitle.cream(got == 0 ? 'ولا كلمة!' : '${player.name} حزّر ${count(got, 'كلمة', 'كلمتين', 'كلمات')}', size: 26),
+                ),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+            child: ScrollShade(
+              color: SlabLook.paper.light,
+              child: SingleChildScrollView(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 9,
+                  children: [
+                    if (words.isEmpty) Text('ولا كلمة…', style: AppText.big.copyWith(color: AppColors.ink)),
+                    for (final (i, (w, ok)) in words.indexed) _word(w.text, ok).animate(delay: (200 + 60 * i).ms).fadeIn().scale(begin: const Offset(.7, .7)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        PositionedDirectional(
+          top: 0,
+          start: 14,
+          child: PortraitMedal(emoji: player.emoji, avatar: player.avatar, color: player.color, size: _face, rays: 0),
+        ),
+      ],
+    );
+  }
+
+  static Widget _word(String text, bool got) {
+    final look = got ? SlabLook.right : const SlabLook(light: Color(0xFFF3E1C2), face: Color(0xFFE2C79A), side: Color(0xFFAF8450), text: Color(0xFF7A5A38));
+    return Slab(
+      look: look,
+      radius: 18,
+      depth: 4,
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 5, 14, 5),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Icon(got ? Icons.check_circle_rounded : Icons.keyboard_double_arrow_left_rounded, size: 23, color: look.text),
+          Flexible(
+            child: Text(text, style: AppText.body.copyWith(fontSize: 19, height: 1.3, color: look.text)),
+          ),
+        ],
+      ),
     );
   }
 }

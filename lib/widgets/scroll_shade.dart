@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 /// What scrolls goes into the shade at an edge behind which there is more of
 /// it: nothing is cut off flat, and it shows that there is something to scroll.
 class ScrollShade extends StatefulWidget {
-  const ScrollShade({super.key, required this.child, this.high = 22});
+  const ScrollShade({super.key, required this.child, this.high = 26, this.color = const Color(0xFF160C30)});
 
   /// Something that scrolls down.
   final Widget child;
   final double high;
+
+  /// Of the shade: that of what is around the list.
+  final Color color;
 
   /// The shade begins this far outside, so that there is no line where it does.
   static const _outside = 10.0;
@@ -46,14 +49,14 @@ class _ScrollShadeState extends State<ScrollShade> {
             left: 0,
             right: 0,
             height: ScrollShade._outside + widget.high,
-            child: _Shade(on: _above, down: true),
+            child: _Shade(on: _above, down: true, color: widget.color),
           ),
           Positioned(
             bottom: -ScrollShade._outside,
             left: 0,
             right: 0,
             height: ScrollShade._outside + widget.high,
-            child: _Shade(on: _below, down: false),
+            child: _Shade(on: _below, down: false, color: widget.color),
           ),
         ],
       ),
@@ -62,8 +65,9 @@ class _ScrollShadeState extends State<ScrollShade> {
 }
 
 class _Shade extends StatelessWidget {
-  const _Shade({required this.on, required this.down});
+  const _Shade({required this.on, required this.down, required this.color});
   final bool on, down;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
@@ -75,8 +79,10 @@ class _Shade extends StatelessWidget {
           gradient: LinearGradient(
             begin: down ? Alignment.topCenter : Alignment.bottomCenter,
             end: down ? Alignment.bottomCenter : Alignment.topCenter,
-            colors: const [Color(0x00160C30), Color(0xB3160C30), Color(0x73160C30), Color(0x00160C30)],
-            stops: const [0, .31, .55, 1],
+            colors: [
+              for (final a in const [0.0, .92, .52, 0.0]) color.withValues(alpha: a),
+            ],
+            stops: const [0, .28, .55, 1],
           ),
         ),
       ),

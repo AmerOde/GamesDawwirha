@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/art_image.dart';
 import '../widgets/paper.dart';
 
 /// The neighbourhood regulars who keep turning up in حربوق's puzzles.
@@ -33,6 +34,10 @@ class SuspectPhoto extends StatelessWidget {
   Widget build(BuildContext context) => PaperPhoto(
     size: size,
     dim: dim,
-    child: Image.asset(suspect.asset, fit: BoxFit.cover, cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round()),
+    child: Image(
+      image: artFor(context, suspect.asset, wide: size),
+      fit: BoxFit.cover,
+      filterQuality: FilterQuality.medium,
+    ),
   );
 }

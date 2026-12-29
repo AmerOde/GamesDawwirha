@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,44 +20,116 @@ void main() {
 
   RenderParagraph text(WidgetTester tester) => tester.renderObject(find.descendant(of: find.byType(SpeechBubble), matching: find.byType(RichText)));
 
-  /// The words that can't be read yet are under a cover each.
-  Matcher hidden(int words) => paintsExactlyCountTimes(#drawRect, words);
+  /// So many lines can be seen, on which so many words can't be read yet: they
+  /// are under a cover each.
+  Matcher seen(int lines, {int hidden = 0}) => allOf(paintsExactlyCountTimes(#drawParagraph, lines), paintsExactlyCountTimes(#drawRect, hidden));
 
   testWidgets('one word after the other, and set only once', (tester) async {
     await say(tester, 'واحد اثنين ثلاثة أربعة');
     final line = text(tester), set = line.text;
-    expect(line.parent, hidden(4));
+    expect(line.parent, seen(0));
     // It takes 24 ms a letter, and 22 letters are more than the shortest time.
     await tester.pump(const Duration(milliseconds: 24 * 7));
-    expect(line.parent, hidden(3));
+    expect(line.parent, seen(1, hidden: 1));
     await tester.pump(const Duration(milliseconds: 24 * 11));
-    expect(line.parent, hidden(1));
+    expect(line.parent, seen(2, hidden: 1));
     await tester.pump(const Duration(milliseconds: 24 * 5));
-    expect(line.parent, hidden(0));
+    expect(line.parent, seen(1));
     expect((text(tester), text(tester).text), (line, set));
   });
 
   testWidgets('a line that comes later is hidden until then', (tester) async {
     await say(tester, 'لحظة بس', delay: const Duration(seconds: 1));
     await tester.pump(const Duration(milliseconds: 900));
-    expect(text(tester).parent, hidden(2));
+    expect(text(tester).parent, seen(0));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(text(tester).parent, hidden(0));
+    expect(text(tester).parent, seen(1));
   });
 
   testWidgets('the next line starts over', (tester) async {
     await say(tester, 'أول جملة');
     await tester.pump(const Duration(seconds: 1));
-    expect(text(tester).parent, hidden(0));
+    expect(text(tester).parent, seen(1));
     await say(tester, 'والجملة الثانية أطول');
-    expect(text(tester).parent, hidden(3));
+    expect(text(tester).parent, seen(0));
     await tester.pump(const Duration(seconds: 1));
-    expect(text(tester).parent, hidden(0));
+    expect(text(tester).parent, seen(1));
   });
 
   testWidgets('without motion all of it is there at once', (tester) async {
     await say(tester, 'واحد اثنين ثلاثة', still: true);
-    expect(text(tester).parent, hidden(0));
+    expect(text(tester).parent, seen(1));
+  });
+
+  // The test font has all letters as wide as they are high, 11 go on a line:
+  // the second begins with the letter 11, the third with 23, the fourth with 33.
+  const four = 'واحد اثنين ثلاثة أربعة خمسة 60 7 تمانية';
+
+  testWidgets('of the lines below nothing is seen before their time', (tester) async {
+    for (final (letters, lines, hidden) in [(3.0, 1, 2), (10.5, 1, 0), (12, 2, 2), (24, 3, 3), (32.5, 3, 0), (35, 4, 1), (39, 1, 0)]) {
+      await say(tester, 'سكوت');
+      await say(tester, four);
+      await tester.pump(Duration(microseconds: (24000 * letters).round()));
+      expect(text(tester).parent, seen(lines, hidden: hidden), reason: 'after $letters letters');
+    }
+  });
+
+  testWidgets('it does not move when he is done', (tester) async {
+    await say(tester, four);
+    final all = text(tester),
+        bubble = tester.renderObject<RenderRepaintBoundary>(find.descendant(of: find.byType(SpeechBubble), matching: find.byType(RepaintBoundary)).first);
+    final last =
+        all.getBoxesForSelection(const TextSelection(baseOffset: 33, extentOffset: 34)).single.top + all.localToGlobal(Offset.zero, ancestor: bubble).dy;
+    Future<List<int>> look() async {
+      final image = (await tester.runAsync(bubble.toImage))!, bytes = (await tester.runAsync(image.toByteData))!.buffer.asUint8List();
+      return bytes.sublist(0, (last.floor() - 3) * image.width * 4);
+    }
+
+    await tester.pump(const Duration(milliseconds: 24 * 33));
+    expect(all.parent, seen(3));
+    final saying = await look();
+    await tester.pump(const Duration(seconds: 1));
+    expect(all.parent, seen(1));
+    expect(await look(), saying);
+  });
+
+  testWidgets('who comes on later waits with his first line, and with no other', (tester) async {
+    Future<void> talk(String line) => tester.pumpWidget(
+      MaterialApp(
+        home: Center(child: Talk(line, delay: const Duration(seconds: 1))),
+      ),
+    );
+    await talk('أول جملة');
+    await tester.pump(const Duration(milliseconds: 990));
+    expect(text(tester).parent, seen(0));
+    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pump(const Duration(milliseconds: 270));
+    expect(text(tester).parent, seen(1));
+    await talk('الثانية');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(text(tester).parent, seen(1));
+    // Nor does he go on when he is gone.
+    await tester.pumpWidget(const SizedBox());
+    await talk('ثالثة');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('one bubble goes before the next one comes', (tester) async {
+    Future<void> talk(String line) => tester.pumpWidget(MaterialApp(home: Center(child: Talk(line))));
+    double big(String line) => tester.widget<ScaleTransition>(find.ancestor(of: find.text(line), matching: find.byType(ScaleTransition)).first).scale.value;
+    await talk('قديم');
+    await tester.pump(const Duration(seconds: 1));
+    await talk('جديد');
+    expect((big('قديم'), big('جديد')), (1, 0));
+    for (var ms = 0; ms < 360; ms += 10) {
+      expect(min(big('قديم'), big('جديد')), lessThan(.05), reason: 'after $ms ms');
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.pump();
+    expect(find.text('قديم'), findsNothing);
+    expect(big('جديد'), 1);
   });
 }

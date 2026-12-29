@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../core/sfx.dart';
 import '../core/theme.dart';
 import '../features/host/salloum.dart';
+import '../widgets/art_image.dart';
 import '../widgets/big_button.dart';
 import '../widgets/countdown_ring.dart';
 import '../widgets/game_icon.dart';
@@ -97,7 +98,7 @@ class RoomKey extends StatelessWidget {
     text: code,
     picture: SizedBox.square(
       dimension: InfoChip.pictureSize,
-      child: Image.asset(GameArt.key, filterQuality: FilterQuality.medium),
+      child: const ArtImage(GameArt.key, height: InfoChip.pictureSize),
     ),
   );
 }

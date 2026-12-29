@@ -121,7 +121,9 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
                 children: [
                   Salloum(mood: _comment.$2, size: 100),
                   const SizedBox(width: 6),
-                  Expanded(child: SpeechBubble(text: _comment.$1, maxWidth: 400)),
+                  Expanded(
+                    child: SpeechBubble(text: _comment.$1, maxWidth: 400, delay: 650.ms),
+                  ),
                 ],
               ).animate(delay: 600.ms).fadeIn(),
               const SizedBox(height: 12),

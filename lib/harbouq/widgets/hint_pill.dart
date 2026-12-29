@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
@@ -24,7 +25,7 @@ class HintPill extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
-        Image.asset(GameArt.bulb, width: 27, height: 27, filterQuality: FilterQuality.medium),
+        const ArtImage(GameArt.bulb, width: 27, height: 27),
         Text('تلميح', style: AppText.button.copyWith(fontSize: 17, color: left > 0 ? AppColors.ink : SlabLook.off.text)),
         Medal.text('$left', size: 24, look: left > 0 ? SlabLook.wrong : SlabLook.off),
       ],

@@ -17,11 +17,14 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../daily/daily_puzzle.dart';
 import '../../daily/daily_screen.dart';
+import '../../game/setup_providers.dart';
 import '../../harbouq/engine/progress.dart';
 import '../../harbouq/host/harbouq.dart';
 import '../../harbouq/screens/world_screen.dart';
 import '../../online/online_screen.dart';
 import '../../online/online_setup.dart';
+import '../../widgets/ahead.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
@@ -75,7 +78,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
       },
     ),
     (_whole.round() - 100, Music.instance.begin),
+    (_whole.round() - 50, _ahead),
   ]);
+
+  /// The faces that the next screen opens with.
+  void _ahead() {
+    final players = ref.read(rosterProvider), next = ref.read(rosterProvider.notifier).nextLook;
+    Ahead.read(context, [
+      for (final asset in [HostMood.normal.asset, next.avatar, for (final p in players) p.avatar])
+        if (asset != null) smallArtOf(asset),
+    ]);
+  }
 
   @override
   void didChangeDependencies() {
@@ -245,7 +258,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
                 child: Row(
                   spacing: 9,
                   children: [
-                    Image.asset(GameArt.chat, height: 31, filterQuality: FilterQuality.medium),
+                    const ArtImage(GameArt.chat, height: 31),
                     Text('أصحابك بعيدين؟ العبوا عن بعد', style: AppText.button.copyWith(fontSize: 17.5, color: Colors.white)),
                   ],
                 ),
@@ -304,7 +317,7 @@ class _DailyButton extends ConsumerWidget {
     final done = stats != null && stats.day == today && stats.outcome != DailyOutcome.playing;
     final streak = stats?.streakOn(today) ?? 0;
     return _ModeCard(
-      art: Image.asset(GameArt.daily, filterQuality: FilterQuality.medium),
+      art: const ArtImage(GameArt.daily, height: _ModeCard.high),
       title: 'لغز اليوم',
       below: [Text(done ? 'حلّيته! تعال بكرة' : 'لحالك؟ حلّ لغز', style: _ModeCard.small)],
       color: const Color(0xFF0E9087),

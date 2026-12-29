@@ -98,7 +98,7 @@ class DuelIntro extends StatelessWidget {
           child: Column(
             children: [
               Expanded(child: Middle(children: [for (final (i, rule) in _rules.indexed) _comes(1350 + 120 * i, _rule(rule))])),
-              _comes(1500, HostRow(mood: HostMood.angry, line: line)),
+              _comes(1500, HostRow(mood: HostMood.angry, line: line, delay: const Duration(milliseconds: 1550))),
               const SizedBox(height: 12),
               BigButton(label: 'جاهزين', sign: GameArt.duel, color: AppColors.coral, onPressed: onReady),
               const SizedBox(height: 18),

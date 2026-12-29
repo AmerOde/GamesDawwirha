@@ -19,6 +19,7 @@ import 'package:majlis/game/setup_providers.dart';
 import 'package:majlis/online/online_screen.dart';
 import 'package:majlis/online/online_setup.dart';
 import 'package:majlis/online/room_screen.dart';
+import 'package:majlis/widgets/art_image.dart';
 import 'package:majlis/widgets/game_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -387,8 +388,8 @@ void main() {
         for (final id in ['later', 'over', 'youth']) {
           expect(find.text(id), findsNothing, reason: id);
         }
-        final star = find.descendant(of: chip('family'), matching: find.byType(Image));
-        expect((tester.widget<Image>(star).image as AssetImage).assetName, GameArt.star);
+        final star = find.descendant(of: chip('family'), matching: find.byType(ArtImage));
+        expect(tester.widget<ArtImage>(star).asset, GameArt.star);
         await phone.tap(chip('family'));
         expect(box.read(settingsProvider).pack, 'family');
         await phone.see('setup, packs of all kinds');

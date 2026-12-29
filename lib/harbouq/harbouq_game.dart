@@ -75,7 +75,7 @@ enum HarbouqGame implements Switchable {
     art: 'game_genius_challenge',
     emoji: '👑',
     color: AppColors.gold,
-    rules: ['أسئلة من كل الألعاب', 'عندك ٣ قلوب، كل غلطة بقلب', 'المساعدات محدودة، استخدمها بعقل'],
+    rules: ['أسئلة من كل الألعاب', 'عندك 3 قلوب، كل غلطة بقلب', 'المساعدات محدودة، استخدمها بعقل'],
   );
 
   const HarbouqGame({

@@ -10,6 +10,7 @@ import '../../../core/sfx.dart';
 import '../../../core/theme.dart';
 import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
+import '../../../widgets/art_image.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/ink_stamp.dart';
 import '../../../widgets/juice.dart';
@@ -197,7 +198,12 @@ class _WhoFrontPageState extends State<WhoFrontPage> with TickerProviderStateMix
                 ),
               ),
               const SizedBox(height: 8),
-              HostRow(mood: _line.$2, line: _line.$1, size: fitted(context, 84, 100)).animate(delay: (late + 500).ms).fadeIn().slideY(begin: .3),
+              HostRow(
+                mood: _line.$2,
+                line: _line.$1,
+                size: fitted(context, 84, 100),
+                delay: (late + 550).ms,
+              ).animate(delay: (late + 500).ms).fadeIn().slideY(begin: .3),
               const SizedBox(height: 10),
               NextButton(
                 game: widget.game,
@@ -349,16 +355,16 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final px = (300 * MediaQuery.devicePixelRatioOf(context)).round();
+    ImageProvider big(String asset) => artFor(context, asset, high: 300);
     Widget portrait(Player p) => p.avatar == null
         ? Center(
             child: FittedBox(child: Text(p.emoji, style: const TextStyle(fontSize: 116))),
           )
-        : Image.asset(
-            p.avatar!,
+        : Image(
+            image: big(p.avatar!),
             fit: BoxFit.contain,
             alignment: Alignment.bottomCenter,
-            cacheHeight: px,
+            filterQuality: FilterQuality.medium,
             errorBuilder: (_, _, _) => Center(child: Text(p.emoji, style: const TextStyle(fontSize: 90))),
           );
     final names = switch (chosen.length) {
@@ -379,7 +385,12 @@ class _Photo extends StatelessWidget {
                   const CustomPaint(painter: _PosterPainter(Color(0xFF7A4BD0))),
                   Padding(
                     padding: EdgeInsets.only(top: 10, bottom: band - 14),
-                    child: Image.asset(HostMood.facepalm.asset, fit: BoxFit.contain, alignment: Alignment.bottomCenter, cacheHeight: px),
+                    child: Image(
+                      image: big(HostMood.facepalm.asset),
+                      fit: BoxFit.contain,
+                      alignment: Alignment.bottomCenter,
+                      filterQuality: FilterQuality.medium,
+                    ),
                   ),
                 ] else
                   Row(

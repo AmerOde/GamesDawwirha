@@ -6,10 +6,12 @@ import '../../../core/numbers.dart';
 import '../../../core/theme.dart';
 import '../../../game/models.dart';
 import '../../../widgets/answer_slab.dart';
+import '../../../widgets/countdown_ring.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/player_avatar.dart';
+import '../../../widgets/show_card.dart';
 import '../../../widgets/show_title.dart';
 import 'duel_intro.dart';
 
@@ -63,6 +65,14 @@ class DuelArena extends StatelessWidget {
   /// What the lightning has for itself between the halves.
   static const _seam = 40.0;
 
+  /// How big the portrait and the clock are, how far they lean out over the
+  /// card, and how high the band is that they are on.
+  static const _face = 58.0, _clock = 64.0, _out = 12.0, _band = 44.0;
+
+  /// The color of [p]'s half. It goes [out] when they are locked, and in the
+  /// end when nobody has won.
+  static Color colorOf(Player p, {required bool out}) => out ? Color.lerp(p.color, const Color(0xFF5B5470), .86)! : p.color;
+
   @override
   Widget build(BuildContext context) => SafeArea(
     child: Stack(
@@ -84,116 +94,115 @@ class DuelArena extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
     child: Column(
       children: [
-        _nameAndTime(p),
-        const SizedBox(height: 8),
-        Expanded(child: count == null ? _question(p) : _countdown(count!)),
+        Expanded(flex: 6, child: _card(p)),
+        const SizedBox(height: 19),
+        Expanded(flex: 5, child: _answers(p)),
       ],
     ),
   );
 
-  Widget _nameAndTime(Player p) => Row(
-    children: [
-      PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 46, ring: winner == p ? AppColors.gold : null),
-      const SizedBox(width: 6),
-      Expanded(
-        child: Align(alignment: AlignmentDirectional.centerStart, child: ShowTitle.cream(p.name, size: 28)),
-      ),
-      if (winner == p)
-        const GameIcon(emoji: '👑', asset: GameArt.crown, size: 34).animate().scale(begin: const Offset(2.4, 2.4), curve: Curves.easeOutBack, duration: 300.ms),
-      const SizedBox(width: 8),
-      _Clock(left: left, stopped: over),
-    ],
-  );
-
-  Widget _countdown(int n) => Center(
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const ShowTitle.cream('استعدّوا', size: 34),
-          ShowTitle('$n', size: 150)
-              .animate(key: ValueKey(n))
-              .scale(begin: const Offset(2.2, 2.2), end: const Offset(1, 1), duration: 380.ms, curve: Curves.easeOutBack)
-              .fadeIn(duration: 160.ms),
-        ],
-      ),
-    ),
-  );
-
-  Widget _question(Player p) {
-    final shut = locked.contains(p.id);
-    return Column(
+  /// Whose half it is, what is left of the time, and the question.
+  Widget _card(Player p) {
+    final hurry = left <= 5 && !over;
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Expanded(
-          flex: 2,
-          child: Container(
-            width: double.infinity,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.cream,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFF2A0F3A), width: 3),
-              boxShadow: const [BoxShadow(color: Color(0x802A0F3A), offset: Offset(0, 5))],
+        Positioned.fill(
+          top: _out,
+          child: ShowCard(
+            color: colorOf(p, out: locked.contains(p.id) || (over && winner == null)),
+            high: _band,
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 3),
+            band: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(_face + 7, 0, _clock + 7, 0),
+              child: Align(alignment: AlignmentDirectional.centerStart, child: ShowTitle.cream(p.name, size: 28)),
             ),
-            child: FitText(question.text, style: AppText.big.copyWith(fontSize: 27, height: 1.35, color: AppColors.ink)),
+            child: count != null
+                ? Center(
+                    child: Text('استعدّوا', style: AppText.big.copyWith(fontSize: 34, color: AppColors.ink)),
+                  )
+                : Center(
+                    child: FitText(question.text, style: AppText.big.copyWith(fontSize: 27, height: 1.35, color: AppColors.ink)),
+                  ).animate().fadeIn(duration: 120.ms).scaleXY(begin: .8, end: 1, duration: 260.ms, curve: Curves.easeOutBack),
           ),
         ),
-        const SizedBox(height: 13),
-        Expanded(
-          flex: 3,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Column(
-                children: [
-                  for (var r = 0; r < 2; r++) ...[
-                    if (r > 0) const SizedBox(height: 12),
-                    Expanded(
-                      child: Row(
-                        children: [
-                          for (var c = 0; c < 2; c++) ...[if (c > 0) const SizedBox(width: 10), Expanded(child: _option(p, r * 2 + c, shut))],
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              // Out of the way when the right answer lights up.
-              if (shut) _Lock(gone: over),
-            ],
-          ),
+        PositionedDirectional(
+          top: 0,
+          start: 9,
+          child: PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: _face, ring: winner == p ? AppColors.gold : null),
         ),
+        if (winner == p)
+          PositionedDirectional(
+            top: -20,
+            start: 9 + (_face - 38) / 2,
+            child: const GameIcon(
+              emoji: '👑',
+              asset: GameArt.crown,
+              size: 38,
+            ).animate().scale(begin: const Offset(2.4, 2.4), curve: Curves.easeOutBack, duration: 300.ms),
+          ),
+        PositionedDirectional(
+          top: 0,
+          end: 9,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: left / PartyNumbers.duelSeconds),
+            duration: const Duration(seconds: 1),
+            builder: (_, part, _) => ClockFace(left: part, seconds: left, size: _clock, urgent: hurry),
+          ).animate(key: ValueKey(hurry ? left : -1)).scaleXY(begin: hurry ? 1.2 : 1, end: 1, duration: 300.ms),
+        ),
+      ],
+    );
+  }
+
+  Widget _answers(Player p) {
+    if (count case final n?) {
+      return Center(
+        child: ShowTitle('$n', size: 160)
+            .animate(key: ValueKey(n))
+            .scale(begin: const Offset(2.2, 2.2), end: const Offset(1, 1), duration: 380.ms, curve: Curves.easeOutBack)
+            .fadeIn(duration: 160.ms),
+      );
+    }
+    final shut = locked.contains(p.id);
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        AnswerGrid(count: question.options.length, high: 88, gap: 14, slab: (i) => _option(p, i, shut)),
+        // Out of the way when the right answer lights up.
+        if (shut) _Lock(gone: over),
       ],
     );
   }
 
   Widget _option(Player p, int i, bool shut) {
-    if (i >= question.options.length) return const SizedBox.shrink();
-    final right = over && i == question.answer, wrong = picked[p.id] == i && i != question.answer;
+    final right = over && i == question.answer;
     return _Tile(
-      text: question.options[i],
-      look: right
-          ? _Look.right
-          : wrong
-          ? _Look.wrong
-          : _Look.plain,
-      dim: !right && !wrong && (shut || over),
-      cheer: right && winner == p,
-      onTap: () => onAnswer(p, i),
-    );
+          text: question.options[i],
+          place: i,
+          state: right
+              ? AnswerState.right
+              : picked[p.id] == i
+              ? AnswerState.wrong
+              : shut || over
+              ? AnswerState.passed
+              : AnswerState.open,
+          cheer: right && winner == p,
+          onTap: () => onAnswer(p, i),
+        )
+        // One after the other, once the question is there.
+        .animate(delay: (50 * i).ms)
+        .fadeIn(duration: 120.ms)
+        .scaleXY(begin: .7, end: 1, duration: 260.ms, curve: Curves.easeOutBack);
   }
 }
 
-enum _Look { plain, right, wrong }
-
-/// An answer to press.
+/// An answer to press. Sparks fly out of the one that wins.
 class _Tile extends StatefulWidget {
-  const _Tile({required this.text, required this.look, required this.dim, required this.cheer, required this.onTap});
+  const _Tile({required this.text, required this.place, required this.state, required this.cheer, required this.onTap});
   final String text;
-  final _Look look;
-  final bool dim, cheer;
+  final int place;
+  final AnswerState state;
+  final bool cheer;
   final VoidCallback onTap;
 
   @override
@@ -215,59 +224,7 @@ class _TileState extends State<_Tile> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final (light, face, side) = switch (widget.look) {
-      _Look.plain => (const Color(0xFF52309A), const Color(0xFF351A6B), const Color(0xFF1A0936)),
-      _Look.right => (const Color(0xFF43EBC0), const Color(0xFF14B892), const Color(0xFF065E4C)),
-      _Look.wrong => (const Color(0xFFFF8A90), const Color(0xFFEB4154), const Color(0xFF8A1228)),
-    };
-    final sign = switch (widget.look) {
-      _Look.plain => null,
-      _Look.right => Icons.check_rounded,
-      _Look.wrong => Icons.close_rounded,
-    };
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: AnimatedOpacity(
-        opacity: widget.dim ? .42 : 1,
-        duration: const Duration(milliseconds: 200),
-        child: Stack(
-          key: _here,
-          clipBehavior: Clip.none,
-          fit: StackFit.expand,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [light, face]),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: widget.look == _Look.plain ? const Color(0x66FFFFFF) : Colors.white, width: 2),
-                boxShadow: [BoxShadow(color: side, offset: const Offset(0, 5))],
-              ),
-              child: AnswerText(widget.text, style: AppText.button.copyWith(fontSize: 23, color: Colors.white)),
-            ),
-            if (sign != null)
-              PositionedDirectional(
-                top: -9,
-                start: -5,
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    border: Border.all(color: side, width: 2.5),
-                  ),
-                  child: Icon(sign, size: 21, color: side),
-                ).animate().scale(begin: const Offset(0, 0), curve: Curves.easeOutBack, duration: 220.ms),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AnswerSlab(key: _here, text: widget.text, place: widget.place, state: widget.state, size: 23, onTap: widget.onTap);
 }
 
 /// The wrong answer has locked this half.
@@ -302,62 +259,4 @@ class _Lock extends StatelessWidget {
               .shake(hz: 7, rotation: .12, duration: 380.ms),
     ),
   );
-}
-
-/// What is left of the time: a ring that runs out, with the seconds in it.
-class _Clock extends StatelessWidget {
-  const _Clock({required this.left, required this.stopped});
-  final int left;
-  final bool stopped;
-
-  static const size = 54.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final hurry = left <= 5 && !stopped;
-    return SizedBox.square(
-      dimension: size,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(end: left / PartyNumbers.duelSeconds),
-        duration: const Duration(seconds: 1),
-        builder: (_, part, child) => CustomPaint(painter: _ClockPainter(part, hurry ? AppColors.coral : AppColors.turquoise), child: child),
-        child: Center(
-          child: Text(
-            '$left',
-            key: const ValueKey('duel seconds'),
-            style: AppText.logo.copyWith(fontSize: 26, height: 1.25, color: hurry ? AppColors.coral : AppColors.cream),
-          ).animate(key: ValueKey(hurry ? left : -1)).scaleXY(begin: hurry ? 1.45 : 1, end: 1, duration: 300.ms),
-        ),
-      ),
-    );
-  }
-}
-
-class _ClockPainter extends CustomPainter {
-  const _ClockPainter(this.part, this.color);
-  final double part;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero), r = size.width / 2;
-    canvas
-      ..drawCircle(c, r, Paint()..color = const Color(0xFF2A0F3A))
-      ..drawCircle(c, r - 2, Paint()..color = AppColors.gold)
-      ..drawCircle(c, r - 4.5, Paint()..color = const Color(0xFF1C0B38))
-      ..drawArc(
-        Rect.fromCircle(center: c, radius: r - 8),
-        -1.5708,
-        -6.2832 * part,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4.5
-          ..strokeCap = StrokeCap.round
-          ..color = color,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_ClockPainter old) => old.part != part || old.color != color;
 }

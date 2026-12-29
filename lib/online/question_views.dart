@@ -41,7 +41,12 @@ class RoomIntro extends StatelessWidget {
             children: [RoundPoster(title: r.label, cover: r.cover, art: r.art, emoji: r.emoji)],
           ),
         ),
-        HostRow(mood: HostMood.announcing, line: r.rule, size: fitted(context, 92, 108)).animate(delay: RoundPoster.named.ms).fadeIn().slideY(begin: .3),
+        HostRow(
+          mood: HostMood.announcing,
+          line: r.rule,
+          size: fitted(context, 92, 108),
+          delay: RoundPoster.named.ms,
+        ).animate(delay: RoundPoster.named.ms).fadeIn().slideY(begin: .3),
         SizedBox(height: fitted(context, 8, 14)),
         HostGo(s: s, isHost: isHost, label: 'يلا!', icon: Icons.play_arrow_rounded, onNext: onNext),
         const SizedBox(height: 14),

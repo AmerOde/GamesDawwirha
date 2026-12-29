@@ -9,7 +9,8 @@ import '../../core/remote.dart';
 import '../../core/remote_control.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
-import '../../features/host/salloum.dart' show SpeechBubble;
+import '../../features/host/salloum.dart' show Talk;
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/fit.dart';
@@ -106,12 +107,19 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
     // Where to go on, or where to begin.
     final next = [?last, if (last == null) ...HarbouqGame.values].where((g) => g != HarbouqGame.mystery && remote.isOn(g)).firstOrNull;
     final played = p.dailyDoneOn(today()), host = fitted(context, 150, 176);
+    // It scrolls on behind the bars of the phone.
+    final bars = MediaQuery.paddingOf(context);
     return Scaffold(
       body: NightBackground(
         scene: GameScene.harbouq,
+        ahead: (_) => [
+          for (final mood in const [HarbouqMood.investigate, HarbouqMood.thinking, HarbouqMood.cheer]) smallArtOf(mood.asset),
+        ],
         child: SafeArea(
+          top: false,
+          bottom: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+            padding: EdgeInsets.fromLTRB(12, bars.top + 8, 12, bars.bottom + 24),
             child: Column(
               children: [
                 Row(
@@ -162,10 +170,7 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                             child: Text('ألغاز • تحقيق • ملاحظة • ذكاء', style: AppText.small.copyWith(color: AppColors.cream), maxLines: 1),
                           ),
                           const SizedBox(height: 8),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 250),
-                            child: SpeechBubble(key: ValueKey(_line), text: _line, tailOnRight: true, maxWidth: 260),
-                          ),
+                          Talk(_line, maxWidth: 260),
                           const SizedBox(height: 6),
                         ],
                       ),
@@ -311,7 +316,7 @@ class _Shortcut extends StatelessWidget {
             left: 0,
             right: 0,
             height: _art,
-            child: IgnorePointer(child: Image.asset(art, filterQuality: FilterQuality.medium)),
+            child: IgnorePointer(child: ArtImage(art, height: _art)),
           ),
           if (hot || done)
             PositionedDirectional(

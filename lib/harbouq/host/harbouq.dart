@@ -3,7 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
-import '../../features/host/salloum.dart' show SpeechBubble;
+import '../../features/host/salloum.dart' show Talk;
+import '../../widgets/art_image.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
@@ -35,6 +36,11 @@ enum HarbouqMood {
   const HarbouqMood(this.file);
   final String file;
 
+  /// How he takes an answer, for [NightBackground.ahead].
+  static List<ImageProvider> get reactions => [
+    for (final mood in const [cheer, win, lose, laugh, shocked, point, idea]) smallArtOf(mood.asset),
+  ];
+
   String get asset => 'assets/images/harbouq/harbouq_$file.webp';
 }
 
@@ -47,7 +53,6 @@ class Harbouq extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final px = (size * MediaQuery.devicePixelRatioOf(context)).round();
     final lively = mood == HarbouqMood.win || mood == HarbouqMood.laugh || mood == HarbouqMood.cheer;
     return SizedBox.square(
       dimension: size,
@@ -58,16 +63,13 @@ class Harbouq extends StatelessWidget {
               scale: Tween(begin: .85, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.elasticOut)),
               child: FadeTransition(opacity: a, child: child),
             ),
-            child: Image.asset(
-              mood.asset,
+            child: SoftImage(
+              artFor(context, mood.asset, high: size),
               key: ValueKey(mood),
               width: size,
               height: size,
               fit: BoxFit.contain,
               alignment: Alignment.bottomCenter,
-              cacheHeight: px,
-              gaplessPlayback: true,
-              filterQuality: FilterQuality.medium,
             ),
           ).restless(
             key: ValueKey(lively),
@@ -136,9 +138,12 @@ class _LookingOut extends CustomClipper<Path> {
 
 /// حربوق in his ring and what he has to say beside him.
 class HarbouqRow extends StatelessWidget {
-  const HarbouqRow({super.key, required this.mood, required this.line, this.size = 98, this.below});
+  const HarbouqRow({super.key, required this.mood, required this.line, this.size = 98, this.below, this.delay = Duration.zero});
   final HarbouqMood mood;
   final String line;
+
+  /// How long until he starts to talk, where he comes on later.
+  final Duration delay;
 
   /// How big the ring is, with him in it.
   final double size;
@@ -155,10 +160,7 @@ class HarbouqRow extends StatelessWidget {
         Expanded(
           child: Padding(
             padding: EdgeInsets.only(bottom: below == null ? 0 : 16),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: SpeechBubble(key: ValueKey(line), text: line, tailOnRight: false, maxWidth: 400),
-            ),
+            child: Talk(line, tailOnRight: false, delay: delay),
           ),
         ),
         const SizedBox(width: 4),

@@ -205,7 +205,7 @@ class Phone {
         if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(said)) {
           final onGlass = o.getTransformTo(null);
           final scale = (MatrixUtils.transformPoint(onGlass, const Offset(0, 1)) - MatrixUtils.transformPoint(onGlass, Offset.zero)).distance;
-          texts[o] = (said: said, size: o.textScaler.scale(o.text.style!.fontSize!) * scale, cut: o.didExceedMaxLines);
+          if (scale > 0) texts[o] = (said: said, size: o.textScaler.scale(o.text.style!.fontSize!) * scale, cut: o.didExceedMaxLines);
         }
       }
       o.visitChildren(look);

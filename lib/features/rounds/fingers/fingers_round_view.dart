@@ -22,6 +22,7 @@ import '../../../widgets/step_coins.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
+import 'finger_board.dart';
 import 'fingers_lines.dart';
 import 'fingers_round.dart';
 
@@ -248,25 +249,6 @@ class _RuleBanner extends StatelessWidget {
 
 // The arena ------------------------------------------------------------
 
-/// Faint rings on the glass, around the middle of it.
-class _Rings extends CustomPainter {
-  const _Rings();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final pen = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 14
-      ..color = Colors.white.withValues(alpha: .045);
-    for (var r = 58.0; r < size.longestSide * .62; r += 52) {
-      canvas.drawCircle(size.center(Offset.zero), r, pen);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Rings old) => false;
-}
-
 enum _Phase { gather, armed, go, bomb, boom, luck, done }
 
 class _Finger {
@@ -302,8 +284,9 @@ class FingerArena extends StatefulWidget {
 }
 
 @visibleForTesting
-class FingerArenaState extends State<FingerArena> {
+class FingerArenaState extends State<FingerArena> with SingleTickerProviderStateMixin {
   late final Random _rnd = widget.random ?? Random();
+  late final _waves = AnimationController(vsync: this, duration: const Duration(milliseconds: 1700));
   final _fingers = <int, _Finger>{};
 
   /// Every pointer on the screen, tracked or not.
@@ -323,6 +306,7 @@ class FingerArenaState extends State<FingerArena> {
   void dispose() {
     _stable?.cancel();
     _timer?.cancel();
+    _waves.dispose();
     super.dispose();
   }
 
@@ -505,36 +489,45 @@ class FingerArenaState extends State<FingerArena> {
 
   SlabLook get _look => switch (_phase) {
     _Phase.armed => const SlabLook(light: Color(0xFFB53257), face: Color(0xFF7A1E3A), side: Color(0xFF3F0A1B)),
-    _Phase.go => const SlabLook(light: Color(0xFF37C98A), face: Color(0xFF1E8C5A), side: Color(0xFF0B4A2D)),
+    _Phase.go => const SlabLook(light: Color(0xFF6CF5B4), face: Color(0xFF1FB873), side: Color(0xFF0B6B40)),
     _Phase.boom => const SlabLook(light: Color(0xFFFFA04A), face: Color(0xFFE5532F), side: Color(0xFF7E1F0C)),
-    _ => const SlabLook(light: Color(0xFF3B2674), face: Color(0xFF231248), side: Color(0xFF12072B)),
+    _ => const SlabLook(light: Color(0xFF6D47C2), face: Color(0xFF3C2180), side: Color(0xFF1B0A40)),
   };
 
   @override
   Widget build(BuildContext context) {
+    // Every finger that is in the game sends out waves.
+    final beating = [
+      if (_phase != _Phase.done)
+        for (final f in _alive) (f.pos, f.color),
+    ];
+    if (beating.isEmpty || MediaQuery.disableAnimationsOf(context)) {
+      _waves.stop();
+    } else if (!_waves.isAnimating) {
+      _waves.repeat();
+    }
     return Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: _press,
       onPointerMove: _move,
       onPointerUp: _up,
       onPointerCancel: _up,
-      child: TweenAnimationBuilder<SlabLook>(
-        tween: SlabLookTween(end: _look),
-        duration: Duration(milliseconds: _phase == _Phase.go ? 60 : 300),
-        builder: (_, look, child) => Slab(look: look, radius: 30, depth: 7, gloss: false, rim: _phase == _Phase.done ? AppColors.gold : null, child: child),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(27),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Positioned.fill(child: CustomPaint(painter: _Rings())),
-              Positioned.fill(
-                child: IgnorePointer(child: Center(child: _center())),
-              ),
-              for (final e in _fingers.entries) _dot(e.key, e.value),
-            ],
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          TweenAnimationBuilder<SlabLook>(
+            tween: SlabLookTween(end: _look),
+            duration: Duration(milliseconds: _phase == _Phase.go ? 60 : 300),
+            builder: (_, look, _) => FingerBoard(look: look, rim: _phase == _Phase.done ? AppColors.gold : null),
           ),
-        ),
+          IgnorePointer(child: Center(child: _center())),
+          if (beating.isNotEmpty)
+            IgnorePointer(
+              child: RepaintBoundary(child: CustomPaint(painter: FingerWaves(beating, _waves))),
+            ),
+          for (final e in _fingers.entries) _dot(e.key, e.value),
+        ],
       ),
     );
   }
@@ -575,52 +568,58 @@ class FingerArenaState extends State<FingerArena> {
   }
 
   Widget _dot(int pointer, _Finger f) {
-    const size = 96.0;
+    const size = FingerSpot.size, light = FingerSpot.light;
     final spot = _phase == _Phase.luck && _spot == pointer;
     final safe = f.liftedAt != null && !f.winner;
-    final Color fill;
-    Widget? mark;
+    Widget dot;
     if (f.winner) {
-      fill = AppColors.gold;
-      mark = const GameIcon(emoji: '👑', asset: GameArt.bigCrown, size: 50);
-    } else if (f.out) {
-      fill = const Color(0xFF55496E);
-      mark = _phase == _Phase.boom || widget.game == FingerGame.bomb
-          ? const Text('💥', style: TextStyle(fontSize: 40))
-          : Medal.icon(Icons.close_rounded, size: 52, look: SlabLook.wrong);
-    } else if (spot) {
-      fill = AppColors.gold;
-    } else if (safe) {
-      fill = f.color.withValues(alpha: .25);
-      mark = Medal.icon(Icons.check_rounded, size: 52, look: SlabLook.right);
-    } else {
-      fill = f.color.withValues(alpha: .5);
-    }
-    Widget dot = AnimatedContainer(
-      duration: const Duration(milliseconds: 120),
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: fill,
-        border: Border.all(color: f.winner || spot ? Colors.white : f.color, width: 6),
-        boxShadow: [
-          if (f.winner || spot) const BoxShadow(color: AppColors.gold, blurRadius: 30, spreadRadius: 6),
-          const BoxShadow(color: Slab.ink, spreadRadius: 2.5, offset: Offset(0, 2)),
+      dot = Stack(
+        alignment: Alignment.center,
+        children: [
+          const SunRays(size: light),
+          const FingerSpot(
+            color: AppColors.gold,
+            power: .7,
+            child: Medal(
+              size: size,
+              core: SlabLook.violet,
+              child: GameIcon(emoji: '👑', asset: GameArt.bigCrown, size: 56),
+            ),
+          ),
         ],
-      ),
-      child: mark,
-    );
-    if (f.winner) {
-      dot = dot.animate().scale(begin: const Offset(.6, .6), end: const Offset(1.3, 1.3), curve: Curves.elasticOut, duration: 900.ms);
-    } else if (!f.out && !safe && _phase != _Phase.done) {
-      dot = dot.restless((a) => a.scaleXY(begin: .94, end: 1.06, duration: 600.ms));
+      ).animate().scale(begin: const Offset(.6, .6), end: const Offset(1.3, 1.3), curve: Curves.elasticOut, duration: 900.ms);
+    } else if (f.out) {
+      const look = SlabLook(light: Color(0xFFA49BBE), face: Color(0xFF6A6183), side: Color(0xFF383049));
+      dot = FingerSpot(
+        color: Colors.black,
+        power: .5,
+        child: _phase == _Phase.boom || widget.game == FingerGame.bomb
+            ? Medal(
+                size: size,
+                look: look,
+                core: FingerSpot.under(look.face),
+                child: const Text('💥', style: TextStyle(fontSize: 42)),
+              )
+            : Medal.icon(Icons.close_rounded, size: size, look: look, core: SlabLook.wrong),
+      );
+    } else if (safe) {
+      dot = FingerSpot(
+        color: f.color,
+        power: .6,
+        child: Medal.icon(Icons.check_rounded, size: size, look: SlabLook.of(f.color), core: SlabLook.right),
+      );
+    } else {
+      final color = spot ? AppColors.gold : f.color;
+      dot = FingerSpot(
+        color: color,
+        child: Medal(size: size, look: SlabLook.of(color), core: spot ? SlabLook.gold : FingerSpot.under(color)),
+      );
+      if (_phase != _Phase.done) dot = dot.restless((a) => a.scaleXY(begin: .95, end: 1.05, duration: 600.ms));
     }
     return Positioned(
       key: ValueKey(pointer),
-      left: f.pos.dx - size / 2,
-      top: f.pos.dy - size / 2,
+      left: f.pos.dx - light / 2,
+      top: f.pos.dy - light / 2,
       child: IgnorePointer(child: dot),
     );
   }

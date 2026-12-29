@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/falling_crown.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/juice.dart';
@@ -230,7 +231,7 @@ class _Pedestal extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 4,
                 children: [
-                  Image.asset(GameArt.medal(rank)!, width: rank == 1 ? 38 : 28),
+                  ArtImage(GameArt.medal(rank)!, width: rank == 1 ? 38 : 28),
                   AnimatedBuilder(
                     animation: clock,
                     builder: (_, _) => Text(
@@ -258,7 +259,7 @@ class _Drum extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: clock,
-    child: Image.asset(GameArt.drum, width: size, height: size),
+    child: ArtImage(GameArt.drum, width: size, height: size),
     builder: (_, child) {
       final t = clock.value, come = span(t, plan.roll - 180, plan.roll, Curves.easeOutBack);
       if (come == 0 || t >= plan.reveal) return SizedBox.square(dimension: size);
@@ -430,7 +431,7 @@ class WinnerStand extends StatelessWidget {
           ),
         AnimatedBuilder(
           animation: clock,
-          child: people.isEmpty ? Image.asset(GameArt.finjan, height: high * .74) : _row(room, high, crown),
+          child: people.isEmpty ? ArtImage(GameArt.finjan, height: high * .74) : _row(room, high, crown),
           builder: (_, child) {
             final t = clock.value, come = span(t, drop - 40, drop + 60, Curves.easeOutCubic);
             final blow = swing(t, drop + 60, fast: 26, calm: 7), hit = people.isEmpty ? 0.0 : swing(t, plan.crowned, fast: 30, calm: 9);

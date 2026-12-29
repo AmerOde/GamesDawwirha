@@ -12,7 +12,8 @@ import '../../core/share.dart';
 import '../../core/sfx.dart';
 import '../../core/telemetry.dart';
 import '../../core/theme.dart';
-import '../../features/host/salloum.dart' show SpeechBubble;
+import '../../features/host/salloum.dart' show Talk;
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_dialog.dart';
@@ -189,12 +190,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    child: SpeechBubble(key: ValueKey(_line), text: _line, tailOnRight: false, maxWidth: 400),
-                  ),
-                ),
+                Expanded(child: Talk(_line, tailOnRight: false)),
                 const SizedBox(width: 4),
                 HarbouqMedal(mood: _mood, size: 100),
               ],
@@ -239,7 +235,7 @@ class _VersusCard extends StatelessWidget {
             alignment: Alignment.topCenter,
             children: [
               medal,
-              if (crown) Positioned(top: -25, child: Image.asset(GameArt.crown, height: 38, filterQuality: FilterQuality.medium)),
+              if (crown) Positioned(top: -25, child: const ArtImage(GameArt.crown, height: 38)),
             ],
           ),
           const SizedBox(height: 5),
@@ -263,7 +259,7 @@ class _VersusCard extends StatelessWidget {
                 medal: Medal(
                   size: _medal,
                   core: RankPlate.core,
-                  child: Image.asset(GameArt.magnifier, height: _medal * .56, filterQuality: FilterQuality.medium),
+                  child: const ArtImage(GameArt.magnifier, height: _medal * .56),
                 ),
                 name: 'أنت',
                 sub: '${progress.title} • ${progress.playerLevel}',
@@ -271,11 +267,7 @@ class _VersusCard extends StatelessWidget {
               ),
               Column(
                 children: [
-                  Image.asset(
-                    GameArt.duel,
-                    height: 66,
-                    filterQuality: FilterQuality.medium,
-                  ).restless((a) => a.scaleXY(begin: 1, end: 1.08, duration: 900.ms, curve: Curves.easeInOut)),
+                  const ArtImage(GameArt.duel, height: 66).restless((a) => a.scaleXY(begin: 1, end: 1.08, duration: 900.ms, curve: Curves.easeInOut)),
                   if (r != null)
                     Slab(
                       look: SlabLook.gold,
@@ -453,7 +445,7 @@ class _Action extends StatelessWidget {
       child: Row(
         spacing: 12,
         children: [
-          Image.asset(art, width: 50, height: 50, filterQuality: FilterQuality.medium),
+          ArtImage(art, width: 50, height: 50),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +490,7 @@ class _Rewards extends ConsumerWidget {
         children: [
           line(Loot(art: GameArt.lightning, text: '\u2066+${remote[Dial.xpDuel] * remote.xpTimes} XP\u2069'), 'كل تحدي تلعبه'),
           line(Loot(art: GameArt.lightning, text: '\u2066+${remote[Dial.xpDuelWin] * remote.xpTimes} XP\u2069'), 'زيادة إذا غلبت صاحبك'),
-          line(Image.asset(GameArt.trophy, height: 38, filterQuality: FilterQuality.medium), 'إنجاز «غلبت صاحبك»، و«الشلّة» لما تتحدى ٥ أصحاب'),
+          line(const ArtImage(GameArt.trophy, height: 38), 'إنجاز «غلبت صاحبك»، و«الشلّة» لما تتحدى 5 أصحاب'),
         ],
       ),
     );

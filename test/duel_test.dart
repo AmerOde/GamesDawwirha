@@ -10,6 +10,7 @@ import 'package:majlis/features/rounds/duel/duel_result.dart';
 import 'package:majlis/features/rounds/duel/split_field.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
+import 'package:majlis/widgets/countdown_ring.dart';
 
 import 'fonts.dart';
 import 'party_helpers.dart';
@@ -165,7 +166,7 @@ void main() {
     await wait(tester, 3);
     for (final what in [
       find.text(d.question.text),
-      find.byKey(const ValueKey('duel seconds')),
+      find.byType(ClockFace),
       for (final t in [d.question.answer, ...d.question.wrong]) find.text(t),
     ]) {
       expect(what, findsNWidgets(2));

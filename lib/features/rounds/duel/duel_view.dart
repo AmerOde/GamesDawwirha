@@ -163,9 +163,7 @@ class _DuelViewState extends ConsumerState<DuelView> with SingleTickerProviderSt
     });
   }
 
-  /// The color of someone's half: it goes out when they are locked, and in the
-  /// end when it is not theirs.
-  Color _color(Player p) => _locked.contains(p.id) || (_over && _winner == null) ? Color.lerp(p.color, const Color(0xFF5B5470), .86)! : p.color;
+  Color _color(Player p) => DuelArena.colorOf(p, out: _locked.contains(p.id) || (_over && _winner == null));
 
   SplitPose _pose(Size size, EdgeInsets edges) {
     final (a, b) = _pair;

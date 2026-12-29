@@ -57,7 +57,9 @@ class _GameIconButtonState extends State<GameIconButton> {
       ),
     );
     if (!enabled) button = Opacity(opacity: .45, child: button);
-    return widget.tooltip == null ? button : Tooltip(message: widget.tooltip!, child: button);
+    if (widget.tooltip != null) button = Tooltip(message: widget.tooltip!, child: button);
+    // Read out by itself: beside nothing but a title, the two became one button.
+    return Semantics(container: true, button: true, enabled: enabled, child: button);
   }
 }
 

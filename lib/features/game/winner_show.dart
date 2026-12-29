@@ -8,6 +8,7 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
 import '../../game/models.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/night_background.dart';
@@ -167,7 +168,7 @@ mixin WinnerShow<T extends StatefulWidget> on State<T>, SingleTickerProviderStat
   /// A party popper beside the title; [flip] mirrors it for the other side.
   Widget _popper({bool flip = false}) => Transform.flip(
     flipX: flip,
-    child: Image.asset(GameArt.confettiBurst, width: 40, height: 40),
+    child: const ArtImage(GameArt.confettiBurst, width: 40, height: 40),
   ).animate(delay: 300.ms).fadeIn().scale(begin: const Offset(.3, .3), curve: Curves.easeOutBack);
 
   /// The podium or the winner, and when the winner is known what is [under]

@@ -144,7 +144,7 @@ void main() {
     await p.tap(find.text('جاهزين'));
     await wait(tester, 3);
     // Each of the two has the same clock on their own side.
-    int left() => int.parse({for (final t in tester.widgetList<Text>(find.byKey(const ValueKey('duel seconds')))) t.data!}.single);
+    int left() => {for (final c in tester.widgetList<ClockFace>(find.byType(ClockFace))) c.seconds}.single;
     await wait(tester, 4);
     final before = left();
     await away(tester, const Duration(minutes: 1));

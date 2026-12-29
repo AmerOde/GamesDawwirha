@@ -77,6 +77,7 @@ class RoomScores extends StatelessWidget {
               ? HostLines.tie.first
               : '${top.name} بالصدارة… بس اللعب ما خلص!',
           size: fitted(context, 92, 108),
+          delay: 550.ms,
         ).animate(delay: 500.ms).fadeIn(),
         const SizedBox(height: 10),
         HostGo(s: s, isHost: isHost, label: last ? 'شوف الفايز' : 'الجولة الجاية', sign: last ? GameArt.crown : null, onNext: onNext),

@@ -8,6 +8,7 @@ import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/fit.dart';
@@ -111,6 +112,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
       _phase = _Phase.playing;
       _room = 0;
       _hintsShown = 0;
+      _line = HarbouqLines.line(HarbouqEvent.levelStart);
     });
   }
 
@@ -270,6 +272,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
           body: NightBackground(
             scene: GameScene.investigation,
             veil: SceneVeil.strong,
+            ahead: (_) => HarbouqMood.reactions,
             child: Shaker(
               controller: _shake,
               flash: AppColors.coral,
@@ -484,7 +487,7 @@ class _Verdict extends StatelessWidget {
   );
 }
 
-const _dailyRules = ['٥ أسئلة من ألعاب مختلفة', 'نفس الأسئلة للكل اليوم', 'مرة وحدة باليوم، وكل يوم ورا يوم يزيد مكافأتك'];
+const _dailyRules = ['5 أسئلة من ألعاب مختلفة', 'نفس الأسئلة للكل اليوم', 'مرة وحدة باليوم، وكل يوم ورا يوم يزيد مكافأتك'];
 
 /// What the level is about, before it starts: the picture of the game, its
 /// rules, and how much there is to do.
@@ -570,7 +573,7 @@ class _Fact extends StatelessWidget {
     child: Row(
       spacing: 6,
       children: [
-        Image.asset(art, width: 26, height: 26, filterQuality: FilterQuality.medium),
+        ArtImage(art, width: 26, height: 26),
         Text(text, style: AppText.button.copyWith(fontSize: 16, color: AppColors.cream)),
       ],
     ),

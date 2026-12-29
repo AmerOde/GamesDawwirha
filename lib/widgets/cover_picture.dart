@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'art_image.dart';
 import 'game_icon.dart';
 
 /// The big picture of a round, three wide to two high. It fills its box, and
@@ -26,16 +27,14 @@ class CoverPicture extends StatelessWidget {
         ),
       );
       if (asset == null) return plain;
-      return Image.asset(
-        asset!,
+      return SoftImage(
+        // As high as the picture is drawn, also where it is cut off.
+        artFor(context, asset!, high: max(box.maxHeight, box.maxWidth / 1.5)),
         width: box.maxWidth,
         height: box.maxHeight,
         fit: BoxFit.cover,
         alignment: alignment,
-        // As wide as the picture is drawn, also where its sides are cut off.
-        cacheWidth: (max(box.maxWidth, box.maxHeight * 1.5) * MediaQuery.devicePixelRatioOf(context)).round().clamp(1, 1200),
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (_, _, _) => plain,
+        instead: plain,
       );
     },
   );

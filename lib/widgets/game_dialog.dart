@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../core/theme.dart';
+import 'art_image.dart';
 import 'show_card.dart';
 import 'show_title.dart';
 import 'slab.dart';
@@ -101,10 +102,7 @@ class GameDialog extends StatelessWidget {
                   top: -12,
                   end: 14,
                   child: IgnorePointer(
-                    child: Transform.rotate(
-                      angle: -.12,
-                      child: Image.asset(art, height: _art, filterQuality: FilterQuality.medium),
-                    ),
+                    child: Transform.rotate(angle: -.12, child: ArtImage(art, height: _art)),
                   ),
                 ),
             ],

@@ -47,7 +47,7 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
               ScoreStrip(game: g),
               Expanded(
                 child: Middle(
-                  children: [PersonNext(player: _player, team: team, title: 'سلّم الجوال لـ', size: 164)],
+                  children: [PersonNext(player: _player, team: team, title: 'سلّم الجوال لـ', size: PersonNext.atTurn)],
                 ),
               ),
               Row(
@@ -55,7 +55,9 @@ class _PassPhoneViewState extends ConsumerState<PassPhoneView> {
                 children: [
                   const Salloum(mood: HostMood.pointing, size: 104),
                   const SizedBox(width: 8),
-                  Expanded(child: SpeechBubble(text: _line)),
+                  Expanded(
+                    child: SpeechBubble(text: _line, delay: 600.ms),
+                  ),
                 ],
               ).animate(delay: 500.ms).fadeIn().slideX(begin: .2),
               SizedBox(height: fitted(context, 16, 40)),

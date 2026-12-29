@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/sfx.dart';
 import '../core/theme.dart';
+import 'art_image.dart';
 import 'juice.dart';
 import 'slab.dart';
 import 'still_paint.dart';
@@ -107,10 +108,7 @@ class _BigButtonState extends State<BigButton> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (widget.sign case final sign?) ...[
-                            Image.asset(sign, height: height * .62, filterQuality: FilterQuality.medium),
-                            const SizedBox(width: 9),
-                          ],
+                          if (widget.sign case final sign?) ...[ArtImage(sign, height: height * .62), const SizedBox(width: 9)],
                           Text(
                             widget.label,
                             style: widget.title

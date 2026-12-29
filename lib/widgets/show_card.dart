@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'art_image.dart';
 import 'medal.dart';
 import 'sadu.dart';
 import 'show_title.dart';
@@ -114,7 +115,7 @@ class TopicCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(6, 0, 6, 2),
       child: Center(child: ShowTitle.cream(label, size: 25)),
     );
-    final picture = this.picture ?? (art == null ? null : Image.asset(art!, height: artHigh, filterQuality: FilterQuality.medium));
+    final picture = this.picture ?? (art == null ? null : ArtImage(art!, height: artHigh));
     final room = picture == null ? 0.0 : artHigh;
     return Stack(
       clipBehavior: Clip.none,

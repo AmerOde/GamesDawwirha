@@ -93,14 +93,20 @@ class Middle extends StatelessWidget {
 /// gets, smaller as a whole: with more words to a line, so it still takes all
 /// of the width. The child must not ask for all the height it can get.
 class ShrinkToFit extends SingleChildRenderObjectWidget {
-  const ShrinkToFit({super.key, required Widget super.child}) : _wholeWords = false;
-  const ShrinkToFit._text({required Text super.child}) : _wholeWords = true;
+  const ShrinkToFit({super.key, required Widget super.child}) : _wholeWords = false, _line = 1;
+  const ShrinkToFit._text({required Text super.child, required this._line}) : _wholeWords = true;
 
   /// Narrow boxes would break a long word in two: then it gets smaller too.
   final bool _wholeWords;
 
+  /// See [FitText.line].
+  final double _line;
+
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderShrinkToFit(_wholeWords);
+  RenderObject createRenderObject(BuildContext context) => _RenderShrinkToFit(_wholeWords, _line);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderShrinkToFit).line = _line;
 }
 
 /// Shows [child] at its own size and, when that is higher than [high], drawn
@@ -117,15 +123,19 @@ class Squeeze extends SingleChildRenderObjectWidget {
   void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderSqueeze).set(high, least);
 }
 
-/// A text that gets as big as its box allows, on as many lines as it takes.
+/// A text that gets as big as its box allows, on as many lines as that takes.
 class FitText extends StatelessWidget {
-  const FitText(this.text, {super.key, required this.style});
+  const FitText(this.text, {super.key, required this.style, this.line = 1});
   final String text;
   final TextStyle style;
 
+  /// How big it is at the most, of its size, on more than one line.
+  final double line;
+
   @override
   Widget build(BuildContext context) => ShrinkToFit._text(
-    child: Text(text, style: style, textAlign: TextAlign.center),
+    line: line,
+    child: Text(text, style: style, textAlign: TextAlign.center, textWidthBasis: TextWidthBasis.longestLine),
   );
 }
 
@@ -189,16 +199,24 @@ class _RenderSqueeze extends _RenderSmaller {
 }
 
 class _RenderShrinkToFit extends _RenderSmaller {
-  _RenderShrinkToFit(this._wholeWords);
+  _RenderShrinkToFit(this._wholeWords, this._line);
   final bool _wholeWords;
+  double _line;
+
+  set line(double line) {
+    if (line == _line) return;
+    _line = line;
+    markNeedsLayout();
+  }
 
   /// The biggest it can be, down to half its size: below that nobody could read it.
   (Size, double) _fit(BoxConstraints room, ChildLayouter layout) {
     final word = _wholeWords ? child!.getMinIntrinsicWidth(double.infinity) : 0;
+    final all = _line < 1 ? child!.getMaxIntrinsicWidth(double.infinity) : 0;
     for (var percent = 100; ; percent -= 2) {
       final k = percent / 100;
       final full = layout(child!, BoxConstraints(minWidth: room.minWidth / k, maxWidth: room.maxWidth / k));
-      final fits = full.height * k <= room.maxHeight && word * k <= room.maxWidth;
+      final fits = full.height * k <= room.maxHeight && word * k <= room.maxWidth && (k <= _line || all * k <= room.maxWidth);
       if (fits || percent == 50) return (room.constrain(full * k), k);
     }
   }

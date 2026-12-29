@@ -190,6 +190,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       resizeToAvoidBottomInset: true,
       body: NightBackground(
         scene: GameScene.courtyard,
+        ahead: SetupScreen.pictures,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

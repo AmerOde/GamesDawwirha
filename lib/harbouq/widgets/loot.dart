@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/slab.dart';
 
 /// Something that is won: its picture and how much of it.
@@ -23,10 +24,7 @@ class Loot extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 5,
       children: [
-        SizedBox(
-          height: 29,
-          child: Center(widthFactor: 1, child: head ?? Image.asset(art!, height: 28, filterQuality: FilterQuality.medium)),
-        ),
+        SizedBox(height: 29, child: Center(widthFactor: 1, child: head ?? ArtImage(art!, height: 28))),
         Text(text, style: AppText.button.copyWith(fontSize: 16.5, color: look.text)),
       ],
     ),

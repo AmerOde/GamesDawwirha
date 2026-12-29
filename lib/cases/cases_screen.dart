@@ -38,6 +38,7 @@ class _CasesScreenState extends ConsumerState<CasesScreen> {
     return Scaffold(
       body: NightBackground(
         scene: GameScene.harbouq,
+        ahead: (_) => [NightBackground.picture(GameScene.investigation), ...HarbouqMood.reactions],
         child: SafeArea(
           child: switch ((cases, store)) {
             (AsyncData(value: final c), AsyncData(value: final s)) => _list(c, s),

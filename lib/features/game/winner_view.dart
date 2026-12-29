@@ -174,12 +174,7 @@ class _WinnerViewState extends ConsumerState<WinnerView> with SingleTickerProvid
         size: fitted(context, 76, 104),
       ),
       const SizedBox(width: 6),
-      Expanded(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          child: SpeechBubble(key: ValueKey(_line), text: _line, maxWidth: 400),
-        ),
-      ),
+      Expanded(child: Talk(_line)),
     ],
   );
 

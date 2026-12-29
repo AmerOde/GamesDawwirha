@@ -93,7 +93,9 @@ class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
                 children: [
                   Salloum(mood: HostMood.announcing, size: fitted(context, 84, 100)),
                   const SizedBox(width: 6),
-                  Expanded(child: SpeechBubble(text: _line, maxWidth: 400)),
+                  Expanded(
+                    child: SpeechBubble(text: _line, maxWidth: 400, delay: RoundPoster.named.ms),
+                  ),
                 ],
               ).animate(delay: RoundPoster.named.ms).fadeIn().slideY(begin: .3),
               SizedBox(height: fitted(context, 8, 14)),

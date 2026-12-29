@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'art_image.dart';
 import 'game_icon.dart';
 import 'show_time.dart';
 import 'show_title.dart';
@@ -35,8 +36,7 @@ class GameLogo extends StatefulWidget {
     for (final (asset, at) in const [(GameArt.logoWord, _word), (GameArt.logoCrown, _crown)]) _picture(context, width, asset, at),
   ];
 
-  static ImageProvider _picture(BuildContext context, double width, String asset, Rect at) =>
-      ResizeImage.resizeIfNeeded((at.width * width / size.width * MediaQuery.devicePixelRatioOf(context)).round(), null, AssetImage(asset));
+  static ImageProvider _picture(BuildContext context, double width, String asset, Rect at) => artFor(context, asset, wide: at.width * width / size.width);
 
   @override
   State<GameLogo> createState() => _GameLogoState();

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'art_image.dart';
 import 'game_icon.dart';
 import 'show_time.dart';
 import 'sprite.dart';
@@ -132,7 +133,7 @@ class WheelArt extends StatelessWidget {
 
   /// Read at the size it is shown.
   static ImageProvider picture(BuildContext context, String asset, {required double wide, required double wheel}) =>
-      ResizeImage.resizeIfNeeded((wide * wheel / WheelRing.size.width * MediaQuery.devicePixelRatioOf(context)).round(), null, AssetImage(asset));
+      artFor(context, asset, wide: wide * wheel / WheelRing.size.width);
 
   @override
   Widget build(BuildContext context) => Image(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/art_image.dart';
 import '../../widgets/game_icon.dart';
 import '../games/eagle_eye.dart' show eyeArt;
 
@@ -39,7 +40,7 @@ class Thing extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
     child: switch (painted ? art(emoji) : null) {
-      final art? => Image.asset(art, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+      final art? => ArtImage(art, height: size),
       null => FittedBox(child: Text(emoji, style: const TextStyle(fontSize: 48))),
     },
   );

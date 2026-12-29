@@ -22,10 +22,13 @@ import '../host/salloum.dart';
 /// It is never much taller than he is: a long line gets smaller letters
 /// instead of pushing the screen away.
 class HostRow extends StatelessWidget {
-  const HostRow({super.key, required this.mood, required this.line, this.size = 100});
+  const HostRow({super.key, required this.mood, required this.line, this.size = 100, this.delay = Duration.zero});
   final HostMood mood;
   final String line;
   final double size;
+
+  /// How long until he starts to talk, where he comes on later.
+  final Duration delay;
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +43,7 @@ class HostRow extends StatelessWidget {
             child: Align(
               alignment: AlignmentDirectional.bottomStart,
               heightFactor: 1,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                transitionBuilder: (c, a) => ScaleTransition(scale: a, alignment: Alignment.bottomRight, child: c),
-                child: SpeechBubble(key: ValueKey(line), text: line, maxWidth: 400),
-              ),
+              child: Talk(line, delay: delay),
             ),
           ),
         ],
@@ -116,6 +115,9 @@ class PersonNext extends StatelessWidget {
   final Team? team;
   final String title;
   final double size;
+
+  /// How big they are before their turn.
+  static const atTurn = 164.0;
 
   @override
   Widget build(BuildContext context) => Column(

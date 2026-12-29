@@ -3,13 +3,15 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'ahead.dart';
+import 'art_image.dart';
 import 'background_theme.dart';
 import 'juice.dart';
 
 /// The game's backdrop: a desert night with twinkling stars, a crescent moon
 /// and two layers of dunes. Every screen sits on top of it.
 class NightBackground extends StatefulWidget {
-  const NightBackground({super.key, required this.child, this.glow, this.scene, this.veil = SceneVeil.normal, this.motes = true});
+  const NightBackground({super.key, required this.child, this.glow, this.scene, this.veil = SceneVeil.normal, this.motes = true, this.ahead});
 
   final Widget child;
 
@@ -26,14 +28,15 @@ class NightBackground extends StatefulWidget {
   /// Embers drifting up through the scene. Off where a still view reads better.
   final bool motes;
 
-  /// Gets the picture of [scene] ready, for when it takes the place of another.
-  static Future<void> prepare(BuildContext context, GameScene scene) => precacheImage(_picture(context, scene), context);
+  /// The pictures that will be needed after this screen: see [Ahead].
+  final List<ImageProvider> Function(BuildContext context)? ahead;
 
-  /// Decoded as wide as the screen, not as wide as the file, to keep memory low.
-  static ImageProvider _picture(BuildContext context, GameScene scene) {
-    final px = MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context);
-    return ResizeImage.resizeIfNeeded(px.round(), null, AssetImage(scene.asset));
-  }
+  /// Gets the picture of [scene] ready, for when it takes the place of another.
+  static Future<void> prepare(BuildContext context, GameScene scene) => precacheImage(picture(scene), context);
+
+  /// The picture of [scene]. It is over all of the screen, so nothing smaller
+  /// than its file will do.
+  static ImageProvider picture(GameScene scene) => AssetImage(scene.asset);
 
   @override
   State<NightBackground> createState() => _NightBackgroundState();
@@ -50,7 +53,11 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    final scene = widget.scene;
+    final scene = widget.scene,
+        child = switch (widget.ahead) {
+          final ahead? => Ahead(ahead, child: widget.child),
+          null => widget.child,
+        };
     if (scene != null) {
       // No ticking animation behind a still picture.
       if (_c.isAnimating) _c.stop();
@@ -71,13 +78,11 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
                   const ColoredBox(color: BackgroundTheme.overlay),
                   // Cover never stretches: it scales evenly and crops around the
                   // scene's focus, whatever the screen's shape.
-                  Image(
-                    image: NightBackground._picture(context, scene),
+                  SoftImage(
+                    NightBackground.picture(scene),
                     fit: BoxFit.cover,
                     alignment: scene.focus,
-                    gaplessPlayback: true,
-                    filterQuality: FilterQuality.medium,
-                    errorBuilder: (_, _, _) => CustomPaint(painter: _NightPainter(0, widget.glow)),
+                    instead: CustomPaint(painter: _NightPainter(0, widget.glow)),
                   ),
                   // The veil: darker at the top and bottom, where the logo and the
                   // buttons sit, lighter in the middle so the scene shows.
@@ -101,7 +106,7 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
             ),
           ),
           if (widget.motes) const AmbientMotes(),
-          widget.child,
+          child,
         ],
       );
     }
@@ -115,7 +120,7 @@ class _NightBackgroundState extends State<NightBackground> with SingleTickerProv
             builder: (_, _) => CustomPaint(painter: _NightPainter(_c.value, widget.glow)),
           ),
         ),
-        widget.child,
+        child,
       ],
     );
   }

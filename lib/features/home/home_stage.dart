@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/game_logo.dart';
@@ -101,7 +102,11 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
   /// This much always fits. What a screen has more of is above it, or on its
   /// sides.
   static const _least = Size(372, 452);
-  static const _logoWide = 308.0, _iconSize = WheelRing.pictureSize / 1.2;
+  static const _logoWide = 308.0;
+
+  /// A picture for the wheel. The page asks for them before the game is there,
+  /// so they are the same files on every phone.
+  static ImageProvider _onWheel(String game) => artOf(game, high: 180);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -126,12 +131,12 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
     final tall = min(400 + .55 * more, 480.0), top = size.height - 118 - .535 * tall, wide = tall * _Welcome.aspect;
     const wheel = 384.0;
     final hub = Offset(middle, top + 122 + .1 * more);
-    final body = ResizeImage.resizeIfNeeded((wide * glass).round(), null, const AssetImage(GameArt.welcome));
+    final body = artFor(context, GameArt.welcome, wide: wide);
     _pictures = [
       body,
       WheelArt.picture(context, GameArt.wheelFrame, wide: WheelRing.size.width, wheel: wheel),
       ...GameLogo.pictures(context, _logoWide),
-      for (final game in _games) GameIcon.picture(context, game, _iconSize),
+      for (final game in _games) _onWheel(game),
     ];
     return FittedBox(
       child: SizedBox.fromSize(
@@ -215,7 +220,7 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
       width: wide,
       motion: _motion,
       after: widget.clock,
-      pictures: [for (final game in _games) GameIcon(emoji: '', asset: game, size: _iconSize)],
+      pictures: [for (final game in _games) Image(image: _onWheel(game), fit: BoxFit.contain, filterQuality: FilterQuality.medium)],
     ),
     builder: (_, child) {
       final t = widget.clock.value;

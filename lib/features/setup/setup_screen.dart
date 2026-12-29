@@ -24,6 +24,7 @@ import '../../widgets/big_button.dart';
 import '../../widgets/content_pictures.dart';
 import '../../widgets/cover_picture.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
@@ -32,6 +33,8 @@ import '../../widgets/wheel_wipe.dart';
 import '../game/game_screen.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
+import '../rounds/registry.dart';
+import '../rounds/round_widgets.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/scroll_shade.dart';
 import '../../widgets/setting_rows.dart';
@@ -43,6 +46,17 @@ import 'round_tiles.dart';
 /// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
+
+  /// What it opens with, for the screen before it: see [NightBackground.ahead].
+  static List<ImageProvider> pictures(BuildContext context) => [
+    smallArtOf(HostMood.happy.asset),
+    for (final face in const [2, 4, 0]) PlayerAvatar.picture(context, playerAvatars[face], _face),
+    for (final type in RoundType.values) smallArtOf(type.spec.cover),
+    smallArtOf(GameArt.duelCover),
+  ];
+
+  /// How big the faces are that stand for the two kinds of a night.
+  static const _face = 50.0;
 
   @override
   ConsumerState<SetupScreen> createState() => _SetupScreenState();
@@ -73,6 +87,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   void _say(String line) => setState(() => _line = line);
+
+  /// What the first turns show: سلّوم, and whose turn it is.
+  List<ImageProvider> _next(BuildContext context) => [
+    for (final mood in const [HostMood.announcing, HostMood.pointing]) smallArtOf(mood.asset),
+    for (final p in ref.read(rosterProvider))
+      if (p.avatar case final avatar?) ...[PortraitMedal.picture(context, avatar, PersonNext.atTurn), PlayerAvatar.picture(context, avatar, 38)],
+    for (final mood in const [HostMood.celebrating, HostMood.sad, HostMood.facepalm, HostMood.shocked, HostMood.thinking]) smallArtOf(mood.asset),
+  ];
 
   /// What is between two things in a row.
   static const _between = 9.0;
@@ -143,6 +165,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       body: NightBackground(
         scene: GameScene.courtyard,
         veil: SceneVeil.strong,
+        ahead: _next,
         child: SafeArea(
           child: Column(
             children: [
@@ -160,34 +183,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    const Salloum(mood: HostMood.happy, size: 80),
-                    const SizedBox(width: 6),
-                    // A fixed height, so a longer line doesn't push the list
-                    // (and the button under the finger) down: it shrinks to fit.
-                    Expanded(
-                      child: SizedBox(
-                        height: 100,
-                        child: LayoutBuilder(
-                          builder: (context, box) => AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 250),
-                            layoutBuilder: (current, previous) => Stack(alignment: Alignment.bottomCenter, children: [...previous, ?current]),
-                            child: FittedBox(
-                              key: ValueKey(_line),
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.bottomCenter,
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(maxWidth: box.maxWidth),
-                                child: SpeechBubble(text: _line, maxWidth: 400),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                // A fixed height, so a longer line doesn't push the list (and the
+                // button under the finger) down: it shrinks to fit.
+                child: SizedBox(
+                  height: 100,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: HostRow(mood: HostMood.happy, line: _line, size: 80),
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -203,7 +206,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           children: [
                             Expanded(
                               child: _Choice(
-                                picture: PlayerAvatar(emoji: '', avatar: playerAvatars[2], color: AppColors.gold, size: 50),
+                                picture: PlayerAvatar(emoji: '', avatar: playerAvatars[2], color: AppColors.gold, size: SetupScreen._face),
                                 label: 'كل واحد لحاله',
                                 selected: s.mode == GameMode.solo,
                                 onTap: () => settings.update((x) => x.copyWith(mode: GameMode.solo)),
@@ -213,16 +216,16 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               child: _Choice(
                                 picture: SizedBox(
                                   width: 86,
-                                  height: 50,
+                                  height: SetupScreen._face,
                                   child: Stack(
                                     children: [
                                       Positioned(
                                         left: 0,
-                                        child: PlayerAvatar(emoji: '', avatar: playerAvatars[4], color: Team.tea.color, size: 50),
+                                        child: PlayerAvatar(emoji: '', avatar: playerAvatars[4], color: Team.tea.color, size: SetupScreen._face),
                                       ),
                                       Positioned(
                                         right: 0,
-                                        child: PlayerAvatar(emoji: '', avatar: playerAvatars[0], color: Team.coffee.color, size: 50),
+                                        child: PlayerAvatar(emoji: '', avatar: playerAvatars[0], color: Team.coffee.color, size: SetupScreen._face),
                                       ),
                                     ],
                                   ),
@@ -620,7 +623,7 @@ class PackChip extends StatelessWidget {
               ],
             ),
           ),
-          if (featured) PositionedDirectional(top: -10, start: -6, child: IgnorePointer(child: Image.asset(GameArt.star, width: 26, height: 26))),
+          if (featured) PositionedDirectional(top: -10, start: -6, child: IgnorePointer(child: ArtImage(GameArt.star, width: 26, height: 26))),
         ],
       ),
     );

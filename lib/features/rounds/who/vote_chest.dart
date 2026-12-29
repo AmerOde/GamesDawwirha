@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
+import '../../../widgets/art_image.dart';
 import '../../../widgets/game_icon.dart';
 
 /// The box the votes of مين فينا go into and come out of. Its lid is a picture
@@ -33,8 +34,12 @@ class VoteChest extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = Size(width, heightFor(width));
-    final px = (width * MediaQuery.devicePixelRatioOf(context)).round();
-    Widget part(String art) => Image.asset(art, width: size.width, height: size.height, cacheWidth: px, filterQuality: FilterQuality.medium);
+    Widget part(String art) => Image(
+      image: artFor(context, art, wide: width),
+      width: size.width,
+      height: size.height,
+      filterQuality: FilterQuality.medium,
+    );
     final up = open * size.height;
     return Transform(
       alignment: Alignment.bottomCenter,

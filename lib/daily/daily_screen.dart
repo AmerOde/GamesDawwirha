@@ -15,6 +15,7 @@ import '../core/theme.dart';
 import '../features/host/host_lines.dart';
 import '../features/host/salloum.dart';
 import '../features/rounds/round_widgets.dart';
+import '../widgets/art_image.dart';
 import '../widgets/background_theme.dart';
 import '../widgets/big_button.dart';
 import '../widgets/category_look.dart';
@@ -334,10 +335,7 @@ class _ClueCard extends StatelessWidget {
           top: _band - _art * .9,
           end: 16,
           child: IgnorePointer(
-            child: Transform.rotate(
-              angle: -.12,
-              child: Image.asset(look.art, height: _art, filterQuality: FilterQuality.medium),
-            ),
+            child: Transform.rotate(angle: -.12, child: ArtImage(look.art, height: _art)),
           ),
         ),
       ],
@@ -574,12 +572,7 @@ class _DoneViewState extends State<_DoneView> {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 10,
               children: [
-                if (_won)
-                  Image.asset(
-                    GameArt.bigTrophy,
-                    height: 76,
-                    filterQuality: FilterQuality.medium,
-                  ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
+                if (_won) const ArtImage(GameArt.bigTrophy, height: 76).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 900.ms),
                 Flexible(
                   child:
                       (_won ? const ShowTitle('حلّيته!', size: 56) : const ShowTitle('غلبك اليوم', size: 52, color: Color(0xFFFF7A86), edge: Color(0xFF8E1230)))
@@ -606,7 +599,7 @@ class _DoneViewState extends State<_DoneView> {
                   Row(
                     spacing: 9,
                     children: [
-                      Image.asset(GameArt.bulb, height: 36, filterQuality: FilterQuality.medium),
+                      const ArtImage(GameArt.bulb, height: 36),
                       Expanded(
                         child: Text(a.puzzle.fact, style: AppText.body.copyWith(color: AppColors.ink, fontSize: 16.5, height: 1.35)),
                       ),
@@ -646,7 +639,7 @@ class _DoneViewState extends State<_DoneView> {
                 child: Row(
                   spacing: 9,
                   children: [
-                    Image.asset(GameArt.hourglass, height: 36, filterQuality: FilterQuality.medium),
+                    const ArtImage(GameArt.hourglass, height: 36),
                     Text('اللغز الجاي بعد', style: AppText.button.copyWith(fontSize: 17, color: AppColors.cream)),
                     Text(
                       _countdown,

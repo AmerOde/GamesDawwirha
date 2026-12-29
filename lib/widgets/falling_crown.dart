@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'art_image.dart';
 import 'game_icon.dart';
 import 'show_time.dart';
 
@@ -20,7 +21,12 @@ class FallingCrown extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: clock,
-    child: Image.asset(GameArt.bigCrown, width: wide, height: wide * high, cacheWidth: (wide * MediaQuery.devicePixelRatioOf(context)).round()),
+    child: Image(
+      image: artFor(context, GameArt.bigCrown, wide: wide),
+      width: wide,
+      height: wide * high,
+      filterQuality: FilterQuality.medium,
+    ),
     builder: (_, child) {
       final t = clock.value, fall = span(t, lands - 330, lands, Curves.easeInQuad), hop = sin(span(t, lands, lands + 240) * pi);
       return Opacity(

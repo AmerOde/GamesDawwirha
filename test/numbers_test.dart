@@ -18,7 +18,7 @@ const _spelled = <(String, int, int)>[
   ('السؤال الذهبي! النقاط دبل', 2, PartyNumbers.goldenTimes),
   ('والأحلى ثلاثة وفوق', 3, PartyNumbers.groupMinPlayers),
   ('بقت لك محاولة وحدة', 1, CaseNumbers.maxWrong - 1),
-  ('٥ أسئلة من ألعاب مختلفة', 5, HarbouqNumbers.dailyQuestions),
+  ('5 أسئلة من ألعاب مختلفة', 5, HarbouqNumbers.dailyQuestions),
 ];
 
 void main() {
@@ -39,17 +39,19 @@ void main() {
 
   test('تحدي الداهية gives the three hearts its rules promise', () {
     final j = jsonDecode(File('assets/content/harbouq/genius.json').readAsStringSync()) as Map<String, dynamic>;
-    expect({for (final l in j['levels'] as List) (l as Map)['lives']}, {3}, reason: '«عندك ٣ قلوب» in harbouq_game.dart');
+    expect({for (final l in j['levels'] as List) (l as Map)['lives']}, {3}, reason: '«عندك 3 قلوب» in harbouq_game.dart');
   });
 
   test('an achievement that counts asks for the number it names', () {
-    const digits = '٠١٢٣٤٥٦٧٨٩';
-    // «٣ نجوم في مرحلة»: the number there is the stars, not how many times.
+    var counted = 0;
+    // «3 نجوم في مرحلة»: the number there is the stars, not how many times.
     for (final a in achievements.where((a) => a.id != 'perfect_1')) {
-      final n = RegExp('[$digits]+(?!.*[$digits])').firstMatch(a.goalText)?.group(0);
+      final n = RegExp(r'\d+(?!.*\d)').firstMatch(a.goalText)?.group(0);
       if (n == null) continue;
-      expect(int.parse(n.split('').map(digits.indexOf).join()), a.goal, reason: '«${a.goalText}»');
+      expect(int.parse(n), a.goal, reason: '«${a.goalText}»');
+      counted++;
     }
+    expect(counted, greaterThan(9), reason: 'the numbers are not written with these digits any more');
   });
 
   test('the room rules let in as many players as the game does', () {

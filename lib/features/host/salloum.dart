@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/fit.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/still_paint.dart';
@@ -100,25 +101,20 @@ class _SalloumState extends State<Salloum> with SingleTickerProviderStateMixin {
       animation: _blink,
       builder: (_, _) => CustomPaint(size: Size.square(widget.size), painter: _SalloumPainter(widget.mood.drawn, _blink.value)),
     );
-    // Decode at the size shown, not the file's size, to keep memory low.
-    final px = (widget.size * MediaQuery.devicePixelRatioOf(context)).round();
     final face = AnimatedSwitcher(
       duration: const Duration(milliseconds: 260),
       transitionBuilder: (child, a) => ScaleTransition(
         scale: Tween(begin: .85, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.elasticOut)),
         child: FadeTransition(opacity: a, child: child),
       ),
-      child: Image.asset(
-        widget.mood.asset,
+      child: SoftImage(
+        artFor(context, widget.mood.asset, high: widget.size),
         key: ValueKey(widget.mood),
         width: widget.size,
         height: widget.size,
         fit: BoxFit.contain,
         alignment: Alignment.bottomCenter,
-        cacheHeight: px,
-        gaplessPlayback: true,
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (_, _, _) => drawn,
+        instead: drawn,
       ),
     );
 
@@ -498,6 +494,39 @@ class _SalloumPainter extends CustomPainter {
   bool shouldRepaint(_SalloumPainter old) => old.mood != mood || old.blink != blink;
 }
 
+/// What he says at the moment: when it changes, the old bubble goes back into
+/// his mouth, and the new one pops out of it.
+class Talk extends StatefulWidget {
+  const Talk(this.line, {super.key, this.tailOnRight = true, this.maxWidth = 400, this.delay = Duration.zero});
+  final String line;
+  final bool tailOnRight;
+  final double maxWidth;
+
+  /// How long until he starts with the first line: see [SpeechBubble.delay].
+  final Duration delay;
+
+  @override
+  State<Talk> createState() => _TalkState();
+}
+
+class _TalkState extends State<Talk> {
+  late final _first = widget.line;
+
+  @override
+  Widget build(BuildContext context) {
+    final Talk(:line, :tailOnRight, :maxWidth, :delay) = widget;
+    final mouth = tailOnRight ? Alignment.bottomRight : Alignment.bottomLeft;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 380),
+      switchOutCurve: const Interval(.65, 1, curve: Curves.easeIn),
+      switchInCurve: const Interval(.3, 1, curve: Curves.easeOutBack),
+      layoutBuilder: (now, before) => Stack(alignment: mouth, children: [...before, ?now]),
+      transitionBuilder: (child, a) => ScaleTransition(scale: a, alignment: mouth, child: child),
+      child: SpeechBubble(key: ValueKey(line), text: line, tailOnRight: tailOnRight, maxWidth: maxWidth, delay: line == _first ? delay : Duration.zero),
+    );
+  }
+}
+
 /// A speech bubble for سلّوم's lines. The tail points at him.
 ///
 /// The words come out one after another, as if he is saying them, and the
@@ -524,17 +553,12 @@ class SpeechBubble extends StatefulWidget {
 
 class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this);
+  Timer? _later;
 
   @override
   void initState() {
     super.initState();
-    if (widget.delay == Duration.zero) {
-      _talk();
-    } else {
-      Future.delayed(widget.delay, () {
-        if (mounted) _talk();
-      });
-    }
+    widget.delay == Duration.zero ? _talk() : _later = Timer(widget.delay, _talk);
   }
 
   @override
@@ -544,6 +568,7 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
   }
 
   void _talk() {
+    _later?.cancel();
     final ms = (widget.text.length * 24).clamp(260, 1500);
     _c
       ..duration = Duration(milliseconds: ms)
@@ -552,6 +577,7 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
 
   @override
   void dispose() {
+    _later?.cancel();
     _c.dispose();
     super.dispose();
   }
@@ -593,8 +619,9 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
   }
 }
 
-/// Lets a line on the bubble be heard word by word. It is set only once, as a
-/// whole; what isn't said yet lies under the color of the bubble.
+/// Lets the words on the bubble be heard one by one. They are set as a whole,
+/// and as long as he talks each line by itself too: what he hasn't said of it
+/// yet lies under the color of the bubble.
 class _Said extends SingleChildRenderObjectWidget {
   const _Said(this.text, {required this.far, required Text super.child});
   final String text;
@@ -618,7 +645,7 @@ class _RenderSaid extends RenderProxyBox {
   set text(String text) {
     if (text == _text) return;
     _text = text;
-    _words = null;
+    _forget();
     markNeedsPaint();
   }
 
@@ -642,50 +669,129 @@ class _RenderSaid extends RenderProxyBox {
   @override
   void detach() {
     _far.removeListener(markNeedsPaint);
+    _forget();
     super.detach();
   }
 
-  /// The place of each word, the letters before it, and its own.
-  List<({List<Rect> at, int before, int letters})>? _words;
+  List<_Line>? _lines;
+
+  void _forget() {
+    for (final line in _lines ?? const <_Line>[]) {
+      line.words.dispose();
+    }
+    _lines = null;
+  }
 
   @override
   void performLayout() {
     super.performLayout();
-    _words = null;
+    _forget();
   }
 
-  List<({List<Rect> at, int before, int letters})> _find() {
-    final line = child! as RenderParagraph;
+  /// The words of a line, and where they begin, by the first letter.
+  List<_Line> _find() {
+    final all = child! as RenderParagraph, starts = <(int, Offset)>[];
+    for (final word in _Line.word.allMatches(_text)) {
+      final at = _Line.place(all.getBoxesForSelection, word);
+      if (at != null && (starts.isEmpty || at.dy > starts.last.$2.dy + 1)) starts.add((word.start, at));
+    }
     return [
-      for (final word in RegExp('[^ ]* ?').allMatches(_text))
-        if (word.end > word.start)
-          (
-            at: [
-              for (final box in line.getBoxesForSelection(
-                TextSelection(baseOffset: word.start, extentOffset: word.end),
-                boxHeightStyle: BoxHeightStyle.max,
-              ))
-                // Above the letters there is room, but dots reach out below.
-                box.toRect().translate(0, (box.bottom - box.top) * .11),
-            ],
-            before: word.start,
-            letters: word.end - word.start,
-          ),
+      for (final (i, (start, at)) in starts.indexed) _Line(all, _text.substring(start, i + 1 < starts.length ? starts[i + 1].$1 : null).trimRight(), start, at),
     ];
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    super.paint(context, offset);
-    if (_far.value >= 1) return;
+    if (_far.value >= 1) {
+      _forget();
+      return super.paint(context, offset);
+    }
     final heard = _far.value * _text.length;
-    for (final (:at, :before, :letters) in _words ??= _find()) {
-      // Each word fades in over the time of its own letters.
+    // From below: signs over the letters of a line reach up into the line above
+    // it, which is on top of the covers then.
+    for (final line in (_lines ??= _find()).reversed) {
+      if (heard > line.start) line.paint(context.canvas, offset, heard);
+    }
+  }
+}
+
+/// One line of what he says, set by itself: so nothing is seen of the lines
+/// below it before their time.
+class _Line {
+  /// The [text] from the letter [start] on, the first word of which is [at].
+  factory _Line(RenderParagraph all, String text, int start, Offset at) {
+    final words = TextPainter(
+      text: TextSpan(text: text, style: all.text.style),
+      textAlign: all.textAlign,
+      textDirection: all.textDirection,
+      textScaler: all.textScaler,
+      locale: all.locale,
+      strutStyle: all.strutStyle,
+      textHeightBehavior: all.textHeightBehavior,
+    )..layout();
+    return _Line._(start, words, at - (place(words.getBoxesForSelection, word.firstMatch(text)!) ?? Offset.zero), [
+      for (final word in word.allMatches(text))
+        (
+          at: [
+            for (final box in words.getBoxesForSelection(
+              TextSelection(baseOffset: word.start, extentOffset: word.end),
+              boxHeightStyle: BoxHeightStyle.max,
+            ))
+              // Dots reach out below, other signs above, and the tail of a last
+              // letter into the space after it.
+              Rect.fromLTRB(
+                box.left - (box.bottom - box.top) * .15,
+                box.top - (box.bottom - box.top) * .3,
+                box.right,
+                box.bottom + (box.bottom - box.top) * .3,
+              ),
+          ],
+          before: start + word.start,
+          letters: word.end - word.start,
+        ),
+    ]);
+  }
+
+  _Line._(this.start, this.words, this._at, this._places);
+
+  static final word = RegExp(r'\S+');
+
+  /// The upper right corner of a word.
+  static Offset? place(List<TextBox> Function(TextSelection, {BoxHeightStyle boxHeightStyle}) boxes, Match word) {
+    final at = boxes(
+      TextSelection(baseOffset: word.start, extentOffset: word.end),
+      boxHeightStyle: BoxHeightStyle.max,
+    );
+    if (at.isEmpty) return null;
+    // More than one: a number or a sign in it, or it goes on in the next line.
+    final top = at.map((box) => box.top).reduce(min);
+    return Offset(
+      [
+        for (final box in at)
+          if (box.top < top + 1) box.right,
+      ].reduce(max),
+      top,
+    );
+  }
+
+  /// The letters before it.
+  final int start;
+  final TextPainter words;
+  final Offset _at;
+
+  /// The place of each word, the letters before it, and its own.
+  final List<({List<Rect> at, int before, int letters})> _places;
+
+  /// With those words only of which something was [heard] already: each fades in
+  /// over the time of its own letters.
+  void paint(Canvas canvas, Offset offset, double heard) {
+    words.paint(canvas, offset + _at);
+    for (final (:at, :before, :letters) in _places) {
       final left = 1 - ((heard - before) / letters).clamp(0.0, 1.0);
       if (left == 0) continue;
       final cover = Paint()..color = _BubblePainter.face.withValues(alpha: left);
       for (final box in at) {
-        context.canvas.drawRect(box.shift(offset), cover);
+        canvas.drawRect(box.shift(offset + _at), cover);
       }
     }
   }

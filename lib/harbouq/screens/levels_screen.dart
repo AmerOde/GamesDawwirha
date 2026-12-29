@@ -53,6 +53,7 @@ class _HarbouqLevelsScreenState extends ConsumerState<HarbouqLevelsScreen> {
       body: NightBackground(
         scene: GameScene.harbouq,
         veil: SceneVeil.strong,
+        ahead: (_) => [NightBackground.picture(GameScene.investigation), ...HarbouqMood.reactions],
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),

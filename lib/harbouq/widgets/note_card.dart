@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/show_card.dart';
 import '../../widgets/slab.dart';
 
@@ -38,10 +39,7 @@ class NoteCard extends StatelessWidget {
           top: -4,
           end: 8,
           child: IgnorePointer(
-            child: Transform.rotate(
-              angle: -.14,
-              child: Image.asset(art, height: _art, filterQuality: FilterQuality.medium),
-            ),
+            child: Transform.rotate(angle: -.14, child: ArtImage(art, height: _art)),
           ),
         ),
     ],

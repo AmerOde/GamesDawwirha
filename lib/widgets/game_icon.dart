@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../content/items.dart';
 import '../online/room_state.dart';
+import 'art_image.dart';
 
 /// A round, award or feature icon: the artwork from `assets/images/` when
 /// there is one, otherwise the emoji it replaces. [size] matches the emoji's
@@ -17,8 +18,7 @@ class GameIcon extends StatelessWidget {
   final double light;
 
   /// The picture of an icon of this [size], read no bigger than it is shown.
-  static ImageProvider picture(BuildContext context, String asset, double size) =>
-      ResizeImage.resizeIfNeeded((size * 1.2 * MediaQuery.devicePixelRatioOf(context)).round(), null, AssetImage(asset));
+  static ImageProvider picture(BuildContext context, String asset, double size) => artFor(context, asset, high: size * 1.2);
 
   @override
   Widget build(BuildContext context) {

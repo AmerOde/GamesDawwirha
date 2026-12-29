@@ -9,6 +9,7 @@ import 'package:majlis/core/telemetry_firebase.dart';
 import 'package:majlis/core/theme.dart';
 import 'package:majlis/features/settings/privacy_text.dart';
 import 'package:majlis/features/settings/settings_screen.dart';
+import 'package:majlis/widgets/game_icon_button.dart';
 import 'package:majlis/widgets/setting_rows.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -104,6 +105,15 @@ void main() {
     await tester.pump();
     expect(copied, contactEmail);
     expect(find.text('انتسخ البريد'), findsOneWidget);
+  });
+
+  testWidgets('the way back is read out by itself, not in one with the title', (tester) async {
+    final reading = tester.ensureSemantics();
+    await open(tester, const SettingsScreen());
+    await settle(tester);
+    final back = tester.getSemantics(find.byType(GameIconButton));
+    expect(back, isSemantics(isButton: true, isEnabled: true, hasTapAction: true, tooltip: 'رجوع', label: ''));
+    reading.dispose();
   });
 
   testWidgets('the version is at the bottom', (tester) async {

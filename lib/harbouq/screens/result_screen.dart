@@ -13,6 +13,7 @@ import '../../core/sfx.dart';
 import '../../core/share.dart';
 import '../../core/telemetry.dart';
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/fit.dart';
@@ -409,7 +410,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
         const SizedBox(height: 9),
         RankPlate(_progress, gained: xp, high: 46).animate(delay: 1750.ms).fadeIn().slideY(begin: .2),
         const SizedBox(height: 4),
-        HarbouqRow(mood: HarbouqLines.mood(_event), line: _line, size: 88).animate(delay: 1900.ms).fadeIn(),
+        HarbouqRow(mood: HarbouqLines.mood(_event), line: _line, size: 88, delay: 1950.ms).animate(delay: 1900.ms).fadeIn(),
       ],
     );
   }
@@ -453,7 +454,7 @@ class _Facts extends StatelessWidget {
     Widget fact(String art, String label, String value) => Expanded(
       child: Column(
         children: [
-          Image.asset(art, height: 35, filterQuality: FilterQuality.medium),
+          ArtImage(art, height: 35),
           Text(value, style: AppText.big.copyWith(fontSize: 27, height: 1.2, color: AppColors.ink)),
           Text(label, style: AppText.small.copyWith(fontSize: 14, height: 1.2, color: WovenTitle.ink)),
         ],
@@ -493,7 +494,7 @@ class _Facts extends StatelessWidget {
               children: [
                 count(Medal.icon(Icons.check_rounded, size: 23, look: SlabLook.right), result.correct, 'صح'),
                 count(Medal.icon(Icons.close_rounded, size: 23, look: SlabLook.wrong), result.wrong, 'غلط'),
-                count(Image.asset(GameArt.bulb, height: 24, filterQuality: FilterQuality.medium), result.hints, 'تلميحات'),
+                count(const ArtImage(GameArt.bulb, height: 24), result.hints, 'تلميحات'),
               ],
             ),
           ),
@@ -534,7 +535,7 @@ class _Versus extends StatelessWidget {
               ),
             ),
           ),
-          if (winner) Positioned(top: -20, child: Image.asset(GameArt.crown, height: 32, filterQuality: FilterQuality.medium)),
+          if (winner) Positioned(top: -20, child: const ArtImage(GameArt.crown, height: 32)),
         ],
       ),
     );
@@ -544,10 +545,7 @@ class _Versus extends StatelessWidget {
         Row(
           children: [
             side('أنت', mine, mine > theirs),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              child: Image.asset(GameArt.duel, height: 46, filterQuality: FilterQuality.medium),
-            ),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 5), child: const ArtImage(GameArt.duel, height: 46)),
             side(friend, theirs, theirs > mine),
           ],
         ),

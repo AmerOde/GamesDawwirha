@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../content/items.dart';
+import '../../../widgets/art_image.dart';
 import '../../../widgets/game_icon.dart';
 import '../../../widgets/wheel_ring.dart';
 import '../../host/salloum.dart';
@@ -69,7 +70,7 @@ class DareWheel extends StatelessWidget {
   static Offset place(double angle) => WheelRing.place(angle);
 
   /// The picture of سلّوم in the middle, at the size it is shown.
-  static ImageProvider face(HostMood mood) => ResizeImage(AssetImage(mood.asset), height: 460);
+  static ImageProvider face(HostMood mood) => artOf(mood.asset, high: 460);
 
   static const _medal = 166.0, _face = 127.0;
 

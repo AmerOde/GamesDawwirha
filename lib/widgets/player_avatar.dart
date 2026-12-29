@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'art_image.dart';
 import 'juice.dart';
 import 'medal.dart';
 import 'slab.dart';
@@ -19,6 +20,12 @@ class PlayerAvatar extends StatelessWidget {
 
   /// Optional outer ring color (e.g. gold for the winner, team color).
   final Color? ring;
+
+  /// How much of the circle's height the portrait takes.
+  static const _high = .9;
+
+  /// The portrait in a circle of this [size].
+  static ImageProvider picture(BuildContext context, String avatar, double size) => artFor(context, avatar, high: size * _high);
 
   @override
   Widget build(BuildContext context) {
@@ -43,15 +50,14 @@ class PlayerAvatar extends StatelessWidget {
                     child: SizedBox.square(
                       dimension: size,
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(size * .08, size * .1, size * .08, 0),
-                        child: Image.asset(
-                          avatar!,
+                        padding: EdgeInsets.fromLTRB(size * .08, size * (1 - _high), size * .08, 0),
+                        child: SoftImage(
+                          picture(context, avatar!, size),
                           width: size,
                           height: size,
                           fit: BoxFit.contain,
                           alignment: Alignment.bottomCenter,
-                          cacheHeight: (size * MediaQuery.devicePixelRatioOf(context)).round(),
-                          errorBuilder: (_, _, _) => Text(emoji, style: TextStyle(fontSize: size * .5)),
+                          instead: Text(emoji, style: TextStyle(fontSize: size * .5)),
                         ),
                       ),
                     ),
@@ -107,6 +113,11 @@ class PortraitMedal extends StatelessWidget {
   /// How far the light shines, in times of its [size]. At 0 there is none.
   final double rays;
 
+  static const _face = .79;
+
+  /// The portrait in a case of this [size].
+  static ImageProvider picture(BuildContext context, String avatar, double size) => PlayerAvatar.picture(context, avatar, size * _face);
+
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
@@ -125,7 +136,7 @@ class PortraitMedal extends StatelessWidget {
         Medal(size: size, core: SlabLook.of(color)),
         Padding(
           padding: EdgeInsets.only(bottom: size * .065),
-          child: PlayerAvatar(emoji: emoji, avatar: avatar, color: color, size: size * .79),
+          child: PlayerAvatar(emoji: emoji, avatar: avatar, color: color, size: size * _face),
         ),
       ],
     ),
