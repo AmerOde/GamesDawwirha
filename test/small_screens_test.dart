@@ -190,11 +190,11 @@ void main() {
         for (final (i, c) in cases.indexed) {
           await check(tester, 'case-${i + 1}', CaseScreen(cases: cases, index: i, store: store), (phone) async {
             await phone.seeAll('case ${c.id}');
-            await phone.press('ألعبها لحالي 🕵️');
+            await phone.press('ألعبها لحالي');
             await phone.seeAll('case ${c.id} clues');
             await phone.tap(find.text('تلميح'));
             await phone.see('case ${c.id} hint');
-            await phone.press('اتّهم 👉');
+            await phone.press('اتّهم');
             await phone.tap(find.byKey(ValueKey('suspect-${c.suspects.firstWhere((s) => s.id != c.culprit).id}')));
             await phone.see('case ${c.id} not them');
             await phone.tap(find.byKey(ValueKey('suspect-${c.culprit}')), then: 3);
@@ -217,8 +217,8 @@ void main() {
             for (final name in [if (known) ...longNames]) {
               box.read(rosterProvider.notifier).add(name);
             }
-            await phone.press('مع الجماعة 👥');
-            await phone.press('اتّهموا سرّاً 🤫');
+            await phone.press('مع الجماعة');
+            await phone.press('اتّهموا سرّاً');
             await phone.see('who is in');
             await phone.press('يلا نتّهم!');
             for (var i = 0; i < (known ? longNames.length : 4); i++) {

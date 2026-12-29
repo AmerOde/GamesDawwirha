@@ -332,6 +332,6 @@ class _Shortcut extends StatelessWidget {
         ],
       ),
     );
-    return hot ? tile.animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.035, duration: 800.ms, curve: Curves.easeInOut) : tile;
+    return hot ? tile.restless((a) => a.scaleXY(begin: 1, end: 1.035, duration: 800.ms, curve: Curves.easeInOut)) : tile;
   }
 }

@@ -11,6 +11,7 @@ import '../../widgets/answer_slab.dart';
 import '../../widgets/fill_bar.dart';
 import '../../widgets/fit.dart';
 import '../../widgets/game_icon.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
 import '../engine/game_spec.dart';
@@ -282,7 +283,7 @@ class _Tray extends StatelessWidget {
                           '؟',
                           size: side * .8,
                           core: SlabLook.violet,
-                        ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .92, end: 1.08, duration: 600.ms, curve: Curves.easeInOut),
+                        ).restless((a) => a.scaleXY(begin: .92, end: 1.08, duration: 600.ms, curve: Curves.easeInOut)),
                       ),
               ),
           ],

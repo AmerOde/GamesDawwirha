@@ -10,7 +10,6 @@ import '../../../core/sfx.dart';
 import '../../../core/theme.dart';
 import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
-import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/ink_stamp.dart';
 import '../../../widgets/juice.dart';
@@ -24,21 +23,14 @@ import 'who_lines.dart';
 /// The result of a vote, on the front page of «أخبار القعدة»: it spins closer,
 /// lands with a bang, and the cameras go off.
 class WhoFrontPage extends StatefulWidget {
-  const WhoFrontPage({
-    super.key,
-    required this.question,
-    required this.result,
-    required this.game,
-    required this.nextLabel,
-    required this.lastStep,
-    required this.onNext,
-  });
+  const WhoFrontPage({super.key, required this.question, required this.result, required this.game, required this.last, required this.onNext});
 
   final String question;
   final VoteResult result;
   final GameState game;
-  final String nextLabel;
-  final bool lastStep;
+
+  /// After it comes the end of the round, and no other question.
+  final bool last;
   final VoidCallback onNext;
 
   @override
@@ -207,12 +199,10 @@ class _WhoFrontPageState extends State<WhoFrontPage> with TickerProviderStateMix
               const SizedBox(height: 8),
               HostRow(mood: _line.$2, line: _line.$1, size: fitted(context, 84, 100)).animate(delay: (late + 500).ms).fadeIn().slideY(begin: .3),
               const SizedBox(height: 10),
-              BigButton(
-                label: widget.nextLabel,
-                color: widget.lastStep ? AppColors.gold : AppColors.orange,
-                textColor: widget.lastStep ? AppColors.ink : Colors.white,
-                icon: widget.lastStep ? null : Icons.arrow_forward_rounded,
-                height: 60,
+              NextButton(
+                game: widget.game,
+                last: widget.last,
+                label: 'السؤال الجاي',
                 onPressed: widget.onNext,
               ).animate(delay: (late + 900).ms).fadeIn().slideY(begin: .5),
               const SizedBox(height: 14),

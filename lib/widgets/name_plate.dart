@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import 'player_avatar.dart';
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// Someone's plate: their portrait, a little bigger than the plate is high,
 /// the name and, with a [score], their points in gold.
@@ -84,11 +85,8 @@ class _Points extends StatelessWidget {
   final double high;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(high / 2),
-      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [SlabLook.gold.light, SlabLook.gold.face]),
-    ),
+  Widget build(BuildContext context) => StillPaint(
+    painter: const _PillPainter(),
     child: ConstrainedBox(
       constraints: BoxConstraints(minWidth: high * 1.35, minHeight: high, maxHeight: high),
       child: Padding(
@@ -104,4 +102,24 @@ class _Points extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _PillPainter extends StillPainter {
+  const _PillPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(box, Radius.circular(size.height / 2)),
+      Paint()
+        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [SlabLook.gold.light, SlabLook.gold.face]).createShader(box),
+    );
+  }
+
+  @override
+  Object get traits => _PillPainter;
+
+  @override
+  double over(Size size) => 2;
 }

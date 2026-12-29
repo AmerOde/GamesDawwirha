@@ -101,10 +101,10 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('ألعبها لحالي 🕵️'));
+    await tester.tap(find.text('ألعبها لحالي'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('الأدلة'), findsOneWidget);
-    await tester.tap(find.text('اتّهم 👉'));
+    await tester.tap(find.text('اتّهم'));
     await tester.pump(const Duration(seconds: 1));
     final innocent = all[0].suspects.firstWhere((s) => s.id != all[0].culprit);
     await tester.tap(find.byKey(ValueKey('suspect-${innocent.id}')));
@@ -134,9 +134,9 @@ void main() {
       ),
     );
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('مع الجماعة 👥'));
+    await tester.tap(find.text('مع الجماعة'));
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('اتّهموا سرّاً 🤫'));
+    await tester.tap(find.text('اتّهموا سرّاً'));
     await tester.pump(const Duration(seconds: 1));
     // Two detectives.
     await tester.tap(find.byIcon(Icons.remove_rounded));

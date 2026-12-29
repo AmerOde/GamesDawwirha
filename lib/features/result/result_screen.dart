@@ -16,6 +16,7 @@ import 'result_card.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../core/share.dart';
 import '../../widgets/show_title.dart';
+import '../../widgets/still_paint.dart';
 
 /// Shows the story card and shares it as a 1080×1920 PNG.
 class ResultScreen extends StatefulWidget {
@@ -105,7 +106,9 @@ class _ResultScreenState extends State<ResultScreen> {
                           child: FittedBox(
                             child: RepaintBoundary(
                               key: _boundary,
-                              child: ResultCard(game: widget.game, date: _date),
+                              child: DrawnLive(
+                                child: ResultCard(game: widget.game, date: _date),
+                              ),
                             ),
                           ),
                         ),

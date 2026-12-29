@@ -80,8 +80,8 @@ void main() {
     );
     final phone = phoneOf(tester);
     await phone.use(box, CaseScreen(cases: [c], index: 0, store: CaseStore.memory()), () async {
-      await phone.press('مع الجماعة 👥');
-      await phone.press('اتّهموا سرّاً 🤫');
+      await phone.press('مع الجماعة');
+      await phone.press('اتّهموا سرّاً');
       await phone.see('who is in');
       await phone.press('يلا نتّهم!');
       for (var i = 0; i < 3; i++) {

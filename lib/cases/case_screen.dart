@@ -26,6 +26,7 @@ import '../widgets/fit.dart';
 import '../widgets/game_icon.dart';
 import '../widgets/game_icon_button.dart';
 import '../widgets/ink_stamp.dart';
+import '../widgets/juice.dart';
 import '../widgets/medal.dart';
 import '../widgets/music_spot.dart';
 import '../widgets/name_plate.dart';
@@ -264,7 +265,8 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
         ),
         const SizedBox(height: 9),
         BigButton(
-          label: _group ? 'اتّهموا سرّاً 🤫' : 'اتّهم 👉',
+          label: _group ? 'اتّهموا سرّاً' : 'اتّهم',
+          icon: Icons.gavel_rounded,
           color: AppColors.coral,
           height: 60,
           onPressed: () => _go(_group ? _Stage.groupSetup : _Stage.accuse),
@@ -336,7 +338,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
             GameArt.drum,
             height: 150,
             filterQuality: FilterQuality.medium,
-          ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .9, end: 1.12, duration: 250.ms).rotate(begin: -.02, end: .02, duration: 250.ms),
+          ).restless((a) => a.scaleXY(begin: .9, end: 1.12, duration: 250.ms).rotate(begin: -.02, end: .02, duration: 250.ms)),
           const SizedBox(height: 22),
           HarbouqRow(mood: _mood, line: _line),
         ],
@@ -574,9 +576,9 @@ class _IntroView extends StatelessWidget {
         ),
         HarbouqRow(mood: HarbouqMood.thinking, line: line, size: fitted(context, 80, 96)),
         const SizedBox(height: 10),
-        BigButton(label: 'ألعبها لحالي 🕵️', color: AppColors.orange, shine: true, onPressed: onSolo),
+        BigButton(label: 'ألعبها لحالي', sign: GameArt.magnifier, shine: true, onPressed: onSolo),
         const SizedBox(height: 10),
-        BigButton(label: 'مع الجماعة 👥', color: const Color(0xFF6A3FC4), height: 58, onPressed: onGroup),
+        BigButton(label: 'مع الجماعة', icon: Icons.groups_rounded, color: const Color(0xFF6A3FC4), height: 58, onPressed: onGroup),
         const SizedBox(height: 14),
       ],
     );
@@ -597,12 +599,12 @@ class _GroupSetup extends StatefulWidget {
 class _GroupSetupState extends State<_GroupSetup> {
   int _count = 4;
   final _line = HostLines.pick(HostLines.caseGroup);
-  static const _emojis = ['🕵️', '🧐', '😎', '🤓', '🦊', '🐱', '🦁', '🐼', '🐸', '🦉'];
 
   bool get _useRoster => widget.roster.length >= 2;
 
-  List<Player> get _detectives =>
-      _useRoster ? widget.roster : [for (var i = 0; i < _count; i++) Player(id: i + 1, name: 'محقق ${i + 1}', emoji: _emojis[i], color: playerColors[i])];
+  List<Player> get _detectives => _useRoster
+      ? widget.roster
+      : [for (var i = 0; i < _count; i++) Player(id: i + 1, name: 'محقق ${i + 1}', emoji: playerEmojis[i], color: playerColors[i], avatar: playerAvatars[i])];
 
   @override
   Widget build(BuildContext context) {
@@ -617,6 +619,7 @@ class _GroupSetupState extends State<_GroupSetup> {
               : PlayerAvatar(
                   key: ValueKey(p.id),
                   emoji: p.emoji,
+                  avatar: p.avatar,
                   color: p.color,
                   size: 46,
                 ).animate().scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 600.ms),

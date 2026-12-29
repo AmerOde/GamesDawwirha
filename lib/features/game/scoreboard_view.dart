@@ -126,9 +126,9 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
               ).animate(delay: 600.ms).fadeIn(),
               const SizedBox(height: 12),
               g.wheelAfterThisRound
-                  ? BigButton(label: '🎡 عجلة الحكم!', color: AppColors.coral, onPressed: () => ref.read(gameProvider.notifier).afterScores())
+                  ? BigButton(label: 'عجلة الحكم!', sign: GameArt.wheel, color: AppColors.coral, onPressed: () => ref.read(gameProvider.notifier).afterScores())
                   : g.duelAfterThisRound
-                  ? BigButton(label: '⚔️ وقت الثأر!', color: AppColors.coral, onPressed: () => ref.read(gameProvider.notifier).afterScores())
+                  ? BigButton(label: 'وقت الثأر!', sign: GameArt.duel, color: AppColors.coral, onPressed: () => ref.read(gameProvider.notifier).afterScores())
                   : BigButton(label: 'الجولة الجاية', icon: Icons.arrow_forward_rounded, onPressed: () => ref.read(gameProvider.notifier).afterScores()),
               const SizedBox(height: 18),
             ],

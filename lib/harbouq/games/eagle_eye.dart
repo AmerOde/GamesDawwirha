@@ -10,6 +10,7 @@ import '../../widgets/content_pictures.dart';
 import '../../widgets/gold_frame.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
+import '../../widgets/still_paint.dart';
 import '../../widgets/still_picture.dart';
 import '../engine/game_spec.dart';
 import '../harbouq_game.dart';
@@ -343,7 +344,7 @@ class _Picture extends StatelessWidget {
       width: r * 2,
       height: r * 2,
       child: IgnorePointer(
-        child: CustomPaint(
+        child: StillPaint(
           painter: _RingPainter(found ? SlabLook.right : SlabLook.wrong),
         ).animate().scale(begin: const Offset(1.8, 1.8), duration: 300.ms, curve: Curves.easeOutBack),
       ),
@@ -352,7 +353,7 @@ class _Picture extends StatelessWidget {
 }
 
 /// A thick ring around something that has been found.
-class _RingPainter extends CustomPainter {
+class _RingPainter extends StillPainter {
   const _RingPainter(this.look);
   final SlabLook look;
 
@@ -370,7 +371,7 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.look != look;
+  Object get traits => look;
 }
 
 /// The place and the things in it, in the first picture or in the [changed] one.

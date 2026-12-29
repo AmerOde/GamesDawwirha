@@ -14,7 +14,8 @@ import 'package:majlis/widgets/slab.dart';
 /// The real app on a phone of any size, used the way a player does: by what
 /// is on the screen. It writes down in [problems] what would have stopped or
 /// annoyed them: a button that is off the screen or under something else,
-/// whatever runs over its place, letters too small to read, texts cut short.
+/// whatever runs over its place, letters too small to read, texts cut short,
+/// an emoji on a button, where a picture or an icon belongs.
 /// It goes on after a problem, to find them all in one go.
 ///
 /// `SHOTS=<folder> flutter test …` also saves a picture of every screen
@@ -39,6 +40,9 @@ class Phone {
   final screens = <String>[];
   final _whole = GlobalKey();
   static final _shots = Platform.environment['SHOTS'];
+
+  /// The pixels to one dp. Only the pictures need more than one.
+  static final _sharp = _shots == null ? 1.0 : 2.0;
   static const _plus = 'dev.fluttercommunity.plus';
 
   /// Opens the app on [home], with [box] behind it, and closes both after
@@ -70,10 +74,10 @@ class Phone {
 
   void _hold() {
     tester.view
-      ..physicalSize = size
-      ..devicePixelRatio = 1
-      ..padding = FakeViewPadding(top: bars.top, bottom: bars.bottom)
-      ..viewPadding = FakeViewPadding(top: bars.top, bottom: bars.bottom);
+      ..physicalSize = size * _sharp
+      ..devicePixelRatio = _sharp
+      ..padding = FakeViewPadding(top: bars.top * _sharp, bottom: bars.bottom * _sharp)
+      ..viewPadding = FakeViewPadding(top: bars.top * _sharp, bottom: bars.bottom * _sharp);
     tester.platformDispatcher.textScaleFactorTestValue = letters;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -144,7 +148,7 @@ class Phone {
     // The pictures on it are read from the disk: a moment for that.
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
     await tester.pump();
-    final image = await tester.runAsync(() => (_whole.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5));
+    final image = await tester.runAsync(() => (_whole.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: _sharp));
     final png = await tester.runAsync(() => image!.toByteData(format: ui.ImageByteFormat.png));
     File('$_shots/${name}_${'${screens.length}'.padLeft(3, '0')}_${screen.replaceAll(RegExp(r'[ ?]'), '_')}.png')
       ..createSync(recursive: true)
@@ -177,6 +181,9 @@ class Phone {
   /// What is hard to read on a screen: letters that came out too small, and
   /// texts that are cut short. What is just coming or going doesn't count.
   Future<void> _readIt(String screen) async {
+    for (final BigButton(:label) in tester.widgetList<BigButton>(find.byType(BigButton))) {
+      if (label.runes.any((c) => c >= 0x2300 && c < 0xFB50 || c >= 0x1F000)) problems.add('$screen: an emoji on the button «$label»');
+    }
     final before = _texts();
     if (before.values.every((t) => t.size >= 8 && !t.cut)) return;
     await tester.pump(const Duration(milliseconds: 50));

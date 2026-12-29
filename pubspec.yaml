@@ -98,8 +98,13 @@ flutter:
     - assets/images/harbouq/eye/
     - assets/content/harbouq/
     - assets/audio/dialects/
+    # A phone has emoji of its own. A browser gets the game's after the first
+    # picture (lib/core/emoji.dart).
+    - path: assets/fonts/Emoji.ttf
+      platforms: [web]
     - assets/fonts/OFL-Lalezar.txt
     - assets/fonts/OFL-Tajawal.txt
+    - assets/fonts/OFL-Emoji.txt
 
   fonts:
     # Display font for titles, the logo and big numbers (OFL).
@@ -115,6 +120,15 @@ flutter:
           weight: 700
         - asset: assets/fonts/Tajawal-ExtraBold.ttf
           weight: 800
+    # An empty place for each emoji, until the emoji are there (OFL).
+    - family: EmojiGaps
+      fonts:
+        - asset: assets/fonts/EmojiGaps.ttf
+    # For texts that name no font. In a browser Flutter would fetch the real
+    # Roboto from the net for them, and the first picture would wait for it.
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Tajawal-Medium.ttf
 
 # App icon: run `dart run flutter_launcher_icons` after changing assets/icon/app_icon.png.
 flutter_launcher_icons:

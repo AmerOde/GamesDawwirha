@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import 'sadu.dart';
 import 'show_title.dart';
+import 'still_paint.dart';
 
 /// The name of a part of a screen between two woven strips.
 class WovenTitle extends StatelessWidget {
@@ -24,7 +25,7 @@ class WovenTitle extends StatelessWidget {
     final strip = Expanded(
       child: SizedBox(
         height: _paper ? 9 : 13,
-        child: CustomPaint(painter: _StripPainter(_paper ? const Color(0x80C07A2A) : const Color(0x99FFC83D))),
+        child: StillPaint(painter: _StripPainter(_paper ? const Color(0x80C07A2A) : const Color(0x99FFC83D))),
       ),
     );
     return LayoutBuilder(
@@ -52,7 +53,7 @@ class WovenTitle extends StatelessWidget {
   }
 }
 
-class _StripPainter extends CustomPainter {
+class _StripPainter extends StillPainter {
   const _StripPainter(this.thread);
   final Color thread;
 
@@ -60,5 +61,5 @@ class _StripPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) => Sadu.strip(canvas, Offset.zero & size, thread);
 
   @override
-  bool shouldRepaint(_StripPainter old) => old.thread != thread;
+  Object get traits => thread;
 }

@@ -81,13 +81,13 @@ class PartyWalk {
         await phone.see('wheel dare');
         final skip = phone.button((l) => l.startsWith('أعفيني'));
         // One dare lets them off: there is nothing to skip.
-        await phone.tap(_turns.isOdd && skip.evaluate().isNotEmpty ? skip : phone.button((l) => l == 'سوّيتها ✅' || l == 'سلمت! 🎉'));
+        await phone.tap(_turns.isOdd && skip.evaluate().isNotEmpty ? skip : phone.button((l) => l == 'سوّيتها' || l == 'سلمت!'));
         await phone.see('wheel done');
         await phone.press('الجولة الجاية');
       case GamePhase.duel:
         await phone.wait(2);
         await phone.see('duel');
-        await phone.press('جاهزين ⚔️', then: 3);
+        await phone.press('جاهزين', then: 3);
         await phone.see('duel question');
         await phone.tap(find.text(s.trivia!.answer).last, then: 5);
         await phone.see('duel over');
@@ -104,12 +104,12 @@ class PartyWalk {
           final stakes = find.byWidgetPredicate((w) => w is PressSlab && w.key != null);
           if (stakes.evaluate().isNotEmpty) await phone.tap(stakes.last);
           await phone.see('bet chosen');
-          await phone.press('راهنت 🤫');
+          await phone.press('راهنت');
         }
       case GamePhase.betReveal:
         await phone.wait(4);
         await phone.see('bets shown');
-        await phone.press('شوف الفايز 👑');
+        await phone.press('شوف الفايز');
       case GamePhase.finished:
     }
   }
@@ -118,9 +118,9 @@ class PartyWalk {
     await phone.see('act ready');
     await phone.press('جاهز! ابدأ', then: 3);
     await phone.see('act word');
-    await phone.press('صح ✅');
+    await phone.press('صح');
     await phone.see('act next word');
-    await phone.press('تخطّي ⏭️');
+    await phone.press('تخطّي');
     await phone.wait(60);
     await phone.see('act done');
     await _next();
@@ -146,7 +146,7 @@ class PartyWalk {
   Future<void> _who() async {
     for (var q = 0; q < 3; q++) {
       await phone.see('who question');
-      await phone.press('يلا نصوّت 🗳️');
+      await phone.press('يلا نصوّت');
       for (var v = 0; v < roster.length; v++) {
         await phone.see('who hand over');
         await _ready();
@@ -154,7 +154,7 @@ class PartyWalk {
         await phone.tap(find.byType(PlayerPick).at((v + q) % min(2, roster.length - 1)), then: 2);
       }
       await phone.see('who all in');
-      await phone.press('اكشف الفضيحة 🥁', then: 12);
+      await phone.press('اكشف الفضيحة', then: 12);
       await phone.see('who shown');
       await _next();
     }
@@ -200,7 +200,7 @@ class PartyWalk {
       }
       await phone.wait(1);
       await phone.see('fingers won');
-      await phone.press('إصبع مين؟ 👑');
+      await phone.press('إصبع مين؟');
       await phone.see('fingers whose');
       await phone.tap(find.byType(PlayerPick).first);
       await phone.see('fingers points');

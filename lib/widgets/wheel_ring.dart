@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import 'game_icon.dart';
 import 'show_time.dart';
+import 'sprite.dart';
 import 'still_picture.dart';
 
 /// What the bulbs around the wheel do.
@@ -403,25 +404,29 @@ class _Bulbs extends CustomPainter {
     };
   }
 
+  static final _bulbs = [for (final (degrees, out) in _places) WheelRing.hub + Offset(sin(degrees * pi / 180), -cos(degrees * pi / 180)) * out];
+
+  /// What makes a bulb dark, and its light.
+  static final _dark = Sprite(side: 48, draw: (canvas) => canvas.drawCircle(Offset.zero, 22.5, Paint()..color = const Color(0x9E7A3505)));
+  static final _halo = Sprite(
+    side: 122,
+    blend: BlendMode.plus,
+    draw: (canvas) => canvas.drawCircle(
+      Offset.zero,
+      60,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xFFFFF6D0), Color(0xB8FFCB55), Color(0x40FF9A2A), Color(0x00FF9A2A)],
+          stops: [.18, .36, .62, 1],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: 60)),
+    ),
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
-    const wide = 60.0;
-    final glow = Rect.fromCircle(center: Offset.zero, radius: wide);
-    final halo = Paint()
-      ..blendMode = BlendMode.plus
-      ..shader = const RadialGradient(
-        colors: [Color(0xFFFFF6D0), Color(0xB8FFCB55), Color(0x40FF9A2A), Color(0x00FF9A2A)],
-        stops: [.18, .36, .62, 1],
-      ).createShader(glow);
-    for (final (i, (degrees, out)) in _places.indexed) {
-      final a = degrees * pi / 180, at = WheelRing.hub + Offset(sin(a), -cos(a)) * out, on = _on(i).clamp(0.0, 1.0);
-      canvas
-        ..drawCircle(at, 22.5, Paint()..color = const Color(0xFF7A3505).withValues(alpha: .62 * (1 - on)))
-        ..save()
-        ..translate(at.dx, at.dy)
-        ..drawCircle(Offset.zero, wide, halo..color = Colors.white.withValues(alpha: on))
-        ..restore();
-    }
+    final on = [for (var i = 0; i < _bulbs.length; i++) _on(i).clamp(0.0, 1.0)];
+    _dark.paint(canvas, _bulbs.length, (i) => (_bulbs[i], 1, 1 - on[i]));
+    _halo.paint(canvas, _bulbs.length, (i) => (_bulbs[i], 1, on[i]));
     final flame = .24 + .05 * sin(motion.clock * 9) + .04 * sin(motion.clock * 23);
     for (final at in const [Offset(116, 1164), Offset(858, 1164)]) {
       final light = Rect.fromCircle(center: at, radius: 150);

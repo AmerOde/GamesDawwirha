@@ -13,7 +13,6 @@ import '../../../game/game_controller.dart';
 import '../../../game/models.dart';
 import '../../../widgets/answer_slab.dart';
 import '../../../widgets/background_theme.dart';
-import '../../../widgets/big_button.dart';
 import '../../../widgets/category_look.dart';
 import '../../../widgets/countdown_ring.dart';
 import '../../../widgets/fit.dart';
@@ -194,12 +193,6 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
 
   void _next() => ref.read(gameProvider.notifier).endTurn();
 
-  String get _nextLabel {
-    final g = widget.game;
-    if (!g.isLastTurn) return 'اللي بعده';
-    return g.isLastRound ? 'شوف الفايز 👑' : 'النتائج 📊';
-  }
-
   @override
   Widget build(BuildContext context) {
     final g = widget.game;
@@ -250,12 +243,10 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
                       SizedBox(
                         height: 66,
                         child: _phase == _Phase.revealed
-                            ? BigButton(
-                                label: _nextLabel,
-                                icon: g.isLastTurn ? null : Icons.arrow_forward_rounded,
-                                color: g.isLastTurn ? AppColors.gold : AppColors.orange,
-                                textColor: g.isLastTurn ? AppColors.ink : Colors.white,
-                                height: 60,
+                            ? NextButton(
+                                game: g,
+                                last: g.isLastTurn,
+                                label: 'اللي بعده',
                                 onPressed: _next,
                               ).animate().fadeIn(duration: 200.ms).slideY(begin: .6, curve: Curves.easeOutBack)
                             : null,
@@ -279,7 +270,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
           'السؤال الذهبي • النقاط دبل',
           art: GameArt.star,
           size: 28,
-        ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.04, duration: 700.ms, curve: Curves.easeInOut)
+        ).restless((a) => a.scaleXY(begin: 1, end: 1.04, duration: 700.ms, curve: Curves.easeInOut))
       else
         ScreenTitle(g.round.label, art: g.round.spec.art, size: 30),
       if (g.multiplier > 1) Text('🔥 الجولة الأخيرة: النقاط دبل', style: AppText.small.copyWith(color: AppColors.orange)),
@@ -405,7 +396,7 @@ class _TapHere extends StatelessWidget {
         Text('اكبس على الكرت', style: AppText.big.copyWith(fontSize: 20, color: AppColors.ink)),
       ],
     ),
-  ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: 2, end: -4, duration: 700.ms, curve: Curves.easeInOut);
+  ).restless((a) => a.moveY(begin: 2, end: -4, duration: 700.ms, curve: Curves.easeInOut));
 }
 
 class _CardFront extends StatelessWidget {
@@ -464,7 +455,7 @@ class _ReplayButton extends StatelessWidget {
             Icons.volume_up_rounded,
             size: 92,
             core: SlabLook.of(AppColors.turquoise, text: Colors.white),
-          ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.07, duration: 700.ms, curve: Curves.easeInOut),
+          ).restless((a) => a.scaleXY(begin: 1, end: 1.07, duration: 700.ms, curve: Curves.easeInOut)),
           const SizedBox(height: 8),
           Text('من وين هاللهجة؟ • اكبس وعيدها', style: AppText.small.copyWith(color: const Color(0xFF0E7C70))),
         ],

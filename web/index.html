@@ -7,7 +7,79 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="دوّرها — لعبة جماعية على تلفون واحد مع سلّوم.">
-  <meta name="theme-color" content="#2A1050">
+  <meta name="theme-color" content="#1E1440">
+
+  <script>
+    {{flutter_build_config}}
+    // Flutter asks for its files one after the other: its script, then the
+    // engine and the game, then the list of the fonts, then the fonts, and the
+    // pictures last. Here they are all asked for at once, and what the entrance
+    // of the home shows while the engine starts. Flutter finds them all there,
+    // or on their way.
+    (function () {
+      var ahead = function (file, as, then) {
+        var link = document.createElement('link');
+        if (as === 'module') {
+          link.rel = 'modulepreload';
+        } else {
+          link.rel = 'preload';
+          link.as = as;
+        }
+        if (as !== 'script') link.crossOrigin = 'anonymous';
+        if (then) link.onload = then;
+        link.href = file;
+        document.head.appendChild(link);
+      };
+      var config = _flutter.buildConfig;
+      var engine = config.useLocalCanvasKit ? 'canvaskit/' : 'https://www.gstatic.com/flutter-canvaskit/' + config.engineRevision + '/';
+      // Chosen as Flutter chooses (its flutter.js): the build for the newer
+      // WebAssembly in Chrome and its relatives, the one in JavaScript elsewhere.
+      var chrome = navigator.vendor === 'Google Inc.' || navigator.userAgent.indexOf('Edg/') >= 0;
+      var newer = WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+      var wasm = chrome && newer && config.builds.find(function (b) { return b.compileTarget === 'dart2wasm'; });
+      var big = 2;
+      var pictures = function () {
+        if (--big || document.baseURI !== location.origin + '/') return;
+        [
+          'wheel/wheel_frame.webp',
+          'salloum/salloum_welcome.webp',
+          'ui/logo_word.webp',
+          'ui/logo_crown.webp',
+          'backgrounds/bg_majlis.webp',
+          'rounds/round_act.webp',
+          'rounds/round_who.webp',
+          'rounds/round_fingers.webp',
+          'rounds/round_trivia.webp',
+          'objects/obj_chat.webp',
+          'rounds/round_proverb.webp',
+          'rounds/round_duel.webp',
+          'rounds/round_wheel.webp',
+        ].forEach(function (file) { ahead('assets/assets/images/' + file, 'fetch'); });
+      };
+      if (wasm) {
+        ahead(wasm.jsSupportRuntimePath, 'module');
+        ahead(wasm.mainWasmPath, 'fetch', pictures);
+        ahead(engine + 'skwasm.js', 'module');
+        ahead(engine + 'skwasm.wasm', 'fetch', pictures);
+      } else {
+        if (chrome) engine += 'chromium/';
+        ahead('main.dart.js', 'script', pictures);
+        ahead(engine + 'canvaskit.js', 'module');
+        ahead(engine + 'canvaskit.wasm', 'fetch', pictures);
+      }
+      [
+        'FontManifest.json',
+        'AssetManifest.bin.json',
+        'fonts/MaterialIcons-Regular.otf',
+        'packages/cupertino_icons/assets/CupertinoIcons.ttf',
+        'assets/fonts/Lalezar-Regular.ttf',
+        'assets/fonts/Tajawal-Medium.ttf',
+        'assets/fonts/Tajawal-Bold.ttf',
+        'assets/fonts/Tajawal-ExtraBold.ttf',
+        'assets/fonts/EmojiGaps.ttf',
+      ].forEach(function (file) { ahead('assets/' + file, 'fetch'); });
+    })();
+  </script>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -21,15 +93,74 @@
   <title>دوّرها</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    html, body { margin: 0; height: 100%; background: #2A1050; }
+    /* As the home looks before its pictures come: nobody sees where the page
+       ends and the game begins. */
+    html, body { margin: 0; height: 100%; background: radial-gradient(circle 105vmin at 50% 50%, transparent 55%, rgba(0, 0, 0, .5)) fixed #1E1440; }
     /* Flutter places its parts from the left edge, whatever the page's
        direction. Without this, screen readers find the buttons in the wrong
        spots. The game itself is right-to-left either way. */
     flutter-view { direction: ltr; }
+
+    /* While the game is on its way: the lights of the wheel, where the wheel
+       will be, around the crown. */
+    @font-face { font-family: Tajawal; font-weight: 700; src: url(assets/assets/fonts/Tajawal-Bold.ttf); }
+    #opening { position: fixed; inset: 0; z-index: 1; pointer-events: none; direction: ltr; text-align: center; transition: opacity .3s; }
+    #opening.over { opacity: 0; }
+    #lights { position: absolute; left: 50%; top: 30%; transition: transform .3s ease-in; }
+    .over #lights { transform: scale(1.9); }
+    #lights i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #6E4A2B; }
+    #lights i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #FFFBEA 20%, #FFD766 60%, #F9A826); box-shadow: 0 0 13px 4px rgba(255, 201, 92, .7); animation: run 1.44s linear infinite; animation-delay: inherit; }
+    #lights img { position: absolute; left: -33px; top: -27px; width: 66px; animation: wait .72s ease-in-out infinite alternate; }
+    #opening svg { position: absolute; left: 50%; top: calc(30% + 112px); width: 232px; margin-left: -116px; fill: #FFF3DC; }
+    #opening p { position: absolute; left: 24px; right: 24px; top: calc(30% + 156px); margin: 0; direction: rtl; font: 700 16px/1.6 Tajawal, sans-serif; color: #E9C99B; }
+    #opening button { pointer-events: auto; margin-top: 10px; padding: 10px 26px; border: 0; border-radius: 16px; font: inherit; color: #2B1B12; background: #FFB347; }
+    @keyframes run { from { opacity: 1; } 55%, to { opacity: 0; } }
+    @keyframes wait { from { transform: translateY(3px) rotate(-4deg); } to { transform: translateY(-4px) rotate(4deg); } }
+    @media (prefers-reduced-motion: reduce) { #lights img, #lights i::after { animation: none; } }
+    /* Nobody is getting anything ready any more: the lights are out. */
+    #opening.failed svg { display: none; }
+    #opening.failed p { top: calc(30% + 100px); }
+    .failed #lights img { animation: none; }
+    .failed #lights i::after { animation: none; opacity: 0; }
   </style>
 </head>
 <body>
+  <div id="opening" role="status" aria-label="سلّوم يجهّز المجلس">
+    <div id="lights"><img src="assets/assets/images/ui/logo_crown.webp" alt=""></div>
+    <svg viewBox="0 -160 1556 230" aria-hidden="true"><path d="M27 2q-8 0-14-6q-5-5-5-14q0-8 6-14q5-5 13-5q8 0 14 5q5 6 5 14q0 9-5 14q-5 6-14 6zM81 2q-8 0-13-6q-6-5-6-14q0-8 6-14q5-5 14-5q8 0 13 5q5 6 5 14q0 9-5 14q-5 6-14 6zM135 2q-8 0-13-6q-6-5-6-14q0-8 6-14q5-5 14-5q8 0 13 5q6 6 6 14q0 9-6 14q-5 6-14 6zM378 -37q3 0 5 4q1 5 1 14q0 10-2 15q-1 4-4 4q-7 0-14-2q-6-3-12-10l-1 0q-8 12-18 12q-5 0-10-3q-5-3-8-9l-2 0q-5 6-11 9q-6 4-13 4q-2 0-3-1q-1 26-12 41q-28 9-50 9q-28 0-42-12q-13-12-13-34q0-21 12-53l28 9q-7 20-7 32q0 11 6 16q5 5 17 5q11 0 30-5q-2-24-11-51l29-12l1 0q2 10 6 15q4 4 10 4q6 0 12-6q5-6 7-16l17 2q0 4 0 5q0 6 2 10q3 4 7 4q5 0 8-5q3-6 4-17l17 0q0 10 2 15q1 5 4 6q3 1 8 1zM442 -37q3 0 4 4q1 5 1 14q0 10-1 15q-1 4-4 4q-9 0-17-2q-8-3-14-7q-13 9-33 9q-3 0-4-4q-1-5-1-15q0-9 1-14q1-4 4-4q12 0 23-1q-1-14-3-34q-2-20-2-26q-1-5-2-13l33-2q2 39 2 72l0 4l13 0zM554 -37q3 0 4 4q1 5 1 14q0 10-1 15q-1 4-4 4q-12 0-21-5q-10-5-15-13q-11 0-22 4q-6 2-10 4q-13 5-22 8q-10 2-22 2q-3 0-5-4q-1-5-1-15q0-9 1-14q1-4 5-4q10 0 18-2q8-1 20-4l5-1l13-3q-8-4-13-6q-6-2-12-3q-6-1-17-2l-4 0l-1-1q1-7 3-17q3-9 5-13q4-1 8-1q7 0 13 2q7 3 13 7l7 4q17 11 26 16q8 5 12 5q-1 10-2 17q7 2 18 2zM495 42q-4-2-11-6q-7-5-9-9q0-2 3-7q2-4 6-8q3-4 5-4q2 0 7 2q4 2 8 6q4 3 5 5q0 3-5 11q-5 7-9 10zM660 -37q3 0 4 4q1 5 1 14q0 10-1 15q-1 4-4 4q-12 0-20-8q-7 9-18 9q-8 0-17-4q-8-5-16-12q-7 7-16 11q-9 4-19 4q-3 0-5-4q-1-5-1-15q0-9 1-14q1-4 5-4q9 0 15-3q7-3 12-7q4-4 10-11q7-9 13-13q6-5 14-5q10 0 17 7q8 7 11 18q2 7 5 11q3 3 9 3zM620 -33q4 0 7-1q3-1 4-2q0-2-4-4q-3-2-10-2q-9 0-16 4q4 2 9 4q5 1 10 1zM708 -113q3 47 3 68q0 12-2 22q-2 10-6 18q-14 4-43 5q-3 0-4-4q-1-5-1-15q0-9 1-14q1-4 4-4q13 0 22-1q0-12-2-29q-1-16-3-33l-1-11l32-2zM726 0q1-16 1-34q0-32-2-77l32-2q3 38 3 73q0 21-1 35q-4 2-13 4q-9 1-18 2l-2-1zM835 -50q-4-2-11-6q-7-5-9-9q0-2 3-7q2-4 5-8q4-4 6-4q2 0 7 2q4 2 8 6q4 3 4 5q1 3-4 11q-5 7-9 10zM859 -37q3 0 4 4q1 5 1 14q0 10-1 15q-1 4-4 4q-5 0-15-2q-4 11-11 26q-4 10-8 18q-5 8-6 9q-7-2-17-10q-9-5-13-10q12-17 21-32q10-18 16-38l2-1q9 2 18 2q8 1 13 1zM888 -55q-6 0-9-6q-3-5-3-13q0-6 1-10l7 0q0 7 2 10q1 2 4 2q4 0 5-4q2-4 3-10l7 1q-1 11 4 11q2 0 3-3q2-2 2-9l7 0l0 3q0 9-3 16q-3 8-10 8q-5 0-8-5l0 0q-4 9-12 9zM941 -37q3 0 4 4q1 5 1 14q0 10-1 15q-1 4-4 4q-5 0-14-2q-6 16-12 31q-7 14-9 17q-7-3-16-9q-10-7-14-12q5-11 7-26q-8 1-24 1q-3 0-4-4q-1-5-1-15q0-9 1-14q1-4 4-4q2 0 12-1q6 0 8 0q8 0 12 6q4 6 5 21l1 0q6-12 12-28l1-1q9 2 18 2q8 1 13 1zM1053 -37q3 0 4 4q1 5 1 14q0 10-1 15q-1 4-4 4q-11 0-21-5q-10-5-15-13q-10 0-22 4q-5 2-10 4q-12 5-22 8q-9 2-22 2q-3 0-4-4q-1-5-1-15q0-9 1-14q1-4 4-4q11 0 19-2q7-1 20-4l5-1l12-3q-7-4-13-6q-5-2-12-3q-6-1-16-2l-5 0l0-1q0-7 3-17q2-9 4-13q4-1 8-1q7 0 14 2q6 3 13 7l7 4q17 11 25 16q9 5 12 5q0 10-2 17q8 2 18 2zM995 42q-5-2-11-6q-7-5-10-9q1-2 3-7q3-4 6-8q3-4 6-4q2 0 6 2q5 2 9 6q4 3 4 5q1 3-4 11q-6 7-9 10zM1110 -68q4 12 4 26q0 10-2 20q-3 10-7 16q-8 3-22 4q-14 2-30 2q-3 0-4-4q-1-5-1-15q0-9 1-14q1-4 4-4q21 0 32-3q-2-6-4-13q-3-7-3-8l32-7zM1109 27q1 3-4 9q-5 7-8 10q-4-2-10-6q-6-4-8-7q-2 4-6 7q-3 4-5 6q-4-2-10-6q-6-5-9-8q1-4 6-11q5-7 8-7q3 0 10 5q6 4 8 7q2-5 5-8q3-4 6-4q3 0 10 5q7 5 7 8zM1219 -76q15 0 23 11q8 12 8 30q0 11-3 18q-2 7-8 10q-5 4-14 6q-8 1-21 1q-8 0-17 0q0 14 2 28q2 14 5 24q-5 3-14 4q-9 2-18 2l-1-1q-5-24-5-51q0-10 1-18q1-7 7-15q6-8 11-10l8 1q0-2 0-4q0-8 4-16q4-9 13-14q8-6 19-6zM1215 -34q7 0 12-1q6-1 7-3q-1-2-4-4q-4-3-10-3q-6 0-11 2q-5 2-7 8q6 1 13 1zM1335 -37q3 0 4 4q1 5 1 14q0 10-1 15q-1 4-4 4q-8 0-16-1q-5 14-13 28q-8 13-16 23q-6-3-16-9q-9-6-14-12q0-1 1-1q1-1 2-2q17-18 25-30q-12-3-20-10q-8-7-8-18q0-10 6-20q5-11 14-17q8-7 16-7q9 0 15 5q7 6 10 15q4 9 4 18q7 1 10 1zM1281 -40q1 2 10 3q5 1 10 1q5 0 7 0q-4-4-9-7q-5-3-10-3q-3 0-6 2q-2 1-2 4zM1356 -121q-7 0-10-6q-3-5-3-13q0-6 1-10l7 0q1 7 2 10q1 2 4 2q4 0 6-4q2-4 3-10l6 1q0 11 4 11q3 0 4-3q1-2 1-9l7 0l0 3q0 9-2 16q-3 8-10 8q-6 0-8-5l-1 0q-4 9-11 9zM1398 -37q3 0 4 4q1 5 1 14q0 10-1 15q-1 4-4 4q-9 0-17-2q-8-3-13-7q-14 9-33 9q-3 0-5-4q-1-5-1-15q0-9 1-14q1-4 5-4q12 0 22-1q-1-14-2-34q-2-20-3-26q-1-5-1-13l32-2q2 39 3 72l0 4l12 0zM1543 -68q4 11 4 26q0 11-2 20q-2 10-6 16q-14 7-27 7q-9 0-16-4q-8-4-12-11l-2 0q-4 7-11 11q-7 4-15 4q-8 0-15-3q-7-4-11-10l-2 0q-6 7-13 10q-7 2-17 2q-3 0-4-4q-1-5-1-15q0-9 1-14q1-4 4-4q8 0 14-1q5-1 10-6q4-5 6-15l16 0q1 23 15 23q6 0 12-5q5-6 8-17l16 2q0 4 0 5q0 16 13 16q4 0 11-2q-2-8-5-15q-2-7-3-9l32-7z"/></svg>
+    <p></p>
+  </div>
   <script>
+    (function () {
+      var opening = document.getElementById('opening'), lights = document.getElementById('lights'), said = opening.querySelector('p');
+      for (var n = 0; n < 16; n++) {
+        var bulb = document.createElement('i');
+        bulb.style.transform = 'rotate(' + n * 22.5 + 'deg) translateY(-76px)';
+        bulb.style.animationDelay = n * .09 - 1.44 + 's';
+        lights.appendChild(bulb);
+      }
+      var slow = setTimeout(function () { said.textContent = 'النت بطيء شوي.. خلّك معنا'; }, 12000), last;
+      // The game says when its show begins (lib/core/opening.dart).
+      var over = function () {
+        clearTimeout(slow);
+        clearTimeout(last);
+        opening.className = 'over';
+        setTimeout(function () { opening.remove(); }, 400);
+      };
+      window.addEventListener('game-begins', over);
+      window.addEventListener('flutter-first-frame', function () {
+        window.removeEventListener('unhandledrejection', window.failed);
+        last = setTimeout(over, 6000);
+      });
+      window.failed = function () {
+        clearTimeout(slow);
+        opening.className = 'failed';
+        said.innerHTML = 'ما وصلت اللعبة. شيّك على النت<br><button onclick="location.reload()">جرّب مرة ثانية</button>';
+      };
+      window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') window.failed(); }, true);
+      window.addEventListener('unhandledrejection', window.failed);
+    })();
+
     // Phones like the iPhone draw at 3x. Flutter on the web paints every pixel
     // itself, so cap it at 2x: far less work per frame, and the difference is
     // hard to see on a phone screen.
@@ -39,6 +170,18 @@
       }
     })();
   </script>
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    var play = function () {
+      if (!play) return;
+      play = null;
+      {{flutter_js}}
+      _flutter.loader.load().catch(window.failed);
+    };
+    // Its first step keeps the phone busy for a good while. The lights go on
+    // before that: they are on the screen when the second frame is asked for.
+    // A page that nobody looks at yet has no frames, so don't wait for them long.
+    requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(play); }); });
+    setTimeout(play, 400);
+  </script>
 </body>
 </html>

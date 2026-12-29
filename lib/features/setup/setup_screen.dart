@@ -612,7 +612,7 @@ class PackChip extends StatelessWidget {
                   child: pack.art == null
                       ? Text(pack.emoji, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 18, height: 1.2))
                       : ContentPictures(
-                          child: GameIcon(emoji: pack.emoji, asset: pack.art, size: 20),
+                          child: GameIcon(emoji: pack.emoji, asset: pack.art, size: 23, light: pack.on ? 1 : .5),
                         ),
                 ),
                 Text(pack.name, style: AppText.big.copyWith(fontSize: 19, height: 1.3, color: look.text)),

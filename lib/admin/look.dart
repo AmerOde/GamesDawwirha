@@ -28,6 +28,7 @@ abstract final class Look {
     return ThemeData(
       useMaterial3: true,
       fontFamily: AppFonts.body,
+      fontFamilyFallback: AppFonts.rest,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.orange,
         primary: ink,

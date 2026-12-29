@@ -4,10 +4,11 @@ import '../core/theme.dart';
 import 'juice.dart';
 import 'medal.dart';
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// A player's emoji in a colored circle.
 class PlayerAvatar extends StatelessWidget {
-  const PlayerAvatar({super.key, required this.emoji, required this.color, this.size = 56, this.glow = false, this.ring, this.avatar});
+  const PlayerAvatar({super.key, required this.emoji, required this.color, this.size = 56, this.ring, this.avatar});
 
   final String emoji;
 
@@ -15,55 +16,83 @@ class PlayerAvatar extends StatelessWidget {
   final String? avatar;
   final Color color;
   final double size;
-  final bool glow;
 
   /// Optional outer ring color (e.g. gold for the winner, team color).
   final Color? ring;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]),
-        border: Border.all(color: ring ?? AppColors.cream, width: size > 90 ? 5 : (size < 28 ? 1.5 : 3)),
-        boxShadow: [
-          if (glow) BoxShadow(color: (ring ?? color).withValues(alpha: .6), blurRadius: size * .3),
-          // The ink line around it, a little thicker below.
-          if (size >= 28) BoxShadow(color: Slab.ink, spreadRadius: size > 90 ? 3 : 1.6, offset: Offset(0, size > 90 ? 2 : 1)),
-        ],
-      ),
-      alignment: Alignment.center,
-      child: avatar == null
-          ? FittedBox(
-              child: Padding(
-                padding: EdgeInsets.all(size * .14),
-                child: Text(emoji, style: TextStyle(fontSize: size * .5)),
-              ),
-            )
-          // The cut-out character sits on the player's color, feet cut by
-          // the circle and room above the head.
-          : ClipOval(
-              child: SizedBox.square(
-                dimension: size,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(size * .08, size * .1, size * .08, 0),
-                  child: Image.asset(
-                    avatar!,
-                    width: size,
-                    height: size,
-                    fit: BoxFit.contain,
-                    alignment: Alignment.bottomCenter,
-                    cacheHeight: (size * MediaQuery.devicePixelRatioOf(context)).round(),
-                    errorBuilder: (_, _, _) => Text(emoji, style: TextStyle(fontSize: size * .5)),
+    final edge = size > 90 ? 5.0 : (size < 28 ? 1.5 : 3.0);
+    return StillPaint(
+      painter: _DiscPainter(color, ring ?? AppColors.cream, edge),
+      child: SizedBox.square(
+        dimension: size,
+        child: Padding(
+          padding: EdgeInsets.all(edge),
+          child: Center(
+            child: avatar == null
+                ? FittedBox(
+                    child: Padding(
+                      padding: EdgeInsets.all(size * .14),
+                      child: Text(emoji, style: TextStyle(fontSize: size * .5)),
+                    ),
+                  )
+                // The cut-out character sits on the player's color, feet cut by
+                // the circle and room above the head.
+                : ClipOval(
+                    child: SizedBox.square(
+                      dimension: size,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(size * .08, size * .1, size * .08, 0),
+                        child: Image.asset(
+                          avatar!,
+                          width: size,
+                          height: size,
+                          fit: BoxFit.contain,
+                          alignment: Alignment.bottomCenter,
+                          cacheHeight: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+                          errorBuilder: (_, _, _) => Text(emoji, style: TextStyle(fontSize: size * .5)),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
+          ),
+        ),
+      ),
     );
   }
+}
+
+/// The disc in the [color] of a player that their portrait is on, with an
+/// [edge] around it.
+class _DiscPainter extends StillPainter {
+  const _DiscPainter(this.color, this.ring, this.edge);
+  final Color color, ring;
+  final double edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final at = size.center(Offset.zero), r = size.shortestSide / 2, big = r > 45;
+    // The ink line around it, a little thicker below.
+    if (r >= 14) canvas.drawCircle(at + Offset(0, big ? 2 : 1), r + (big ? 3 : 1.6), Paint()..color = Slab.ink);
+    canvas
+      ..drawCircle(
+        at,
+        r,
+        Paint()..shader = RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]).createShader(Rect.fromCircle(center: at, radius: r)),
+      )
+      ..drawCircle(
+        at,
+        r - edge / 2,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = edge
+          ..color = ring,
+      );
+  }
+
+  @override
+  Object get traits => (color, ring, edge);
 }
 
 /// A player's portrait in a golden case, with their own color shining out from

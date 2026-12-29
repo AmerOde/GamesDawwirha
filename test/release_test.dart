@@ -478,9 +478,9 @@ void main() {
       final bank = await box.read(questionBankProvider.future);
       expect(bank.of(ContentKind.who).where((q) => q.pack == 'eid').single.text, 'مين أكثر واحد يجمع عيديات؟');
       final ContentBundle files = box.read(contentProvider);
-      expect((files.has(eid.art!), files.has('assets/images/rounds/round_trivia.png')), (true, false));
+      expect((files.has(eid.art!), files.has('assets/images/rounds/round_trivia.webp')), (true, false));
       expect(Uint8List.sublistView(await files.load(eid.art!)), art);
-      expect((await files.load('assets/images/rounds/round_trivia.png')).lengthInBytes, File('assets/images/rounds/round_trivia.png').lengthSync());
+      expect((await files.load('assets/images/rounds/round_trivia.webp')).lengthInBytes, File('assets/images/rounds/round_trivia.webp').lengthSync());
     });
   });
 

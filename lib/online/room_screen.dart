@@ -265,7 +265,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
       Telemetry.error(e, st, where: where);
       if (!mounted) return;
       setState(undo);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما وصلت 📶 جرّب مرة ثانية', style: AppText.body)));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما وصلت 😕 جرّب مرة ثانية', style: AppText.body)));
     });
   }
 
@@ -353,7 +353,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
                       if (!_atTheEnd) ...[const SizedBox(height: 4), _topBar()],
                       AnimatedSize(
                         duration: const Duration(milliseconds: 250),
-                        child: notice == null ? const SizedBox(width: double.infinity) : RoomNotice(notice),
+                        child: notice == null ? const SizedBox(width: double.infinity) : RoomNotice(notice.$1, notice.$2),
                       ),
                       if (widget.bots && widget.host != null && _s != null && _bots.isNotEmpty) _viewBar(),
                       Expanded(
@@ -375,14 +375,14 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
   }
 
   /// What is holding things up, if anything.
-  String? _notice() {
+  (IconData, String)? _notice() {
     final s = _s;
     if (_closed || _trouble != null) return null;
-    if (_offline) return '📶 النت مقطوع عندك… نحاول نرجعك';
+    if (_offline) return (Icons.wifi_off_rounded, 'النت مقطوع عندك… نحاول نرجعك');
     if (s == null || widget.host != null) return null;
     final host = s.player(s.hostId)!.name;
-    if (s.hostAway) return '👑 $host طلع من اللعبة شوي… الوقت واقف ⏸';
-    if (_hostSilent) return '👑 جوال $host ما يرد… ننتظره يرجع';
+    if (s.hostAway) return (Icons.pause_circle_rounded, '$host طلع من اللعبة شوي… الوقت واقف');
+    if (_hostSilent) return (Icons.hourglass_top_rounded, 'جوال $host ما يرد… ننتظره يرجع');
     return null;
   }
 
@@ -403,7 +403,7 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
         ),
         const SizedBox(width: 8),
         if (s != null && _isHost && (s.phase == RoomPhase.question || s.phase == RoomPhase.act)) ...[
-          GameIconButton(icon: Icons.skip_next_rounded, tooltip: 'خلّص الحين', size: 42, onPressed: () => _next(s)),
+          GameIconButton(icon: Icons.keyboard_double_arrow_left_rounded, tooltip: 'خلّص الحين', size: 42, onPressed: () => _next(s)),
           const SizedBox(width: 8),
         ],
         // In the lobby it is there in big letters.
@@ -450,8 +450,8 @@ class _RoomScreenState extends State<RoomScreen> with WidgetsBindingObserver {
         RoomOutside(
           mood: HostMood.puzzled,
           line: switch (t.why) {
-            RoomTrouble.newerHost => 'صاحب الغرفة عنده نسخة أجدد. حدّث لعبتك وتعال! ⬆️',
-            RoomTrouble.olderHost => 'صاحب الغرفة عنده نسخة قديمة. خلّه يحدّث اللعبة ويفتح غرفة ثانية ⬆️',
+            RoomTrouble.newerHost => 'صاحب الغرفة عنده نسخة أجدد. حدّث لعبتك وتعال! 😉',
+            RoomTrouble.olderHost => 'صاحب الغرفة عنده نسخة قديمة. خلّه يحدّث اللعبة ويفتح غرفة ثانية 😉',
             RoomTrouble.garbled => 'هالغرفة فيها شي غلط 🤔 افتحوا غرفة جديدة',
           },
           onBack: back,

@@ -141,7 +141,7 @@ void main() {
       trivia: wholeBank.of(ContentKind.trivia).first,
     );
     await p.open();
-    await p.tap(find.text('جاهزين ⚔️'));
+    await p.tap(find.text('جاهزين'));
     await wait(tester, 3);
     // Each of the two has the same clock on their own side.
     int left() => int.parse({for (final t in tester.widgetList<Text>(find.byKey(const ValueKey('duel seconds')))) t.data!}.single);

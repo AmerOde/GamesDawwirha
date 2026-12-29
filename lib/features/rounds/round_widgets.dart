@@ -286,8 +286,29 @@ class _CountdownSplashState extends State<CountdownSplash> with PausableState {
   }
 }
 
-/// The label for the button that ends the last step of a round.
-String roundEndLabel(GameState g) => g.isLastRound ? 'شوف الفايز 👑' : 'النتائج 📊';
+/// On to the next step of a round. After the [last] one it leads to the scores
+/// or, on the last round, to the winner.
+class NextButton extends StatelessWidget {
+  const NextButton({super.key, required this.game, required this.last, required this.label, required this.onPressed});
+  final GameState game;
+  final bool last;
+
+  /// For any step but the last.
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => last
+      ? BigButton(
+          label: game.isLastRound ? 'شوف الفايز' : 'النتائج',
+          sign: game.isLastRound ? GameArt.crown : GameArt.trophy,
+          color: AppColors.gold,
+          textColor: AppColors.ink,
+          height: 60,
+          onPressed: onPressed,
+        )
+      : BigButton(label: label, icon: Icons.arrow_forward_rounded, height: 60, onPressed: onPressed);
+}
 
 /// A tappable player chip used to vote or to pick who answered first.
 class PlayerPick extends StatelessWidget {

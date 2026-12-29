@@ -12,9 +12,11 @@ import 'content/release/rehearse.dart';
 import 'content/release/release_store.dart';
 import 'content/release/releases_firestore.dart';
 import 'content/release/shelf.dart';
+import 'core/emoji.dart';
 import 'core/firebase_start.dart';
 import 'core/music.dart';
 import 'core/nav.dart';
+import 'core/opening.dart';
 import 'core/remote_control.dart';
 import 'core/remote_firebase.dart';
 import 'core/sfx.dart';
@@ -31,9 +33,14 @@ Future<void> main() async {
   _catchErrors();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.light));
+  // In a browser all this comes over the net: first what the home shows, then
+  // the emoji, for the first word سلّوم says, then the sounds.
+  final emoji = Opening.begun.then((_) => loadEmoji());
   // Load sounds in the background: the first frame never waits on audio.
   // Without them the game plays silently.
-  Sfx.instance.init().catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
+  Sfx.instance
+      .init(after: emoji.timeout(const Duration(seconds: 12), onTimeout: () {}))
+      .catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
   unawaited(Music.instance.init());
   LicenseRegistry.addLicense(_fontLicenses);
   final (party, remote, releases) = await (PartyStore.load(), RemoteStore.load(), ReleaseStore.load()).wait;
@@ -54,7 +61,7 @@ Future<void> main() async {
   );
   box.listen(remoteProvider, fireImmediately: true, (_, now) => Ads.instance.remote = now);
   FirebaseStart.enabled = true;
-  unawaited(_startFirebase(box));
+  unawaited(Opening.begun.then((_) => _startFirebase(box)));
   runApp(UncontrolledProviderScope(container: box, child: const DawwerhaApp()));
   // Ads load after the first frame and never hold the game up.
   unawaited(Ads.instance.init());
@@ -77,7 +84,7 @@ Future<void> _startFirebase(ProviderContainer box) async {
 
 /// The fonts' license asks to come along with them.
 Stream<LicenseEntry> _fontLicenses() async* {
-  for (final font in ['Lalezar', 'Tajawal']) {
+  for (final font in ['Lalezar', 'Tajawal', 'Emoji']) {
     yield LicenseEntryWithLineBreaks([font], await rootBundle.loadString('assets/fonts/OFL-$font.txt'));
   }
 }

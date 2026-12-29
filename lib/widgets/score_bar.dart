@@ -95,9 +95,7 @@ class ScoreBar extends StatelessWidget {
                   child: const GameIcon(emoji: '👑', asset: GameArt.crown, size: 26)
                       .animate(delay: (900 + delay).ms)
                       .scale(begin: const Offset(0, 0), curve: Curves.elasticOut, duration: 800.ms)
-                      .then()
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .moveY(begin: 0, end: -4, duration: 700.ms, curve: Curves.easeInOut),
+                      .restless((a) => a.moveY(begin: 0, end: -4, duration: 700.ms, curve: Curves.easeInOut)),
                 ),
             ],
           ),
@@ -161,6 +159,6 @@ class ScoreBar extends StatelessWidget {
       ),
     );
     // The leader's row catches the light now and then.
-    return leader ? ShineSweep(every: const Duration(milliseconds: 4000), child: bar) : bar;
+    return leader ? ShineSweep(every: const Duration(milliseconds: 4000), radius: 22, child: bar) : bar;
   }
 }

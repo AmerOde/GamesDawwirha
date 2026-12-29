@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../features/host/salloum.dart' show SpeechBubble;
+import '../../widgets/juice.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
 
@@ -52,25 +53,26 @@ class Harbouq extends StatelessWidget {
       dimension: size,
       child:
           AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
-                transitionBuilder: (child, a) => ScaleTransition(
-                  scale: Tween(begin: .85, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.elasticOut)),
-                  child: FadeTransition(opacity: a, child: child),
-                ),
-                child: Image.asset(
-                  mood.asset,
-                  key: ValueKey(mood),
-                  width: size,
-                  height: size,
-                  fit: BoxFit.contain,
-                  alignment: Alignment.bottomCenter,
-                  cacheHeight: px,
-                  gaplessPlayback: true,
-                  filterQuality: FilterQuality.medium,
-                ),
-              )
-              .animate(key: ValueKey(lively), onPlay: (c) => c.repeat(reverse: true))
-              .moveY(begin: 0, end: lively ? -7 : -3, duration: lively ? 400.ms : 1500.ms, curve: Curves.easeInOut),
+            duration: const Duration(milliseconds: 260),
+            transitionBuilder: (child, a) => ScaleTransition(
+              scale: Tween(begin: .85, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.elasticOut)),
+              child: FadeTransition(opacity: a, child: child),
+            ),
+            child: Image.asset(
+              mood.asset,
+              key: ValueKey(mood),
+              width: size,
+              height: size,
+              fit: BoxFit.contain,
+              alignment: Alignment.bottomCenter,
+              cacheHeight: px,
+              gaplessPlayback: true,
+              filterQuality: FilterQuality.medium,
+            ),
+          ).restless(
+            key: ValueKey(lively),
+            (a) => a.moveY(begin: 0, end: lively ? -7 : -3, duration: lively ? 400.ms : 1500.ms, curve: Curves.easeInOut),
+          ),
     );
   }
 }

@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
+import 'sprite.dart';
+import 'still_paint.dart';
 
 /// A golden frame with bulbs that run around it, like the sign over a show.
 class MarqueeFrame extends StatefulWidget {
@@ -35,20 +37,30 @@ class _MarqueeFrameState extends State<MarqueeFrame> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     final inside = BorderRadius.circular(max(0, widget.radius - widget.band));
-    return CustomPaint(
-      painter: _GoldPainter(widget.band, widget.radius),
-      foregroundPainter: _BulbsPainter(_c, widget.band, widget.radius),
-      child: Padding(
-        padding: EdgeInsets.all(widget.band),
-        child: ClipRRect(borderRadius: inside, child: widget.child),
-      ),
+    return Stack(
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        StillPaint(
+          painter: _GoldPainter(widget.band, widget.radius),
+          child: Padding(
+            padding: EdgeInsets.all(widget.band),
+            child: ClipRRect(borderRadius: inside, child: widget.child),
+          ),
+        ),
+        Positioned.fill(
+          child: IgnorePointer(
+            child: RepaintBoundary(child: CustomPaint(painter: _BulbsPainter(_c, widget.band, widget.radius))),
+          ),
+        ),
+      ],
     );
   }
 }
 
 const _line = Color(0xFF3A1206), _light = Color(0xFFFFF0B8), _dark = Color(0xFFE0850F);
 
-class _GoldPainter extends CustomPainter {
+class _GoldPainter extends StillPainter {
   const _GoldPainter(this.band, this.radius);
   final double band, radius;
 
@@ -85,7 +97,10 @@ class _GoldPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GoldPainter old) => old.band != band || old.radius != radius;
+  Object get traits => (band, radius);
+
+  @override
+  double over(Size size) => 40;
 }
 
 class _BulbsPainter extends CustomPainter {
@@ -107,25 +122,40 @@ class _BulbsPainter extends CustomPainter {
     return _places = [for (var i = 0; i < n; i++) around.getTangentForOffset(i * around.length / n)!.position];
   }
 
+  /// For a frame that is [_wide] wide: a bulb that is off, its light when it is
+  /// on, and the light around that.
+  static const _wide = 13.0, _bulb = _wide * .23, _far = _wide * .95;
+  static final _off = Sprite(
+    side: 12,
+    sharp: 3,
+    draw: (canvas) => canvas
+      ..drawCircle(Offset.zero, _bulb + 1.2, Paint()..color = _line)
+      ..drawCircle(Offset.zero, _bulb, Paint()..color = const Color(0xFF9A4B08)),
+  );
+  static final _on = Sprite(side: 12, sharp: 3, draw: (canvas) => canvas.drawCircle(Offset.zero, _bulb, Paint()..color = const Color(0xFFFFF1C4)));
+  static final _halo = Sprite(
+    side: 2 * _far + 2,
+    sharp: 3,
+    blend: BlendMode.plus,
+    draw: (canvas) => canvas.drawCircle(
+      Offset.zero,
+      _far,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xFFFFF6D0), Color(0xB0FFCB55), Color(0x38FF9A2A), Color(0x00FF9A2A)],
+          stops: [.16, .34, .62, 1],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: _far)),
+    ),
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
-    final r = band * .23, wide = band * .95, still = !time.isAnimating;
-    final halo = Paint()
-      ..blendMode = BlendMode.plus
-      ..shader = const RadialGradient(
-        colors: [Color(0xFFFFF6D0), Color(0xB0FFCB55), Color(0x38FF9A2A), Color(0x00FF9A2A)],
-        stops: [.16, .34, .62, 1],
-      ).createShader(Rect.fromCircle(center: Offset.zero, radius: wide));
-    for (final (i, at) in _along(size).indexed) {
-      final on = still ? 1.0 : 1 - .85 * Curves.easeInOut.transform((1.6 * cos(2 * pi * (i / 3 - time.value)) - .5).clamp(0.0, 1.0));
-      canvas
-        ..drawCircle(at, r + 1.2, Paint()..color = _line)
-        ..drawCircle(at, r, Paint()..color = Color.lerp(const Color(0xFF9A4B08), const Color(0xFFFFF1C4), on)!)
-        ..save()
-        ..translate(at.dx, at.dy)
-        ..drawCircle(Offset.zero, wide, halo..color = Colors.white.withValues(alpha: on))
-        ..restore();
-    }
+    final all = _along(size), big = band / _wide, still = !time.isAnimating;
+    (Offset, double, double) lit(int i) =>
+        (all[i], big, still ? 1.0 : 1 - .85 * Curves.easeInOut.transform((1.6 * cos(2 * pi * (i / 3 - time.value)) - .5).clamp(0.0, 1.0)));
+    _off.paint(canvas, all.length, (i) => (all[i], big, 1));
+    _on.paint(canvas, all.length, lit);
+    _halo.paint(canvas, all.length, lit);
   }
 
   @override

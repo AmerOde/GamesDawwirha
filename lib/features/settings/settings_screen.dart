@@ -133,7 +133,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ActionRow(
         icon: Icons.mail_rounded,
         color: const Color(0xFFC4314F),
-        title: _copied ? 'انتسخ البريد ✅' : 'راسلنا',
+        title: _copied ? 'انتسخ البريد' : 'راسلنا',
         sub: contactEmail,
         end: _copied ? Icons.check_rounded : Icons.copy_rounded,
         onTap: _copyEmail,

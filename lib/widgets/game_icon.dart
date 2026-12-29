@@ -7,24 +7,31 @@ import '../online/room_state.dart';
 /// there is one, otherwise the emoji it replaces. [size] matches the emoji's
 /// font size, so swapping one for the other keeps the layout.
 class GameIcon extends StatelessWidget {
-  const GameIcon({super.key, required this.emoji, this.asset, required this.size});
+  const GameIcon({super.key, required this.emoji, this.asset, required this.size, this.light = 1});
 
   final String emoji;
   final String? asset;
   final double size;
+
+  /// Less for what can't be had.
+  final double light;
+
+  /// The picture of an icon of this [size], read no bigger than it is shown.
+  static ImageProvider picture(BuildContext context, String asset, double size) =>
+      ResizeImage.resizeIfNeeded((size * 1.2 * MediaQuery.devicePixelRatioOf(context)).round(), null, AssetImage(asset));
 
   @override
   Widget build(BuildContext context) {
     final fallback = Text(emoji, style: TextStyle(fontSize: size));
     if (asset == null) return fallback;
     final box = size * 1.2;
-    return Image.asset(
-      asset!,
+    return Image(
+      image: picture(context, asset!, size),
       width: box,
       height: box,
       fit: BoxFit.contain,
-      cacheWidth: (box * MediaQuery.devicePixelRatioOf(context)).round(),
       filterQuality: FilterQuality.medium,
+      opacity: light < 1 ? AlwaysStoppedAnimation(light) : null,
       errorBuilder: (_, _, _) => fallback,
     );
   }
@@ -33,25 +40,28 @@ class GameIcon extends StatelessWidget {
 /// Artwork paths, kept in one place so screens don't spell file names.
 abstract final class GameArt {
   static const _rounds = 'assets/images/rounds';
-  static const act = '$_rounds/round_act.png';
-  static const proverb = '$_rounds/round_proverb.png';
-  static const trivia = '$_rounds/round_trivia.png';
-  static const fingers = '$_rounds/round_fingers.png';
-  static const wheel = '$_rounds/round_wheel.png';
-  static const duel = '$_rounds/round_duel.png';
-  static const bet = '$_rounds/round_bet.png';
-  static const mystery = '$_rounds/round_case.png';
-  static const daily = '$_rounds/round_daily.png';
+  static const act = '$_rounds/round_act.webp';
+  static const proverb = '$_rounds/round_proverb.webp';
+  static const trivia = '$_rounds/round_trivia.webp';
+  static const fingers = '$_rounds/round_fingers.webp';
+  static const wheel = '$_rounds/round_wheel.webp';
+  static const duel = '$_rounds/round_duel.webp';
+  static const bet = '$_rounds/round_bet.webp';
+  static const mystery = '$_rounds/round_case.webp';
+  static const daily = '$_rounds/round_daily.webp';
 
   static const _awards = 'assets/images/awards';
-  static const crown = '$_awards/award_crown.png';
-  static const trophy = '$_awards/award_trophy.png';
-  static const star = '$_awards/award_star.png';
-  static const lightning = '$_awards/award_lightning.png';
-  static const gift = '$_awards/award_gift.png';
+  static const crown = '$_awards/award_crown.webp';
+  static const trophy = '$_awards/award_trophy.webp';
+  static const star = '$_awards/award_star.webp';
+  static const lightning = '$_awards/award_lightning.webp';
+  static const gift = '$_awards/award_gift.webp';
+
+  static const goldMedal = '$_awards/medal_1.webp';
+  static const silverMedal = '$_awards/medal_2.webp';
 
   /// Gold, silver and bronze medals for ranks 1–3; null for the rest.
-  static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.png' : null;
+  static String? medal(int rank) => rank >= 1 && rank <= 3 ? '$_awards/medal_$rank.webp' : null;
 
   static const who = '$_rounds/round_who.webp';
 

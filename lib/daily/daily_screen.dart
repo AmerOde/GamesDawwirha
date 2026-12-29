@@ -31,6 +31,7 @@ import '../widgets/show_card.dart';
 import '../widgets/show_title.dart';
 import '../widgets/slab.dart';
 import '../widgets/step_coins.dart';
+import '../widgets/still_paint.dart';
 import 'daily_puzzle.dart';
 
 /// 🔍 لغز اليوم: read سلّوم's clues, spell the answer from the tiles. The
@@ -245,10 +246,27 @@ class _TopBar extends StatelessWidget {
             ),
           ),
         ),
-        if (streak > 0) InfoChip(text: '🔥 $streak', color: AppColors.orange),
+        if (streak > 0) StreakChip(streak),
       ],
     );
   }
+}
+
+/// How many days in a row.
+class StreakChip extends StatelessWidget {
+  const StreakChip(this.days, {super.key});
+  final int days;
+
+  @override
+  Widget build(BuildContext context) => InfoChip(
+    text: '$days',
+    color: AppColors.orange,
+    picture: const SizedBox(
+      width: 22,
+      height: InfoChip.pictureSize,
+      child: Icon(Icons.local_fire_department_rounded, size: 24, color: AppColors.orange),
+    ),
+  );
 }
 
 /// What is asked for on the band, with a coin per clue: those that are used
@@ -387,7 +405,7 @@ class _Slots extends StatelessWidget {
                     width: size,
                     height: size * 1.15,
                     child: l == null
-                        ? CustomPaint(painter: _HolePainter(next: idx == next))
+                        ? StillPaint(painter: _HolePainter(next: idx == next))
                         : _LetterTile(
                             l,
                             size: size,
@@ -407,7 +425,7 @@ class _Slots extends StatelessWidget {
 }
 
 /// Where a letter goes: a hole in the board. The [next] one has light around it.
-class _HolePainter extends CustomPainter {
+class _HolePainter extends StillPainter {
   const _HolePainter({required this.next});
   final bool next;
 
@@ -426,7 +444,7 @@ class _HolePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_HolePainter old) => old.next != next;
+  Object get traits => next;
 }
 
 /// A letter on a thick piece of ivory.
@@ -476,7 +494,7 @@ class _TileGrid extends StatelessWidget {
                 width: size,
                 height: size * 1.04,
                 child: used.contains(i)
-                    ? const CustomPaint(painter: _HolePainter(next: false))
+                    ? const StillPaint(painter: _HolePainter(next: false))
                     : PressSlab(
                         look: SlabLook.paper,
                         radius: size * .26,

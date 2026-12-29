@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import 'medal.dart';
 import 'pause_scope.dart';
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// Controls a [CountdownRing] from its parent screen.
 class CountdownController {
@@ -97,22 +98,24 @@ class _CountdownRingState extends State<CountdownRing> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, _) {
-        final urgent = _secondsLeft <= widget.urgentFrom && _c.isAnimating;
-        // Shake and pulse in the last seconds.
-        final elapsed = _c.value * widget.seconds;
-        final dx = urgent ? sin(elapsed * 2 * pi * 6) * 3.5 : 0.0;
-        final pulse = urgent ? 1 + .08 * (1 - (elapsed % 1)) : 1.0;
-        return Transform.translate(
-          offset: Offset(dx, 0),
-          child: Transform.scale(
-            scale: pulse,
-            child: ClockFace(left: 1 - _c.value, seconds: _secondsLeft, size: widget.size, urgent: urgent),
-          ),
-        );
-      },
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, _) {
+          final urgent = _secondsLeft <= widget.urgentFrom && _c.isAnimating;
+          // Shake and pulse in the last seconds.
+          final elapsed = _c.value * widget.seconds;
+          final dx = urgent ? sin(elapsed * 2 * pi * 6) * 3.5 : 0.0;
+          final pulse = urgent ? 1 + .08 * (1 - (elapsed % 1)) : 1.0;
+          return Transform.translate(
+            offset: Offset(dx, 0),
+            child: Transform.scale(
+              scale: pulse,
+              child: ClockFace(left: 1 - _c.value, seconds: _secondsLeft, size: widget.size, urgent: urgent),
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -128,28 +131,30 @@ class ClockFace extends StatelessWidget {
   static const _alarm = SlabLook(light: Color(0xFF8E2A44), face: Color(0xFF4E1029), side: Color(0xFF2A0615));
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     painter: MedalPainter(look: SlabLook.gold, core: urgent ? _alarm : _calm, ring: size * .075),
-    foregroundPainter: _LightPainter(
-      left,
-      urgent
-          ? AppColors.coral
-          : left < .5
-          ? AppColors.gold
-          : AppColors.turquoise,
-    ),
-    child: SizedBox.square(
-      dimension: size,
-      child: Center(
-        child: Text(
-          '$seconds',
-          textScaler: TextScaler.noScaling,
-          style: TextStyle(
-            fontFamily: AppFonts.display,
-            fontSize: size * (seconds > 99 ? .29 : .39),
-            height: 1.3,
-            color: urgent ? const Color(0xFFFFC9CC) : AppColors.cream,
-            shadows: const [Shadow(color: Color(0xFF0B0420), offset: Offset(0, 2))],
+    child: CustomPaint(
+      foregroundPainter: _LightPainter(
+        left,
+        urgent
+            ? AppColors.coral
+            : left < .5
+            ? AppColors.gold
+            : AppColors.turquoise,
+      ),
+      child: SizedBox.square(
+        dimension: size,
+        child: Center(
+          child: Text(
+            '$seconds',
+            textScaler: TextScaler.noScaling,
+            style: TextStyle(
+              fontFamily: AppFonts.display,
+              fontSize: size * (seconds > 99 ? .29 : .39),
+              height: 1.3,
+              color: urgent ? const Color(0xFFFFC9CC) : AppColors.cream,
+              shadows: const [Shadow(color: Color(0xFF0B0420), offset: Offset(0, 2))],
+            ),
           ),
         ),
       ),

@@ -101,6 +101,7 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
   /// This much always fits. What a screen has more of is above it, or on its
   /// sides.
   static const _least = Size(372, 452);
+  static const _logoWide = 308.0, _iconSize = WheelRing.pictureSize / 1.2;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -126,7 +127,12 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
     const wheel = 384.0;
     final hub = Offset(middle, top + 122 + .1 * more);
     final body = ResizeImage.resizeIfNeeded((wide * glass).round(), null, const AssetImage(GameArt.welcome));
-    _pictures = [body, WheelArt.picture(context, GameArt.wheelFrame, wide: WheelRing.size.width, wheel: wheel)];
+    _pictures = [
+      body,
+      WheelArt.picture(context, GameArt.wheelFrame, wide: WheelRing.size.width, wheel: wheel),
+      ...GameLogo.pictures(context, _logoWide),
+      for (final game in _games) GameIcon.picture(context, game, _iconSize),
+    ];
     return FittedBox(
       child: SizedBox.fromSize(
         size: size,
@@ -181,10 +187,10 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
                 ),
               ),
               Positioned(
-                left: middle - 154,
+                left: middle - _logoWide / 2,
                 bottom: 0,
                 child: IgnorePointer(
-                  child: GameLogo(width: 308, clock: widget.clock, starts: HomeStage._logo),
+                  child: GameLogo(width: _logoWide, clock: widget.clock, starts: HomeStage._logo),
                 ),
               ),
               Positioned(
@@ -209,7 +215,7 @@ class _HomeStageState extends State<HomeStage> with SingleTickerProviderStateMix
       width: wide,
       motion: _motion,
       after: widget.clock,
-      pictures: [for (final game in _games) GameIcon(emoji: '', asset: game, size: WheelRing.pictureSize / 1.2)],
+      pictures: [for (final game in _games) GameIcon(emoji: '', asset: game, size: _iconSize)],
     ),
     builder: (_, child) {
       final t = widget.clock.value;

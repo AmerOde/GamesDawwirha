@@ -10,6 +10,7 @@ import '../../content/release/content_control.dart';
 import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/numbers.dart';
+import '../../core/opening.dart';
 import '../../core/remote.dart';
 import '../../core/remote_control.dart';
 import '../../core/sfx.dart';
@@ -28,7 +29,6 @@ import '../../widgets/game_icon_button.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
-import '../../widgets/player_avatar.dart';
 import '../../widgets/show_time.dart';
 import '../../widgets/slab.dart';
 import '../../widgets/tokens.dart';
@@ -60,6 +60,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
   final _stage = GlobalKey();
   Timer? _late;
 
+  /// The room behind it all.
+  Future<void>? _scene;
+
   /// A page in a browser may not make a sound before it is touched.
   late final _cues = Cues([
     if (!kIsWeb) ...[(HomeStage.comes.round(), () => Sfx.instance.play(Sound.whoosh)), (HomeStage.crowned.round(), () => Sfx.instance.play(Sound.star3))],
@@ -77,19 +80,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _scene ??= NightBackground.prepare(context, GameScene.majlis);
     if (_clock.value > 0 || _late != null) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _cues.skipTo(_whole + 1);
       _clock.value = _whole;
       Music.instance.begin();
     } else {
-      // Nobody waits long for a picture.
-      _late = Timer(const Duration(milliseconds: 500), _begin);
+      // Nobody waits long for a picture. In a browser they are on their way over
+      // the net, but the page shows its lights until then.
+      _late = Timer(const Duration(milliseconds: kIsWeb ? 4000 : 500), _begin);
     }
   }
 
   void _begin() {
+    if (!mounted) return;
     _late?.cancel();
+    Opening.begin();
     if (_clock.value == 0 && !_clock.isAnimating) _clock.forward();
   }
 
@@ -155,7 +162,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
                     child: SizedBox(
                       key: _stage,
                       width: double.infinity,
-                      child: HomeStage(line: line, mood: mood, clock: _clock, hop: _hop, onReady: _begin, onTap: _again),
+                      child: HomeStage(line: line, mood: mood, clock: _clock, hop: _hop, onReady: () => _scene!.then((_) => _begin()), onTap: _again),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -204,17 +211,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
       if (remote.event case final event?) ...[_comes(600, EventCard(event)), const SizedBox(height: 12)],
       _comes(
         640,
-        // It never stands still. What is around it does.
-        RepaintBoundary(
-          child: BigButton(
-            label: 'ابدأ السهرة',
-            icon: Icons.local_fire_department_rounded,
-            height: 74,
-            title: true,
-            shine: true,
-            onPressed: () => pushScreen(context, const PlayersScreen()),
-          ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut),
-        ),
+        BigButton(
+          label: 'ابدأ السهرة',
+          icon: Icons.local_fire_department_rounded,
+          height: 74,
+          title: true,
+          shine: true,
+          onPressed: () => pushScreen(context, const PlayersScreen()),
+        ).restless((a) => a.scaleXY(begin: 1, end: 1.025, duration: 1100.ms, curve: Curves.easeInOut)),
       ),
       const SizedBox(height: 8),
       _comes(
@@ -305,7 +309,7 @@ class _DailyButton extends ConsumerWidget {
       below: [Text(done ? 'حلّيته! تعال بكرة' : 'لحالك؟ حلّ لغز', style: _ModeCard.small)],
       color: const Color(0xFF0E9087),
       corner: streak > 0
-          ? InfoChip(text: '🔥 $streak', color: AppColors.orange)
+          ? StreakChip(streak)
           : done
           ? Medal.icon(Icons.check_rounded, size: 27, look: SlabLook.right)
           : null,

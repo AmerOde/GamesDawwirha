@@ -8,6 +8,7 @@ import '../../../game/models.dart';
 import '../../../widgets/background_theme.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
+import '../../../widgets/game_icon.dart';
 import '../../../widgets/juice.dart';
 import '../../../widgets/pause_scope.dart';
 import '../../../widgets/player_avatar.dart';
@@ -321,7 +322,7 @@ class _WhoShowState extends State<WhoShow> with TickerProviderStateMixin, Pausab
               children: [
                 HostRow(mood: HostMood.shocked, line: widget.line),
                 const SizedBox(height: 12),
-                BigButton(label: 'اكشف الفضيحة 🥁', color: AppColors.coral, shine: true, onPressed: widget.onOpen),
+                BigButton(label: 'اكشف الفضيحة', sign: GameArt.drum, color: AppColors.coral, shine: true, onPressed: widget.onOpen),
               ],
             ),
           ),

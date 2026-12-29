@@ -188,14 +188,7 @@ void main() {
           home: Directionality(
             textDirection: TextDirection.rtl,
             child: Material(
-              child: WhoFrontPage(
-                question: 'أكثر واحد يتأخر على المواعيد؟',
-                result: result,
-                game: p.state!,
-                nextLabel: 'السؤال الجاي',
-                lastStep: false,
-                onNext: () {},
-              ),
+              child: WhoFrontPage(question: 'أكثر واحد يتأخر على المواعيد؟', result: result, game: p.state!, last: false, onNext: () {}),
             ),
           ),
         ),

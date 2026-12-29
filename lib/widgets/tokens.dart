@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// What can be won or lost, and is counted in rows of thick pieces.
 enum Token {
@@ -58,14 +59,14 @@ class TokenRow extends StatelessWidget {
   final double arch;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     size: Size(of * size + (of - 1) * gap, size + arch.abs()),
     painter: TokenPainter(token, count: count, of: of, gap: gap, arch: arch, toLeft: Directionality.of(context) == TextDirection.rtl),
   );
 }
 
 /// Paints a [TokenRow].
-class TokenPainter extends CustomPainter {
+class TokenPainter extends StillPainter {
   const TokenPainter(this.token, {this.count = 1, this.of = 1, this.gap = 0, this.arch = 0, this.toLeft = false});
   final Token token;
   final int count, of;
@@ -115,6 +116,5 @@ class TokenPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(TokenPainter old) =>
-      old.token != token || old.count != count || old.of != of || old.gap != gap || old.arch != arch || old.toLeft != toLeft;
+  Object get traits => (token, count, of, gap, arch, toLeft);
 }

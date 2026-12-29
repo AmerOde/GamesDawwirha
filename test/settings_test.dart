@@ -103,7 +103,7 @@ void main() {
     await tester.tap(find.text('راسلنا'));
     await tester.pump();
     expect(copied, contactEmail);
-    expect(find.text('انتسخ البريد ✅'), findsOneWidget);
+    expect(find.text('انتسخ البريد'), findsOneWidget);
   });
 
   testWidgets('the version is at the bottom', (tester) async {
@@ -128,7 +128,7 @@ void main() {
   });
 
   testWidgets('the fonts bring their licenses along', (tester) async {
-    for (final font in ['Lalezar', 'Tajawal']) {
+    for (final font in ['Lalezar', 'Tajawal', 'Emoji']) {
       expect(await rootBundle.loadString('assets/fonts/OFL-$font.txt'), contains('SIL OPEN FONT LICENSE'));
     }
   });

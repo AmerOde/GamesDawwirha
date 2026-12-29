@@ -13,12 +13,14 @@ import '../../../widgets/big_button.dart';
 import '../../../widgets/category_look.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
+import '../../../widgets/juice.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/sadu.dart';
 import '../../../widgets/show_card.dart';
 import '../../../widgets/show_title.dart';
 import '../../../widgets/slab.dart';
 import '../../../widgets/step_coins.dart';
+import '../../../widgets/still_paint.dart';
 import '../../host/host_lines.dart';
 import '../../host/salloum.dart';
 import '../round_widgets.dart';
@@ -178,7 +180,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
             widget.game.roster.length == 1 ? 'كمّله بصوت عالي!' : 'أسرع واحد يكمّل!',
             art: GameArt.chat,
             size: 32,
-          ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.06, duration: 600.ms),
+          ).restless((a) => a.scaleXY(begin: 1, end: 1.06, duration: 600.ms)),
         );
       case _Stage.revealed:
         return PlayerGrid(
@@ -200,17 +202,16 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
   Widget _bottomButton(GameState g) => switch (_stage) {
     _Stage.ask => BigButton(label: 'اكشف الجواب', icon: Icons.visibility_rounded, height: 60, onPressed: _reveal),
     _Stage.revealed => Center(
-      child: TextButton(
+      child: TextButton.icon(
         onPressed: () => _judge(null),
-        child: Text(g.roster.length == 1 ? 'ما عرفته 🤷' : 'ولا أحد عرفه 🤷', style: AppText.button.copyWith(color: AppColors.sand, fontSize: 20)),
+        icon: const Icon(Icons.close_rounded, color: AppColors.sand, size: 24),
+        label: Text(g.roster.length == 1 ? 'ما عرفته' : 'ولا أحد عرفه', style: AppText.button.copyWith(color: AppColors.sand, fontSize: 20)),
       ),
     ),
-    _Stage.judged => BigButton(
-      label: _last ? roundEndLabel(g) : 'المثل الجاي',
-      icon: _last ? null : Icons.arrow_forward_rounded,
-      color: _last ? AppColors.gold : AppColors.orange,
-      textColor: _last ? AppColors.ink : Colors.white,
-      height: 60,
+    _Stage.judged => NextButton(
+      game: g,
+      last: _last,
+      label: 'المثل الجاي',
       onPressed: _next,
     ).animate().fadeIn(duration: 200.ms).slideY(begin: .6, curve: Curves.easeOutBack),
   };
@@ -267,7 +268,7 @@ class _ProverbCard extends StatelessWidget {
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 9),
-                          child: CustomPaint(size: const Size(150, 9), painter: _Stitch(color)),
+                          child: StillPaint(size: const Size(150, 9), painter: _Stitch(color)),
                         ),
                         Text(
                           item.meaning,
@@ -305,10 +306,10 @@ class _Gap extends StatelessWidget {
         spacing: 22,
         children: [
           for (var i = 0; i < 3; i++)
-            Text(
-              '؟',
-              style: AppText.logo.copyWith(fontSize: 38, height: 1.3, color: color),
-            ).animate(onPlay: (c) => c.repeat(reverse: true), delay: (160 * i).ms).moveY(begin: 2, end: -4, duration: 480.ms, curve: Curves.easeInOut),
+            Text('؟', style: AppText.logo.copyWith(fontSize: 38, height: 1.3, color: color)).restless(
+              (a) => a.moveY(begin: 2, end: -4, duration: 480.ms, curve: Curves.easeInOut),
+              delay: (160 * i).ms,
+            ),
         ],
       ),
     ),
@@ -316,7 +317,7 @@ class _Gap extends StatelessWidget {
 }
 
 /// A short woven line between two texts.
-class _Stitch extends CustomPainter {
+class _Stitch extends StillPainter {
   const _Stitch(this.color);
   final Color color;
 
@@ -324,5 +325,5 @@ class _Stitch extends CustomPainter {
   void paint(Canvas canvas, Size size) => Sadu.strip(canvas, Offset.zero & size, color.withValues(alpha: .55));
 
   @override
-  bool shouldRepaint(_Stitch old) => old.color != color;
+  Object get traits => color;
 }

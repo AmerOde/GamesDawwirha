@@ -1,10 +1,11 @@
 {
-  "about": "الباقات: a card for each pack, in the order the setup screen shows them. id: never changes (saved with every group, and in the names of the files). state: on = playable, soon = shown locked, hidden = not shown. has: the kinds it has items of its own for, each in <kind>_<id>.json next to this file; the base pack fills in the rest. line: what سلّوم says when it is picked. The rest may be left out, and is not for the base pack. from, to: when it can be played, like \"2027-02-08T00:00:00+03:00\"; until from, a pack that is on is not shown, and one that is soon is shown locked and then opens by itself. countries: only there, like [\"SA\", \"KW\"]. share: only so many phones in a hundred. app: the oldest version of the app that can play it, like \"1.2.0\"; older ones show it locked. access: free, or paid for a card that is shown locked; what is paid for never goes in these files. art: a picture in place of the emoji, like \"assets/images/rounds/round_trivia.png\".",
+  "about": "الباقات: a card for each pack, in the order the setup screen shows them. id: never changes (saved with every group, and in the names of the files). state: on = playable, soon = shown locked, hidden = not shown. has: the kinds it has items of its own for, each in <kind>_<id>.json next to this file; the base pack fills in the rest. line: what سلّوم says when it is picked. The rest may be left out, and is not for the base pack. from, to: when it can be played, like \"2027-02-08T00:00:00+03:00\"; until from, a pack that is on is not shown, and one that is soon is shown locked and then opens by itself. countries: only there, like [\"SA\", \"KW\"]. share: only so many phones in a hundred. app: the oldest version of the app that can play it, like \"1.2.0\"; older ones show it locked. access: free, or paid for a card that is shown locked; what is paid for never goes in these files. art: a picture in place of the emoji, like \"assets/images/rounds/round_trivia.webp\".",
   "items": [
     {
       "id": "base",
       "name": "الأساسية",
       "emoji": "🎉",
+      "art": "assets/images/objects/obj_cards.webp",
       "state": "on",
       "has": ["trivia", "who", "act", "proverbs", "dares", "dialects"],
       "line": "الباقة الأساسية… من كل شي شوي 🎉"
@@ -13,6 +14,7 @@
       "id": "ramadan",
       "name": "رمضان",
       "emoji": "🌙",
+      "art": "assets/images/harbouq/eye/eye_lantern.webp",
       "state": "on",
       "has": ["trivia", "who", "act", "dares"],
       "line": "باقة رمضان 🌙 شغّالة… سحور وفطور وقرقيعان، وأسئلة على الريحة!"
@@ -21,6 +23,7 @@
       "id": "family",
       "name": "العيلة",
       "emoji": "👨‍👩‍👧",
+      "art": "assets/images/harbouq/eye/eye_teddy.webp",
       "state": "on",
       "has": ["trivia", "who", "act", "proverbs", "dares"],
       "line": "باقة العيلة 👨‍👩‍👧… الكبير والصغير يلعبون، والجدّة حكَم!"
@@ -29,6 +32,7 @@
       "id": "youth",
       "name": "الشباب",
       "emoji": "🔥",
+      "art": "assets/images/harbouq/eye/eye_campfire.webp",
       "state": "on",
       "has": ["trivia", "who", "act", "dares"],
       "line": "باقة الشباب 🔥… جوالات وقيمز وترندات، شدّوا حيلكم!"
@@ -37,6 +41,7 @@
       "id": "football",
       "name": "الكورة",
       "emoji": "⚽",
+      "art": "assets/images/harbouq/eye/eye_football.webp",
       "state": "on",
       "has": ["trivia", "who", "act", "dares"],
       "line": "باقة الكورة ⚽… المعلّقين جاهزين، والحكم أنا!"
@@ -45,13 +50,14 @@
       "id": "jordan",
       "name": "الأردن",
       "emoji": "🇯🇴",
+      "art": "assets/images/objects/obj_flag_jordan.webp",
       "state": "on",
       "has": ["trivia", "who", "act", "dares"],
       "line": "باقة الأردن 🇯🇴… يا هلا بالنشامى! منسف وبترا وأزمة الدوّار السابع"
     },
-    {"id": "nostalgia", "name": "الطيبين", "emoji": "📼", "state": "soon"},
-    {"id": "travel", "name": "السفر", "emoji": "✈️", "state": "soon"},
-    {"id": "food", "name": "الأكل", "emoji": "🍽️", "state": "soon"},
-    {"id": "wedding", "name": "العرس", "emoji": "💍", "state": "soon"}
+    {"id": "nostalgia", "name": "الطيبين", "emoji": "📼", "art": "assets/images/harbouq/eye/eye_radio.webp", "state": "soon"},
+    {"id": "travel", "name": "السفر", "emoji": "✈️", "art": "assets/images/harbouq/eye/eye_airplane.webp", "state": "soon"},
+    {"id": "food", "name": "الأكل", "emoji": "🍽️", "art": "assets/images/harbouq/eye/eye_watermelon.webp", "state": "soon"},
+    {"id": "wedding", "name": "العرس", "emoji": "💍", "art": "assets/images/harbouq/eye/eye_drum.webp", "state": "soon"}
   ]
 }

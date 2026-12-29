@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// Thick paper with an ink line around it.
-class PaperPainter extends CustomPainter {
+class PaperPainter extends StillPainter {
   const PaperPainter({this.radius = 10, this.color, this.pin});
   final double radius;
 
@@ -33,7 +34,10 @@ class PaperPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(PaperPainter old) => old.radius != radius || old.color != color || old.pin != pin;
+  Object get traits => (radius, color, pin);
+
+  @override
+  double over(Size size) => 10;
 }
 
 /// A round pin in a board, seen from above.
@@ -60,7 +64,7 @@ class PaperPhoto extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     painter: PaperPainter(radius: size * .14, color: dim ? const Color(0xFFB9ADD0) : null),
     child: Padding(
       padding: EdgeInsets.all(size * .075),

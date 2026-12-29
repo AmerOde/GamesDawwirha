@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/release/shelf.dart';
+import '../core/emoji.dart';
 import '../core/firebase_start.dart';
+import '../core/opening.dart';
 import '../core/remote_control.dart';
 import '../core/remote_firebase.dart';
 import '../core/saves.dart';
@@ -26,7 +28,9 @@ void main() {
   FirebaseStart.enabled = true;
   final box = ProviderContainer(overrides: [deskProvider.overrideWithValue(FirebaseDesk()), pageShelfProvider.overrideWithValue(openShelf('content_page'))]);
   unawaited(box.read(remoteProvider.notifier).follow(FirebaseStart.emulator.isEmpty ? FirebaseRemote(every: const Duration(minutes: 1)) : EmulatedRemote()));
+  unawaited(loadEmoji());
   // For the game too.
   Sfx.instance.init().catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
   runApp(UncontrolledProviderScope(container: box, child: const ContentPage()));
+  WidgetsBinding.instance.addPostFrameCallback((_) => Opening.begin());
 }

@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+
+import 'still_paint.dart';
 
 /// Something that takes a lot of drawing and does not change: once it has come
 /// to rest, one picture of it takes its place.
@@ -67,18 +68,10 @@ class _StillPictureState extends State<StillPicture> {
 
   void _take() {
     final box = context.findRenderObject()! as RenderBox;
-    if (!box.hasSize || !_loaded(box)) return _wait();
+    if (!box.hasSize || !hasPictures(box)) return _wait();
     final across = box.getTransformTo(null).storage;
     setState(() => _sharp = Offset(across[0], across[1]).distance * View.of(context).devicePixelRatio * widget.zoom);
     _picture.allowSnapshotting = true;
-  }
-
-  /// Whether all the pictures in it have been read.
-  static bool _loaded(RenderObject o) {
-    if (o is RenderImage && o.image == null) return false;
-    var all = true;
-    o.visitChildren((child) => all = all && _loaded(child));
-    return all;
   }
 
   @override
@@ -99,7 +92,10 @@ class _StillPictureState extends State<StillPicture> {
           controller: _picture,
           autoresize: true,
           // For what is in it, nothing is different.
-          child: MediaQuery(data: phone, child: widget.child),
+          child: MediaQuery(
+            data: phone,
+            child: DrawnLive(child: widget.child),
+          ),
         ),
       ),
     );

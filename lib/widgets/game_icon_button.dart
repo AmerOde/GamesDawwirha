@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/sfx.dart';
 import '../core/theme.dart';
+import 'still_paint.dart';
 
 /// A square, gold-rimmed icon button (back, home, share, …) that sinks when pressed.
 class GameIconButton extends StatefulWidget {
@@ -25,10 +26,7 @@ class _GameIconButtonState extends State<GameIconButton> {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = widget.onPressed != null;
-    final s = widget.size;
-    final depth = s * .08;
-    final radius = BorderRadius.circular(s * .3);
+    final enabled = widget.onPressed != null, s = widget.size, depth = s * _IconButtonPainter.thick;
     Widget button = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTapDown: enabled ? (_) => setState(() => _down = true) : null,
@@ -42,38 +40,63 @@ class _GameIconButtonState extends State<GameIconButton> {
               widget.onPressed!();
             }
           : null,
-      child: SizedBox(
-        width: s,
-        height: s + depth,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              top: depth,
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: const Color(0xFF8A5A12), borderRadius: radius),
-              ),
-            ),
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 70),
-              left: 0,
-              right: 0,
-              top: _down ? depth : 0,
-              height: s,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: radius,
-                  border: Border.all(color: AppColors.gold, width: s * .05),
-                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF5A3274), Color(0xFF3A1F55)]),
-                  boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: .18), blurRadius: 10)],
-                ),
-                child: Icon(widget.icon, color: AppColors.cream, size: s * .56),
-              ),
-            ),
-          ],
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(end: _down ? 1 : 0),
+        duration: const Duration(milliseconds: 70),
+        builder: (_, down, child) => StillPaint(
+          painter: _IconButtonPainter(down),
+          child: Padding(
+            padding: EdgeInsets.only(top: depth * down, bottom: depth * (1 - down)),
+            child: child,
+          ),
+        ),
+        child: SizedBox.square(
+          dimension: s,
+          child: Icon(widget.icon, color: AppColors.cream, size: s * .56),
         ),
       ),
     );
     if (!enabled) button = Opacity(opacity: .45, child: button);
     return widget.tooltip == null ? button : Tooltip(message: widget.tooltip!, child: button);
   }
+}
+
+/// The button itself, pressed [down] or not, 0 to 1.
+class _IconButtonPainter extends StillPainter {
+  const _IconButtonPainter(this.down);
+  final double down;
+
+  /// How far its side sticks out below, for each unit of its width.
+  static const thick = .08;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width, corner = Radius.circular(s * .3), edge = s * .05, box = Offset(0, s * thick * down) & Size.square(s);
+    final face = RRect.fromRectAndRadius(box, corner);
+    canvas
+      ..drawRRect(RRect.fromRectAndRadius(Offset(0, s * thick) & Size.square(s), corner), Paint()..color = const Color(0xFF8A5A12))
+      ..drawRRect(face, const BoxShadow(color: Color(0x2EFFC83D), blurRadius: 10).toPaint())
+      ..drawRRect(
+        face,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF5A3274), Color(0xFF3A1F55)],
+          ).createShader(box),
+      )
+      ..drawRRect(
+        face.deflate(edge / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = edge
+          ..color = AppColors.gold,
+      );
+  }
+
+  @override
+  Object get traits => down;
+
+  @override
+  double over(Size size) => 20;
 }

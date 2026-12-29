@@ -1,13 +1,36 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../core/theme.dart';
+import 'sprite.dart';
+import 'still_paint.dart';
 
 /// The game's "juice": the small bursts, sweeps and shakes that make a tap
 /// feel good. Every screen uses these same pieces, so the whole game moves
 /// with one hand.
+
+// ---------------------------------------------------------------------------
+// Restless: what never stops moving.
+// ---------------------------------------------------------------------------
+
+extension Restless on Widget {
+  /// Goes there and [back] again, or round and round, for as long as it is on
+  /// the screen. It has a layer of its own, so that neither what is around it
+  /// nor it itself has to be drawn anew each time.
+  Widget restless(Animate Function(Animate) moves, {Key? key, bool back = true, Duration delay = Duration.zero}) => RepaintBoundary(
+    child: moves(
+      StillCard(over: 20, child: this).animate(
+        key: key,
+        delay: delay,
+        onPlay: (c) => c.repeat(reverse: back),
+      ),
+    ),
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Ambient motes: embers drifting up through the scene.
@@ -64,28 +87,41 @@ class _MotesPainter extends CustomPainter {
   final Color color;
   final List<(double, double, int, double, double, double)> _motes;
 
+  /// One that is [_size] big. All of them are that, bigger or smaller.
+  static const _size = 2.4;
+  static final _embers = <Color, Sprite>{};
+
+  Sprite _ember() => Sprite(
+    side: 40,
+    sharp: 2.5,
+    draw: (canvas) => canvas
+      ..drawCircle(
+        Offset.zero,
+        _size * 2.6,
+        Paint()
+          ..color = color.withValues(alpha: .5)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      )
+      ..drawCircle(Offset.zero, _size * .9, Paint()..color = Color.lerp(color, Colors.white, .5)!.withValues(alpha: .9)),
+  );
+
   @override
   void paint(Canvas canvas, Size size) {
     final t = anim.value;
-    final glow = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    final core = Paint();
-    for (final (x, phase, speed, r, sway, flick) in _motes) {
+    (_embers[color] ??= _ember()).paint(canvas, _motes.length, (i) {
+      final (x, phase, speed, r, sway, flick) = _motes[i];
       final p = (phase + t * speed) % 1.0; // 0 at the bottom, 1 at the top
       final y = size.height * (1.05 - p * 1.1);
       final dx = sin((p * 3 + flick) * 2 * pi) * sway;
       // Fade in from the bottom, out near the top, and flicker on the way.
       final life = sin(p * pi);
-      final a = (life * (.55 + .45 * sin((t * 40 + flick * 7) * 2 * pi))).clamp(0.0, 1.0);
-      final o = Offset(x * size.width + dx, y);
-      glow.color = color.withValues(alpha: a * .5);
-      core.color = Color.lerp(color, Colors.white, .5)!.withValues(alpha: a * .9);
-      canvas.drawCircle(o, r * 2.6, glow);
-      canvas.drawCircle(o, r * .9, core);
-    }
+      final a = life * (.55 + .45 * sin((t * 40 + flick * 7) * 2 * pi));
+      return (Offset(x * size.width + dx, y), r / _size, a);
+    });
   }
 
   @override
-  bool shouldRepaint(_MotesPainter old) => false;
+  bool shouldRepaint(_MotesPainter old) => old.color != color;
 }
 
 /// Darkens the corners so the eye goes to the middle, where the action is.
@@ -117,64 +153,95 @@ class Vignette extends StatelessWidget {
 
 /// Sends a soft diagonal band of light across [child] every [every].
 class ShineSweep extends StatefulWidget {
-  const ShineSweep({super.key, required this.child, this.every = const Duration(milliseconds: 3200), this.enabled = true});
+  const ShineSweep({super.key, required this.child, this.every = const Duration(milliseconds: 3200), this.enabled = true, this.radius = 0});
 
   final Widget child;
   final Duration every;
   final bool enabled;
+
+  /// Of the corners of the [child]: nothing shines outside of them.
+  final double radius;
 
   @override
   State<ShineSweep> createState() => _ShineSweepState();
 }
 
 class _ShineSweepState extends State<ShineSweep> with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
+  /// The sweep takes the first quarter of the time.
+  late final _c = AnimationController(vsync: this, duration: widget.every * .25)..addStatusListener(_done);
+  Timer? _rest;
+
+  void _done(AnimationStatus s) {
+    if (s == AnimationStatus.completed) _rest = Timer(widget.every * .75, () => _c.forward(from: 0));
+  }
+
+  void _set() {
+    if (!widget.enabled || MediaQuery.disableAnimationsOf(context)) {
+      _rest?.cancel();
+      _rest = null;
+      _c.reset();
+    } else if (!_c.isAnimating && _rest == null) {
+      _c.forward(from: 0);
+    }
+  }
 
   @override
-  void initState() {
-    super.initState();
-    _c = AnimationController(vsync: this, duration: widget.every);
-    if (widget.enabled) _c.repeat();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _set();
   }
 
   @override
   void didUpdateWidget(ShineSweep old) {
     super.didUpdateWidget(old);
-    if (widget.enabled && !_c.isAnimating) _c.repeat();
-    if (!widget.enabled && _c.isAnimating) _c.stop();
+    _set();
   }
 
   @override
   void dispose() {
+    _rest?.cancel();
     _c.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (!widget.enabled || MediaQuery.disableAnimationsOf(context)) return widget.child;
-    return AnimatedBuilder(
-      animation: _c,
-      child: widget.child,
-      builder: (_, child) {
-        // The sweep takes the first quarter of the cycle; the rest is rest.
-        final p = (_c.value / .25).clamp(0.0, 1.0);
-        // The mask stays in the tree even at rest (the band parked off the
-        // edge), so the child is never rebuilt from scratch when a sweep starts.
-        final x = p >= 1 ? 3.0 : -1.6 + p * 3.2;
-        return ShaderMask(
-          blendMode: BlendMode.srcATop,
-          shaderCallback: (r) => LinearGradient(
-            begin: Alignment(x - .5, -1),
-            end: Alignment(x + .5, 1),
-            colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .45), Colors.white.withValues(alpha: 0)],
-            stops: const [.35, .5, .65],
-          ).createShader(r),
-          child: child,
-        );
-      },
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      widget.child,
+      // On a layer of its own: what is under it stays as it is.
+      Positioned.fill(
+        child: IgnorePointer(
+          child: RepaintBoundary(child: CustomPaint(painter: _BandPainter(_c, widget.radius))),
+        ),
+      ),
+    ],
+  );
+}
+
+class _BandPainter extends CustomPainter {
+  const _BandPainter(this.way, this.radius) : super(repaint: way);
+  final Animation<double> way;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!way.isAnimating) return;
+    final x = -1.6 + way.value * 3.2, box = Offset.zero & size;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(box, Radius.circular(radius)),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment(x - .5, -1),
+          end: Alignment(x + .5, 1),
+          colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .45), Colors.white.withValues(alpha: 0)],
+          stops: const [.35, .5, .65],
+        ).createShader(box),
     );
   }
+
+  @override
+  bool shouldRepaint(_BandPainter old) => old.way != way || old.radius != radius;
 }
 
 // ---------------------------------------------------------------------------
@@ -635,14 +702,16 @@ class _SunRaysState extends State<SunRays> with SingleTickerProviderStateMixin {
     child: RepaintBoundary(
       child: RotationTransition(
         turns: _c,
-        child: CustomPaint(size: Size.square(widget.size), painter: _RaysPainter(widget.color, widget.rays)),
+        child: RepaintBoundary(
+          child: StillPaint(size: Size.square(widget.size), painter: _RaysPainter(widget.color, widget.rays)),
+        ),
       ),
     ),
   );
 }
 
-class _RaysPainter extends CustomPainter {
-  _RaysPainter(this.color, this.rays);
+class _RaysPainter extends StillPainter {
+  const _RaysPainter(this.color, this.rays);
   final Color color;
   final int rays;
 
@@ -667,5 +736,8 @@ class _RaysPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RaysPainter old) => old.color != color || old.rays != rays;
+  Object get traits => (color, rays);
+
+  @override
+  double over(Size size) => 0;
 }

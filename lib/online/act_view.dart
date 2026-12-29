@@ -9,6 +9,7 @@ import '../game/titles.dart' show count;
 import '../widgets/big_button.dart';
 import '../widgets/category_look.dart';
 import '../widgets/fit.dart';
+import '../widgets/juice.dart';
 import '../widgets/medal.dart';
 import '../widgets/player_avatar.dart';
 import '../widgets/show_title.dart';
@@ -101,7 +102,7 @@ class RoomAct extends StatelessWidget {
       const SizedBox(height: 10),
       BigButton(
         label: 'صعبة! كلمة ثانية',
-        icon: Icons.skip_next_rounded,
+        icon: Icons.keyboard_double_arrow_left_rounded,
         color: const Color(0xFF6A3FC4),
         height: 56,
         onPressed: called
@@ -124,13 +125,13 @@ class RoomAct extends StatelessWidget {
             avatar: actor.avatar,
             color: actor.tint,
             size: fitted(context, 150, 176),
-          ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.012, end: .012, duration: 500.ms, curve: Curves.easeInOut),
+          ).restless((a) => a.rotate(begin: -.012, end: .012, duration: 500.ms, curve: Curves.easeInOut)),
           const SizedBox(height: 14),
           ShowTitle('الدور على ${actor.name}!', size: 52, color: Color.lerp(actor.tint, Colors.white, .12)!, edge: SlabLook.deep(actor.tint, .6)),
         ],
       ),
     ),
-    HostRow(mood: HostMood.happy, line: 'طالعوا الكاميرا وصيحوا الجواب بالمكالمة! 📞🔊', size: fitted(context, 96, 108)),
+    HostRow(mood: HostMood.happy, line: 'طالعوا الكاميرا وصيحوا الجواب بالمكالمة! 📞', size: fitted(context, 96, 108)),
   ];
 }
 

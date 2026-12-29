@@ -87,9 +87,7 @@ class _LandingStarsState extends State<LandingStars> {
             .scale(begin: const Offset(3, 3), end: const Offset(1, 1), curve: Curves.easeInCubic, duration: _falling)
             .then()
             .shake(hz: 5, rotation: .06, duration: 260.ms)
-            .then(delay: (900 + 200 * i).ms)
-            .animate(onPlay: (c) => c.repeat(reverse: true))
-            .rotate(begin: -.02, end: .02, duration: 1400.ms, curve: Curves.easeInOut),
+            .restless((a) => a.rotate(begin: -.02, end: .02, duration: 1400.ms, curve: Curves.easeInOut)),
       ],
     );
   }

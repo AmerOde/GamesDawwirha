@@ -99,14 +99,7 @@ class _RoomRevealState extends State<RoomReveal> {
           ),
         ),
         const SizedBox(height: 8),
-        HostGo(
-          s: s,
-          isHost: widget.isHost,
-          label: last ? 'النتائج 📊' : 'التالي',
-          icon: last ? null : Icons.arrow_forward_rounded,
-          gold: last,
-          onNext: widget.onNext,
-        ),
+        HostGo(s: s, isHost: widget.isHost, label: last ? 'النتائج' : 'التالي', sign: last ? GameArt.trophy : null, onNext: widget.onNext),
         const SizedBox(height: 14),
       ],
     );
@@ -235,7 +228,7 @@ class _RoomRevealState extends State<RoomReveal> {
       if (ranked.isEmpty) const Text('ولا أحد صوّت! 😴', style: AppText.body, textAlign: TextAlign.center),
       for (final (i, x) in ranked.indexed) _row(i, _VoteRow(x, votes: counts[x.id]!, most: most, top: most >= 2 && counts[x.id] == most, who: _who(x.id))),
       const SizedBox(height: 5),
-      _gains(empty: 'ما في أغلبية… ما أحد أخذ نقاط 🤷'),
+      _gains(empty: 'ما في أغلبية… ما أحد أخذ نقاط 😅'),
     ];
   }
 

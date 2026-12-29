@@ -4,7 +4,7 @@ import '../core/theme.dart';
 import '../widgets/ink_stamp.dart';
 import '../widgets/juice.dart';
 import '../widgets/slab.dart';
-import '../widgets/still_picture.dart';
+import '../widgets/still_paint.dart';
 import '../widgets/tokens.dart';
 import '../widgets/woven_title.dart';
 import 'case_file.dart';
@@ -39,8 +39,7 @@ class CaseFolder extends StatelessWidget {
         child: PressScale(
           onTap: onTap,
           scale: .97,
-          child: StillPicture(
-            key: ValueKey((open, stars)),
+          child: StillCard(
             child: LayoutBuilder(
               builder: (context, box) {
                 final tab = switch ((number - 1) % 3) {
@@ -48,7 +47,7 @@ class CaseFolder extends StatelessWidget {
                   1 => (box.maxWidth - _FolderPainter.tab.width) / 2,
                   _ => 24.0,
                 };
-                return CustomPaint(
+                return StillPaint(
                   painter: _FolderPainter(look: look, at: tab),
                   child: Stack(
                     children: [
@@ -117,7 +116,7 @@ class CaseFolder extends StatelessWidget {
 }
 
 /// A folder of thick paper with a tab, and what is in it looking out.
-class _FolderPainter extends CustomPainter {
+class _FolderPainter extends StillPainter {
   const _FolderPainter({required this.look, required this.at});
   final SlabLook look;
 
@@ -197,5 +196,8 @@ class _FolderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FolderPainter old) => old.look != look || old.at != at;
+  Object get traits => (look, at);
+
+  @override
+  double over(Size size) => 1;
 }

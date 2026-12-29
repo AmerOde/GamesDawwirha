@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// A thick golden frame with a picture or a board in it.
 class GoldFrame extends StatelessWidget {
@@ -14,7 +15,7 @@ class GoldFrame extends StatelessWidget {
   static const depth = 5.0;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     painter: GoldFramePainter(wide: wide, radius: radius, depth: depth),
     child: Padding(
       padding: EdgeInsets.fromLTRB(wide, wide, wide, wide + depth),
@@ -25,7 +26,7 @@ class GoldFrame extends StatelessWidget {
 
 /// Paints a [GoldFrame] over all of its box, with a dark groove where what is
 /// in it begins.
-class GoldFramePainter extends CustomPainter {
+class GoldFramePainter extends StillPainter {
   const GoldFramePainter({this.wide = 7, this.radius = 20, this.depth = GoldFrame.depth, this.top = 0});
   final double wide, radius, depth;
 
@@ -66,5 +67,5 @@ class GoldFramePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(GoldFramePainter old) => old.wide != wide || old.radius != radius || old.depth != depth || old.top != top;
+  Object get traits => (wide, radius, depth, top);
 }

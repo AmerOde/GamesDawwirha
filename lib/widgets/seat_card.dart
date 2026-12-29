@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// Someone in the majlis, on a card in their [color]. Their portrait leans out
 /// over it.
@@ -55,7 +56,7 @@ class FreeSeat extends StatelessWidget {
     onTap: onTap,
     child: const Padding(
       padding: EdgeInsetsDirectional.fromSTEB(14, 8, 3, 3),
-      child: CustomPaint(
+      child: StillPaint(
         painter: _SeatPainter(),
         child: Center(child: Icon(Icons.person_rounded, size: 32, color: Color(0x66FFF6E5))),
       ),
@@ -64,7 +65,7 @@ class FreeSeat extends StatelessWidget {
 }
 
 /// A dashed line around it.
-class _SeatPainter extends CustomPainter {
+class _SeatPainter extends StillPainter {
   const _SeatPainter();
 
   @override
@@ -88,5 +89,5 @@ class _SeatPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SeatPainter old) => false;
+  Object get traits => ();
 }

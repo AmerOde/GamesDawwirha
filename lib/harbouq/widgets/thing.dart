@@ -14,7 +14,18 @@ class Thing extends StatelessWidget {
   /// have to be of one kind.
   final bool painted;
 
-  static const _more = {'⏳': GameArt.hourglass, '💡': GameArt.bulb, '🧠': GameArt.brain, '🏆': GameArt.bigTrophy, '👑': GameArt.bigCrown};
+  static const _more = {
+    '⏳': GameArt.hourglass,
+    '💡': GameArt.bulb,
+    '🧠': GameArt.brain,
+    '🏆': GameArt.bigTrophy,
+    '👑': GameArt.bigCrown,
+    '🥇': GameArt.goldMedal,
+    '🎖️': GameArt.silverMedal,
+    '⚡': GameArt.lightning,
+    '⚔️': GameArt.duel,
+    '🕵️': GameArt.mystery,
+  };
 
   static String? art(String emoji) => switch (eyeArt[emoji] ?? (emoji == '🏕️' ? 'tent' : null)) {
     final name? => 'assets/images/harbouq/eye/eye_$name.webp',

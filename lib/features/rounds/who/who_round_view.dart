@@ -14,6 +14,7 @@ import '../../../widgets/background_theme.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
+import '../../../widgets/juice.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/player_avatar.dart';
 import '../../../widgets/round_progress.dart';
@@ -183,14 +184,7 @@ class _WhoRoundViewState extends ConsumerState<WhoRoundView> {
       quick: _q > 0,
       onOpen: _open,
       counts: _result?.counts,
-      page: (_) => WhoFrontPage(
-        question: _question.text,
-        result: _result!,
-        game: _game,
-        nextLabel: _lastQuestion ? roundEndLabel(_game) : 'السؤال الجاي',
-        lastStep: _lastQuestion,
-        onNext: _next,
-      ),
+      page: (_) => WhoFrontPage(question: _question.text, result: _result!, game: _game, last: _lastQuestion, onNext: _next),
     ),
   };
 }
@@ -217,7 +211,7 @@ class _QuestionStage extends StatelessWidget {
         ),
         HostRow(mood: HostMood.cheeky, line: line),
         const SizedBox(height: 12),
-        BigButton(label: 'يلا نصوّت 🗳️', onPressed: onStart),
+        BigButton(label: 'يلا نصوّت', sign: GameArt.chest, onPressed: onStart),
         const SizedBox(height: 18),
       ],
     );
@@ -264,7 +258,7 @@ class _QuestionCard extends StatelessWidget {
               emoji: '🤭',
               asset: GameArt.who,
               size: 66,
-            ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.02, end: .02, duration: 700.ms, curve: Curves.easeInOut),
+            ).restless((a) => a.rotate(begin: -.02, end: .02, duration: 700.ms, curve: Curves.easeInOut)),
           ),
         ],
       ),

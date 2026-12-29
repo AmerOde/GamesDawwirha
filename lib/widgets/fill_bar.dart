@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// A bar that is [full] to its share, 0 to 1: a groove with light in it. It
 /// fills from where the reading starts.
@@ -10,13 +11,13 @@ class FillBar extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     size: Size(double.infinity, high),
     painter: _FillPainter(full, color, toLeft: Directionality.of(context) == TextDirection.rtl),
   );
 }
 
-class _FillPainter extends CustomPainter {
+class _FillPainter extends StillPainter {
   const _FillPainter(this.full, this.color, {required this.toLeft});
   final double full;
   final Color color;
@@ -55,5 +56,5 @@ class _FillPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FillPainter old) => old.full != full || old.color != color || old.toLeft != toLeft;
+  Object get traits => (full, color, toLeft);
 }

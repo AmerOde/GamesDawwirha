@@ -7,6 +7,7 @@ import '../../../core/theme.dart';
 import '../../../game/models.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
+import '../../../widgets/game_icon.dart';
 import '../../../widgets/player_bust.dart';
 import '../../../widgets/show_time.dart';
 import '../../../widgets/show_title.dart';
@@ -99,7 +100,7 @@ class DuelIntro extends StatelessWidget {
               Expanded(child: Middle(children: [for (final (i, rule) in _rules.indexed) _comes(1350 + 120 * i, _rule(rule))])),
               _comes(1500, HostRow(mood: HostMood.angry, line: line)),
               const SizedBox(height: 12),
-              BigButton(label: 'جاهزين ⚔️', color: AppColors.coral, onPressed: onReady),
+              BigButton(label: 'جاهزين', sign: GameArt.duel, color: AppColors.coral, onPressed: onReady),
               const SizedBox(height: 18),
             ],
           ),

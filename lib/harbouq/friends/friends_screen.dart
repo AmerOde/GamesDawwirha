@@ -26,6 +26,7 @@ import '../../widgets/night_background.dart';
 import '../../widgets/sadu.dart';
 import '../../widgets/show_title.dart';
 import '../../widgets/slab.dart';
+import '../../widgets/still_paint.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../harbouq_game.dart';
@@ -252,7 +253,7 @@ class _VersusCard extends StatelessWidget {
     );
     return GoldFrame(
       radius: 26,
-      child: CustomPaint(
+      child: StillPaint(
         painter: const _StagePainter(),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 24, 8, 12),
@@ -274,7 +275,7 @@ class _VersusCard extends StatelessWidget {
                     GameArt.duel,
                     height: 66,
                     filterQuality: FilterQuality.medium,
-                  ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.08, duration: 900.ms, curve: Curves.easeInOut),
+                  ).restless((a) => a.scaleXY(begin: 1, end: 1.08, duration: 900.ms, curve: Curves.easeInOut)),
                   if (r != null)
                     Slab(
                       look: SlabLook.gold,
@@ -313,7 +314,7 @@ class _VersusCard extends StatelessWidget {
 
 /// The two halves: yours is violet, theirs red, with a slanted golden edge
 /// between them.
-class _StagePainter extends CustomPainter {
+class _StagePainter extends StillPainter {
   const _StagePainter();
 
   @override
@@ -338,7 +339,10 @@ class _StagePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StagePainter old) => false;
+  Object get traits => _StagePainter;
+
+  @override
+  double over(Size size) => 0;
 }
 
 /// The colors of the friends, one after the other.

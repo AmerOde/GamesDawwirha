@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
 import '../../widgets/tokens.dart';
@@ -93,7 +94,7 @@ class _Stop extends StatelessWidget {
             look: const SlabLook(light: Color(0xFF8E80B4), face: Color(0xFF5B4B86), side: Color(0xFF2C2050)),
             core: SlabLook.off,
           );
-    if (here) coin = coin.animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.09, duration: 650.ms, curve: Curves.easeInOut);
+    if (here) coin = coin.restless((a) => a.scaleXY(begin: 1, end: 1.09, duration: 650.ms, curve: Curves.easeInOut));
     final plate = PressSlab(
       look: open ? SlabLook.violet : SlabLook.off,
       radius: 18,

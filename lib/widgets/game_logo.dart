@@ -30,6 +30,14 @@ class GameLogo extends StatefulWidget {
   static const aspect = 596 / 944;
   static const _word = Rect.fromLTWH(83, 155, 776, 353), _crown = Rect.fromLTWH(329, 3, 266, 210);
 
+  /// What a logo of this [width] is made of, to have it ready before it is shown.
+  static List<ImageProvider> pictures(BuildContext context, double width) => [
+    for (final (asset, at) in const [(GameArt.logoWord, _word), (GameArt.logoCrown, _crown)]) _picture(context, width, asset, at),
+  ];
+
+  static ImageProvider _picture(BuildContext context, double width, String asset, Rect at) =>
+      ResizeImage.resizeIfNeeded((at.width * width / size.width * MediaQuery.devicePixelRatioOf(context)).round(), null, AssetImage(asset));
+
   @override
   State<GameLogo> createState() => _GameLogoState();
 }
@@ -57,11 +65,9 @@ class _GameLogoState extends State<GameLogo> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    final glass = widget.width / GameLogo.size.width * MediaQuery.devicePixelRatioOf(context);
-    Widget art(String asset, Rect at) => Image.asset(
-      asset,
+    Widget art(String asset, Rect at) => Image(
+      image: GameLogo._picture(context, widget.width, asset, at),
       fit: BoxFit.fill,
-      cacheWidth: (at.width * glass).round(),
       filterQuality: FilterQuality.medium,
       errorBuilder: (_, _, _) => const SizedBox(),
     );

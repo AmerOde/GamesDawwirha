@@ -100,11 +100,13 @@ class Sfx {
     Sound.wipe: 'wipe',
   };
 
-  Future<void> init() async {
+  /// Reads them all, once there is time for it [after] something else.
+  Future<void> init({Future<void>? after}) async {
     try {
       mutedNotifier.value = (await Saves.open()).flag(Save.muted) ?? false;
     } catch (_) {}
     if (!kIsWeb) await AudioPlayer.global.setAudioContext(context);
+    await after;
     await Future.wait(files.values.map(_box.load));
   }
 

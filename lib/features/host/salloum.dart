@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:ui' show BoxHeightStyle;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme.dart';
 import '../../widgets/fit.dart';
+import '../../widgets/juice.dart';
+import '../../widgets/still_paint.dart';
 
 /// The host's moods, as listed in GAME_DESIGN.md §5, plus the extra
 /// expressions from the character sheet.
@@ -123,9 +127,10 @@ class _SalloumState extends State<Salloum> with SingleTickerProviderStateMixin {
     final lively = livelyMoods.contains(widget.mood);
     return SizedBox.square(
       dimension: widget.size,
-      child: face
-          .animate(key: ValueKey(lively), onPlay: (c) => c.repeat(reverse: true))
-          .moveY(begin: 0, end: lively ? -8 : -3, duration: lively ? 380.ms : 1400.ms, curve: Curves.easeInOut),
+      child: face.restless(
+        key: ValueKey(lively),
+        (a) => a.moveY(begin: 0, end: lively ? -8 : -3, duration: lively ? 380.ms : 1400.ms, curve: Curves.easeInOut),
+      ),
     );
   }
 }
@@ -553,63 +558,144 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final style = AppText.body.copyWith(color: AppColors.ink, fontSize: 19);
-    final still = MediaQuery.disableAnimationsOf(context);
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: widget.maxWidth),
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (_, _) {
-          final v = still ? 1.0 : _c.value;
-          // A quick squash-and-pop at the start of each line.
-          final pop = v < .25 ? 1 + .06 * sin(v / .25 * pi) : 1.0;
-          return Transform.scale(
-            scale: pop,
+    final far = MediaQuery.disableAnimationsOf(context) ? kAlwaysCompleteAnimation : _c;
+    return RepaintBoundary(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: widget.maxWidth),
+        child: AnimatedBuilder(
+          animation: far,
+          builder: (_, child) => Transform.scale(
+            // A quick squash-and-pop at the start of each line.
+            scale: far.value < .25 ? 1 + .06 * sin(far.value / .25 * pi) : 1,
             alignment: widget.fromAbove ? Alignment.topCenter : (widget.tailOnRight ? Alignment.bottomRight : Alignment.bottomLeft),
-            child: CustomPaint(
-              painter: _BubblePainter(widget.tailOnRight, widget.fromAbove),
-              child: Padding(
-                padding: widget.fromAbove ? const EdgeInsets.fromLTRB(18, 24, 18, 14) : const EdgeInsets.fromLTRB(18, 14, 18, 24),
-                child: ShrinkToFit(
-                  child: Text.rich(_spoken(widget.text, v, style), style: style, textAlign: TextAlign.center),
+            child: child,
+          ),
+          child: StillPaint(
+            painter: _BubblePainter(widget.tailOnRight, widget.fromAbove),
+            child: Padding(
+              padding: widget.fromAbove ? const EdgeInsets.fromLTRB(18, 24, 18, 14) : const EdgeInsets.fromLTRB(18, 14, 18, 24),
+              child: ShrinkToFit(
+                child: _Said(
+                  widget.text,
+                  far: far,
+                  child: Text(
+                    widget.text,
+                    style: AppText.body.copyWith(color: AppColors.ink, fontSize: 19),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
+}
 
-  /// The line with the words not said yet made clear. Words are split on
-  /// spaces only, so Arabic letters inside a word always stay joined.
-  static TextSpan _spoken(String text, double v, TextStyle style) {
-    if (v >= 1) return TextSpan(text: text);
-    final words = text.split(' ');
-    final said = v * text.length;
-    var at = 0;
-    final spans = <TextSpan>[];
-    for (var i = 0; i < words.length; i++) {
-      final w = i == words.length - 1 ? words[i] : '${words[i]} ';
-      final from = at.toDouble();
-      at += w.length;
-      // Each word fades in over the time of its own letters.
-      final a = ((said - from) / max(w.length, 1)).clamp(0.0, 1.0);
-      spans.add(
-        TextSpan(
-          text: w,
-          style: style.copyWith(color: style.color!.withValues(alpha: a)),
-        ),
-      );
+/// Lets a line on the bubble be heard word by word. It is set only once, as a
+/// whole; what isn't said yet lies under the color of the bubble.
+class _Said extends SingleChildRenderObjectWidget {
+  const _Said(this.text, {required this.far, required Text super.child});
+  final String text;
+
+  /// How far he is with it, 0 to 1.
+  final Animation<double> far;
+
+  @override
+  _RenderSaid createRenderObject(BuildContext context) => _RenderSaid(text, far);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderSaid renderObject) => renderObject
+    ..text = text
+    ..far = far;
+}
+
+class _RenderSaid extends RenderProxyBox {
+  _RenderSaid(this._text, this._far);
+
+  String _text;
+  set text(String text) {
+    if (text == _text) return;
+    _text = text;
+    _words = null;
+    markNeedsPaint();
+  }
+
+  Animation<double> _far;
+  set far(Animation<double> far) {
+    if (far == _far) return;
+    if (attached) {
+      _far.removeListener(markNeedsPaint);
+      far.addListener(markNeedsPaint);
     }
-    return TextSpan(children: spans);
+    _far = far;
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _far.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _far.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  /// The place of each word, the letters before it, and its own.
+  List<({List<Rect> at, int before, int letters})>? _words;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    _words = null;
+  }
+
+  List<({List<Rect> at, int before, int letters})> _find() {
+    final line = child! as RenderParagraph;
+    return [
+      for (final word in RegExp('[^ ]* ?').allMatches(_text))
+        if (word.end > word.start)
+          (
+            at: [
+              for (final box in line.getBoxesForSelection(
+                TextSelection(baseOffset: word.start, extentOffset: word.end),
+                boxHeightStyle: BoxHeightStyle.max,
+              ))
+                // Above the letters there is room, but dots reach out below.
+                box.toRect().translate(0, (box.bottom - box.top) * .11),
+            ],
+            before: word.start,
+            letters: word.end - word.start,
+          ),
+    ];
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    if (_far.value >= 1) return;
+    final heard = _far.value * _text.length;
+    for (final (:at, :before, :letters) in _words ??= _find()) {
+      // Each word fades in over the time of its own letters.
+      final left = 1 - ((heard - before) / letters).clamp(0.0, 1.0);
+      if (left == 0) continue;
+      final cover = Paint()..color = _BubblePainter.face.withValues(alpha: left);
+      for (final box in at) {
+        context.canvas.drawRect(box.shift(offset), cover);
+      }
+    }
   }
 }
 
-class _BubblePainter extends CustomPainter {
-  _BubblePainter(this.tailOnRight, this.fromAbove);
+class _BubblePainter extends StillPainter {
+  const _BubblePainter(this.tailOnRight, this.fromAbove);
   final bool tailOnRight;
   final bool fromAbove;
+  static const face = AppColors.cream;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -634,9 +720,9 @@ class _BubblePainter extends CustomPainter {
           ..strokeWidth = 5
           ..color = const Color(0xFF2A0F3A),
       )
-      ..drawPath(path, Paint()..color = AppColors.cream);
+      ..drawPath(path, Paint()..color = face);
   }
 
   @override
-  bool shouldRepaint(_BubblePainter old) => old.tailOnRight != tailOnRight || old.fromAbove != fromAbove;
+  Object get traits => (tailOnRight, fromAbove);
 }

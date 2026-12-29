@@ -25,7 +25,7 @@ class DialectRound extends RoundSpec {
   @override
   List<String> get intro => DialectLines.intro;
 
-  static const _silent = '🔇 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع';
+  static const _silent = '🤫 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع';
 
   @override
   List<String> rules(GameState game) => [

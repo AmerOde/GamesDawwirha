@@ -105,7 +105,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
       error = await f(() => mounted && me == _try).timeout(const Duration(seconds: 15));
     } catch (e, st) {
       Telemetry.error(e, st, where: 'online entry');
-      error = 'ما قدرنا نتصل 📶 تأكد من النت وجرّب مرة ثانية';
+      error = 'ما قدرنا نتصل 😕 تأكد من النت وجرّب مرة ثانية';
       _try++;
       // Whatever it was that didn't come, the next try asks for it again.
       if (mounted) {
@@ -142,7 +142,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
 
   Future<void> _join() => _busyWith((wanted) async {
     final code = _code.text.trim(), name = _name.text.trim(), emoji = _face;
-    if (code.length != 4) return 'الكود أربع أرقام 🔢';
+    if (code.length != 4) return 'الكود أربع أرقام 😉';
     final cases = ref.read(casesProvider.future);
     final conn = await ref.read(onlineProvider.future);
     final json = await conn.backend.peek(code);

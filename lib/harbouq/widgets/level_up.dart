@@ -53,9 +53,7 @@ class LevelUp extends StatelessWidget {
                       .fadeIn(duration: 150.ms)
                       .then()
                       .shake(hz: 5, rotation: .04, duration: 300.ms)
-                      .then()
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .scaleXY(begin: 1, end: 1.06, duration: 700.ms, curve: Curves.easeInOut),
+                      .restless((a) => a.scaleXY(begin: 1, end: 1.06, duration: 700.ms, curve: Curves.easeInOut)),
                 ],
               ),
             ),

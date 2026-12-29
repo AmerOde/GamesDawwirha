@@ -18,6 +18,7 @@ import '../../../widgets/category_look.dart';
 import '../../../widgets/countdown_ring.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
+import '../../../widgets/juice.dart';
 import '../../../widgets/medal.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/pause_scope.dart';
@@ -214,7 +215,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
                       children: [
                         _flash == TiltAction.correct
                             ? Medal.icon(Icons.check_rounded, size: 150, core: SlabLook.right)
-                            : Medal.icon(Icons.skip_next_rounded, size: 150, core: SlabLook.of(AppColors.orange, text: Colors.white)),
+                            : Medal.icon(Icons.keyboard_double_arrow_left_rounded, size: 150, core: SlabLook.of(AppColors.orange, text: Colors.white)),
                         const SizedBox(height: 10),
                         ShowTitle.cream(_flash == TiltAction.correct ? 'صح!' : 'تخطّي', size: 84),
                       ],
@@ -240,11 +241,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
         Expanded(
           child: Middle(
             children: [
-              const GameIcon(
-                emoji: '🤳',
-                asset: GameArt.phone,
-                size: 112,
-              ).animate(onPlay: (c) => c.repeat(reverse: true)).rotate(begin: -.04, end: .04, duration: 900.ms),
+              const GameIcon(emoji: '🤳', asset: GameArt.phone, size: 112).restless((a) => a.rotate(begin: -.04, end: .04, duration: 900.ms)),
               const SizedBox(height: 8),
               const ShowTitle('حط الجوال على جبينك', size: 40),
               const Text('والشاشة لجهة الربع، لا تطالع فيها!', style: AppText.body, textAlign: TextAlign.center),
@@ -307,11 +304,18 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
         Row(
           children: [
             Expanded(
-              child: BigButton(label: 'تخطّي ⏭️', color: AppColors.orange, height: 64, onPressed: () => _act(TiltAction.skip)),
+              child: BigButton(label: 'تخطّي', icon: Icons.keyboard_double_arrow_left_rounded, height: 64, onPressed: () => _act(TiltAction.skip)),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: BigButton(label: 'صح ✅', color: AppColors.turquoise, textColor: AppColors.ink, height: 64, onPressed: () => _act(TiltAction.correct)),
+              child: BigButton(
+                label: 'صح',
+                icon: Icons.check_rounded,
+                color: AppColors.turquoise,
+                textColor: AppColors.ink,
+                height: 64,
+                onPressed: () => _act(TiltAction.correct),
+              ),
             ),
           ],
         ),
@@ -323,7 +327,6 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
   Widget _done() {
     final g = widget.game;
     final good = _guessed > 0;
-    final last = g.isLastTurn;
     return Column(
       children: [
         const SizedBox(height: 16),
@@ -354,7 +357,11 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
                             mainAxisSize: MainAxisSize.min,
                             spacing: 6,
                             children: [
-                              Icon(ok ? Icons.check_circle_rounded : Icons.skip_next_rounded, size: 22, color: ok ? Colors.white : AppColors.sand),
+                              Icon(
+                                ok ? Icons.check_circle_rounded : Icons.keyboard_double_arrow_left_rounded,
+                                size: 22,
+                                color: ok ? Colors.white : AppColors.sand,
+                              ),
                               Flexible(
                                 child: Text(w.text, style: AppText.body.copyWith(fontSize: 18, height: 1.3, color: ok ? Colors.white : AppColors.sand)),
                               ),
@@ -367,14 +374,7 @@ class _ActTurnViewState extends ConsumerState<ActTurnView> with PausableState {
         ),
         HostRow(mood: good ? HostMood.celebrating : HostMood.facepalm, line: _doneLine),
         const SizedBox(height: 10),
-        BigButton(
-          label: last ? roundEndLabel(g) : 'اللي بعده',
-          icon: last ? null : Icons.arrow_forward_rounded,
-          color: last ? AppColors.gold : AppColors.orange,
-          textColor: last ? AppColors.ink : Colors.white,
-          height: 60,
-          onPressed: () => ref.read(gameProvider.notifier).endTurn(),
-        ),
+        NextButton(game: g, last: g.isLastTurn, label: 'اللي بعده', onPressed: () => ref.read(gameProvider.notifier).endTurn()),
         const SizedBox(height: 14),
       ],
     );
@@ -471,11 +471,7 @@ class _TiltHint extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Column(
           children: [
-            Medal.icon(
-              way,
-              size: 50,
-              look: look,
-            ).animate(onPlay: (ctl) => ctl.repeat(reverse: true)).moveY(begin: -2 * dir, end: 5 * dir, duration: 600.ms, curve: Curves.easeInOut),
+            Medal.icon(way, size: 50, look: look).restless((a) => a.moveY(begin: -2 * dir, end: 5 * dir, duration: 600.ms, curve: Curves.easeInOut)),
             const SizedBox(height: 7),
             Text(text, style: AppText.body.copyWith(fontSize: 18, height: 1.2)),
           ],

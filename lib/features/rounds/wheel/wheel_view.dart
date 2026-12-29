@@ -574,7 +574,8 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
     ).animate(delay: 700.ms).fadeIn().slideY(begin: .5),
     _Stage.spinning => null,
     _Stage.dare when _free => BigButton(
-      label: 'سلمت! 🎉',
+      label: 'سلمت!',
+      icon: Icons.celebration_rounded,
       color: AppColors.gold,
       textColor: AppColors.ink,
       height: 60,
@@ -583,7 +584,14 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
     _Stage.dare => Row(
       children: [
         Expanded(
-          child: BigButton(label: 'سوّيتها ✅', color: AppColors.turquoise, textColor: AppColors.ink, height: 60, onPressed: () => _decide(skipped: false)),
+          child: BigButton(
+            label: 'سوّيتها',
+            icon: Icons.check_rounded,
+            color: AppColors.turquoise,
+            textColor: AppColors.ink,
+            height: 60,
+            onPressed: () => _decide(skipped: false),
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(

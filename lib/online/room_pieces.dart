@@ -10,6 +10,7 @@ import '../features/host/salloum.dart';
 import '../widgets/big_button.dart';
 import '../widgets/countdown_ring.dart';
 import '../widgets/game_icon.dart';
+import '../widgets/juice.dart';
 import '../widgets/medal.dart';
 import '../widgets/player_avatar.dart';
 import '../widgets/show_card.dart';
@@ -103,7 +104,8 @@ class RoomKey extends StatelessWidget {
 
 /// A line on top about what everyone is waiting for.
 class RoomNotice extends StatelessWidget {
-  const RoomNotice(this.text, {super.key});
+  const RoomNotice(this.icon, this.text, {super.key});
+  final IconData icon;
   final String text;
 
   @override
@@ -116,10 +118,19 @@ class RoomNotice extends StatelessWidget {
         radius: 17,
         depth: 4,
         padding: const EdgeInsets.fromLTRB(14, 5, 14, 6),
-        child: Text(
-          text,
-          style: AppText.button.copyWith(fontSize: 16.5, height: 1.35, color: AppColors.ink),
-          textAlign: TextAlign.center,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 8,
+          children: [
+            Icon(icon, size: 21, color: AppColors.ink),
+            Flexible(
+              child: Text(
+                text,
+                style: AppText.button.copyWith(fontSize: 16.5, height: 1.35, color: AppColors.ink),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
         ),
       ),
     ),
@@ -286,22 +297,14 @@ class _Answered extends StatelessWidget {
 /// What goes on when the host says so: a button on their phone, and on the
 /// others that everyone waits for them.
 class HostGo extends StatelessWidget {
-  const HostGo({
-    super.key,
-    required this.s,
-    required this.isHost,
-    required this.label,
-    this.icon = Icons.arrow_forward_rounded,
-    this.gold = false,
-    this.onNext,
-  });
+  const HostGo({super.key, required this.s, required this.isHost, required this.label, this.icon = Icons.arrow_forward_rounded, this.sign, this.onNext});
   final RoomState s;
   final bool isHost;
   final String label;
-  final IconData? icon;
+  final IconData icon;
 
-  /// It ends something.
-  final bool gold;
+  /// It ends something: a picture of what comes then, on gold.
+  final String? sign;
   final VoidCallback? onNext;
 
   static const _high = 64.0;
@@ -311,10 +314,11 @@ class HostGo extends StatelessWidget {
     if (isHost) {
       return BigButton(
         label: label,
-        icon: icon,
+        icon: sign == null ? icon : null,
+        sign: sign,
         height: _high,
-        color: gold ? AppColors.gold : AppColors.orange,
-        textColor: gold ? AppColors.ink : Colors.white,
+        color: sign == null ? AppColors.orange : AppColors.gold,
+        textColor: sign == null ? Colors.white : AppColors.ink,
         onPressed: onNext,
       );
     }
@@ -356,12 +360,14 @@ class Waiting extends StatelessWidget {
     spacing: size * .5,
     children: [
       for (var i = 0; i < 3; i++)
-        Medal(size: size)
-            .animate(onPlay: (c) => c.repeat())
-            .moveY(begin: 0, end: -size * .62, delay: (130 * i).ms, duration: 230.ms, curve: Curves.easeOut)
-            .then()
-            .moveY(begin: 0, end: size * .62, duration: 230.ms, curve: Curves.easeIn)
-            .then(delay: (620 - 130 * i).ms),
+        Medal(size: size).restless(
+          back: false,
+          (a) => a
+              .moveY(begin: 0, end: -size * .62, delay: (130 * i).ms, duration: 230.ms, curve: Curves.easeOut)
+              .then()
+              .moveY(begin: 0, end: size * .62, duration: 230.ms, curve: Curves.easeIn)
+              .then(delay: (620 - 130 * i).ms),
+        ),
     ],
   );
 }

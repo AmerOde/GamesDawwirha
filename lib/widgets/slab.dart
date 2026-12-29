@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/sfx.dart';
 import '../core/theme.dart';
+import 'still_paint.dart';
 
 /// The colors of a [Slab]: its face at the upper edge and further down, the
 /// side of it that is seen below, and what is written on it.
@@ -94,14 +95,14 @@ class Slab extends StatelessWidget {
   static const ink = Color(0xFF2A0F3A), line = 2.5;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     painter: SlabPainter(look: look, radius: radius, depth: depth, down: down, rim: rim, gloss: gloss, shadow: shadow, wide: wide),
     child: Padding(padding: EdgeInsets.fromLTRB(line, line + depth * down, line, line + depth * (1 - down)).add(padding), child: child),
   );
 }
 
 /// Paints a [Slab] over all of its box.
-class SlabPainter extends CustomPainter {
+class SlabPainter extends StillPainter {
   const SlabPainter({required this.look, this.radius = 20, this.depth = 5, this.down = 0, this.rim, this.gloss = true, this.shadow = true, this.wide = 1.8});
   final SlabLook look;
   final double radius, depth, down, wide;
@@ -161,15 +162,7 @@ class SlabPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(SlabPainter old) =>
-      old.look != look ||
-      old.radius != radius ||
-      old.depth != depth ||
-      old.down != down ||
-      old.rim != rim ||
-      old.gloss != gloss ||
-      old.shadow != shadow ||
-      old.wide != wide;
+  Object get traits => (look, radius, depth, down, rim, gloss, shadow, wide);
 }
 
 /// A [Slab] to press: it sinks under the finger.

@@ -202,8 +202,8 @@ class _RoomCaseState extends State<RoomCase> {
             ),
             const SizedBox(height: 8),
             BigButton(
-              label: _accusing ? 'ارجع للأدلة' : 'اتّهم 👉',
-              icon: _accusing ? Icons.search_rounded : null,
+              label: _accusing ? 'ارجع للأدلة' : 'اتّهم',
+              icon: _accusing ? Icons.search_rounded : Icons.gavel_rounded,
               color: _accusing ? const Color(0xFF6A3FC4) : AppColors.coral,
               height: 58,
               onPressed: () => setState(() => _accusing = !_accusing),

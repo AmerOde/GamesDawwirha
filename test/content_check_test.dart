@@ -232,7 +232,7 @@ void main() {
             'share': 25,
             'app': '1.0',
             'access': 'free',
-            'art': 'assets/images/rounds/round_trivia.png',
+            'art': 'assets/images/rounds/round_trivia.webp',
           }),
         ),
         isEmpty,

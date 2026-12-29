@@ -5,6 +5,7 @@ import 'gold_frame.dart';
 import 'lit_picture.dart';
 import 'medal.dart';
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// A setting with a picture, a line of explanation and a switch: all of it can
 /// be pressed. Without [onChanged] its light is off and it stays as it is.
@@ -158,7 +159,7 @@ class GameSwitch extends StatelessWidget {
       tween: Tween(end: value ? 1 : 0),
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      builder: (_, on, _) => CustomPaint(
+      builder: (_, on, _) => StillPaint(
         size: const Size(62, 36),
         painter: _SwitchPainter(on, enabled: enabled, rtl: rtl),
       ),
@@ -166,7 +167,7 @@ class GameSwitch extends StatelessWidget {
   }
 }
 
-class _SwitchPainter extends CustomPainter {
+class _SwitchPainter extends StillPainter {
   const _SwitchPainter(this.on, {required this.enabled, required this.rtl});
 
   /// 0 to 1.
@@ -212,5 +213,5 @@ class _SwitchPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SwitchPainter old) => old.on != on || old.enabled != enabled || old.rtl != rtl;
+  Object get traits => (on, enabled, rtl);
 }

@@ -285,12 +285,12 @@ void main() {
 
     test('and also when only a picture was changed, or it is out and not switched on yet', () async {
       final desk = FakeDesk(), box = page(desk), draft = await open(box);
-      await draft.bring('assets/images/rounds/round_act_it.png', Uint8List.fromList([1]));
+      await draft.bring('assets/images/rounds/round_act_it.webp', Uint8List.fromList([1]));
       expect(box.read(untouchedProvider), isFalse);
       await Future<void>.delayed(const Duration(milliseconds: 1200));
       final next = page(desk);
       await open(next);
-      expect(next.read(draftProvider)!.content.assets, contains('assets/images/rounds/round_act_it.png'));
+      expect(next.read(draftProvider)!.content.assets, contains('assets/images/rounds/round_act_it.webp'));
 
       answer(next.read(draftProvider.notifier), next, 'غيره');
       await next.read(publishProvider.notifier).publish('x');
@@ -392,9 +392,9 @@ void main() {
       expect(await box.read(newForAppProvider.future), isEmpty);
       answer(draft, box, 'غيره');
       // The same picture again is nothing new, another one in its place is.
-      await draft.bring('assets/images/rounds/round_trivia.png', File('assets/images/rounds/round_trivia.png').readAsBytesSync());
-      await draft.bring('assets/images/rounds/round_act_it.png', Uint8List.fromList([1]));
-      expect(await box.read(newForAppProvider.future), ['assets/content/trivia_base.json', 'assets/images/rounds/round_act_it.png']);
+      await draft.bring('assets/images/rounds/round_trivia.webp', File('assets/images/rounds/round_trivia.webp').readAsBytesSync());
+      await draft.bring('assets/images/rounds/round_act_it.webp', Uint8List.fromList([1]));
+      expect(await box.read(newForAppProvider.future), ['assets/content/trivia_base.json', 'assets/images/rounds/round_act_it.webp']);
     });
 
     test('the days that passed are the days of the clock', () async {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// A thick round piece, like a coin: the letter of an answer, the number of a
 /// level, the sign for right or wrong.
@@ -39,7 +40,7 @@ class Medal extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     painter: MedalPainter(look: look, core: core),
     child: SizedBox.square(
       dimension: size,
@@ -49,7 +50,7 @@ class Medal extends StatelessWidget {
 }
 
 /// Paints a [Medal] into the middle of its box.
-class MedalPainter extends CustomPainter {
+class MedalPainter extends StillPainter {
   const MedalPainter({required this.look, this.core, this.ring});
   final SlabLook look;
   final SlabLook? core;
@@ -108,5 +109,8 @@ class MedalPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(MedalPainter old) => old.look != look || old.core != core || old.ring != ring;
+  Object get traits => (look, core, ring);
+
+  @override
+  double over(Size size) => size.shortestSide * .14;
 }

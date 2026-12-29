@@ -12,6 +12,7 @@ import '../../../game/models.dart';
 import '../../../widgets/big_button.dart';
 import '../../../widgets/fit.dart';
 import '../../../widgets/game_icon.dart';
+import '../../../widgets/juice.dart';
 import '../../../widgets/medal.dart';
 import '../../../widgets/night_background.dart';
 import '../../../widgets/show_card.dart';
@@ -165,7 +166,8 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
         if (_won == null || !_clear) return null;
         if (_won!) {
           return BigButton(
-            label: 'إصبع مين؟ 👑',
+            label: 'إصبع مين؟',
+            sign: GameArt.fingers,
             color: AppColors.gold,
             textColor: AppColors.ink,
             height: 60,
@@ -173,7 +175,7 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
               Sfx.instance.play(Sound.pop);
               setState(() {
                 _stage = _Stage.judge;
-                _line = 'صاحب الإصبع الفايز يرفع يده 🙋';
+                _line = 'صاحب الإصبع الفايز يرفع يده ✋';
                 _mood = HostMood.thinking;
               });
             },
@@ -187,14 +189,8 @@ class _FingersRoundViewState extends ConsumerState<FingersRoundView> {
     }
   }
 
-  Widget _nextButton(GameState g) => BigButton(
-    label: _last ? roundEndLabel(g) : 'التحدي الجاي',
-    icon: _last ? null : Icons.arrow_forward_rounded,
-    color: _last ? AppColors.gold : AppColors.orange,
-    textColor: _last ? AppColors.ink : Colors.white,
-    height: 60,
-    onPressed: _next,
-  ).animate().fadeIn(duration: 200.ms).slideY(begin: .6, curve: Curves.easeOutBack);
+  Widget _nextButton(GameState g) =>
+      NextButton(game: g, last: _last, label: 'التحدي الجاي', onPressed: _next).animate().fadeIn(duration: 200.ms).slideY(begin: .6, curve: Curves.easeOutBack);
 }
 
 class _RuleBanner extends StatelessWidget {
@@ -550,28 +546,21 @@ class FingerArenaState extends State<FingerArena> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const GameIcon(
-              emoji: '✋',
-              asset: GameArt.fingers,
-              size: 84,
-            ).animate(onPlay: (c) => c.repeat(reverse: true)).moveY(begin: -6, end: 6, duration: 700.ms, curve: Curves.easeInOut),
+            const GameIcon(emoji: '✋', asset: GameArt.fingers, size: 84).restless((a) => a.moveY(begin: -6, end: 6, duration: 700.ms, curve: Curves.easeInOut)),
             ShowTitle.cream(n == 0 ? 'حطّوا أصابعكم هنا' : '$n ${n == 1 ? 'إصبع' : 'أصابع'}', size: 33),
             Text(n < minFingers ? 'نحتاج $minFingers على الأقل' : 'ثبّتوا… بنبدأ 🔒', style: AppText.body.copyWith(color: AppColors.sand)),
           ],
         );
       case _Phase.armed:
-        return const ShowTitle.cream('لا تشيلون!', size: 48).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.06, duration: 500.ms);
+        return const ShowTitle.cream('لا تشيلون!', size: 48).restless((a) => a.scaleXY(begin: 1, end: 1.06, duration: 500.ms));
       case _Phase.go:
         return const ScreenTitle('شيلوا!!', art: GameArt.lightning, size: 64).animate().scale(begin: const Offset(1.8, 1.8), duration: 200.ms);
       case _Phase.bomb:
-        return const Text(
-          '💣',
-          style: TextStyle(fontSize: 110),
-        ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .9, end: 1.12, duration: 300.ms).shake(hz: 6, rotation: .05);
+        return const Text('💣', style: TextStyle(fontSize: 110)).restless((a) => a.scaleXY(begin: .9, end: 1.12, duration: 300.ms).shake(hz: 6, rotation: .05));
       case _Phase.boom:
         return const Text('💥', style: TextStyle(fontSize: 150)).animate().scale(begin: const Offset(.2, .2), curve: Curves.elasticOut, duration: 700.ms);
       case _Phase.luck:
-        return const Text('🍀', style: TextStyle(fontSize: 90)).animate(onPlay: (c) => c.repeat()).rotate(duration: 900.ms);
+        return const Text('🍀', style: TextStyle(fontSize: 90)).restless((a) => a.rotate(duration: 900.ms), back: false);
       case _Phase.done:
         final won = _fingers.values.any((f) => f.winner);
         return Column(
@@ -626,7 +615,7 @@ class FingerArenaState extends State<FingerArena> {
     if (f.winner) {
       dot = dot.animate().scale(begin: const Offset(.6, .6), end: const Offset(1.3, 1.3), curve: Curves.elasticOut, duration: 900.ms);
     } else if (!f.out && !safe && _phase != _Phase.done) {
-      dot = dot.animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: .94, end: 1.06, duration: 600.ms);
+      dot = dot.restless((a) => a.scaleXY(begin: .94, end: 1.06, duration: 600.ms));
     }
     return Positioned(
       key: ValueKey(pointer),

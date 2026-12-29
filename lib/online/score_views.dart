@@ -79,14 +79,7 @@ class RoomScores extends StatelessWidget {
           size: fitted(context, 92, 108),
         ).animate(delay: 500.ms).fadeIn(),
         const SizedBox(height: 10),
-        HostGo(
-          s: s,
-          isHost: isHost,
-          label: last ? 'شوف الفايز 👑' : 'الجولة الجاية',
-          icon: last ? null : Icons.arrow_forward_rounded,
-          gold: last,
-          onNext: onNext,
-        ),
+        HostGo(s: s, isHost: isHost, label: last ? 'شوف الفايز' : 'الجولة الجاية', sign: last ? GameArt.crown : null, onNext: onNext),
         const SizedBox(height: 14),
       ],
     );

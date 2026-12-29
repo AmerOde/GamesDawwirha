@@ -118,7 +118,13 @@ class _BetViewState extends ConsumerState<BetView> {
         ),
         HostRow(mood: HostMood.wink, line: _line),
         const SizedBox(height: 12),
-        BigButton(label: 'يلا نراهن', color: AppColors.gold, textColor: AppColors.ink, onPressed: () => setState(() => _stage = _Stage.handOff)),
+        BigButton(
+          label: 'يلا نراهن',
+          sign: GameArt.bet,
+          color: AppColors.gold,
+          textColor: AppColors.ink,
+          onPressed: () => setState(() => _stage = _Stage.handOff),
+        ),
         const SizedBox(height: 18),
       ],
     );
@@ -200,7 +206,7 @@ class _BetViewState extends ConsumerState<BetView> {
           ),
         ],
         const SizedBox(height: 14),
-        BigButton(label: 'راهنت 🤫', color: AppColors.gold, textColor: AppColors.ink, onPressed: ready ? _confirm : null),
+        BigButton(label: 'راهنت', icon: Icons.lock_rounded, color: AppColors.gold, textColor: AppColors.ink, onPressed: ready ? _confirm : null),
         const SizedBox(height: 18),
       ],
     );
@@ -324,7 +330,13 @@ class _BetRevealViewState extends ConsumerState<BetRevealView> {
               ),
               HostRow(mood: _none ? HostMood.sad : HostMood.happy, line: _none ? HostLines.betNone : _line, size: 86),
               const SizedBox(height: 12),
-              BigButton(label: 'شوف الفايز 👑', color: AppColors.gold, textColor: AppColors.ink, onPressed: () => ref.read(gameProvider.notifier).settleBets()),
+              BigButton(
+                label: 'شوف الفايز',
+                sign: GameArt.crown,
+                color: AppColors.gold,
+                textColor: AppColors.ink,
+                onPressed: () => ref.read(gameProvider.notifier).settleBets(),
+              ),
               const SizedBox(height: 18),
             ],
           ),

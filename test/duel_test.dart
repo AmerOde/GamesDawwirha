@@ -38,7 +38,7 @@ class _Duel extends Party {
 
   /// Up to the question.
   Future<void> fight() async {
-    await tap(find.text('جاهزين ⚔️'));
+    await tap(find.text('جاهزين'));
     await wait(tester, 4);
   }
 
@@ -157,7 +157,7 @@ void main() {
   testWidgets('both have all of it on their own side, and nobody sees the question before the count is over', (tester) async {
     final d = _Duel(tester);
     await d.open();
-    await d.tap(find.text('جاهزين ⚔️'));
+    await d.tap(find.text('جاهزين'));
     await wait(tester, 1);
     Finder across(Finder what) => find.descendant(of: find.byWidgetPredicate((w) => w is RotatedBox && w.quarterTurns == 2), matching: what);
     expect(find.text('استعدّوا'), findsNWidgets(2));
@@ -186,7 +186,7 @@ void main() {
       final d = _Duel(tester), felt = feel(tester);
       await d.open();
       expect([for (final (_, how) in felt) how], still ? isEmpty : ['heavyImpact', 'mediumImpact']);
-      expect(find.text('جاهزين ⚔️').hitTestable(), findsOneWidget);
+      expect(find.text('جاهزين').hitTestable(), findsOneWidget);
       expect(find.text('الثأر!').hitTestable(), findsOneWidget);
       await wait(tester, 3);
       expect(felt.length, still ? 0 : 2);
@@ -198,7 +198,7 @@ void main() {
     final d = _Duel(tester), felt = feel(tester);
     await d.begin();
     await tester.pump(const Duration(milliseconds: 300));
-    await d.tap(find.text('جاهزين ⚔️'));
+    await d.tap(find.text('جاهزين'));
     final before = felt.length;
     await tester.pump(const Duration(milliseconds: 900));
     expect(find.text('استعدّوا'), findsNWidgets(2));

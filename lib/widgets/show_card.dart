@@ -5,6 +5,7 @@ import 'medal.dart';
 import 'sadu.dart';
 import 'show_title.dart';
 import 'slab.dart';
+import 'still_paint.dart';
 
 /// How high a [ShowCard] is.
 enum CardFit {
@@ -53,7 +54,7 @@ class ShowCard extends StatelessWidget {
       width: double.infinity,
       child: Padding(padding: padding, child: child),
     );
-    return CustomPaint(
+    return StillPaint(
       painter: ShowCardPainter(color: color, high: band == null ? 0 : high),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(gold, gold, gold, gold + depth),
@@ -153,7 +154,7 @@ class ShowCardBack extends StatelessWidget {
   static const size = 112.0;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     painter: ShowCardPainter(color: color, back: true),
     child: Padding(
       padding: const EdgeInsets.only(bottom: ShowCard.depth),
@@ -177,7 +178,7 @@ class ShowCardBack extends StatelessWidget {
 }
 
 /// Paints a [ShowCard], or its back.
-class ShowCardPainter extends CustomPainter {
+class ShowCardPainter extends StillPainter {
   const ShowCardPainter({required this.color, this.high = 0, this.back = false});
   final Color color;
   final double high;
@@ -291,5 +292,5 @@ class ShowCardPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(ShowCardPainter old) => old.color != color || old.high != high || old.back != back;
+  Object get traits => (color, high, back);
 }

@@ -13,6 +13,7 @@ import '../widgets/medal.dart';
 import '../widgets/paper.dart';
 import '../widgets/show_card.dart';
 import '../widgets/slab.dart';
+import '../widgets/still_paint.dart';
 import '../widgets/woven_title.dart';
 import 'case_file.dart';
 
@@ -27,7 +28,7 @@ class LineUpWall extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => StillPaint(
     painter: _WallPainter(color),
     child: Center(
       child: FractionallySizedBox(
@@ -39,7 +40,7 @@ class LineUpWall extends StatelessWidget {
   );
 }
 
-class _WallPainter extends CustomPainter {
+class _WallPainter extends StillPainter {
   const _WallPainter(this.color);
   final Color color;
 
@@ -65,7 +66,10 @@ class _WallPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_WallPainter old) => old.color != color;
+  Object get traits => color;
+
+  @override
+  double over(Size size) => 0;
 }
 
 /// The photo of somebody that the police took.
@@ -128,7 +132,7 @@ class ClueBoard extends StatelessWidget {
             for (final (i, e) in evidence.indexed)
               Transform.rotate(
                 angle: _turns[i % _turns.length],
-                child: CustomPaint(
+                child: StillPaint(
                   painter: PaperPainter(radius: 7, color: _papers[i % _papers.length], pin: Pin.colors[i % Pin.colors.length]),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 11, 10, 6),

@@ -18,6 +18,7 @@ import '../../game/setup_providers.dart';
 import '../../harbouq/screens/world_screen.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/gold_panel.dart';
+import '../../widgets/juice.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/slab.dart';
@@ -89,11 +90,7 @@ class EventCard extends ConsumerWidget {
             ),
           ),
           if (leads)
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              color: Color(0xFFFFDC7A),
-              size: 19,
-            ).animate(onPlay: (c) => c.repeat(reverse: true)).moveX(begin: 0, end: -5, duration: 600.ms),
+            const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFFFDC7A), size: 19).restless((a) => a.moveX(begin: 0, end: -5, duration: 600.ms)),
         ],
       ),
     );

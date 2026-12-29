@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../core/theme.dart';
+import 'juice.dart';
 import 'medal.dart';
 import 'slab.dart';
 
@@ -47,9 +48,6 @@ class StepCoins extends StatelessWidget {
           : Medal.icon(Icons.close_rounded, size: size, look: SlabLook.wrong);
     }
     if (i > index || !lit) return Medal.text('${i + 1}', size: size, look: SlabLook.off);
-    return Medal.text(
-      '${i + 1}',
-      size: size * 1.25,
-    ).animate(onPlay: (c) => c.repeat(reverse: true)).scaleXY(begin: 1, end: 1.12, duration: 700.ms, curve: Curves.easeInOut);
+    return Medal.text('${i + 1}', size: size * 1.25).restless((a) => a.scaleXY(begin: 1, end: 1.12, duration: 700.ms, curve: Curves.easeInOut));
   }
 }

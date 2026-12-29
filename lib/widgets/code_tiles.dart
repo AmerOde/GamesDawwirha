@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'juice.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -68,7 +69,7 @@ class CodeTiles extends StatelessWidget {
                   child: const DecoratedBox(
                     decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.all(Radius.circular(2))),
                   ),
-                ).animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 1, end: .15, duration: 520.ms, curve: Curves.easeInOut)
+                ).restless((a) => a.fade(begin: 1, end: .15, duration: 520.ms, curve: Curves.easeInOut))
               : null,
         ),
       ),
