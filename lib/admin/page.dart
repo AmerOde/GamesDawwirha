@@ -88,8 +88,9 @@ class _Door extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Center(
-      child: SizedBox(
-        width: 520,
+      child: Container(
+        width: 552,
+        padding: const EdgeInsets.all(16),
         child: Sheet(
           padding: const EdgeInsets.all(28),
           child: Column(
