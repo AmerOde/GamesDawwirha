@@ -34,6 +34,17 @@ class _Late extends ImageProvider<_Late> {
 void main() {
   Future<ui.Image> read(String path) async => (await (await ui.instantiateImageCodec(await File(path).readAsBytes())).getNextFrame()).image;
 
+  /// How wide and high a picture is. Only its first bytes are looked at: to
+  /// unpack all of them takes longer than a test has on a busy computer.
+  Future<(int, int)> sizeOf(String path) async {
+    final bytes = await ui.ImmutableBuffer.fromUint8List(await File(path).readAsBytes());
+    final about = await ui.ImageDescriptor.encoded(bytes);
+    final size = (about.width, about.height);
+    about.dispose();
+    bytes.dispose();
+    return size;
+  }
+
   test('every picture that is shown small has its smaller files, in the same shape', () async {
     List<String> pictures(Directory folder) => [for (final f in folder.listSync().whereType<File>()) f.uri.pathSegments.last];
     final folders = Directory('assets/images').listSync(recursive: true).whereType<Directory>();
@@ -45,11 +56,10 @@ void main() {
         expect(all, isNotEmpty, reason: name);
         expect(pictures(smaller).toSet(), all.toSet(), reason: '$name: run node tool/small_pictures.mjs');
         for (final file in all) {
-          final a = await read('${folder.path}/$file'), b = await read('${smaller.path}/$file');
-          expect(b.height, high, reason: '$size $file');
-          expect(b.width, closeTo(a.width / a.height * high, 1), reason: '$size $file is of another picture');
-          a.dispose();
-          b.dispose();
+          final (w, h) = await sizeOf('${folder.path}/$file');
+          final (smallW, smallH) = await sizeOf('${smaller.path}/$file');
+          expect(smallH, high, reason: '$size $file');
+          expect(smallW, closeTo(w / h * high, 1), reason: '$size $file is of another picture');
         }
       }
     }

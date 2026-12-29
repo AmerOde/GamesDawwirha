@@ -53,7 +53,8 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   /// Whoever is first in the group on this phone is likely the one who holds it.
   late final Player? _first = ref.read(rosterProvider).firstOrNull;
   late final _name = TextEditingController(text: _first?.name ?? '');
-  late String _face = _first == null ? RoomFaces.all.first : RoomFaces.signOf(_first.avatar) ?? _first.emoji;
+  late String _face = _first == null ? RoomFaces.any() : RoomFaces.signOf(_first.avatar) ?? _first.emoji;
+  final _faces = ScrollController();
   final _code = TextEditingController();
   final _codeFocus = FocusNode();
   String? _error;
@@ -68,18 +69,26 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   @override
   void initState() {
     super.initState();
+    _showFace();
     OnlineMe.load().then((me) {
       if (me == null || !mounted || _touched) return;
       setState(() {
         _name.text = me.name;
         if (RoomFaces.all.contains(me.emoji)) _face = me.emoji;
       });
+      _showFace();
     });
   }
+
+  /// The row of faces starts where the chosen one is.
+  void _showFace() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_faces.hasClients) _faces.jumpTo(min(_WhoAreYou.placeOf(_face), _faces.position.maxScrollExtent));
+  });
 
   @override
   void dispose() {
     _name.dispose();
+    _faces.dispose();
     _code.dispose();
     _codeFocus.dispose();
     super.dispose();
@@ -185,6 +194,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
                     _WhoAreYou(
                       name: _name,
                       face: _face,
+                      faces: _faces,
                       onName: () => setState(() {
                         _touched = true;
                         _error = null;
@@ -239,8 +249,9 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
 
 /// The name and the face that the others see.
 class _WhoAreYou extends StatelessWidget {
-  const _WhoAreYou({required this.name, required this.face, required this.onName, required this.onFace});
+  const _WhoAreYou({required this.name, required this.face, required this.faces, required this.onName, required this.onFace});
   final TextEditingController name;
+  final ScrollController faces;
 
   /// One of [RoomFaces.all].
   final String face;
@@ -248,6 +259,9 @@ class _WhoAreYou extends StatelessWidget {
   final ValueChanged<String> onFace;
 
   static const _color = Color(0xFF7A45D8), _size = 54.0;
+
+  /// How far the row has to go for [face] to be in sight, two others before it.
+  static double placeOf(String face) => max(0, RoomFaces.all.indexOf(face) - 2) * (_size + 6);
 
   @override
   Widget build(BuildContext context) => ShowCard(
@@ -281,6 +295,7 @@ class _WhoAreYou extends StatelessWidget {
         SizedBox(
           height: _size + 4,
           child: ListView.builder(
+            controller: faces,
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 9),
             itemCount: RoomFaces.all.length,

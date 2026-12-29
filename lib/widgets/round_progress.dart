@@ -29,7 +29,9 @@ class RoundProgress extends StatelessWidget {
         children: [
           Text('الجولة ${current + 1} / $total', style: AppText.big.copyWith(fontSize: 18, color: AppColors.sand)),
           const SizedBox(width: 10),
-          StepCoins(count: total, index: allDone ? current + 1 : current, lit: !allDone, gap: total > 6 ? 5 : 10),
+          ExcludeSemantics(
+            child: StepCoins(count: total, index: allDone ? current + 1 : current, lit: !allDone, gap: total > 6 ? 5 : 10),
+          ),
         ],
       ),
     ),

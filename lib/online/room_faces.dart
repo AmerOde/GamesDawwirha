@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../game/models.dart';
@@ -14,6 +16,10 @@ abstract final class RoomFaces {
 
   /// All there is to pick from, the portraits first.
   static const all = [..._signs, ...playerEmojis];
+
+  /// For somebody who hasn't picked one yet. Friends who all leave it at that
+  /// still don't look alike.
+  static String any() => _signs[Random().nextInt(_signs.length)];
 
   /// The portrait that [sign] stands for; null when it is just an emoji.
   static String? portrait(String sign) => switch (_signs.indexOf(sign)) {

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -28,16 +30,21 @@ class StepCoins extends StatelessWidget {
   final bool lit;
 
   @override
-  Widget build(BuildContext context) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < count; i++) ...[
-          if (i > 0) Container(width: gap, height: size * .22, color: i < index || (i == index && lit) ? AppColors.gold : const Color(0xFF4A3478)),
-          _coin(i),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: '${min(index + 1, count)} من $count',
+    excludeSemantics: true,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < count; i++) ...[
+            if (i > 0) Container(width: gap, height: size * .22, color: i < index || (i == index && lit) ? AppColors.gold : const Color(0xFF4A3478)),
+            _coin(i),
+          ],
         ],
-      ],
+      ),
     ),
   );
 
