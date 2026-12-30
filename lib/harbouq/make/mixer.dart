@@ -173,6 +173,8 @@ class Mixer {
 
   // افتح الخزنة
 
+  // Four digits with six tries, each of them needed, take a phone too long to
+  // find: with five they are as hard, and there at once.
   static const _safes = [
     (length: 3, of: 6, tries: 4, blank: true, pictures: false, lie: false),
     (length: 3, of: 8, tries: 4, blank: true, pictures: true, lie: false),
@@ -181,9 +183,9 @@ class Mixer {
     (length: 3, of: 10, tries: 5, blank: false, pictures: false, lie: false),
     (length: 3, of: 8, tries: 5, blank: true, pictures: false, lie: true),
     (length: 4, of: 8, tries: 5, blank: true, pictures: true, lie: false),
-    (length: 4, of: 8, tries: 6, blank: false, pictures: false, lie: false),
+    (length: 4, of: 8, tries: 5, blank: false, pictures: false, lie: false),
     (length: 3, of: 10, tries: 6, blank: false, pictures: false, lie: true),
-    (length: 4, of: 10, tries: 6, blank: false, pictures: false, lie: false),
+    (length: 4, of: 10, tries: 5, blank: false, pictures: false, lie: false),
   ];
 
   SafePuzzle safe(String id, int grade) {

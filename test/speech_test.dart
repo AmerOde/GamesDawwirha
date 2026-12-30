@@ -20,9 +20,10 @@ void main() {
 
   RenderParagraph text(WidgetTester tester) => tester.renderObject(find.descendant(of: find.byType(SpeechBubble), matching: find.byType(RichText)));
 
-  /// So many lines can be seen, on which so many words can't be read yet: they
-  /// are under a cover each.
-  Matcher seen(int lines, {int hidden = 0}) => allOf(paintsExactlyCountTimes(#drawParagraph, lines), paintsExactlyCountTimes(#drawRect, hidden));
+  /// So many lines can be seen, the last of them only in [part] if he is still
+  /// at it. Nothing is ever covered up: there is not paper behind all of them.
+  Matcher seen(int lines, {bool part = false}) =>
+      allOf(paintsExactlyCountTimes(#drawParagraph, lines), paintsExactlyCountTimes(#clipRect, part ? 1 : 0), paintsExactlyCountTimes(#drawRect, 0));
 
   testWidgets('one word after the other, and set only once', (tester) async {
     await say(tester, 'واحد اثنين ثلاثة أربعة');
@@ -30,9 +31,9 @@ void main() {
     expect(line.parent, seen(0));
     // It takes 24 ms a letter, and 22 letters are more than the shortest time.
     await tester.pump(const Duration(milliseconds: 24 * 7));
-    expect(line.parent, seen(1, hidden: 1));
+    expect(line.parent, seen(1, part: true));
     await tester.pump(const Duration(milliseconds: 24 * 11));
-    expect(line.parent, seen(2, hidden: 1));
+    expect(line.parent, seen(2, part: true));
     await tester.pump(const Duration(milliseconds: 24 * 5));
     expect(line.parent, seen(1));
     expect((text(tester), text(tester).text), (line, set));
@@ -67,11 +68,11 @@ void main() {
   const four = 'واحد اثنين ثلاثة أربعة خمسة 60 7 تمانية';
 
   testWidgets('of the lines below nothing is seen before their time', (tester) async {
-    for (final (letters, lines, hidden) in [(3.0, 1, 2), (10.5, 1, 0), (12, 2, 2), (24, 3, 3), (32.5, 3, 0), (35, 4, 1), (39, 1, 0)]) {
+    for (final (letters, lines, part) in [(3.0, 1, true), (10.5, 1, false), (12, 2, true), (24, 3, true), (32.5, 3, false), (35, 4, true), (39, 1, false)]) {
       await say(tester, 'سكوت');
       await say(tester, four);
       await tester.pump(Duration(microseconds: (24000 * letters).round()));
-      expect(text(tester).parent, seen(lines, hidden: hidden), reason: 'after $letters letters');
+      expect(text(tester).parent, seen(lines, part: part), reason: 'after $letters letters');
     }
   });
 

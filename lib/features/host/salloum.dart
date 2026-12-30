@@ -619,9 +619,9 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
   }
 }
 
-/// Lets the words of [text] be heard one by one. They are set as a whole,
-/// and as long as he talks each line by itself too: what he hasn't said of it
-/// yet is not there.
+/// Lets the words of [text] be heard one by one, whatever is behind them. They
+/// are set as a whole, and as long as he talks each line by itself too: what he
+/// hasn't said of it yet is not there.
 class Said extends SingleChildRenderObjectWidget {
   const Said(this.text, {super.key, required this.far, required Text super.child});
   final String text;
@@ -740,12 +740,12 @@ class _Line {
               // Dots reach out below, other signs above, and the tail of a last
               // letter into the space after it.
               Rect.fromLTRB(
-                box.left - (box.bottom - box.top) * .15,
+                box.left - (box.bottom - box.top) * .1,
                 box.top - (box.bottom - box.top) * .3,
-                box.right,
+                box.right + (box.bottom - box.top) * .1,
                 box.bottom + (box.bottom - box.top) * .3,
               ),
-          ],
+          ].reduce((a, b) => a.expandToInclude(b)),
           before: start + word.start,
           letters: word.end - word.start,
         ),
@@ -780,20 +780,26 @@ class _Line {
   final Offset _at;
 
   /// The place of each word, the letters before it, and its own.
-  final List<({List<Rect> at, int before, int letters})> _places;
+  final List<({Rect at, int before, int letters})> _places;
 
-  /// With those words only of which something was [heard] already: each fades in
-  /// over the time of its own letters.
+  /// As much of it as was [heard]: every word up to the one he is at, and that
+  /// one as if it was being written.
   void paint(Canvas canvas, Offset offset, double heard) {
-    words.paint(canvas, offset + _at);
+    final (at: _, :before, :letters) = _places.last;
+    if (heard >= before + letters) return words.paint(canvas, offset + _at);
+    Rect? there;
     for (final (:at, :before, :letters) in _places) {
-      final left = 1 - ((heard - before) / letters).clamp(0.0, 1.0);
-      if (left == 0) continue;
-      final cover = Paint()..color = _BubblePainter.face.withValues(alpha: left);
-      for (final box in at) {
-        canvas.drawRect(box.shift(offset + _at), cover);
-      }
+      final far = ((heard - before) / letters).clamp(0.0, 1.0);
+      if (far == 0) break;
+      final word = Rect.fromLTRB(at.right - at.width * far, at.top, at.right, at.bottom);
+      there = there?.expandToInclude(word) ?? word;
     }
+    if (there == null) return;
+    canvas
+      ..save()
+      ..clipRect(there.shift(offset + _at));
+    words.paint(canvas, offset + _at);
+    canvas.restore();
   }
 }
 

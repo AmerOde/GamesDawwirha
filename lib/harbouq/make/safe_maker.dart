@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
@@ -65,13 +66,7 @@ class SafeMaker {
       final (p, e) = others[rnd.nextInt(others.length)];
       lied = (row: row, placed: p, elsewhere: e);
     }
-    if (!_enough(code, rows, of, lied)) return null;
-    // None of them is there for nothing.
-    if (!lie && !(blank && length < 4)) {
-      for (var i = 0; i < tries; i++) {
-        if (_enough(code, [...rows]..removeAt(i), of, null)) return null;
-      }
-    }
+    if (!_enough(code, rows, of, lied, needed: !lie && !(blank && length < 4))) return null;
     return SafePuzzle(
       id: id,
       code: code,
@@ -84,21 +79,44 @@ class SafeMaker {
     );
   }
 
-  /// Whether nothing but [code] goes with the [rows].
-  bool _enough(List<int> code, List<List<int>> rows, int of, ({int row, int placed, int elsewhere})? lie) {
+  /// Whether nothing but [code] goes with the [rows], and with [needed] that
+  /// none of them is there for nothing. All of it in one look at every
+  /// combination: a phone would feel it otherwise.
+  bool _enough(List<int> code, List<List<int>> rows, int of, ({int row, int placed, int elsewhere})? lie, {bool needed = false}) {
     final said = [
       for (final (i, r) in rows.indexed)
         if (lie != null && lie.row == i) SafeTry(r, lie.placed, lie.elsewhere).said else SafeTry.saidTo(r, code),
     ];
-    final most = lie == null ? 0 : 1;
-    var found = 0;
+    // Where each digit stands in each row, or -1.
+    final places = [for (final r in rows) _places(r, of)];
+    final most = lie == null ? 0 : 1, all = (1 << rows.length) - 1;
+    var found = 0, alone = 0;
     for (final so in SafePuzzle.codes(code.length, of)) {
-      var wrong = 0;
-      for (var i = 0; i < rows.length && wrong <= most; i++) {
-        if (SafeTry.saidTo(rows[i], so) != said[i]) wrong++;
+      var wrong = 0, last = 0;
+      for (var i = 0; i < rows.length && wrong < 2; i++) {
+        final at = places[i];
+        var says = 0;
+        for (var k = 0; k < so.length; k++) {
+          final there = at[so[k]];
+          if (there >= 0) says += there == k ? SafeTry.one : 1;
+        }
+        if (says != said[i]) {
+          wrong++;
+          last = 1 << i;
+        }
       }
       if (wrong == most && ++found > 1) return false;
+      // Only this row rules it out: without it there would be two.
+      if (wrong == 1) alone |= last;
     }
-    return found == 1;
+    return found == 1 && (!needed || alone == all);
+  }
+
+  static Int8List _places(List<int> row, int of) {
+    final at = Int8List(of)..fillRange(0, of, -1);
+    for (final (i, n) in row.indexed) {
+      at[n] = i;
+    }
+    return at;
   }
 }

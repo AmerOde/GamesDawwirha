@@ -23,7 +23,7 @@ class SafeTry {
   /// What it says to [guess] when [code] opens it.
   factory SafeTry.of(List<int> guess, List<int> code) {
     final said = saidTo(guess, code);
-    return SafeTry(guess, said ~/ _one, said % _one);
+    return SafeTry(guess, said ~/ one, said % one);
   }
 
   /// The same in one number, for looking through thousands of them.
@@ -31,13 +31,14 @@ class SafeTry {
     var said = 0;
     for (var i = 0; i < guess.length; i++) {
       for (var k = 0; k < code.length; k++) {
-        if (guess[i] == code[k]) said += i == k ? _one : 1;
+        if (guess[i] == code[k]) said += i == k ? one : 1;
       }
     }
     return said;
   }
 
-  static const _one = 10;
+  /// What one in its place is worth in that number.
+  static const one = 10;
 
   final List<int> code;
 
@@ -46,7 +47,7 @@ class SafeTry {
 
   int get hits => placed + elsewhere;
   (int, int) get says => (placed, elsewhere);
-  int get said => placed * _one + elsewhere;
+  int get said => placed * one + elsewhere;
 
   /// That in words. [sign] when there are pictures in place of the digits;
   /// [short] beside a long combination, where there is less room for it.

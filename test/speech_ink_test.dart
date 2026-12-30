@@ -10,7 +10,7 @@ import 'fonts.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('nothing sticks out from under a cover', (tester) async {
+  testWidgets('of the words to come not even a dot is there', (tester) async {
     // Words that end in a letter with a tail.
     for (final line in ['كل واحد يكتب اسمه ويختار', 'هلا والله نورتوا المجلس يا جماعة الخير', 'خلّوا الجوال يدور بينكم على مهل']) {
       await tester.pumpWidget(
