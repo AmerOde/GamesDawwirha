@@ -14,7 +14,7 @@ export '../../../widgets/wheel_ring.dart' show WheelLights, WheelMotion;
 List<DareItem> apart(List<DareItem> dares) {
   final kinds = <String, List<DareItem>>{};
   for (final d in dares) {
-    (kinds[d.kind ?? d.emoji] ??= []).add(d);
+    (kinds[d.sign] ??= []).add(d);
   }
   final most = kinds.values.toList()..sort((a, b) => b.length.compareTo(a.length));
   // The biggest kind first, on every other place. Then what is left in between.

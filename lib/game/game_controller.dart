@@ -273,7 +273,19 @@ class GameController extends Notifier<GameState?> {
   List<WhoItem> drawWho([int n = PartyNumbers.whoQuestions]) => _deck(ContentKind.who).drawMany(n);
   ActWord drawWord() => _deck(ContentKind.act).draw();
   List<ProverbItem> drawProverbs([int n = PartyNumbers.proverbsPerRound]) => _deck(ContentKind.proverbs).drawMany(n);
-  List<DareItem> drawDares(int n) => _deck(ContentKind.dares).drawMany(min(n, _deck(ContentKind.dares).size));
+
+  /// The dares of one spin. No picture comes on the wheel again before all the
+  /// others are there: with the same one on three of its eight places, the
+  /// wheel promises less than it holds.
+  List<DareItem> drawDares(int n) {
+    final deck = _deck(ContentKind.dares);
+    final dares = <DareItem>[];
+    int like(DareItem d) => dares.where((o) => o.sign == d.sign).length;
+    while (dares.length < min(n, deck.size)) {
+      dares.add(deck.take(deck.next(1).reduce((a, b) => like(b) < like(a) ? b : a)));
+    }
+    return dares;
+  }
 
   /// A ✋ round: starts with ⚡ to teach the idea, then a mix.
   List<FingerGame> drawFingerGames() => fingerGamesFor(_rnd);

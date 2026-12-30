@@ -146,6 +146,44 @@ void main() {
     }
   });
 
+  test('the wheel shows as many kinds as the pack has left, and gives no dare twice', () {
+    for (final pack in ['base', 'family', 'youth', 'football', 'jordan', 'ramadan']) {
+      final own = [
+        for (final d in wholeBank.of(ContentKind.dares))
+          if (d.pack == pack) d,
+      ];
+      for (var luck = 0; luck < 20; luck++) {
+        final box = ProviderContainer(overrides: [gameProvider.overrideWith(() => GameController(random: Random(luck)))]);
+        final game = box.read(gameProvider.notifier)
+          ..start(
+            roster: [for (var i = 0; i < 3; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])],
+            settings: GameSettings(pack: pack),
+            teams: const {},
+            bank: wholeBank,
+          );
+        final left = [...own];
+        while (left.length >= PartyNumbers.wheelDares) {
+          final wheel = game.drawDares(PartyNumbers.wheelDares), on = <String, int>{};
+          for (final d in wheel) {
+            expect(left.remove(d), isTrue, reason: '${d.id} of $pack');
+            on[d.sign] = (on[d.sign] ?? 0) + 1;
+          }
+          expect(wheel, hasLength(PartyNumbers.wheelDares));
+          final most = on.values.reduce(max);
+          expect(
+            [
+              for (final d in left)
+                if ((on[d.sign] ?? 0) < most - 1) d.id,
+            ],
+            isEmpty,
+            reason: '$pack: $on',
+          );
+        }
+        box.dispose();
+      }
+    }
+  });
+
   test('every kind has its picture, and every dare of the app has a kind', () {
     for (final kind in DareItem.kinds.keys) {
       expect(File(GameArt.dare(kind)!).existsSync(), isTrue, reason: kind);

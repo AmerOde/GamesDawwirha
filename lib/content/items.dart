@@ -275,6 +275,9 @@ class DareItem implements ContentItem {
   @override
   final String pack;
 
+  /// What its place on the wheel shows. Dares of one sign look the same there.
+  String get sign => kind ?? emoji;
+
   /// How each kind is called.
   static const kinds = {
     'sing': '🎤 غناء',
