@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/content/content_file.dart';
 import 'package:majlis/content/question_bank.dart';
+import 'package:majlis/features/rounds/round_widgets.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/game/party_store.dart';
+import 'package:majlis/harbouq/widgets/rank_plate.dart';
 import 'package:majlis/solo/solo_game.dart';
 import 'package:majlis/solo/views/finger_games.dart';
 import 'package:majlis/widgets/answer_slab.dart';
@@ -39,6 +41,10 @@ class SoloWalk {
       await phone.see('level up');
       await phone.tester.tapAt(const Offset(180, 300));
       await phone.wait(1);
+    }
+    if (phone.letters == 1) {
+      final worth = phone.tester.getRect(find.byType(RankPlate)), him = phone.tester.getRect(find.byType(HostRow));
+      expect(worth.bottom, lessThan(him.top), reason: 'what it was worth is seen without scrolling');
     }
     await phone.seeAll('winner');
   }

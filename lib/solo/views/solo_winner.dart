@@ -147,7 +147,10 @@ class _SoloWinnerViewState extends ConsumerState<SoloWinnerView> with SingleTick
                 children: [
                   const SizedBox(height: 6),
                   _header(),
-                  Expanded(child: stage(under: _under())),
+                  // Up to the XP all is seen at once, and that there is more.
+                  Expanded(
+                    child: stage(keep: fitted(context, 214, 236) + (_new == null ? 0 : 46), under: _under()),
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
@@ -247,7 +250,7 @@ class _SoloWinnerViewState extends ConsumerState<SoloWinnerView> with SingleTick
   List<Widget> _under() {
     var i = 0;
     Widget come(Widget child) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: fitted(context, 8, 12)),
       child: child.animate(delay: (1100 + 160 * i++).ms).fadeIn(duration: 240.ms).slideY(begin: .25, curve: Curves.easeOutBack),
     );
     final next = game.form.next, left = _record.winsLeft(game.form);
@@ -259,6 +262,7 @@ class _SoloWinnerViewState extends ConsumerState<SoloWinnerView> with SingleTick
         come(_note('🔒 ${next.full} ينتظرك: ${left == 1 ? 'فوز واحد وتوصله' : 'فوزين وتوصله'}'))
       else if (next == null && _won)
         come(_note('👑 غلبت الأسطورة ${_record.tally(game.form).won == 1 ? 'لأول مرة! اسمك صار بالتاريخ' : '${_record.tally(game.form).won} مرات!'}')),
+      if ((_reward, _store) case (final reward?, final store?)) come(_Worth(reward: reward, progress: store.progress)),
       come(
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,7 +274,6 @@ class _SoloWinnerViewState extends ConsumerState<SoloWinnerView> with SingleTick
           ],
         ),
       ),
-      if ((_reward, _store) case (final reward?, final store?)) come(_Worth(reward: reward, progress: store.progress)),
       come(_Log(game)),
       if (_record.traits.length >= 3) come(_File(_record.traits)),
     ];
@@ -283,10 +286,9 @@ class _SoloWinnerViewState extends ConsumerState<SoloWinnerView> with SingleTick
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
     child: SizedBox(
       width: double.infinity,
-      child: Text(
-        words,
-        style: AppText.button.copyWith(fontSize: 18.5, color: AppColors.cream),
-        textAlign: TextAlign.center,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(words, style: AppText.button.copyWith(fontSize: 18.5, color: AppColors.cream)),
       ),
     ),
   );
@@ -320,13 +322,13 @@ class _Scores extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      _side(Side.me),
+      _side(context, Side.me),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: ShowTitle.cream('ضد', size: 26)),
-      _side(Side.him),
+      _side(context, Side.him),
     ],
   );
 
-  Widget _side(Side side) {
+  Widget _side(BuildContext context, Side side) {
     final ahead = game.scoreOf(side) >= game.scoreOf(side.other);
     return Expanded(
       child: Slab(
@@ -339,7 +341,7 @@ class _Scores extends StatelessWidget {
           child: Row(
             spacing: 9,
             children: [
-              SideFace(game, side, size: 50),
+              SideFace(game, side, size: fitted(context, 44, 50)),
               Text('${game.scoreOf(side)}', style: AppText.logo.copyWith(fontSize: 38, height: 1.3, color: Colors.white)),
             ],
           ),

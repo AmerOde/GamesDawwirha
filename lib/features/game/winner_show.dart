@@ -167,10 +167,13 @@ mixin WinnerShow<T extends StatefulWidget> on State<T>, SingleTickerProviderStat
   ).animate(delay: 300.ms).fadeIn().scale(begin: const Offset(.3, .3), curve: Curves.easeOutBack);
 
   /// The podium or the winner, and when the winner is known what is [under]
-  /// it: the rest of the table. The stage begins [side] from the edges.
-  Widget stage({double side = 16, required List<Widget> under}) => LayoutBuilder(
+  /// it: the rest of the table. The stage begins [side] from the edges. Where
+  /// there is no room to see [keep] of that at once, a winner who has the stage
+  /// alone gets smaller.
+  Widget stage({double side = 16, double keep = 0, required List<Widget> under}) => LayoutBuilder(
     builder: (context, room) {
-      final size = MediaQuery.sizeOf(context), high = (size.height * .43).clamp(270.0, 470.0), wide = room.maxWidth - 2 * side;
+      final phone = MediaQuery.sizeOf(context), high = (phone.height * .43).clamp(270.0, 470.0), wide = room.maxWidth - 2 * side;
+      final size = keep == 0 ? phone : WinnerStand.within(room.maxHeight - 26 - keep, phone, nobody ? 0 : winners.fold(0, (n, s) => n + s.players.length));
       (String, String?) face(Player p) => (p.emoji, p.avatar);
       // A team wins with all of its players.
       List<(String, String?)> all(Standing s) => [for (final p in s.players) face(p)];

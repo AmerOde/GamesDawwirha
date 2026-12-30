@@ -293,8 +293,20 @@ class WinnerStand extends StatelessWidget {
   /// Of the screen.
   final Size size;
 
+  /// As much of a screen of [size] as makes the stand of [n] winners no higher
+  /// than [room]. Under seven tenths of it they would not look like winners.
+  static Size within(double room, Size size, int n) => size * ((room - _name) / _above(size, n)).clamp(.7, 1.0);
+
+  /// The ledge and what is under it, and all that is above.
+  static const _name = GoldLedge.thick / 2 + _under;
+  static double _above(Size size, int n) {
+    final high = _highOf(size, n);
+    return max((n > _inARow ? high * _step : 0) + high + high * .45 * .52, _highOf(size, 1));
+  }
+
   /// How big each of [n] is.
-  double _high(int n) => switch (n) {
+  double _high(int n) => _highOf(size, n);
+  static double _highOf(Size size, int n) => switch (n) {
     0 || 1 => min(size.width * .62, size.height * .27),
     2 => min(size.width * .43, size.height * .22),
     3 => min(size.width * .35, size.height * .18),
@@ -310,10 +322,9 @@ class WinnerStand extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (_, room) {
-      final high = _high(people.length), crown = high * .45, up = people.length > _inARow ? high * _step : 0;
-      final all = max(up + high + crown * .52, _high(1));
+      final high = _high(people.length), crown = high * .45, all = _above(size, people.length);
       return SizedBox(
-        height: all + GoldLedge.thick / 2 + _under,
+        height: all + _name,
         child: Stack(
           alignment: Alignment.bottomCenter,
           clipBehavior: Clip.none,
@@ -321,7 +332,7 @@ class WinnerStand extends StatelessWidget {
             Positioned(
               left: 0,
               right: 0,
-              bottom: _under + GoldLedge.thick / 2,
+              bottom: _name,
               height: all,
               child: AnimatedBuilder(
                 animation: clock,
