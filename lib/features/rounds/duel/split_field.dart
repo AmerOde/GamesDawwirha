@@ -297,18 +297,55 @@ class _HalvesPainter extends StillPainter {
   }
 }
 
-/// A piece of the lightning, one stroke long, that is drawn over and over: all
-/// of it is a single thing to draw, however wide the light around it is.
-class _Strokes {
-  _Strokes(this._draw);
+/// What the lightning is made of, from the back to the front. Of each there is
+/// a piece on a picture, one stroke long, that is drawn over and over: all of
+/// it is a single thing to draw, however wide the light around it is.
+///
+/// They are all on the same picture, one under the other. Where the engine
+/// draws with Skia (Android 9 and older) it compares the pictures of two
+/// brushes that follow each other, and does that on a thread on which it must
+/// not touch them: now and then the whole game was gone in the middle of a
+/// duel. A picture is never compared with itself.
+enum _Strokes {
+  light,
+  body,
+  hot;
 
-  /// Draws the lightning along [line].
-  final void Function(Canvas canvas, Path line) _draw;
+  static const _ink = Color(0xFF2A0F3A), _core = Color(0xFFFFF7D6);
+
+  /// The light around it: how wide, and how much of it is left there. They are
+  /// plain lines, one inside the other.
+  static const _rings = [(74.0, .05), (68.0, .085), (62.0, .14), (56.0, .21), (50.0, .3), (44.0, .4), (38.0, .51), (32.0, .62), (26.0, .72)];
+
+  /// Draws it along [line].
+  void _draw(Canvas canvas, Path line) {
+    switch (this) {
+      case light:
+        var under = 0.0;
+        for (final (wide, all) in _rings) {
+          canvas.drawPath(line, _pen(wide, AppColors.gold.withValues(alpha: (all - under) / (1 - under)))..strokeJoin = StrokeJoin.round);
+          under = all;
+        }
+      case body:
+        canvas
+          ..drawPath(line, _pen(18, _ink))
+          ..drawPath(line, _pen(11.5, const Color(0xFFFFB81F)))
+          ..drawPath(line, _pen(5, _core));
+      case hot:
+        canvas.drawPath(line, _pen(6.8, _core));
+    }
+  }
+
+  static Paint _pen(double wide, Color color) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = wide
+    ..strokeMiterLimit = 5
+    ..color = color;
 
   /// How far it is to the edge from the middle, and how sharp the picture is.
   static const _far = 64.0, _sharp = 3.0;
 
-  late final _paint = Paint()
+  static final _paint = Paint()
     ..shader = ImageShader(
       _make(),
       TileMode.repeated,
@@ -317,19 +354,28 @@ class _Strokes {
       filterQuality: FilterQuality.low,
     );
 
-  ui.Image _make() {
+  static ui.Image _make() {
     // It lies across, from the middle of the lightning on.
     const lying = SplitPose(middle: Offset.zero, angle: 0, floor: 0, first: _gone, second: _gone);
+    final line = Path()..addPolygon(lying._line(const Size.square(SplitPose._stroke * 3)), false);
     final recorder = ui.PictureRecorder(), canvas = Canvas(recorder)..scale(_sharp);
-    _draw(canvas..translate(0, _far), Path()..addPolygon(lying._line(const Size.square(SplitPose._stroke * 3)), false));
-    final picture = recorder.endRecording(), image = picture.toImageSync((SplitPose._stroke * _sharp).round(), (2 * _far * _sharp).round());
+    for (final one in values) {
+      canvas.save();
+      one._draw(canvas..translate(0, (2 * one.index + 1) * _far), line);
+      canvas.restore();
+    }
+    final picture = recorder.endRecording();
+    final image = picture.toImageSync((SplitPose._stroke * _sharp).round(), (2 * _far * _sharp).round() * values.length);
     picture.dispose();
     return image;
   }
 
   /// So [much] of it is seen, as far as [reach] on both sides of the origin.
-  void paint(Canvas canvas, double reach, double much) =>
-      canvas.drawRect(Rect.fromLTRB(-reach, -_far, reach, _far), _paint..color = Colors.black.withValues(alpha: much.clamp(0, 1)));
+  void paint(Canvas canvas, double reach, double much) => canvas
+    ..save()
+    ..translate(0, -2 * index * _far)
+    ..drawRect(Rect.fromLTRB(-reach, (2 * index - 1) * _far, reach, (2 * index + 1) * _far), _paint..color = Colors.black.withValues(alpha: much.clamp(0, 1)))
+    ..restore();
 
   static const _gone = Color(0x00000000);
 }
@@ -338,33 +384,6 @@ class _BoltPainter extends CustomPainter {
   _BoltPainter(this.pose, this.time) : super(repaint: time);
   final SplitPose pose;
   final Animation<double> time;
-
-  static const _ink = Color(0xFF2A0F3A), _core = Color(0xFFFFF7D6);
-
-  /// The light around it: how wide, and how much of it is left there. They are
-  /// plain lines, one inside the other.
-  static const _rings = [(74.0, .05), (68.0, .085), (62.0, .14), (56.0, .21), (50.0, .3), (44.0, .4), (38.0, .51), (32.0, .62), (26.0, .72)];
-
-  static final _light = _Strokes((canvas, line) {
-    var under = 0.0;
-    for (final (wide, all) in _rings) {
-      canvas.drawPath(line, _pen(wide, AppColors.gold.withValues(alpha: (all - under) / (1 - under)))..strokeJoin = StrokeJoin.round);
-      under = all;
-    }
-  });
-  static final _body = _Strokes(
-    (canvas, line) => canvas
-      ..drawPath(line, _pen(18, _ink))
-      ..drawPath(line, _pen(11.5, const Color(0xFFFFB81F)))
-      ..drawPath(line, _pen(5, _core)),
-  );
-  static final _hot = _Strokes((canvas, line) => canvas.drawPath(line, _pen(6.8, _core)));
-
-  static Paint _pen(double wide, Color color) => Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = wide
-    ..strokeMiterLimit = 5
-    ..color = color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -389,10 +408,10 @@ class _BoltPainter extends CustomPainter {
       ..rotate(pose.angle)
       ..save()
       ..scale(1, .94 + .12 * live);
-    _light.paint(canvas, reach, (.34 + .3 * live) * here);
+    _Strokes.light.paint(canvas, reach, (.34 + .3 * live) * here);
     canvas.restore();
-    _body.paint(canvas, reach, here);
-    _hot.paint(canvas, reach, live * here);
+    _Strokes.body.paint(canvas, reach, here);
+    _Strokes.hot.paint(canvas, reach, live * here);
     canvas.restore();
     _twigs(canvas, size, here);
     canvas.restore();
@@ -440,7 +459,7 @@ class _BoltPainter extends CustomPainter {
           from,
           to,
           Paint()
-            ..color = _ink
+            ..color = _Strokes._ink
             ..strokeWidth = 13,
         )
         ..drawLine(

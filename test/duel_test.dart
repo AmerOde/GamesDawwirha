@@ -181,6 +181,29 @@ void main() {
     await d.close();
   });
 
+  testWidgets('the lightning is drawn with one brush: Android 9 cannot bear pictures of two that follow each other', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: SplitField(pose: board(phones.first), opening: const AlwaysStoppedAnimation(1000), stands: const SizedBox()),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    final brushes = <Shader>[];
+    expect(
+      tester.renderObject(find.byWidgetPredicate((w) => w is CustomPaint && '${w.painter.runtimeType}' == '_BoltPainter')),
+      paints..everything((_, arguments) {
+        brushes.addAll([
+          for (final a in arguments)
+            if (a is Paint && a.shader is ImageShader) a.shader!,
+        ]);
+        return true;
+      }),
+    );
+    expect(brushes, hasLength(3), reason: 'the light around it, the lightning, and how it glows');
+    expect(brushes.toSet(), hasLength(1));
+  });
+
   testWidgets('you feel the lightning and the «VS» once each, and nothing when you want no animations', (tester) async {
     for (final still in [false, true]) {
       if (still) noAnimations(tester);
