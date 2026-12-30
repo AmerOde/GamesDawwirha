@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/numbers.dart';
 import '../core/saves.dart';
 import '../core/telemetry.dart';
+import '../widgets/portrait_frame.dart';
 import 'models.dart';
 
 /// The group from the last سهرة and how they like to play, so nobody types
@@ -27,7 +28,7 @@ class Party {
           name: name,
           emoji: playerEmojis.contains(emoji) ? emoji : playerEmojis[players.length % playerEmojis.length],
           color: playerColors[(p['color'] as int) % playerColors.length],
-          avatar: playerAvatars.contains(avatar) ? avatar : null,
+          avatar: avatar != null && playerAvatars.contains(PortraitFrame.split(avatar).$1) ? avatar : null,
         ),
       );
     }

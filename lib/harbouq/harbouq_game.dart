@@ -3,8 +3,36 @@ import 'package:flutter/material.dart';
 import '../core/remote.dart';
 import '../core/theme.dart';
 
-/// The eight brain games of عالم حربوق.
+/// The brain games of عالم حربوق, and what is made of them.
 enum HarbouqGame implements Switchable {
+  /// The journey through the chapters, with challenges of all the games.
+  road(
+    id: 'road',
+    title: 'ورا الملثّم',
+    tagline: 'رجّع كنوز الحارة',
+    art: 'game_road',
+    emoji: '🗺️',
+    color: Color(0xFF7A45D8),
+    rules: ['كل محطة فيها ألغاز تقرّبك من الملثّم', 'نجمة وحدة تفتح لك المحطة اللي بعدها', 'رجّع كنز كل فصل، واعرف مين ورا اللثام'],
+  ),
+  eagleEye(
+    id: 'eagle_eye',
+    title: 'عين الصقر',
+    tagline: 'فيه شي تغيّر بالمكان',
+    art: 'game_eagle_eye',
+    emoji: '🦅',
+    color: Color(0xFF4F8CFF),
+    rules: ['الصورة الأولى قبل، والثانية بعد', 'اضغط على كل شي تغيّر بالصورة الثانية', 'الضغط العشوائي محسوب عليك'],
+  ),
+  witness(
+    id: 'witness',
+    title: 'شاهد عيان',
+    tagline: 'شفت كل شي؟ أثبت!',
+    art: 'game_witness',
+    emoji: '👁️',
+    color: AppColors.turquoise,
+    rules: ['احفظ المكان قبل لا تطفي الأنوار', 'بعدها حربوق يسألك عن اللي شفته', 'غلطة وحدة مسموحة'],
+  ),
   liar(
     id: 'liar',
     title: 'مين الكذّاب؟',
@@ -12,70 +40,52 @@ enum HarbouqGame implements Switchable {
     art: 'game_who_is_lying',
     emoji: '🤥',
     color: AppColors.coral,
-    rules: ['اقرأ القصة وكلام كل واحد', 'واحد بس يكذب، وكلامه يناقض الحقايق', 'اختر الكذّاب قبل لا يخلص الوقت'],
+    rules: ['اقرأ القصة وكلام كل واحد', 'واحد بس يكذب، وكلامه ما يركب', 'اختره واتّهمه'],
+  ),
+  safe(
+    id: 'safe',
+    title: 'افتح الخزنة',
+    tagline: 'محاولاته الفاشلة تكشف الرقم',
+    art: 'game_safe',
+    emoji: '🔐',
+    color: AppColors.gold,
+    rules: ['كل محاولة للملثّم معها جواب الخزنة', 'الأخضر رقم بمكانه، والأصفر رقم صح بغير مكانه', 'استنتج الرقم، دوّر الأقراص وافتح'],
+  ),
+  cipher(
+    id: 'cipher',
+    title: 'فك الشفرة',
+    tagline: 'كل صورة وراها حرف',
+    art: 'game_cipher',
+    emoji: '🔣',
+    color: Color(0xFFB57CFF),
+    rules: ['كل صورة مكان حرف، ودايماً نفس الحرف', 'اختر صورة وبعدها الحرف اللي وراها', 'كمّل الجملة قبل لا تخلص غلطاتك'],
+  ),
+  threads(
+    id: 'threads',
+    title: 'اربط الخيوط',
+    tagline: 'مين كان وين، ومعه إيش؟',
+    art: 'game_connect_clues',
+    emoji: '🧵',
+    color: Color(0xFF3FBF6B),
+    rules: ['اقرأ الأدلة واحد واحد', 'حط لكل واحد مكانه والشي اللي معه', 'لما تركب كلها، اربط الخيوط'],
   ),
   mystery(
     id: 'mystery',
-    title: 'القضية الغامضة',
+    title: 'ملفات القضايا',
     tagline: 'افحص الأدلة واكشف الفاعل',
     art: 'game_mystery_case',
     emoji: '🗂️',
     color: AppColors.gold,
     rules: ['اقرأ القضية والأدلة', 'قارن كلام المشتبه فيهم بالأدلة', 'اختر الفاعل'],
   ),
-  eagleEye(
-    id: 'eagle_eye',
-    title: 'عين الصقر',
-    tagline: 'فيه فرق بين الصورتين',
-    art: 'game_eagle_eye',
-    emoji: '🦅',
-    color: Color(0xFF4F8CFF),
-    rules: ['قارن الصورتين', 'اضغط على كل فرق تلقاه في الصورة الثانية', 'الضغط العشوائي محسوب عليك'],
-  ),
-  trick(
-    id: 'trick',
-    title: 'خدعة حربوق',
-    tagline: 'لا تصدّق عيونك',
-    art: 'game_harbouq_trick',
-    emoji: '🎩',
-    color: Color(0xFFB57CFF),
-    rules: ['ركّز في الخدعة من أولها', 'حربوق بيحاول يلخبطك', 'اختر الجواب قبل لا يخلص الوقت'],
-  ),
-  memory(
-    id: 'memory',
-    title: 'ذاكرتك حديد؟',
-    tagline: 'اقلب وطابق',
-    art: 'game_memory',
-    emoji: '🧠',
-    color: AppColors.turquoise,
-    rules: ['اقلب بطاقتين كل مرة', 'إذا تطابقوا يضلون مكشوفين', 'طابقها كلها بأقل محاولات'],
-  ),
-  connect(
-    id: 'connect',
-    title: 'اربطها ببعض',
-    tagline: 'كل شي وله صاحب',
-    art: 'game_connect_clues',
-    emoji: '🔗',
-    color: Color(0xFF3FBF6B),
-    rules: ['اختر عنصر من اليمين', 'بعدين اختر اللي يناسبه من اليسار', 'اربطها كلها صح'],
-  ),
-  missing(
-    id: 'missing',
-    title: 'وش الناقص؟',
-    tagline: 'لاحظ زين قبل لا يختفي',
-    art: 'game_missing_item',
-    emoji: '🧩',
-    color: AppColors.orange,
-    rules: ['احفظ الأغراض اللي قدامك', 'بيختفي واحد منها', 'اختر الغرض الناقص'],
-  ),
   genius(
     id: 'genius',
     title: 'تحدي الداهية',
-    tagline: 'الاختبار الأخير',
+    tagline: 'كم لغز تحل بثلاث قلوب؟',
     art: 'game_genius_challenge',
     emoji: '👑',
     color: AppColors.gold,
-    rules: ['أسئلة من كل الألعاب', 'عندك 3 قلوب، كل غلطة بقلب', 'المساعدات محدودة، استخدمها بعقل'],
+    rules: ['ألغاز من كل الألعاب، وكل مرة أصعب', 'عندك 3 قلوب، كل غلطة بقلب', 'حاول تكسر رقمك'],
   );
 
   const HarbouqGame({
@@ -87,6 +97,9 @@ enum HarbouqGame implements Switchable {
     required this.color,
     required this.rules,
   });
+
+  /// The six there are puzzles of.
+  static const puzzles = [eagleEye, witness, liar, safe, cipher, threads];
 
   /// Stable key used in saved progress and content files.
   final String id;

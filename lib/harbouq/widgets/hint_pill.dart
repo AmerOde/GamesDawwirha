@@ -6,28 +6,38 @@ import '../../widgets/game_icon.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
 
-/// The button that asks حربوق for a hint, with how many of them are left. It
-/// hangs on his ring.
+/// The button that asks حربوق for a hint, with how many lenses there are for
+/// it. It hangs on his ring.
 class HintPill extends StatelessWidget {
-  const HintPill({super.key, required this.left, required this.onTap});
+  const HintPill({super.key, required this.left, required this.onTap, this.on = true}) : _lens = true;
+
+  /// The one hint that comes with what is played: it takes no lens.
+  const HintPill.own({super.key, required this.on, required this.onTap}) : left = on ? 1 : 0, _lens = false;
+
+  final bool _lens;
+
+  /// The lenses there are.
   final int left;
+
+  /// Whether there is still something to give away about the challenge.
+  final bool on;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => PressSlab(
-    look: left > 0 ? SlabLook.gold : SlabLook.off,
+    look: on ? SlabLook.gold : SlabLook.off,
     radius: 17,
     depth: 5,
     quiet: true,
-    onTap: left > 0 ? onTap : null,
+    onTap: on ? onTap : null,
     padding: const EdgeInsetsDirectional.fromSTEB(5, 1, 6, 1),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
-        const ArtImage(GameArt.bulb, width: 27, height: 27),
-        Text('تلميح', style: AppText.button.copyWith(fontSize: 17, color: left > 0 ? AppColors.ink : SlabLook.off.text)),
-        Medal.text('$left', size: 24, look: left > 0 ? SlabLook.wrong : SlabLook.off),
+        ArtImage(_lens ? GameArt.magnifier : GameArt.bulb, width: 27, height: 27),
+        Text(_lens ? 'عدسة' : 'تلميح', style: AppText.button.copyWith(fontSize: 17, color: on ? AppColors.ink : SlabLook.off.text)),
+        Medal.text('$left', size: 24, look: on && left > 0 ? SlabLook.wrong : SlabLook.off),
       ],
     ),
   );

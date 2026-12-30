@@ -1,39 +1,42 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:majlis/content/content_file.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/core/remote.dart';
 import 'package:majlis/core/saves.dart';
 import 'package:majlis/harbouq/daily/harbouq_daily.dart';
 import 'package:majlis/harbouq/engine/achievements.dart';
-import 'package:majlis/harbouq/friends/challenge_code.dart';
 import 'package:majlis/harbouq/engine/content.dart';
 import 'package:majlis/harbouq/engine/progress.dart';
+import 'package:majlis/harbouq/engine/ranks.dart';
 import 'package:majlis/harbouq/engine/scoring.dart';
-import 'package:majlis/harbouq/games/connect.dart';
+import 'package:majlis/harbouq/friends/challenge_code.dart';
 import 'package:majlis/harbouq/games/eagle_eye.dart';
-import 'package:majlis/harbouq/games/genius.dart';
 import 'package:majlis/harbouq/games/liar.dart';
-import 'package:majlis/harbouq/games/memory.dart';
-import 'package:majlis/harbouq/games/missing.dart';
-import 'package:majlis/harbouq/games/trick.dart';
+import 'package:majlis/harbouq/games/threads.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
 import 'package:majlis/harbouq/host/harbouq_lines.dart';
+import 'package:majlis/harbouq/make/mixer.dart';
+import 'package:majlis/harbouq/road/road.dart';
+import 'package:majlis/harbouq/scene/scene.dart';
+import 'package:majlis/harbouq/suspects.dart';
+import 'package:majlis/widgets/portrait_frame.dart';
 
 import 'content_helpers.dart';
 
-ChallengeOutcome right({int ms = 10000, int hints = 0}) => ChallengeOutcome(correct: true, ms: ms, limitMs: 60000, hints: hints);
+ChallengeOutcome right({int ms = 10000, int hints = 0, int free = 0, HarbouqGame? game}) =>
+    ChallengeOutcome(correct: true, ms: ms, limitMs: 60000, hints: hints, free: free, game: game);
 const wrong = ChallengeOutcome(correct: false, ms: 60000, limitMs: 60000);
 
-List<HarbouqLevel> levelsOf(String game) => [for (final j in contentFile('harbouq/$game.json').json.objects('levels')) HarbouqLevel.fromJson(j)];
+const road = HarbouqGame.road;
 
 void main() {
-  test('the levels keep their names: saves and challenge codes go by them', () {
-    for (final (game, levels) in [('liar', 3), ('trick', 3), ('memory', 3), ('missing', 3), ('connect', 3), ('eagle_eye', 3), ('genius', 2)]) {
-      expect([for (final l in levelsOf(game)) l.id], containsAll([for (var i = 1; i <= levels; i++) 'lv$i']), reason: game);
+  test('the stops keep their names: saves and challenge codes go by them', () async {
+    final all = await Road.load(Files());
+    expect([for (final c in all.chapters) c.id], ['majlis', 'hara', 'barr', 'madina', 'bayt', 'masrah']);
+    for (final c in all.chapters) {
+      expect([for (final s in c.stops) s.id], [for (var i = 1; i <= 8; i++) '${c.id}_$i']);
     }
   });
 
@@ -47,6 +50,8 @@ void main() {
     test('hints cost points but never drop a right answer below 40', () {
       expect(right(ms: 60000, hints: 1).score, 75);
       expect(right(ms: 60000, hints: 5).score, 40);
+      expect(right(ms: 60000, hints: 2, free: 1).score, 75, reason: 'the free one costs nothing');
+      expect(right(ms: 1000, hints: 1, free: 1).fast, isFalse);
     });
 
     test('stars: none under half right, three for a fast clean run', () {
@@ -54,6 +59,12 @@ void main() {
       expect(LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]).stars, 3);
       expect(LevelResult([right(ms: 59000), right(ms: 59000), wrong, wrong]).stars, 1);
       expect(LevelResult([right(ms: 1000), right(ms: 1000), right(ms: 1000), wrong]).stars, 2);
+    });
+
+    test('a run without an end has its stars for how many were solved', () {
+      for (final (solved, stars) in [(4, 0), (5, 1), (9, 1), (10, 2), (19, 2), (20, 3), (31, 3)]) {
+        expect(LevelResult([for (var i = 0; i < solved; i++) right(), wrong, wrong, wrong], run: true).stars, stars, reason: '$solved');
+      }
     });
   });
 
@@ -67,59 +78,177 @@ void main() {
       expect(const HarbouqProgress(xp: 150).xpForNextLevel, 200);
     });
 
-    test('the next level opens only after a star', () {
+    test('the next stop opens only after a star', () {
       var p = const HarbouqProgress();
-      expect(p.isOpen(HarbouqGame.liar, 'lv1', before: null), isTrue);
-      expect(p.isOpen(HarbouqGame.liar, 'lv2', before: 'lv1'), isFalse);
-      (p, _) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([right(), wrong, wrong, wrong]));
-      expect(p.isOpen(HarbouqGame.liar, 'lv2', before: 'lv1'), isFalse);
-      (p, _) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right(), wrong, wrong]));
-      expect(p.isOpen(HarbouqGame.liar, 'lv2', before: 'lv1'), isTrue);
+      expect(p.isOpen(road, 'majlis_1', before: null), isTrue);
+      expect(p.isOpen(road, 'majlis_2', before: 'majlis_1'), isFalse);
+      (p, _) = p.finish(road, 'majlis_1', LevelResult([right(), wrong, wrong, wrong]));
+      expect(p.isOpen(road, 'majlis_2', before: 'majlis_1'), isFalse);
+      (p, _) = p.finish(road, 'majlis_1', LevelResult([right(), right(), wrong, wrong]));
+      expect(p.isOpen(road, 'majlis_2', before: 'majlis_1'), isTrue);
     });
 
-    test('a level once passed stays open, whatever is put before it', () {
-      final (p, _) = const HarbouqProgress().finish(HarbouqGame.liar, 'lv2', LevelResult([right(), right()]));
-      expect(p.isOpen(HarbouqGame.liar, 'lv2', before: 'a_new_one'), isTrue);
-      expect(p.isOpen(HarbouqGame.liar, 'a_new_one', before: 'lv1'), isFalse);
+    test('a stop once passed stays open, whatever is put before it', () {
+      final (p, _) = const HarbouqProgress().finish(road, 'majlis_2', LevelResult([right(), right()]));
+      expect(p.isOpen(road, 'majlis_2', before: 'a_new_one'), isTrue);
+      expect(p.isOpen(road, 'a_new_one', before: 'majlis_1'), isFalse);
+    });
+
+    test('the road goes on at the first stop without a star, over the end of a chapter as well', () async {
+      final all = await Road.load(Files());
+      var p = const HarbouqProgress();
+      final stops = all.stops.toList();
+      for (final (i, s) in stops.indexed) {
+        expect(all.next(p), s);
+        expect([
+          for (final other in stops)
+            if (all.isOpen(other, p)) other,
+        ], stops.take(i + 1));
+        expect(all.after(s.id), stops.elementAtOrNull(i + 1));
+        expect(all.before(s.id), i == 0 ? null : stops[i - 1]);
+        (p, _) = p.finish(road, s.id, LevelResult([right()]), boss: s.boss);
+        expect(Road.isDone(all.chapterOf(s), p), s.boss, reason: '${s.id}: the last stop of a chapter is its great case');
+      }
+      expect(all.next(p), isNull);
+      expect(p.stat(Stat.treasures), all.chapters.length);
+      expect((all.byId('nowhere'), all.after('nowhere'), all.before('nowhere')), (null, null, null));
+    });
+
+    test('where a game is switched off, another one stands in for it all along the road', () async {
+      final usual = (await Road.load(Files())).stops.toList();
+      for (final off in HarbouqGame.puzzles) {
+        final remote = Remote.read({off.switchName: 'false'});
+        final now = (await Road.load(Files(), remote: remote)).stops.toList(), again = (await Road.load(Files(), remote: remote)).stops.toList();
+        expect([for (final s in now) s.id], [for (final s in usual) s.id], reason: off.id);
+        for (final (i, s) in now.indexed) {
+          expect(s.items, hasLength(usual[i].items.length), reason: s.id);
+          for (final (n, item) in s.items.indexed) {
+            expect(item.game, isNot(off), reason: '${s.id} without ${off.id}');
+            final was = usual[i].items[n];
+            if (was.game != off) expect(jsonEncode(item.toJson()), jsonEncode(was.toJson()));
+            expect(jsonEncode(item.toJson()), jsonEncode(again[i].items[n].toJson()), reason: 'the same each time');
+          }
+        }
+      }
     });
 
     test('replaying a cleared level pays little: no farming', () {
       final perfect = LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]);
       var p = const HarbouqProgress();
       final LevelReward first;
-      (p, first) = p.finish(HarbouqGame.liar, 'lv1', perfect);
+      (p, first) = p.finish(road, 'majlis_1', perfect);
       expect(first.firstClear, isTrue);
       expect(first.baseXp, 8 + 45 + 25);
       final LevelReward again;
-      (p, again) = p.finish(HarbouqGame.liar, 'lv1', perfect);
+      (p, again) = p.finish(road, 'majlis_1', perfect);
       expect(again.baseXp, 8);
       expect(again.newStars, 0);
-      expect(p.record(HarbouqGame.liar, 'lv1').plays, 2);
+      expect(p.record(road, 'majlis_1').plays, 2);
       expect(p.totalStars, 3);
     });
 
     test('best stars and score are kept, never lowered', () {
       var p = const HarbouqProgress();
-      (p, _) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]));
-      (p, _) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right(), wrong, wrong]));
-      expect(p.record(HarbouqGame.liar, 'lv1').stars, 3);
-      expect(p.record(HarbouqGame.liar, 'lv1').best, greaterThan(500));
+      (p, _) = p.finish(road, 'majlis_1', LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]));
+      (p, _) = p.finish(road, 'majlis_1', LevelResult([right(), right(), wrong, wrong]));
+      expect(p.record(road, 'majlis_1').stars, 3);
+      expect(p.record(road, 'majlis_1').best, greaterThan(500));
     });
 
     test('progress survives a save and reload', () async {
       var p = const HarbouqProgress();
-      (p, _) = p.finish(HarbouqGame.liar, 'lv2', LevelResult([right(), right()]));
+      (p, _) = p.finish(road, 'majlis_2', LevelResult([right(), right()]));
       final back = HarbouqProgress.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);
       expect(back.xp, p.xp);
-      expect(back.record(HarbouqGame.liar, 'lv2').stars, 3);
-      expect((back.lastGame, back.lastLevel), ('liar', 'lv2'));
+      expect(back.record(road, 'majlis_2').stars, 3);
+      expect(back.lenses, p.lenses);
+      expect((back.lastGame, back.lastLevel), ('road', 'majlis_2'));
     });
   });
 
-  test('the liar does not keep the same seat: statements are shuffled each play', () {
-    final p = LiarPuzzle.fromJson(levelsOf('liar').first.items.first);
-    final seats = {for (var seed = 0; seed < 40; seed++) p.shuffled(Random(seed)).indexWhere((s) => s.who == p.liar)};
-    expect(seats, hasLength(p.statements.length));
+  group('what the XP is good for', () {
+    final perfect = LevelResult([for (var i = 0; i < 4; i++) right(ms: 1000)]);
+
+    test('every level brings a present, and none of them twice', () {
+      expect(giftOf(1), isNull);
+      final all = giftsUpTo(lastGift).toList();
+      expect([for (final g in all) g.level], [for (var n = 2; n <= lastGift; n++) n]);
+      expect([for (final g in all) ?g.frame], unorderedEquals(PortraitFrame.values));
+      expect([for (final g in all) ?g.perk], unorderedEquals(Perk.values));
+      for (final g in [...all, giftOf(40)!]) {
+        expect([g.frame != null, g.perk != null, g.lenses > 0].where((one) => one), hasLength(1), reason: '${g.level}');
+        expect(g.title, isNotEmpty);
+        expect(g.says, isNotEmpty);
+      }
+      for (final f in PortraitFrame.values) {
+        expect(giftOf(levelOf(f))!.frame, f);
+      }
+    });
+
+    test('a level that is reached gives its present at once, and the lenses are counted', () {
+      const p = HarbouqProgress(xp: 95, lenses: 2);
+      final (now, r) = p.finish(road, 'majlis_1', perfect, chest: 4);
+      expect((r.levelUp, now.playerLevel), (2, 2));
+      expect([for (final g in r.gifts) g.level], [2]);
+      expect((r.chest, r.lenses), (4, 4 + giftOf(2)!.lenses));
+      expect(now.lenses, 2 + r.lenses);
+      final (again, twice) = now.finish(road, 'majlis_1', perfect, chest: 4);
+      expect((twice.chest, twice.lenses, twice.gifts.length), (0, 0, 0), reason: 'a chest is opened once');
+      expect(again.lenses, now.lenses);
+    });
+
+    test('two levels at once bring both presents', () {
+      final (p, r) = const HarbouqProgress(xp: 90).finish(road, 'majlis_8', perfect, boss: true, remote: Remote.read({'xp_first_clear': '200'}));
+      expect(p.playerLevel, greaterThan(2));
+      expect([for (final g in r.gifts) g.level], [for (var n = 2; n <= p.playerLevel; n++) n]);
+      expect((r.treasure, p.stat(Stat.treasures)), (true, 1));
+      expect(p.frames, contains(PortraitFrame.copper));
+    });
+
+    test('what a rank makes easier stays, and those below it are still there', () {
+      HarbouqProgress at(int level) => HarbouqProgress(xp: HarbouqProgress.xpToReach(level));
+      expect([for (final perk in Perk.values) at(3).has(perk)], everyElement(isFalse));
+      expect((at(4).has(Perk.time), at(4).has(Perk.spare)), (true, false));
+      expect([for (final perk in Perk.values) at(20).has(perk)], everyElement(isTrue));
+      expect(at(2).frames, isEmpty);
+      expect(at(18).frames, PortraitFrame.values.toSet());
+    });
+
+    test('a hint takes a lens, and there are some again on every new day', () {
+      var p = const HarbouqProgress().onDay(20261230);
+      expect(p.lenses, HarbouqNumbers.lenses);
+      for (var i = 0; i < 9; i++) {
+        p = p.withLensUsed();
+      }
+      expect(p.lenses, 0);
+      expect(p.onDay(20261230).lenses, 0, reason: 'the same day');
+      expect(p.onDay(20261229).lenses, 0, reason: 'a clock that was set back');
+      expect(p.onDay(20261231).lenses, HarbouqNumbers.lensesADay);
+      expect(p.copyWith(lenses: 30).onDay(20261231).lenses, 30, reason: 'never fewer than there were');
+    });
+
+    test('who played before there were lenses gets those of the ranks they have', () {
+      final old = HarbouqProgress.fromJson(const {'xp': 1100});
+      expect(old.playerLevel, 5);
+      expect(old.lenses, HarbouqNumbers.lenses + giftOf(2)!.lenses + giftOf(5)!.lenses);
+      expect(HarbouqProgress.fromJson(old.withLensUsed().toJson()).lenses, old.lenses - 1, reason: 'and only once');
+    });
+
+    test('a run pays for all that was solved, and more for a new star', () {
+      final ten = LevelResult([for (var i = 0; i < 10; i++) right(game: HarbouqGame.safe), wrong, wrong, wrong], run: true);
+      var (p, r) = const HarbouqProgress().finishRun(HarbouqGame.safe, ten);
+      expect(r.baseXp, 10 * 2 * HarbouqNumbers.xpRunTimes + 2 * HarbouqNumbers.xpPerNewStar);
+      expect((r.newBest, p.runOf(HarbouqGame.safe).most, p.solvedIn(HarbouqGame.safe)), (true, 10, 10));
+      expect(p.lastLevel, isNull, reason: 'it goes on along the road');
+      (p, r) = p.finishRun(HarbouqGame.safe, LevelResult([right(game: HarbouqGame.safe), wrong, wrong, wrong], run: true));
+      expect((r.baseXp, r.newBest), (2 * HarbouqNumbers.xpRunTimes, false));
+      expect((p.runOf(HarbouqGame.safe).most, p.runOf(HarbouqGame.safe).stars, p.runOf(HarbouqGame.safe).plays), (10, 2, 2));
+    });
+
+    test('the parts of the story that were told are remembered', () {
+      final p = const HarbouqProgress().hearing('majlis_opening').hearing('rules_safe').hearing('majlis_opening');
+      expect(HarbouqProgress.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>).told, {'majlis_opening', 'rules_safe'});
+    });
   });
 
   test('a solved case pays XP once per new star, never twice for the same stars', () {
@@ -144,6 +273,16 @@ void main() {
       expect(nextTitle(18), isNull);
     });
 
+    test('one for a game of each kind: solving all six', () {
+      var p = const HarbouqProgress();
+      for (final (i, g) in HarbouqGame.puzzles.indexed) {
+        final LevelReward r;
+        (p, r) = p.finish(road, 'majlis_$i', LevelResult([right(game: g)]));
+        expect(r.achievements.map((a) => a.id).contains('six_games'), i == HarbouqGame.puzzles.length - 1, reason: g.id);
+      }
+      expect(p.gamesPlayed, 6);
+    });
+
     test('ids are unique and every goal is reachable', () {
       expect(achievements.map((a) => a.id).toSet(), hasLength(achievements.length));
       for (final a in achievements) {
@@ -152,19 +291,19 @@ void main() {
     });
 
     test('a first clean, perfect level unlocks its achievements once, with their XP', () {
-      final (p, r) = const HarbouqProgress().finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right(), right(), right()]));
+      final (p, r) = const HarbouqProgress().finish(road, 'majlis_1', LevelResult([right(), right(), right(), right()]));
       final ids = r.achievements.map((a) => a.id);
       expect(ids, containsAll(['first_clear', 'perfect_1', 'no_hints']));
       expect(r.xp, r.baseXp + r.achievements.fold(0, (s, a) => s + a.xp));
       expect(p.earned, containsAll(ids));
-      final (_, again) = p.finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right(), right(), right()]));
+      final (_, again) = p.finish(road, 'majlis_1', LevelResult([right(), right(), right(), right()]));
       expect(again.achievements, isEmpty, reason: 'never unlocked twice');
     });
 
     test('the run of right answers carries across levels and breaks on a wrong one', () {
       var p = const HarbouqProgress();
-      (p, _) = p.finish(HarbouqGame.trick, 'lv1', LevelResult([right(), right(), right()]));
-      (p, _) = p.finish(HarbouqGame.trick, 'lv2', LevelResult([right(), right(), wrong, right()]));
+      (p, _) = p.finish(road, 'majlis_1', LevelResult([right(), right(), right()]));
+      (p, _) = p.finish(road, 'majlis_2', LevelResult([right(), right(), wrong, right()]));
       expect(p.stat(Stat.bestStreak), 5);
       expect(p.stat(Stat.streak), 1);
       expect(p.stat(Stat.correct), 6);
@@ -172,7 +311,7 @@ void main() {
     });
 
     test('stats and achievements survive a save', () {
-      final (p, _) = const HarbouqProgress().finish(HarbouqGame.liar, 'lv1', LevelResult([right(), right()]));
+      final (p, _) = const HarbouqProgress().finish(road, 'majlis_1', LevelResult([right(), right()]));
       final back = HarbouqProgress.fromJson(jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);
       expect(back.stats, p.stats);
       expect(back.earned, p.earned);
@@ -180,107 +319,114 @@ void main() {
   });
 
   test('a level cut short by lost hearts counts the rest as wrong', () {
-    final r = LevelResult.cutShort([right(), wrong, wrong, wrong], 6, 60000);
+    final r = LevelResult.cutShort([right(), wrong, wrong, wrong], 6);
     expect(r.outcomes, hasLength(6));
     expect(r.correct, 1);
     expect(r.stars, 0);
     expect(r.ms, 10000 + 3 * 60000, reason: 'unplayed challenges add no time');
   });
 
-  test('the right option moves around between plays', () {
-    final q = ChoiceQuestion.fromJson(levelsOf('trick').first.items.first);
-    final seats = {for (var seed = 0; seed < 40; seed++) q.shuffled(Random(seed)).indexOf(q.answer)};
-    expect(seats, hasLength(q.options.length));
+  test('عين الصقر: a tap finds the change under it, and nothing where there is none', () async {
+    final all = await Road.load(Files());
+    final eyes = [
+      for (final s in all.stops)
+        for (final i in s.items)
+          if (i.inner case final EyePuzzle p) p,
+    ];
+    expect(eyes, hasLength(greaterThan(12)));
+    for (final p in eyes) {
+      for (final (i, c) in p.changes.indexed) {
+        for (final at in p.placesOf(c.thing)) {
+          expect(p.changeAt(at.center.dx, at.center.dy), i, reason: '${p.id}: ${p.told(c)}');
+        }
+      }
+      expect(p.changeAt(-1, -1), isNull);
+      for (var t = 0; t < p.scene.things.length; t++) {
+        if (p.changes.any((c) => c.thing == t)) continue;
+        final at = p.scene.shareOf(p.scene.things[t]).center;
+        expect(p.changeAt(at.dx, at.dy), isNull, reason: '${p.id}: ${p.scene.things[t].what.title} is as it was');
+      }
+      expect(p.before.things.length + p.changes.where((c) => c.kind == ChangeKind.extra).length, p.scene.things.length, reason: p.id);
+      expect(p.after.things.length + p.changes.where((c) => c.kind == ChangeKind.gone).length, p.scene.things.length, reason: p.id);
+    }
   });
 
-  /// Every challenge of a game, read.
-  List<C> all<C>(String game, C Function(Map<String, dynamic>) parse) => [
-    for (final l in levelsOf(game))
-      for (final j in l.items) parse(j),
-  ];
-
-  test('ذاكرتك حديد: two cards of each picture are dealt', () {
-    for (final b in all('memory', MemoryBoard.fromJson)) {
-      final deal = b.deal(Random(1));
-      for (final p in b.pictures) {
-        expect(deal.where((c) => c == p), hasLength(2), reason: b.id);
+  test('what is made up is never about the two behind the mask', () async {
+    final pools = await Pools.load(Files());
+    for (final game in [HarbouqGame.liar, HarbouqGame.threads]) {
+      final run = Run(game, 20270208, pools);
+      for (var i = 0; i < 40; i++) {
+        final people = switch (run.at(i).inner) {
+          final LiarPuzzle p when !pools.stories.contains(p) => [for (final s in p.statements) s.who],
+          final ThreadsPuzzle p => p.people,
+          _ => const <Suspect>[],
+        };
+        expect(people, isNot(contains(Suspect.abuNasser)));
+        expect(people, isNot(contains(Suspect.badr)));
       }
     }
   });
 
-  test('وش الناقص: only the missing thing is gone, and no hint names it', () {
-    for (final r in all('missing', MissingRound.fromJson)) {
-      expect(r.remaining(), unorderedEquals([...r.things]..remove(r.missing)), reason: r.id);
-      expect(r.choices(), unorderedEquals([r.missing, ...r.decoys]), reason: r.id);
-      expect(r.hints, isNot(anyElement(contains(r.missing))), reason: r.id);
-    }
-  });
-
-  test('اربطها ببعض: the links are never all straight across', () {
-    for (final b in all('connect', ConnectBoard.fromJson)) {
-      final right = [for (final p in b.pairs) p.b];
-      final shown = b.shuffledB(Random(3));
-      expect(shown, unorderedEquals(right), reason: b.id);
-      expect(shown, isNot(right), reason: b.id);
-    }
-  });
-
-  test('عين الصقر: a tap finds the difference under it, and nothing where there is none', () {
-    for (final s in all('eagle_eye', EyeScene.fromJson)) {
-      for (final (i, d) in s.diffs.indexed) {
-        expect(s.diffAt(s.things[d.thing].x, s.things[d.thing].y), i, reason: s.id);
-      }
-      expect(s.diffAt(-1, -1), isNull);
+  test('مين الكذّاب؟: who is wanted is one of those who speak', () async {
+    final all = await Road.load(Files()), written = (await Pools.load(Files())).stories;
+    final liars = [
+      ...written,
+      for (final s in all.stops)
+        for (final i in s.items)
+          if (i.inner case final LiarPuzzle p) p,
+    ];
+    expect(liars, hasLength(greaterThan(25)));
+    for (final p in liars) {
+      expect(p.statements.where((s) => s.who == p.wanted), hasLength(1), reason: p.id);
     }
   });
 
   group('daily challenge', () {
-    final content = {for (final g in dailyGames.keys) g: levelsOf(g.id)};
+    late final Pools pools;
+    setUpAll(() async => pools = await Pools.load(Files()));
+    List<String> told(HarbouqLevel l) => [for (final i in l.items) jsonEncode(i.toJson())];
 
-    test('same day, same five; another day, another five; every item parses', () {
-      final a = buildDaily(20261210, content), b = buildDaily(20261210, content), c = buildDaily(20261211, content);
+    test('same day, same five; another day, another five', () {
+      final a = buildDaily(20261210, pools), b = buildDaily(20261210, pools), c = buildDaily(20261211, pools);
       expect(a.items, hasLength(HarbouqNumbers.dailyQuestions));
-      expect(jsonEncode(a.items), jsonEncode(b.items));
-      expect(jsonEncode(a.items), isNot(jsonEncode(c.items)));
-      expect(a.items.map((i) => i['type']).toSet(), hasLength(HarbouqNumbers.dailyQuestions), reason: 'five different games');
-      for (var day = 20260101; day < 20260131; day++) {
-        for (final j in buildDaily(day, content).items) {
-          expect(() => const GeniusSpec().parse(j), returnsNormally, reason: '${j['id']} on $day');
-        }
-      }
+      expect((a.lives, a.hintBudget), (0, HarbouqNumbers.dailyHints));
+      expect(told(a), told(b));
+      expect(told(a), isNot(told(c)));
+      expect(a.items.map((i) => i.game).toSet(), hasLength(HarbouqNumbers.dailyQuestions), reason: 'five different games');
     });
 
-    test('new levels, or another order, change no day', () {
-      final more = {
-        for (final MapEntry(:key, :value) in content.entries)
-          key: [HarbouqLevel(id: 'new', title: 'new', seconds: 10, items: value.last.items), ...value.reversed],
-      };
-      for (var day = 20270101; day < 20270131; day++) {
-        expect(jsonEncode(buildDaily(day, more).items), jsonEncode(buildDaily(day, content).items), reason: '$day');
-      }
+    // The same on every phone means the same as here as well: friends compare
+    // their days. When this fails, the makers or the written challenges have
+    // changed, and with them all the days to come: that is fine between two
+    // versions of the game, but it should be known.
+    test('a day of this version is what it was', () {
+      expect([for (final i in buildDaily(20270208, pools).items) (i.game.id, i.explanation)], _firstOfRamadan);
     });
 
     test('another game stands in for one that is off, and the rest stay as they were', () {
       final off = Remote.read({HarbouqGame.liar.switchName: 'false'});
-      var without = 0;
       for (var day = 20270101; day < 20270131; day++) {
-        final usual = buildDaily(day, content).items, now = buildDaily(day, content, remote: off).items;
+        final usual = buildDaily(day, pools).items, now = buildDaily(day, pools, remote: off).items;
         expect(now, hasLength(HarbouqNumbers.dailyQuestions), reason: '$day');
-        expect(now.map((i) => i['type']), isNot(contains('liar')));
-        final kept = [
-          for (final i in usual)
-            if (i['type'] != 'liar') jsonEncode(i),
-        ];
-        expect(now.take(kept.length).map(jsonEncode), kept, reason: '$day');
-        if (kept.length == usual.length) without++;
+        expect(now.map((i) => i.game).toSet(), {...HarbouqGame.puzzles}..remove(HarbouqGame.liar), reason: '$day');
+        for (final item in usual.where((i) => i.game != HarbouqGame.liar)) {
+          expect(now.map((i) => jsonEncode(i.toJson())), contains(jsonEncode(item.toJson())), reason: '$day');
+        }
       }
-      expect(without, inExclusiveRange(0, 30), reason: 'or this test says little');
     });
 
-    test('the files of its games are on their way at once', () async {
+    test('with most of the games off it is shorter, and never empty of what is on', () {
+      final off = Remote.read({for (final g in HarbouqGame.puzzles.skip(2)) g.switchName: 'false'});
+      expect(buildDaily(20270101, pools, remote: off).items.map((i) => i.game), HarbouqGame.puzzles.take(2));
+    });
+
+    test('the files with what was written for it are on their way at once', () async {
       final files = SlowFiles();
-      expect((await loadDaily(files, 20270101)).items, buildDaily(20270101, content).items);
-      expect(files.most, dailyGames.length);
+      await Pools.load(files);
+      expect(files.most, Pools.games.length);
+      final roads = SlowFiles();
+      await Road.load(roads);
+      expect(roads.most, 2);
     });
 
     test('dates: yesterday across months and years', () {
@@ -327,7 +473,8 @@ void main() {
     List<int> paid(Remote remote) {
       const p = HarbouqProgress();
       return [
-        p.finish(HarbouqGame.liar, 'lv1', good, remote: remote).$2.baseXp,
+        p.finish(road, 'majlis_1', good, remote: remote).$2.baseXp,
+        p.finishRun(HarbouqGame.genius, LevelResult(good.outcomes, run: true), remote: remote).$2.baseXp,
         p.finishDaily(20270210, 20270209, good, remote: remote).$2.baseXp,
         p.solveCase(oldStars: 0, stars: 3, remote: remote).$2.baseXp,
         p.duel(code: 'a', friendId: 'b', friendName: 'c', mine: 2, theirs: 1, remote: remote).$2.baseXp,
@@ -336,15 +483,15 @@ void main() {
 
     test('every number is the console’s', () {
       final stars = good.stars;
-      expect(paid(const Remote()), [6 + 15 * stars + 25, 30 + 6 + 5, 2 + 45 + 25, 15 + 25]);
-      expect(paid(dials), [8 + 10 * stars + 50, 70 + 8 + 1, 3 + 30 + 50, 5 + 6]);
+      expect(paid(const Remote()), [6 + 15 * stars + 25, 3 * 2 * 2, 30 + 6 + 5, 2 + 45 + 25, 15 + 25]);
+      expect(paid(dials), [8 + 10 * stars + 50, 3 * 3 * 2, 70 + 8 + 1, 3 + 30 + 50, 5 + 6]);
     });
 
     test('an event pays so many times as much while it lasts, achievements aside', () {
       final usual = paid(const Remote());
       withClock(Clock.fixed(DateTime.utc(2027, 2, 20)), () {
         expect(paid(triple), [for (final xp in usual) xp * 3]);
-        final (p, r) = const HarbouqProgress().finish(HarbouqGame.liar, 'lv1', good, remote: triple);
+        final (p, r) = const HarbouqProgress().finish(road, 'majlis_1', good, remote: triple);
         expect((r.times, r.achievements.isNotEmpty), (3, true));
         expect(p.xp, r.baseXp + r.achievements.fold(0, (s, a) => s + a.xp));
         expect(p.bonus(r.baseXp).$2.baseXp, r.baseXp, reason: 'an ad doubles what was paid, not three times that');
@@ -362,50 +509,65 @@ void main() {
   });
 
   group('friend challenges', () {
-    const code = ChallengeCode(game: HarbouqGame.liar, level: 'lv2', score: 420, name: 'أبو سالم', playerId: 'abc123');
+    const code = ChallengeCode(gameId: 'road', level: 'majlis_2', score: 420, name: 'أبو سالم', playerId: 'abc123');
 
     test('a code survives the trip inside a pasted message, Arabic name and all', () {
-      final msg = challengeText(code, 2);
-      expect(msg, contains('المرحلة 2:'));
+      final msg = challengeText(code, title: 'الدلّة الناقصة');
+      expect(msg, contains('محطة «الدلّة الناقصة»'));
       final back = ChallengeCode.find('شوف هذا 👇\n$msg\nيلا!')!;
-      expect(back.game, HarbouqGame.liar);
-      expect(back.level, 'lv2');
+      expect(back.game, HarbouqGame.road);
+      expect(back.level, 'majlis_2');
       expect(back.score, 420);
       expect(back.name, 'أبو سالم');
       expect(back.playerId, 'abc123');
-      expect(back.isReply, isFalse);
+      expect((back.isReply, back.isPlayable, back.seed, back.solved), (false, true, null, null));
       expect(back.key, code.key);
     });
 
-    test('codes of the version in the store and of this one are the same', () {
-      // Made by the version of 27 December 2026, for the second level.
-      const old = 'HRB-eyJnIjoibGlhciIsImwiOjEsInMiOjQyMCwibiI6Itij2KjZiCDYs9in2YTZhSIsInAiOiJhYmMxMjMifQ';
-      expect(code.encode(), old);
-      final back = ChallengeCode.find(old)!;
-      expect((back.level, back.key), ('lv2', 'abc123:liar:1:420:'));
+    test('a run is found by its seed, with what made it easier', () {
+      const run = ChallengeCode(gameId: 'genius', level: 's471100', score: 900, solved: 8, aids: {Perk.heart, Perk.time}, name: 'x', playerId: 'y');
+      final back = ChallengeCode.find(challengeText(run))!;
+      expect((back.game, back.seed, back.solved, back.isPlayable), (HarbouqGame.genius, 471100, 8, true));
+      expect(back.aids, {Perk.heart, Perk.time});
+      expect(challengeText(run), contains('وحل 8'));
+      expect(Run.seedOf(Run(HarbouqGame.genius, 471100, const Pools()).id), 471100);
     });
 
-    test('a level the older versions never had: this one finds it by its name, they say they are too old', () {
-      const fresh = ChallengeCode(game: HarbouqGame.liar, level: 'souq', score: 420, name: 'x', playerId: 'y');
-      final back = ChallengeCode.find(fresh.encode())!;
-      expect((back.level, back.key), ('souq', 'y:liar:souq:420:'));
-      final j = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(fresh.encode().substring(ChallengeCode.prefix.length))))) as Map;
+    test('a code of the version in the store is read, and it is known that it can no longer be played', () {
+      // Made by the version of 27 December 2026, for the second level of a game.
+      const old = 'HRB-eyJnIjoibGlhciIsImwiOjEsInMiOjQyMCwibiI6Itij2KjZiCDYs9in2YTZhSIsInAiOiJhYmMxMjMifQ';
+      final back = ChallengeCode.find(old)!;
+      expect((back.game, back.level, back.key), (HarbouqGame.liar, 'lv2', 'abc123:liar:1:420:'));
+      expect(back.isPlayable, isFalse);
+      const gone = ChallengeCode(gameId: 'memory', level: 'lv1', score: 1, name: 'x', playerId: 'y');
+      final there = ChallengeCode.find(gone.encode())!;
+      expect((there.game, there.isPlayable), (null, false), reason: 'a game there no longer is');
+      expect(back.encode(), old, reason: 'an answer to it is still understood by whoever sent it');
+    });
+
+    test('what the older versions never had: they say that they are too old', () {
+      final back = ChallengeCode.find(code.encode())!;
+      expect((back.level, back.key), ('majlis_2', 'abc123:road:majlis_2:420:'));
+      final j = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(code.encode().substring(ChallengeCode.prefix.length))))) as Map;
       expect(j['l'], greaterThan(100), reason: 'they look for a place in a list of three');
     });
 
     test('an answer carries who it answers and the score it beat', () {
-      const reply = ChallengeCode(game: HarbouqGame.liar, level: 'lv2', score: 500, name: 'فيصل', playerId: 'xyz', replyTo: 'abc123', answering: 420);
+      const reply = ChallengeCode(gameId: 'road', level: 'majlis_2', score: 500, name: 'فيصل', playerId: 'xyz', replyTo: 'abc123', answering: 420);
       final back = ChallengeCode.find(reply.encode())!;
       expect(back.replyTo, 'abc123');
       expect(back.answering, 420);
+      expect(challengeText(reply, title: 'x'), contains('ردّ على تحدّيك'));
     });
 
     test('junk and damaged codes are refused, not crashed on', () {
       expect(ChallengeCode.find('ما فيه كود'), isNull);
       expect(ChallengeCode.find('HRB-!!!'), isNull);
       expect(ChallengeCode.find('HRB-abcd'), isNull);
-      final mystery = ChallengeCode(game: HarbouqGame.mystery, level: 'lv1', score: 1, name: 'x', playerId: 'y').encode();
-      expect(ChallengeCode.find(mystery), isNull, reason: 'cases are not level games');
+      for (final (game, level) in [('mystery', 's1234'), ('genius', 'lv1'), ('safe', 's'), ('safe', 's99999999999'), ('chess', 's1234')]) {
+        final code = ChallengeCode.find(ChallengeCode(gameId: game, level: level, score: 1, name: 'x', playerId: 'y').encode())!;
+        expect(code.isPlayable, isFalse, reason: '$game $level');
+      }
     });
 
     test('a duel pays once per code and keeps the record', () {
@@ -453,3 +615,12 @@ void main() {
     expect(p.startDaily(20261210), same(p));
   });
 }
+
+/// تحدي اليوم of 8 February 2027.
+const _firstOfRamadan = [
+  ('eagle_eye', 'السلّة اختفت، الدبدوب زاد، القيتار لفّ وجهه'),
+  ('witness', 'رصّة الكتب مع لولوة، القطة مع أبو راشد'),
+  ('liar', 'دانة تكذب: الصبّارة كانت موجودة.'),
+  ('safe', 'الرموز من اليسار: الصقر، الجمل، المفتاح. الأخضر بمكانه، والأصفر بغير مكانه.'),
+  ('threads', 'ريم كانت بالملعب، ومعها الهدية. هي اللي حطت ملح بالشاهي بدال السكر!'),
+];

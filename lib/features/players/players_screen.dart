@@ -10,12 +10,15 @@ import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/models.dart';
 import '../../game/setup_providers.dart';
+import '../../harbouq/engine/progress.dart';
+import '../../harbouq/engine/ranks.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/portrait_frame.dart';
 import '../../widgets/scroll_shade.dart';
 import '../../widgets/seat_card.dart';
 import '../../widgets/show_card.dart';
@@ -133,7 +136,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       avatar: p.avatar,
       color: p.color,
       taken: others.map((x) => x.emoji).toSet(),
-      takenArt: others.map((x) => x.avatar).toSet(),
+      takenArt: others.map((x) => x.portrait).toSet(),
     );
     if (picked != null) {
       Sfx.instance.play(Sound.pop);
@@ -152,7 +155,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       avatar: _newEmoji != null ? null : _newAvatar ?? look.avatar,
       color: look.color,
       taken: roster.map((x) => x.emoji).toSet(),
-      takenArt: roster.map((x) => x.avatar).toSet(),
+      takenArt: roster.map((x) => x.portrait).toSet(),
     );
     if (picked == null || !mounted) return;
     Sfx.instance.play(Sound.pop);
@@ -506,8 +509,9 @@ class _PlayerCard extends StatelessWidget {
   }
 }
 
-/// Every portrait and every sign there is to pick from.
-class _LookSheet extends StatelessWidget {
+/// Every portrait and every sign there is to pick from, and the frames that
+/// were earned in عالم حربوق.
+class _LookSheet extends ConsumerWidget {
   const _LookSheet({required this.title, required this.emoji, required this.avatar, required this.color, required this.taken, required this.takenArt});
   final String title;
 
@@ -521,7 +525,9 @@ class _LookSheet extends StatelessWidget {
   final Set<String?> takenArt;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (portrait, frame) = avatar == null ? (null, null) : PortraitFrame.split(avatar!);
+    String art(String portrait, PortraitFrame? frame) => _PlayersScreenState._art + PortraitFrame.put(portrait, frame);
     Widget choice({required String gives, required bool taken, required bool mine, required double size, String? avatar, String emoji = ''}) => GestureDetector(
       onTap: taken ? null : () => Navigator.pop(context, gives),
       child: SizedBox.square(
@@ -558,8 +564,18 @@ class _LookSheet extends StatelessWidget {
               children: [
                 all([
                   for (final a in playerAvatars)
-                    choice(gives: '${_PlayersScreenState._art}$a', taken: takenArt.contains(a), mine: a == avatar, avatar: a, emoji: emoji, size: 68),
+                    choice(gives: art(a, frame), taken: takenArt.contains(a), mine: a == portrait, avatar: a, emoji: emoji, size: 68),
                 ]),
+                if (portrait != null) ...[
+                  const Padding(padding: EdgeInsets.symmetric(vertical: 9), child: WovenTitle.onPaper('الإطار')),
+                  _Frames(
+                    portrait: portrait,
+                    worn: frame,
+                    color: color,
+                    earned: ref.watch(harbouqStoreProvider).value?.progress.frames ?? const {},
+                    onPick: (f) => Navigator.pop(context, art(portrait, f)),
+                  ),
+                ],
                 const Padding(padding: EdgeInsets.symmetric(vertical: 9), child: WovenTitle.onPaper('أو رمز')),
                 // Four in a row, like the portraits: no one is left over.
                 SizedBox(
@@ -573,6 +589,75 @@ class _LookSheet extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The frames for a portrait: none, those that were earned, and those that
+/// still have to be, with the level of عالم حربوق that brings them.
+class _Frames extends StatelessWidget {
+  const _Frames({required this.portrait, required this.worn, required this.color, required this.earned, required this.onPick});
+  final String portrait;
+  final PortraitFrame? worn;
+  final Color color;
+  final Set<PortraitFrame> earned;
+  final ValueChanged<PortraitFrame?> onPick;
+
+  static const _size = 60.0;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget one(PortraitFrame? frame) {
+      final open = frame == null || earned.contains(frame), mine = frame == worn;
+      return GestureDetector(
+        onTap: open ? () => onPick(frame) : null,
+        child: Semantics(
+          button: true,
+          enabled: open,
+          label: frame?.title ?? 'بدون إطار',
+          child: SizedBox(
+            width: _size + 8,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    Opacity(
+                      opacity: open ? 1 : .5,
+                      child: PlayerAvatar(emoji: '', avatar: PortraitFrame.put(portrait, frame), color: color, size: _size),
+                    ),
+                    if (!open) Medal.icon(Icons.lock_rounded, size: 27, look: SlabLook.night),
+                    if (mine) PositionedDirectional(bottom: -3, start: -3, child: Medal.icon(Icons.check_rounded, size: 24, look: SlabLook.right)),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                FittedBox(
+                  child: Text(
+                    frame == null ? 'بدون' : (open ? frame.title.replaceFirst('إطار ', '') : 'مستوى ${levelOf(frame)}'),
+                    style: AppText.small.copyWith(fontSize: 13.5, height: 1.2, color: AppColors.ink),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      spacing: 5,
+      children: [
+        // The crown stands out at the top.
+        Wrap(spacing: 4, runSpacing: 13, alignment: WrapAlignment.center, children: [one(null), for (final f in PortraitFrame.values) one(f)]),
+        if (earned.length < PortraitFrame.values.length)
+          Text(
+            'الإطارات تنفتح لك من «عالم حربوق»',
+            textAlign: TextAlign.center,
+            style: AppText.small.copyWith(fontSize: 14, color: const Color(0xFF8A5A1E)),
+          ),
+      ],
     );
   }
 }

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +17,12 @@ const _spelled = <(String, int, int)>[
   ('السؤال الذهبي! النقاط دبل', 2, PartyNumbers.goldenTimes),
   ('والأحلى ثلاثة وفوق', 3, PartyNumbers.groupMinPlayers),
   ('بقت لك محاولة وحدة', 1, CaseNumbers.maxWrong - 1),
-  ('5 أسئلة من ألعاب مختلفة', 5, HarbouqNumbers.dailyQuestions),
+  ('5 ألغاز من ألعاب مختلفة', 5, HarbouqNumbers.dailyQuestions),
+  ('خمس ألغاز', 5, HarbouqNumbers.dailyQuestions),
+  ('عندك 3 قلوب، كل غلطة بقلب', 3, HarbouqNumbers.runLives),
+  ('كم لغز تحل بثلاث قلوب؟', 3, HarbouqNumbers.runLives),
+  ('قلب رابع بتحدي الداهية', 4, HarbouqNumbers.runLives + 1),
+  ('15 ثانية زيادة على كل لغز', 15, HarbouqNumbers.extraSeconds),
 ];
 
 void main() {
@@ -35,11 +39,6 @@ void main() {
       expect(where, isNotEmpty, reason: '«$words» is on no screen any more: take it off this list');
       expect(now, said, reason: '«$words» in ${where.join(' and ')} still says $said');
     }
-  });
-
-  test('تحدي الداهية gives the three hearts its rules promise', () {
-    final j = jsonDecode(File('assets/content/harbouq/genius.json').readAsStringSync()) as Map<String, dynamic>;
-    expect({for (final l in j['levels'] as List) (l as Map)['lives']}, {3}, reason: '«عندك 3 قلوب» in harbouq_game.dart');
   });
 
   test('an achievement that counts asks for the number it names', () {

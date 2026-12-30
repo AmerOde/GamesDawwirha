@@ -200,6 +200,8 @@ class Phone {
     final texts = <RenderObject, ({String said, double size, bool cut})>{};
     void look(RenderObject o) {
       if (o is RenderAnimatedOpacity && o.opacity.value == 0 || o is RenderOpacity && o.opacity == 0) return;
+      // On a wheel, what is not in front is turned away on purpose.
+      if (o is RenderListWheelViewport) return;
       if (o is RenderParagraph) {
         final said = o.text.toPlainText(includePlaceholders: false).replaceAll('\n', ' ');
         if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(said)) {

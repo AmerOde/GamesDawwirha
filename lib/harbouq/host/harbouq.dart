@@ -3,8 +3,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show Talk;
 import '../../widgets/art_image.dart';
+import '../../widgets/fit.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
@@ -134,6 +136,52 @@ class _LookingOut extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_LookingOut old) => old.ring != ring;
+}
+
+/// حربوق where there is hardly room for him: a small ring at the side, and
+/// what he says in no more than two lines.
+class HarbouqStrip extends StatelessWidget {
+  const HarbouqStrip({super.key, required this.mood, required this.line, this.below});
+  final HarbouqMood mood;
+  final String line;
+
+  /// Something beside him, such as a button.
+  final Widget? below;
+
+  static const high = 54.0;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: high,
+    child: Row(
+      spacing: 7,
+      children: [
+        ?below,
+        Expanded(
+          child: Slab(
+            look: SlabLook.paper,
+            radius: 15,
+            depth: 3,
+            padding: const EdgeInsets.symmetric(horizontal: 11),
+            child: SizedBox(
+              height: high - 9,
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 260),
+                  child: FitText(
+                    line,
+                    key: ValueKey(line),
+                    style: AppText.body.copyWith(fontSize: 15.5, height: 1.25, color: AppColors.ink),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        HarbouqMedal(mood: mood, size: high),
+      ],
+    ),
+  );
 }
 
 /// حربوق in his ring and what he has to say beside him.

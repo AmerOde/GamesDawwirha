@@ -13,6 +13,7 @@ import '../../core/sfx.dart';
 import '../../core/share.dart';
 import '../../core/telemetry.dart';
 import '../../core/theme.dart';
+import '../../game/titles.dart' show count;
 import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
@@ -31,12 +32,16 @@ import '../../widgets/woven_title.dart';
 import '../daily/harbouq_daily.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
+import '../engine/ranks.dart';
 import '../engine/scoring.dart';
 import '../friends/challenge_code.dart';
 import '../friends/share_challenge.dart';
 import '../harbouq_game.dart';
 import '../host/harbouq.dart';
 import '../host/harbouq_lines.dart';
+import '../road/road.dart';
+import '../road/story_screen.dart';
+import '../widgets/gift_picture.dart';
 import '../widgets/landing_stars.dart';
 import '../widgets/level_up.dart';
 import '../widgets/loot.dart';
@@ -44,7 +49,8 @@ import '../widgets/rank_plate.dart';
 import '../widgets/thing.dart';
 import 'play_screen.dart';
 
-/// After a level: stars, score, time, accuracy, the XP earned, and where to go next.
+/// After a stop, a run or the challenge of the day: stars, score, time, the XP
+/// earned, and where to go next.
 class HarbouqResultScreen extends ConsumerStatefulWidget {
   const HarbouqResultScreen({
     super.key,
@@ -53,6 +59,7 @@ class HarbouqResultScreen extends ConsumerStatefulWidget {
     required this.result,
     required this.reward,
     required this.progress,
+    this.aids = const {},
     this.daily,
     this.challenge,
     this.duel,
@@ -64,6 +71,9 @@ class HarbouqResultScreen extends ConsumerStatefulWidget {
 
   /// How far the player is with that.
   final HarbouqProgress progress;
+
+  /// What the player's ranks made easier: it goes with a challenge to a friend.
+  final Set<Perk> aids;
 
   /// The day, after the daily challenge.
   final int? daily;
@@ -77,18 +87,28 @@ class HarbouqResultScreen extends ConsumerStatefulWidget {
 }
 
 class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
-  late final HarbouqEvent _event = switch (widget.result.stars) {
-    3 => HarbouqEvent.levelPerfect,
-    0 => HarbouqEvent.levelFailed,
-    _ => HarbouqEvent.levelPassed,
+  late final HarbouqEvent _event = switch (widget.challenge) {
+    ChallengeCode(:final score) when widget.result.score > score => HarbouqEvent.duelWon,
+    ChallengeCode(:final score) when widget.result.score < score => HarbouqEvent.duelLost,
+    ChallengeCode() => HarbouqEvent.duelTied,
+    null when _run => widget.reward.newBest ? HarbouqEvent.runRecord : HarbouqEvent.runOver,
+    null => switch (widget.result.stars) {
+      3 => HarbouqEvent.levelPerfect,
+      0 => HarbouqEvent.levelFailed,
+      _ => HarbouqEvent.levelPassed,
+    },
   };
-  late final _line = HarbouqLines.line(_event);
+
+  /// What came of a stop, or what he says to any game.
+  late final _found = widget.result.passed ? widget.level.found : null;
+  late final _line = _found ?? HarbouqLines.line(_event);
 
   /// What the rewarded ad added, once watched (null before).
   LevelReward? _doubled;
   late HarbouqProgress _progress = widget.progress;
 
   bool get _plain => widget.daily == null && widget.challenge == null;
+  bool get _run => widget.result.run;
 
   final _confetti = ConfettiController(duration: const Duration(milliseconds: 900));
   final _timers = <Timer>[];
@@ -114,8 +134,9 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
     if (_plain) Ads.instance.levelFinished();
     Telemetry.event('harbouq_level_done', {
       'game': widget.game.id,
-      if (widget.daily == null) 'level': widget.level.id,
+      if (widget.daily == null) 'level': _run ? HarbouqProgress.endless : widget.level.id,
       'stars': widget.result.stars,
+      if (_run) 'solved': widget.result.correct,
       'kind': _plain ? 'plain' : (widget.daily != null ? 'daily' : 'challenge'),
     });
   }
@@ -181,7 +202,10 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
   @override
   Widget build(BuildContext context) {
     final r = widget.result, daily = widget.daily, challenge = widget.challenge;
-    final next = _plain && r.passed ? ref.watch(harbouqLevelsProvider(widget.game)).value?.after(widget.level.id) : null;
+    final stop = widget.game == HarbouqGame.road, road = stop ? ref.watch(roadProvider).value : null;
+    final next = _plain && r.passed ? road?.after(widget.level.id) : null;
+    // The end of a chapter that has not been told yet comes first.
+    final chapter = road?.chapterOf(widget.level), ending = widget.level.boss && r.passed && chapter != null && !_progress.told.contains(chapter.endingId);
     return MusicSpot(
       MusicLevel.low,
       // After the stars, and the new level if there is one.
@@ -214,11 +238,14 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                ShowTitle(daily != null ? 'تحدي حربوق اليومي' : widget.game.title, size: 28),
+                                ShowTitle(daily != null ? 'تحدي حربوق اليومي' : (stop ? widget.level.title : widget.game.title), size: 28),
                                 if (daily == null)
                                   Padding(
                                     padding: const EdgeInsetsDirectional.only(start: 3),
-                                    child: Text('المرحلة ${widget.level.number} • ${widget.level.title}', style: AppText.small),
+                                    child: Text(
+                                      chapter == null ? 'رقمك: ${_progress.runOf(widget.game).most}' : '${chapter.title} • المحطة ${widget.level.number}',
+                                      style: AppText.small,
+                                    ),
                                   ),
                               ],
                             ),
@@ -233,7 +260,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                           child: ConstrainedBox(
                             constraints: BoxConstraints(minHeight: room.maxHeight),
                             child: Center(
-                              child: Squeeze(high: room.maxHeight, least: .7, child: _story()),
+                              child: Squeeze(high: room.maxHeight, least: .82, child: _story()),
                             ),
                           ),
                         ),
@@ -253,16 +280,26 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                               label: 'ردّ عليه بنتيجتك',
                               icon: Icons.reply_rounded,
                               color: AppColors.coral,
-                              onPressed: () => shareChallenge(context, ref, game: widget.game, level: widget.level, score: r.score, answering: challenge),
+                              onPressed: () => _challenge(answering: challenge),
                             ),
-                          if (next != null)
+                          if (ending)
                             BigButton(
-                              label: 'المرحلة الجاية',
+                              label: chapter.accused.isEmpty ? 'رجّع الكنز!' : 'اكشف اللثام!',
+                              height: 66,
+                              art: chapter.treasure.asset,
+                              color: const Color(0xFF3FBF6B),
+                              shine: true,
+                              // It goes on from there: nothing comes in between.
+                              onPressed: () => replaceScreen(context, endingOf(road!, chapter)),
+                            )
+                          else if (next != null)
+                            BigButton(
+                              label: next.number == 1 ? 'الفصل الجاي' : 'المحطة الجاية',
                               height: 66,
                               icon: Icons.fast_forward_rounded,
                               color: const Color(0xFF3FBF6B),
                               shine: true,
-                              onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: next.id))),
+                              onPressed: () => _leave(() => openStop(context, ref, road!, next, replace: true)),
                             ),
                           if (_plain)
                             Row(
@@ -270,11 +307,13 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                               children: [
                                 Expanded(
                                   child: BigButton(
-                                    label: 'إعادة',
+                                    label: _run ? 'جولة ثانية' : 'إعادة',
                                     icon: Icons.replay_rounded,
-                                    color: next != null ? const Color(0xFF6A3FC4) : AppColors.orange,
+                                    color: next != null || ending ? const Color(0xFF6A3FC4) : AppColors.orange,
                                     height: 56,
-                                    onPressed: () => _leave(() => replaceScreen(context, HarbouqPlayScreen(game: widget.game, level: widget.level.id))),
+                                    onPressed: () => _leave(
+                                      () => replaceScreen(context, stop ? HarbouqPlayScreen.road(widget.level.id) : HarbouqPlayScreen.run(widget.game)),
+                                    ),
                                   ),
                                 ),
                                 if (r.score > 0)
@@ -284,7 +323,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                                       icon: Icons.sports_kabaddi_rounded,
                                       color: AppColors.coral,
                                       height: 56,
-                                      onPressed: () => shareChallenge(context, ref, game: widget.game, level: widget.level, score: r.score),
+                                      onPressed: _challenge,
                                     ),
                                   ),
                               ],
@@ -309,7 +348,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
               ),
               if (_celebrating case final level?)
                 Positioned.fill(
-                  child: LevelUp(key: ValueKey(level), level: level, onTap: () => _endLevelUp(level)),
+                  child: LevelUp(key: ValueKey(level), level: level, gifts: [for (final g in _got) ...g.gifts], onTap: () => _endLevelUp(level)),
                 ),
             ],
           ),
@@ -320,6 +359,20 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
 
   static const _side = 16.0;
 
+  Future<void> _challenge({ChallengeCode? answering}) => shareChallenge(
+    context,
+    ref,
+    game: widget.game,
+    level: widget.level,
+    score: widget.result.score,
+    solved: _run ? widget.result.correct : null,
+    aids: answering?.aids ?? widget.aids,
+    answering: answering,
+  );
+
+  /// All that came of it, one after the other.
+  List<LevelReward> get _got => [widget.reward, ?widget.duel, ?_doubled];
+
   /// The level reached by all of this, if there is a new one.
   int? get _reached => _doubled?.levelUp ?? widget.duel?.levelUp ?? widget.reward.levelUp;
 
@@ -327,7 +380,7 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
   /// how far the player's own level is now, and what حربوق has to say.
   Widget _story() {
     final r = widget.result, challenge = widget.challenge;
-    final got = [widget.reward, ?widget.duel, ?_doubled], xp = got.fold(0, (sum, g) => sum + g.xp);
+    final got = _got, xp = got.fold(0, (sum, g) => sum + g.xp);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -347,10 +400,12 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                     child: ShowTitle.cream(
                       widget.daily != null
                           ? 'خلصت تحدي اليوم!'
+                          : _run
+                          ? (widget.reward.newBest ? 'رقم قياسي!' : (r.correct == 0 ? 'ولا لغز هالمرة' : 'حليت ${count(r.correct, 'لغز', 'لغزين', 'ألغاز')}'))
                           : r.stars == 3
                           ? 'مبروك! ما فاتك شي'
                           : r.passed
-                          ? 'عديت المرحلة!'
+                          ? (widget.reward.treasure ? 'مسكنا أثره!' : 'عديت المحطة!')
                           : 'ما عدّيتها هالمرة',
                       size: 33,
                     ).animate(delay: _verdictAt).fadeIn(duration: 150.ms).scale(begin: const Offset(1.8, 1.8), curve: Curves.easeOutBack, duration: 450.ms),
@@ -360,8 +415,9 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
                   spacing: 7,
                   children: [
                     if (challenge != null) _Versus(mine: r.score, friend: challenge.name, theirs: challenge.score),
-                    _Facts(result: r).animate(delay: 1400.ms).fadeIn().slideY(begin: .15),
-                    const WovenTitle.onPaper('مكافآتك'),
+                    _Facts(result: r, run: _run).animate(delay: 1400.ms).fadeIn().slideY(begin: .15),
+                    // Where there are two to be compared, there is enough on it.
+                    if (challenge == null) const WovenTitle.onPaper('مكافآتك'),
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: 6,
@@ -410,10 +466,13 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
         const SizedBox(height: 9),
         RankPlate(_progress, gained: xp, high: 46).animate(delay: 1750.ms).fadeIn().slideY(begin: .2),
         const SizedBox(height: 4),
-        HarbouqRow(mood: HarbouqLines.mood(_event), line: _line, size: 88, delay: 1950.ms).animate(delay: 1900.ms).fadeIn(),
+        HarbouqRow(mood: _found == null ? HarbouqLines.mood(_event) : HarbouqMood.idea, line: _line, size: 88, delay: 1950.ms).animate(delay: 1900.ms).fadeIn(),
       ],
     );
   }
+
+  /// The lenses that came with the ranks: they are shown with those.
+  static int _ofGifts(LevelReward r) => r.gifts.fold(0, (sum, g) => sum + g.lenses);
 
   List<Widget> _loot(int xp, List<LevelReward> got) {
     final reward = widget.reward;
@@ -421,12 +480,15 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
       Loot(art: GameArt.lightning, text: '\u2066+$xp XP\u2069'),
       if (reward.times > 1) Loot(art: GameArt.gift, text: 'الخبرة ×${reward.times}'),
       if (reward.newStars > 0) Loot(head: const TokenRow.star(size: 25), text: '\u2066+${reward.newStars}\u2069'),
+      if (reward.chest > 0) Loot(look: SlabLook.gold, art: GameArt.chest, text: '${reward.chest} عدسات من الصندوق'),
+      if (reward.lenses - reward.chest - _ofGifts(reward) case final more when more > 0) Loot(art: GameArt.magnifier, text: '\u2066+$more\u2069 عدسة'),
       if (_plain && reward.newBest && !reward.firstClear && widget.result.passed) Loot(art: GameArt.medal(1), text: 'أفضل نتيجة'),
       if (_reached case final level?)
         Loot(
-          head: Medal.text('$level', size: 28, core: RankPlate.core),
+          head: Medal.text('$level', size: 30, core: RankPlate.core),
           text: 'مستوى جديد',
         ),
+      for (final gift in [for (final g in got) ...g.gifts]) Loot(head: GiftPicture(gift, size: 30), text: gift.title),
       for (final a in [for (final g in got) ...g.achievements]) Loot(look: SlabLook.gold, head: Thing(a.emoji, size: 25), text: a.title),
       if (_doubled != null)
         const Loot(
@@ -441,8 +503,11 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
 /// The numbers of the level: the three that matter big, with their pictures,
 /// and under them what they come from.
 class _Facts extends StatelessWidget {
-  const _Facts({required this.result});
+  const _Facts({required this.result, this.run = false});
   final LevelResult result;
+
+  /// Without an end: how many were solved is what counts.
+  final bool run;
 
   String get _time {
     final s = (result.ms / 1000).round();
@@ -478,7 +543,7 @@ class _Facts extends StatelessWidget {
       children: [
         Row(
           children: [
-            fact(GameArt.magnifier, 'الدقة', '${(result.accuracy * 100).round()}٪'),
+            run ? fact(GameArt.brain, 'ألغاز محلولة', '${result.correct}') : fact(GameArt.magnifier, 'الدقة', '${(result.accuracy * 100).round()}٪'),
             line,
             fact(GameArt.hourglass, 'الوقت', _time),
             line,
@@ -494,7 +559,7 @@ class _Facts extends StatelessWidget {
               children: [
                 count(Medal.icon(Icons.check_rounded, size: 23, look: SlabLook.right), result.correct, 'صح'),
                 count(Medal.icon(Icons.close_rounded, size: 23, look: SlabLook.wrong), result.wrong, 'غلط'),
-                count(const ArtImage(GameArt.bulb, height: 24), result.hints, 'تلميحات'),
+                count(const ArtImage(GameArt.magnifier, height: 24), result.hints, 'عدسات'),
               ],
             ),
           ),

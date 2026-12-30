@@ -53,7 +53,7 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   /// Whoever is first in the group on this phone is likely the one who holds it.
   late final Player? _first = ref.read(rosterProvider).firstOrNull;
   late final _name = TextEditingController(text: _first?.name ?? '');
-  late String _face = _first == null ? RoomFaces.any() : RoomFaces.signOf(_first.avatar) ?? _first.emoji;
+  late String _face = _first == null ? RoomFaces.any() : RoomFaces.signOf(_first.portrait) ?? _first.emoji;
   final _faces = ScrollController();
   final _code = TextEditingController();
   final _codeFocus = FocusNode();

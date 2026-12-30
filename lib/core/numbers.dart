@@ -7,8 +7,9 @@
 /// words were left behind. A change to points or questions also changes the
 /// saved games in test/recordings: that is their job, see recording.dart.
 ///
-/// Not here: how long an animation takes, and what each level of عالم حربوق
-/// allows (its seconds, hearts and hints are in its own content file).
+/// Not here: how long an animation takes, and what a challenge of عالم حربوق
+/// allows (the time for each game is with the games, and what is different
+/// about one challenge is in its content file).
 library;
 
 /// The most letters in a name: a player's, in a سهرة and in an online room,
@@ -171,9 +172,9 @@ abstract final class HarbouqNumbers {
   /// The player's level n starts at [xpStep]·n·(n−1) XP: 0, 100, 300, 600…
   static const xpStep = 50;
 
-  /// تحدي اليوم: five games, one question each.
+  /// تحدي اليوم: five games, one question each, and so many hints for all of
+  /// them that cost no lens.
   static const dailyQuestions = 5;
-  static const dailySeconds = 60;
   static const dailyHints = 2;
   static const xpDaily = 30;
 
@@ -184,6 +185,21 @@ abstract final class HarbouqNumbers {
   /// A friend's challenge: for playing it, and for winning it on top.
   static const xpDuel = 15;
   static const xpDuelWin = 25;
+
+  /// تحدي الداهية, or one game without an end: so many hearts, stars for so
+  /// many solved, and each of them pays this many times the usual, with no cap.
+  static const runLives = 3;
+  static const runStars = [5, 10, 20];
+  static const xpRunTimes = 2;
+
+  /// العدسات: what a player starts with, what there are at least on a new day,
+  /// and what تحدي اليوم brings. A hint takes one.
+  static const lenses = 5;
+  static const lensesADay = 3;
+  static const dailyLenses = 1;
+
+  /// What the rank «نفَس أطول» adds to every challenge.
+  static const extraSeconds = 15;
 }
 
 /// Ads (GAME_DESIGN.md §9): they never interrupt play.

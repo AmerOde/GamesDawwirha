@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/art_image.dart';
 import '../../widgets/game_icon.dart';
-import '../games/eagle_eye.dart' show eyeArt;
+import '../scene/prop.dart';
 
 /// A thing that is written as an emoji in the content files. It is shown as
 /// our own picture of it where there is one.
@@ -28,10 +28,9 @@ class Thing extends StatelessWidget {
     '🕵️': GameArt.mystery,
   };
 
-  static String? art(String emoji) => switch (eyeArt[emoji] ?? (emoji == '🏕️' ? 'tent' : null)) {
-    final name? => 'assets/images/harbouq/eye/eye_$name.webp',
-    null => _more[emoji],
-  };
+  static final _props = {for (final p in Prop.values) p.emoji: p.asset, '🏕️': Prop.tent.asset};
+
+  static String? art(String emoji) => _props[emoji] ?? _more[emoji];
 
   /// Whether there are pictures of all of them.
   static bool allPainted(Iterable<String> emoji) => emoji.every((e) => art(e) != null);

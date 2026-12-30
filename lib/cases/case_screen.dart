@@ -15,6 +15,7 @@ import '../game/models.dart';
 import '../game/setup_providers.dart';
 import '../harbouq/engine/progress.dart';
 import '../harbouq/host/harbouq.dart';
+import '../harbouq/widgets/gift_picture.dart';
 import '../harbouq/widgets/hint_pill.dart';
 import '../harbouq/widgets/landing_stars.dart';
 import '../harbouq/widgets/loot.dart';
@@ -270,7 +271,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
           mood: _mood,
           line: _line,
           size: fitted(context, 80, 92),
-          below: _group ? null : HintPill(left: _a.hintUsed ? 0 : 1, onTap: _hint),
+          below: _group ? null : HintPill.own(on: !_a.hintUsed, onTap: _hint),
         ),
         const SizedBox(height: 9),
         BigButton(
@@ -391,7 +392,7 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: room.maxHeight),
               child: Center(
-                child: Squeeze(high: room.maxHeight, least: .7, child: _story()),
+                child: Squeeze(high: room.maxHeight, least: .74, child: _story()),
               ),
             ),
           ),
@@ -462,9 +463,10 @@ class _CaseScreenState extends ConsumerState<CaseScreen> {
     if (reward.times > 1) Loot(art: GameArt.gift, text: 'الخبرة ×${reward.times}'),
     if (reward.levelUp case final level?)
       Loot(
-        head: Medal.text('$level', size: 28, core: RankPlate.core),
+        head: Medal.text('$level', size: 30, core: RankPlate.core),
         text: 'مستوى جديد',
       ),
+    for (final gift in reward.gifts) Loot(head: GiftPicture(gift, size: 30), text: gift.title),
     for (final a in reward.achievements) Loot(look: SlabLook.gold, head: Thing(a.emoji, size: 25), text: a.title),
   ];
 }

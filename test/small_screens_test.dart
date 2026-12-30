@@ -19,14 +19,21 @@ import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/game/setup_providers.dart';
 import 'package:majlis/harbouq/engine/content.dart';
+import 'package:majlis/harbouq/engine/achievements.dart';
 import 'package:majlis/harbouq/engine/game_spec.dart';
+import 'package:majlis/harbouq/engine/progress.dart';
 import 'package:majlis/harbouq/friends/challenge_code.dart';
 import 'package:majlis/harbouq/friends/friends_screen.dart';
-import 'package:majlis/harbouq/games/registry.dart';
+import 'package:majlis/harbouq/games/witness.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
+import 'package:majlis/harbouq/road/accuse_screen.dart';
+import 'package:majlis/harbouq/road/notebook_screen.dart';
+import 'package:majlis/harbouq/road/road.dart';
+import 'package:majlis/harbouq/road/road_screen.dart';
+import 'package:majlis/harbouq/road/story_screen.dart';
 import 'package:majlis/harbouq/screens/achievements_screen.dart';
-import 'package:majlis/harbouq/screens/levels_screen.dart';
 import 'package:majlis/harbouq/screens/play_screen.dart';
+import 'package:majlis/harbouq/screens/result_screen.dart';
 import 'package:majlis/harbouq/screens/world_screen.dart';
 import 'package:majlis/online/online_screen.dart';
 import 'package:majlis/online/room_engine.dart';
@@ -47,7 +54,13 @@ import 'phone.dart';
 /// cases, puzzles and levels, and the longest names a group can have. The
 /// سهرة itself is in small_phone_test.dart.
 void main() {
-  setUpAll(loadAppFonts);
+  late Road road;
+  late Pools pools;
+  setUpAll(() async {
+    await loadAppFonts();
+    road = await longestRoad();
+    pools = await Pools.load(Files());
+  });
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FirebaseStart.enabled = true;
@@ -74,10 +87,18 @@ void main() {
   ]) {
     group('on $what', () {
       /// Opens [home] and goes through it with [play].
-      Future<void> check(WidgetTester tester, String name, Widget home, Future<void> Function(Phone phone) play, {ProviderContainer? box}) async {
+      /// What was wrong is known at once, or, with [into], of all of them at the end.
+      Future<void> check(
+        WidgetTester tester,
+        String name,
+        Widget home,
+        Future<void> Function(Phone phone) play, {
+        ProviderContainer? box,
+        List<String>? into,
+      }) async {
         final phone = Phone(tester, size: size, bars: bars, letters: letters, name: '${size.height.round()}-$letters-$name');
         await phone.use(box ?? ProviderContainer(), home, () => play(phone));
-        expect(phone.problems, isEmpty);
+        into == null ? expect(phone.problems, isEmpty) : into.addAll(phone.problems);
       }
 
       testWidgets('home and settings', (tester) async {
@@ -252,19 +273,31 @@ void main() {
         }
       });
 
-      for (final (who, progress) in [('new', null), ('played for years', _veteran)]) {
+      ProviderContainer world() => ProviderContainer(overrides: [roadProvider.overrideWith((_) => road), poolsProvider.overrideWith((_) => pools)]);
+
+      for (final who in ['new', 'played for years', 'at the end of the road']) {
         testWidgets('Harbouq’s world, $who', (tester) async {
-          SharedPreferences.setMockInitialValues({'harbouq_v2': ?progress});
-          await check(tester, 'world', const HarbouqWorldScreen(), (phone) => phone.seeAll('world'));
-          await check(tester, 'achievements', const HarbouqAchievementsScreen(), (phone) => phone.seeAll('achievements'));
-          for (final g in gameSpecs.keys) {
-            await check(tester, 'levels-${g.id}', HarbouqLevelsScreen(game: g), (phone) => phone.seeAll('levels of ${g.id}'));
-          }
-          await check(tester, 'friends', const HarbouqFriendsScreen(), (phone) async {
+          final saved = switch (who) {
+            'new' => null,
+            'played for years' => _veteran,
+            _ => jsonEncode(_detective(road).toJson()),
+          };
+          SharedPreferences.setMockInitialValues({'harbouq_v2': ?saved});
+          await check(tester, 'world', const HarbouqWorldScreen(), box: world(), (phone) => phone.seeAll('world'));
+          await check(tester, 'ranks', const HarbouqAchievementsScreen(), box: world(), (phone) => phone.seeAll('ranks'));
+          await check(tester, 'notebook', const NotebookScreen(), box: world(), (phone) => phone.seeAll('notebook'));
+          await check(tester, 'road', const RoadScreen(), box: world(), (phone) async {
+            for (final (i, c) in road.chapters.indexed) {
+              tester.widget<PageView>(find.byType(PageView)).controller!.jumpToPage(i);
+              await phone.wait(1);
+              await phone.see('road, ${c.id}');
+            }
+          });
+          await check(tester, 'friends', const HarbouqFriendsScreen(), box: world(), (phone) async {
             await phone.seeAll('friends');
             await phone.press('عندي تحدي من صاحبي');
             await phone.see('pasting a code');
-            const code = ChallengeCode(game: HarbouqGame.eagleEye, level: 'lv1', score: 1380, name: 'Mohammed Ali S', playerId: 'zz');
+            final code = ChallengeCode(gameId: HarbouqGame.road.id, level: 'long_1', score: 1380, name: 'Mohammed Ali S', playerId: 'zz');
             await tester.enterText(find.byType(TextField), code.encode());
             await phone.wait(1);
             await phone.see('a code pasted');
@@ -274,50 +307,111 @@ void main() {
         });
       }
 
-      testWidgets('Harbouq’s games', (tester) async {
-        for (final g in gameSpecs.keys) {
-          final levels = await loadHarbouqLevels(Files(), g);
-          final last = levels.last;
-          levels.add(
-            HarbouqLevel(
-              id: 'long',
-              number: 99,
-              title: stretched({'title': last.title}, 'levels').text('title'),
-              seconds: last.seconds,
-              items: [for (final j in last.items) stretched(j, 'harbouq')],
-              lives: last.lives,
-              hintBudget: last.hintBudget,
-            ),
-          );
-          for (final level in levels) {
-            final where = '${g.id} ${level.id}';
-            await check(
-              tester,
-              '${g.id}-${level.id}',
-              HarbouqPlayScreen(game: g, level: level.id),
-              box: ProviderContainer(overrides: [harbouqLevelsProvider.overrideWith((_, _) => levels)]),
-              (phone) async {
-                await phone.seeAll(where);
-                await phone.press('يلا نبدأ');
-                for (var i = 0; i < level.items.length; i++) {
-                  await phone.seeAll('$where ${i + 1}');
-                  final hint = find.text('تلميح');
-                  if (hint.evaluate().isNotEmpty) {
-                    await phone.tap(hint);
-                    await phone.see('$where ${i + 1} hint');
-                  }
-                  // The first one wrong. How each is answered is not what this looks at.
-                  _asked(tester).answer(i > 0);
-                  await phone.wait(2);
-                  await phone.seeAll('$where ${i + 1} answered');
-                  await phone.tap(phone.button((l) => l == 'اللي بعده' || l == 'النتيجة'));
-                }
+      testWidgets('the story of the masked one', (tester) async {
+        for (final c in road.chapters) {
+          for (final ending in const [false, true]) {
+            final where = '${c.id} ${ending ? 'ending' : 'opening'}', beats = ending ? c.ending : c.opening;
+            await check(tester, where.replaceAll(' ', '-'), StoryScreen(chapter: c, ending: ending, last: c == road.chapters.last), box: world(), (
+              phone,
+            ) async {
+              if (!ending) {
+                await phone.see('$where, its name');
+                await tester.tapAt(size.center(Offset.zero));
+              }
+              for (var i = 0; i < beats.length; i++) {
                 await phone.wait(8);
-                await phone.seeAll('$where result');
-              },
-            );
+                await phone.see('$where ${i + 1}');
+                if (ending || i + 1 < beats.length) await tester.tapAt(size.center(Offset.zero));
+              }
+              await phone.wait(4);
+              if (ending) await phone.see('$where, the treasure');
+            });
           }
+          if (c.accused.isEmpty) continue;
+          await check(tester, 'accuse-${c.id}', AccuseScreen(road: road, chapter: c, next: const Scaffold()), box: world(), (phone) async {
+            await phone.seeAll('${c.id}: who is it?');
+            for (final a in c.accused.where((a) => !a.isGuilty).take(2)) {
+              await phone.tap(find.text(a.who.name));
+            }
+            await phone.press('هذول هم!');
+            await phone.seeAll('${c.id}: not them');
+          });
         }
+      });
+
+      /// Goes through the challenges of a game: as many as there are, or as
+      /// [right] lets it go on.
+      Future<void> playOn(WidgetTester tester, Phone phone, String where, {required bool Function(int i) right}) async {
+        await phone.seeAll(where);
+        await phone.press('يلا نبدأ');
+        for (var i = 0; find.byType(HarbouqResultScreen).evaluate().isEmpty; i++) {
+          expect(i, lessThan(30));
+          final here = '$where ${i + 1}';
+          if (phone.button((l) => l == 'فهمت، يلا!').evaluate().isNotEmpty) {
+            await phone.wait(1);
+            await phone.seeAll('$here, how it goes');
+            await phone.press('فهمت، يلا!');
+          }
+          await phone.seeAll(here);
+          final asked = _asked(tester);
+          if (asked is WitnessView) {
+            await phone.wait(14);
+            await phone.seeAll('$here, asked');
+          }
+          final hint = find.text('عدسة');
+          if (hint.evaluate().isNotEmpty) {
+            await phone.tap(hint);
+            await phone.see('$here, a hint');
+          }
+          // How each is answered is not what this looks at.
+          _handle(tester).answer(right(i));
+          await phone.wait(2);
+          await phone.seeAll('$here, answered');
+          await phone.tap(phone.button((l) => l == 'اللي بعده' || l == 'النتيجة'));
+        }
+        await phone.wait(8);
+        await phone.seeAll('$where, the result');
+      }
+
+      testWidgets('every stop of the road', (tester) async {
+        SharedPreferences.setMockInitialValues({'harbouq_v2': '{"lens":500}'});
+        final problems = <String>[];
+        for (final stop in road.stops) {
+          final play = HarbouqPlayScreen.road(stop.id);
+          await check(
+            tester,
+            stop.id,
+            play,
+            box: world(),
+            into: problems,
+            (phone) => playOn(tester, phone, stop.id, right: (i) => i > 0),
+          );
+        }
+        expect(problems, isEmpty);
+      });
+
+      testWidgets('challenges without an end, and the one of the day', (tester) async {
+        SharedPreferences.setMockInitialValues({'harbouq_v2': '{"lens":500,"xp":98765}'});
+        final problems = <String>[];
+        for (final g in [...HarbouqGame.puzzles, HarbouqGame.genius]) {
+          final code = ChallengeCode(gameId: g.id, level: 's7788', score: 1380, solved: 4, name: 'Mohammed Ali S', playerId: 'zz');
+          await check(
+            tester,
+            'run-${g.id}',
+            HarbouqPlayScreen.run(g, challenge: code),
+            box: world(),
+            into: problems,
+            (phone) => playOn(tester, phone, g.id, right: (i) => i < 5),
+          );
+        }
+        expect(problems, isEmpty);
+        await check(
+          tester,
+          'day',
+          const HarbouqPlayScreen.daily(daily: 20270208),
+          box: world(),
+          (phone) => playOn(tester, phone, 'the day', right: (i) => i != 2),
+        );
       });
 
       testWidgets('online: the way in', (tester) async {
@@ -385,11 +479,31 @@ void main() {
   }
 }
 
-/// The question on Harbouq's play screen.
-ChallengeHandle _asked(WidgetTester tester) {
-  const games = {'ChoiceView', '_LiarView', '_MemoryView', '_MissingView', '_ConnectView', '_EyeView'};
-  return (tester.allWidgets.firstWhere((w) => games.contains('${w.runtimeType}')) as dynamic).handle as ChallengeHandle;
+/// The challenge on Harbouq's play screen, and what it is answered with.
+Widget _asked(WidgetTester tester) {
+  const games = {'_LiarView', 'WitnessView', '_EyeView', '_SafeView', '_CipherView', '_ThreadsView'};
+  return tester.allWidgets.firstWhere((w) => games.contains('${w.runtimeType}'));
 }
+
+ChallengeHandle _handle(WidgetTester tester) => (_asked(tester) as dynamic).handle as ChallengeHandle;
+
+/// Who has been to every stop of the road and has everything there is.
+HarbouqProgress _detective(Road road) => HarbouqProgress(
+  xp: 98765,
+  levels: {
+    HarbouqGame.road.id: {for (final s in road.stops) s.id: const LevelRecord(stars: 3, best: 1380, plays: 12)},
+    for (final g in [...HarbouqGame.puzzles, HarbouqGame.genius])
+      g.id: {HarbouqProgress.endless: const LevelRecord(stars: 3, best: 12380, plays: 120, most: 139)},
+  },
+  stats: {for (final s in Stat.values) s.name: 98765, for (final g in HarbouqGame.puzzles) 'solved:${g.id}': 1399},
+  earned: {for (final a in achievements) a.id},
+  name: 'عبدالمحسن خال',
+  playerId: 'k3x9',
+  lenses: 188,
+  told: {
+    for (final c in road.chapters) ...[c.openingId, c.endingId],
+  },
+);
 
 /// What the phone of someone who plays every day has saved.
 const _veteran =

@@ -19,18 +19,19 @@ import '../../widgets/tokens.dart';
 import '../../widgets/woven_title.dart';
 import '../engine/achievements.dart';
 import '../engine/progress.dart';
+import '../engine/ranks.dart';
 import '../host/harbouq.dart';
+import '../widgets/gift_picture.dart';
 import '../widgets/rank_plate.dart';
 import '../widgets/thing.dart';
 
-/// The player's title, numbers and achievements.
+/// The player's title, what the ranks bring, numbers and achievements.
 class HarbouqAchievementsScreen extends ConsumerWidget {
   const HarbouqAchievementsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = ref.watch(harbouqStoreProvider).value?.progress ?? const HarbouqProgress();
-    final earned = achievements.where((a) => p.earned.contains(a.id)).length;
     // Unlocked first, then the closest to unlocking.
     final ordered = [...achievements]
       ..sort((a, b) {
@@ -51,17 +52,21 @@ class HarbouqAchievementsScreen extends ConsumerWidget {
               children: [
                 GameIconButton.back(context),
                 const SizedBox(width: 8),
-                const Expanded(child: Center(child: ShowTitle('إنجازاتي', size: 40))),
+                const Expanded(child: Center(child: ShowTitle('رتبتي', size: 40))),
                 const SizedBox(width: 6),
-                CountPlate('$earned/${achievements.length}', sign: const ArtImage(GameArt.trophy, height: 27)),
+                CountPlate('${p.lenses}', sign: const ArtImage(GameArt.magnifier, height: 27)),
               ],
             ),
             const SizedBox(height: 14),
             _RankCard(progress: p).animate().fadeIn(duration: 200.ms).slideY(begin: .15, curve: Curves.easeOutBack),
-            const SizedBox(height: 22),
-            _Stats(progress: p).animate(delay: 120.ms).fadeIn(),
             const SizedBox(height: 16),
-            const WovenTitle('الإنجازات'),
+            const WovenTitle('هدايا الرتب'),
+            const SizedBox(height: 10),
+            _Gifts(key: ValueKey(p.playerLevel), level: p.playerLevel).animate(delay: 120.ms).fadeIn(),
+            const SizedBox(height: 24),
+            _Stats(progress: p).animate(delay: 180.ms).fadeIn(),
+            const SizedBox(height: 16),
+            WovenTitle('الإنجازات ${p.achieved}/${achievements.length}'),
             const SizedBox(height: 10),
             for (final (i, a) in ordered.indexed)
               Padding(
@@ -144,6 +149,95 @@ class _RankCard extends StatelessWidget {
   }
 }
 
+/// What every level brings, one after the other: those the player has, the
+/// next one, and what there is still to come.
+class _Gifts extends StatefulWidget {
+  const _Gifts({super.key, required this.level});
+  final int level;
+
+  @override
+  State<_Gifts> createState() => _GiftsState();
+}
+
+class _GiftsState extends State<_Gifts> {
+  static const _wide = 112.0, _gap = 8.0;
+
+  /// The next one, and one of those before it.
+  late final _scroll = ScrollController(initialScrollOffset: max(0, widget.level - 2) * (_wide + _gap));
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 166,
+    child: ListView.separated(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      itemCount: max(lastGift, widget.level + 1) - 1,
+      separatorBuilder: (_, _) => const SizedBox(width: _gap),
+      itemBuilder: (_, i) => SizedBox(
+        width: _wide,
+        child: _GiftTile(giftOf(i + 2)!, level: widget.level),
+      ),
+    ),
+  );
+}
+
+class _GiftTile extends StatelessWidget {
+  const _GiftTile(this.gift, {required this.level});
+  final Gift gift;
+
+  /// The player's.
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    final got = level >= gift.level, next = level + 1 == gift.level;
+    return Slab(
+      look: got ? SlabLook.violet : SlabLook.night,
+      rim: got || next ? AppColors.gold : null,
+      radius: 19,
+      padding: const EdgeInsets.fromLTRB(7, 6, 7, 6),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Medal.text('${gift.level}', size: 28, core: got ? RankPlate.core : SlabLook.off),
+              if (got)
+                Medal.icon(Icons.check_rounded, size: 24, look: SlabLook.right)
+              else if (next)
+                Text('الجاية', style: AppText.big.copyWith(fontSize: 14.5, height: 1.2, color: AppColors.gold))
+              else
+                const Icon(Icons.lock_rounded, size: 20, color: Color(0xFF8E80B4)),
+            ],
+          ),
+          Opacity(opacity: got || next ? 1 : .55, child: GiftPicture(gift, size: 54)),
+          const SizedBox(height: 3),
+          Expanded(
+            child: Center(
+              child: Text(
+                gift.perk == null ? gift.title : gift.perk!.says,
+                textAlign: TextAlign.center,
+                style: AppText.small.copyWith(
+                  fontSize: gift.perk == null ? 14.5 : 12.5,
+                  height: 1.25,
+                  color: got || next ? AppColors.cream : const Color(0xFFC3B6E0),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Stats extends StatelessWidget {
   const _Stats({required this.progress});
   final HarbouqProgress progress;
@@ -159,7 +253,7 @@ class _Stats extends StatelessWidget {
       _Stat(art(GameArt.magnifier), 'الدقة', accuracy),
       _Stat(const Thing('🔥', size: _Stat.high), 'أطول سلسلة', '${p.stat(Stat.bestStreak)}'),
       _Stat(art(GameArt.lightning), 'أجوبة سريعة', '${p.stat(Stat.fast)}'),
-      _Stat(const TokenRow.star(size: 38), 'مراحل كاملة', '${p.perfectLevels}'),
+      _Stat(const TokenRow.star(size: 38), 'محطات كاملة', '${p.perfectLevels}'),
       _Stat(art(GameArt.mystery), 'قضايا محلولة', '${p.stat(Stat.cases)}'),
       _Stat(art(GameArt.daily), 'تحدي اليوم', '${p.stat(Stat.dailies)}'),
       _Stat(art(GameArt.duel), 'تحديات', '${p.stat(Stat.duels)}'),

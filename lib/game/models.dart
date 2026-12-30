@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/portrait_frame.dart';
+
 import '../content/packs.dart';
 import '../content/question_bank.dart';
 import '../core/numbers.dart';
@@ -37,9 +39,13 @@ class Player {
   final String emoji;
   final Color color;
 
-  /// A painted portrait. Null means the player shows their emoji. The
-  /// emoji is kept either way, for inline text such as "😎 سعود".
+  /// A painted portrait, with the frame it is in (see [PortraitFrame]). Null
+  /// means the player shows their emoji. The emoji is kept either way, for
+  /// inline text such as "😎 سعود".
   final String? avatar;
+
+  /// The portrait alone.
+  String? get portrait => avatar == null ? null : PortraitFrame.split(avatar!).$1;
 
   Player copyWith({String? name, String? emoji, Color? color, String? avatar, bool clearAvatar = false}) =>
       Player(id: id, name: name ?? this.name, emoji: emoji ?? this.emoji, color: color ?? this.color, avatar: clearAvatar ? null : avatar ?? this.avatar);

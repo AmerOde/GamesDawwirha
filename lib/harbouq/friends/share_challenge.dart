@@ -9,6 +9,7 @@ import '../../core/share.dart';
 import '../../widgets/game_dialog.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
+import '../engine/ranks.dart';
 import '../harbouq_game.dart';
 import 'challenge_code.dart';
 
@@ -28,29 +29,40 @@ Future<HarbouqProgress?> ensurePlayerName(BuildContext context, WidgetRef ref) a
   return store.progress;
 }
 
-/// Shares a challenge on [game]'s [level] at [score]; with [answering], as
-/// the answer to that friend's challenge.
+/// Shares a challenge on [level] of [game] at [score], or on a run in which
+/// that many were [solved]; with [answering], as the answer to that friend's
+/// challenge. [aids] is what made it easier: the friend gets the same.
 Future<void> shareChallenge(
   BuildContext context,
   WidgetRef ref, {
   required HarbouqGame game,
   required HarbouqLevel level,
   required int score,
+  int? solved,
+  Set<Perk> aids = const {},
   ChallengeCode? answering,
 }) async {
   final origin = shareOrigin(context);
   final p = await ensurePlayerName(context, ref);
   if (p == null) return;
   final code = ChallengeCode(
-    game: game,
+    gameId: game.id,
     level: level.id,
     score: score,
+    solved: solved,
+    aids: aids,
     name: p.name!,
     playerId: p.playerId!,
     replyTo: answering?.playerId,
     answering: answering?.score,
   );
-  await shareOut('harbouq_challenge', ShareParams(text: challengeText(code, level.number), sharePositionOrigin: origin));
+  await shareOut(
+    'harbouq_challenge',
+    ShareParams(
+      text: challengeText(code, title: game == HarbouqGame.road ? level.title : null),
+      sharePositionOrigin: origin,
+    ),
+  );
 }
 
 class _NameDialog extends StatefulWidget {

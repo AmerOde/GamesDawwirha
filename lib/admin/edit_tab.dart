@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../content/check/content_check.dart';
 import '../content/content_file.dart';
 import '../content/question_bank.dart';
+import '../harbouq/engine/content.dart';
 import '../harbouq/harbouq_game.dart';
+import '../harbouq/make/mixer.dart';
 import 'content.dart';
 import 'disk.dart';
 import 'fields.dart';
@@ -79,13 +81,7 @@ List<(String title, List<String> files)> groupsOf(Map<String, Json> files) {
           ],
         ),
     ('ألعاب لحالها', ['cases_base.json', 'daily_base.json']),
-    (
-      'عالم حربوق',
-      [
-        for (final game in HarbouqGame.values)
-          if (files.containsKey('harbouq/${game.id}.json')) 'harbouq/${game.id}.json',
-      ],
-    ),
+    ('عالم حربوق', _harbouqFiles),
   ];
   final known = {for (final (_, files) in groups) ...files};
   final others = [
@@ -94,6 +90,11 @@ List<(String title, List<String> files)> groupsOf(Map<String, Json> files) {
   ];
   return [...groups, if (others.isNotEmpty) ('ملفات مش لحدا', others)];
 }
+
+final _harbouqFiles = [
+  'harbouq/chapters.json',
+  for (final game in [HarbouqGame.road, ...Pools.games]) 'harbouq/${game.id}.json',
+];
 
 class _Files extends ConsumerWidget {
   const _Files({required this.file, required this.onPick});
@@ -258,18 +259,20 @@ class _ItemsState extends ConsumerState<_Items> {
     final last = places.lastWhere((p) => level ? p.level != null && p.item == null : p.item != null && p.level == l, orElse: () => top);
     final Place first = level ? (level: 0, item: null) : (level: l, item: 0);
     final like = last == top ? const <String, dynamic>{} : json.at(last);
-    final kind = kindOf(widget.file, like);
+    // The first puzzle of a stop is a safe, called after the stop.
+    final kind = last == top && l != null ? HarbouqGame.safe.id : kindOf(widget.file, like);
     final id = like['id'] is String
         ? nextId(like['id'] as String, ref.read(draftProvider)!.content.ids)
-        : (level ? 'lv1' : (l == null ? '${widget.file.replaceFirst('.json', '')}_01' : '${kindOf(widget.file)}_${l + 1}_1'));
-    final Json fresh = {if (like['type'] is String) 'type': like['type'], ...blankOf(fieldsOf(kind, place: first)), 'id': id};
+        : (level ? 'lv1' : (l == null ? '${widget.file.replaceFirst('.json', '')}_01' : '${json.at((level: l, item: null))['id']}_1'));
+    // Some puzzles only the app can make.
+    Json made(String id, String kind) =>
+        canMake(kind) ? makeOne(kind, id: id, grade: 3) : {'type': kind, ...blankOf(fieldsOf(kind, place: (level: 0, item: 0))), 'id': id};
+    final Json fresh = !level && l != null ? made(id, kind) : {...blankOf(fieldsOf(kind, place: first)), 'id': id};
     final Place place = last == top ? first : (level: level ? last.level! + 1 : l, item: level ? null : last.item! + 1);
     final full = level
         ? {
             ...fresh,
-            'items': [
-              {...blankOf(fieldsOf(kindOf(widget.file), place: (level: 0, item: 0))), 'id': '${kindOf(widget.file)}_${place.level! + 1}_1'},
-            ],
+            'items': [made('${id}_1', HarbouqGame.safe.id)],
           }
         : fresh;
     ref.read(draftProvider.notifier).setFile(widget.file, json.insert(place, full));
@@ -305,7 +308,7 @@ class _ItemsState extends ConsumerState<_Items> {
               Row(
                 children: [
                   Expanded(child: Text(nameOf(widget.file), style: Look.title)),
-                  if (_hasLevels) TextButton(onPressed: () => _add(level: true), child: const Text('+ مرحلة')),
+                  if (_hasLevels) TextButton(onPressed: () => _add(level: true), child: const Text('+ محطة')),
                   FilledButton.icon(onPressed: _add, icon: const Icon(Icons.add_rounded, size: 19), label: const Text('جديد')),
                 ],
               ),
@@ -343,7 +346,7 @@ class _ItemsState extends ConsumerState<_Items> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  isLevel ? 'مرحلة: ${titleOf(item)}' : titleOf(item).ifEmpty('(فاضي)'),
+                                  isLevel ? 'محطة: ${titleOf(item)}' : titleOf(item).ifEmpty('(فاضي)'),
                                   style: isLevel ? Look.heading : Look.body,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -437,6 +440,19 @@ class _Editor extends ConsumerWidget {
                     alignment: WrapAlignment.end,
                     children: [
                       TextButton.icon(onPressed: copy, icon: const Icon(Icons.copy_rounded, size: 17), label: const Text('نسخة منه')),
+                      if (canMake(kind) && place.level != null && item['id'] is String)
+                        PopupMenuButton<int>(
+                          tooltip: 'لغز جديد مكان هاد، من نفس اللعبة',
+                          onSelected: (grade) => write(json.put(place, {...makeOne(kind, id: id, grade: grade), 'intro': ?item['intro']})),
+                          itemBuilder: (_) => [
+                            for (var grade = 1; grade <= Mixer.top; grade++)
+                              PopupMenuItem(value: grade, child: Text('صعوبة $grade${grade == 1 ? ' (أسهل شي)' : (grade == Mixer.top ? ' (أصعب شي)' : '')}')),
+                          ],
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [Icon(Icons.casino_rounded, size: 18), Text('اعمل غيره')]),
+                          ),
+                        ),
                       IconButton(
                         tooltip: 'لفوق',
                         icon: const Icon(Icons.arrow_upward_rounded, size: 19),
@@ -454,7 +470,10 @@ class _Editor extends ConsumerWidget {
                           label: const Text('رجّعه متل اللي عند الناس'),
                         ),
                       TextButton.icon(
-                        onPressed: () => write(json.without(place), then: count == 1 ? top : beside(min(at, count - 2) - at)),
+                        onPressed: () => write(
+                          json.without(place),
+                          then: count > 1 ? beside(min(at, count - 2) - at) : (place.item == null ? top : (level: place.level, item: null)),
+                        ),
                         icon: const Icon(Icons.delete_outline_rounded, size: 18),
                         label: const Text('احذفه'),
                         style: TextButton.styleFrom(foregroundColor: Look.bad),
@@ -485,12 +504,7 @@ class _Editor extends ConsumerWidget {
 }
 
 /// Where a picture or a sound can go.
-const _homes = {
-  'assets/images/rounds/': '🎁 صورة لباقة',
-  'assets/images/harbouq/eye/': '🦅 غرض لعين الصقر',
-  'assets/images/backgrounds/': '🖼️ خلفية لعين الصقر',
-  'assets/audio/dialects/': '🗣️ مقطع لهجة',
-};
+const _homes = {'assets/images/rounds/': '🎁 صورة لباقة', 'assets/audio/dialects/': '🗣️ مقطع لهجة'};
 
 /// Brings in files from the computer: content files by their names, and
 /// pictures and sounds to where their owner says.
@@ -501,7 +515,7 @@ Future<void> bringFiles(BuildContext context, WidgetRef ref, ValueChanged<String
   for (final (name, bytes) in files) {
     try {
       if (name.endsWith('.json')) {
-        final file = HarbouqGame.values.any((g) => name == '${g.id}.json') ? 'harbouq/$name' : name;
+        final file = _harbouqFiles.contains('harbouq/$name') ? 'harbouq/$name' : name;
         draft.setFile(file, openFile(utf8.decode(bytes)));
         onPick(file);
       } else {

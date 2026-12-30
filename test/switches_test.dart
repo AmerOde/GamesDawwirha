@@ -6,10 +6,9 @@ import 'package:majlis/core/remote_control.dart';
 import 'package:majlis/harbouq/friends/challenge_code.dart';
 import 'package:majlis/harbouq/friends/friends_screen.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
-import 'package:majlis/harbouq/screens/levels_screen.dart';
 import 'package:majlis/harbouq/screens/play_screen.dart';
 import 'package:majlis/harbouq/screens/world_screen.dart';
-import 'package:majlis/harbouq/widgets/rank_plate.dart';
+import 'package:majlis/harbouq/widgets/evidence_board.dart';
 import 'package:majlis/online/online_screen.dart';
 import 'package:majlis/online/room_screen.dart';
 import 'package:majlis/online/room_session.dart';
@@ -30,33 +29,52 @@ void main() {
 
   Future<void> open(WidgetTester tester, Widget home, Map<String, String> console, Future<void> Function(Phone phone, ProviderContainer box) play) async {
     final box = ProviderContainer(overrides: [remoteStoreProvider.overrideWithValue(RemoteStore.memory()..keep(console))]);
-    final phone = Phone(tester, size: const Size(450, 1500));
+    final phone = Phone(tester, size: const Size(450, 1900));
     await phone.use(box, home, () => play(phone, box));
     expect(phone.problems, isEmpty);
   }
 
   group('عالم حربوق', () {
-    const played = {'harbouq_v2': '{"xp":40,"levels":{"liar":{"lv1":{"s":2,"b":300,"p":1}}},"lastGame":"liar","lastLevel":"lv1","name":"سارة","pid":"me1"}'};
+    const played = {'harbouq_v2': '{"xp":40,"levels":{"liar":{"endless":{"s":1,"b":900,"p":3,"m":7}}},"name":"سارة","pid":"me1","told":["rules_safe"]}'};
+    Finder photo(HarbouqGame g) => find.ancestor(of: find.text(g.title), matching: find.byType(PinnedPhoto));
 
     testWidgets('a game that is off is locked, and what was won in it stays', (tester) async {
       SharedPreferences.setMockInitialValues(played);
       await open(tester, const HarbouqWorldScreen(), {'game_liar': 'false'}, (phone, _) async {
+        expect(find.descendant(of: photo(HarbouqGame.liar), matching: find.text('راجعة قريب')), findsOneWidget);
+        expect(find.descendant(of: photo(HarbouqGame.liar), matching: find.text('رقمك 7')), findsOneWidget);
         expect(find.text('راجعة قريب'), findsOneWidget);
-        expect(
-          find.descendant(of: find.byType(CountPlate), matching: find.text('2')),
-          findsOneWidget,
-          reason: 'the stars at the top',
-        );
-        expect(phone.button((l) => l.startsWith('تابع')), findsNothing);
-        await phone.tap(find.text('راجعة قريب'));
-        expect(find.byType(HarbouqLevelsScreen), findsNothing);
+        await phone.tap(find.text(HarbouqGame.liar.title));
+        expect(find.byType(HarbouqPlayScreen), findsNothing);
         expect(find.textContaining('راجعة قريب! نجومك محفوظة'), findsOneWidget);
-        await phone.tap(find.text(HarbouqGame.trick.title));
-        expect(find.byType(HarbouqLevelsScreen), findsOneWidget);
+        await phone.tap(find.text(HarbouqGame.safe.title));
+        expect(find.byType(HarbouqPlayScreen), findsOneWidget);
       });
       await open(tester, const HarbouqWorldScreen(), const {}, (phone, _) async {
         expect(find.text('راجعة قريب'), findsNothing);
-        expect(phone.button((l) => l == 'تابع: ${HarbouqGame.liar.title}'), findsOneWidget);
+        await phone.tap(find.text(HarbouqGame.liar.title));
+        expect(find.byType(HarbouqPlayScreen), findsOneWidget);
+      });
+    });
+
+    testWidgets('the road, the run through all the games and the cases can be off as well', (tester) async {
+      SharedPreferences.setMockInitialValues(played);
+      await open(tester, const HarbouqWorldScreen(), {'game_road': 'false', 'game_genius': 'false', 'game_mystery': 'false'}, (phone, _) async {
+        // The files of the road are read from the disk.
+        for (var i = 0; i < 40 && find.text('الخريطة').evaluate().isEmpty; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await phone.wait(.5);
+        }
+        for (final there in [
+          phone.button((l) => l == 'ابدأ الرحلة'),
+          find.text('الخريطة'),
+          find.text(HarbouqGame.genius.title),
+          find.text(HarbouqGame.mystery.title),
+        ]) {
+          await phone.tap(there);
+          expect(find.byType(HarbouqWorldScreen), findsOneWidget);
+          expect(find.textContaining('راجعة قريب! نجومك محفوظة'), findsOneWidget);
+        }
       });
     });
 
@@ -64,13 +82,13 @@ void main() {
       await open(tester, const HarbouqWorldScreen(), {'play_harbouq_daily': 'false'}, (phone, _) async {
         expect(find.text('تحدي اليوم'), findsNothing);
         expect(find.text('الأصدقاء'), findsOneWidget);
-        expect(find.text('إنجازاتي'), findsOneWidget);
+        expect(find.text('تحدي الداهية'), findsOneWidget);
       });
     });
 
     testWidgets('a friend’s challenge in a game that is off is for later', (tester) async {
       SharedPreferences.setMockInitialValues(played);
-      const code = ChallengeCode(game: HarbouqGame.liar, level: 'lv1', score: 300, name: 'علي', playerId: 'ali');
+      final code = ChallengeCode(gameId: HarbouqGame.liar.id, level: 's7788', score: 300, solved: 2, name: 'علي', playerId: 'ali');
       Future<void> paste(Phone phone) async {
         await phone.press('عندي تحدي من صاحبي');
         await tester.enterText(find.byType(TextField), code.encode());

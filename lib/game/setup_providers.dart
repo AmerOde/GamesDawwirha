@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/numbers.dart';
+import '../widgets/portrait_frame.dart';
 import 'game_controller.dart';
 import 'models.dart';
 import 'party_store.dart';
@@ -41,7 +42,7 @@ class RosterController extends Notifier<List<Player>> {
   ({String emoji, String? avatar, Color color}) get nextLook {
     final usedEmoji = state.map((p) => p.emoji).toSet();
     final usedColor = state.map((p) => p.color).toSet();
-    final usedAvatar = state.map((p) => p.avatar).toSet();
+    final usedAvatar = state.map((p) => p.portrait).toSet();
     return (
       emoji: playerEmojis.firstWhere((e) => !usedEmoji.contains(e), orElse: () => playerEmojis.first),
       avatar: playerAvatars.where((a) => !usedAvatar.contains(a)).firstOrNull,
@@ -59,7 +60,8 @@ class RosterController extends Notifier<List<Player>> {
     if (isFull) return 'الحد ${PartyNumbers.maxPlayers} لاعبين';
     if (state.any((p) => p.name == name)) return 'الاسم موجود، ميّزه بحرف';
     final look = nextLook;
-    final taken = state.any((p) => (avatar != null && p.avatar == avatar) || (emoji != null && p.emoji == emoji));
+    final portrait = avatar == null ? null : PortraitFrame.split(avatar).$1;
+    final taken = state.any((p) => (portrait != null && p.portrait == portrait) || (emoji != null && p.emoji == emoji));
     state = [
       ...state,
       Player(

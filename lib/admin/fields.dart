@@ -3,31 +3,25 @@ import 'package:flutter/foundation.dart';
 import '../content/check/rules.dart';
 import '../content/items.dart';
 import '../daily/daily_puzzle.dart';
-import '../harbouq/games/eagle_eye.dart';
+import '../harbouq/games/cipher.dart';
 import '../harbouq/harbouq_game.dart';
+import '../harbouq/scene/prop.dart';
 import '../harbouq/suspects.dart';
 import 'content.dart';
 
 /// What goes in a field.
-enum Takes { text, number, yesNo, moment, texts, pairs, parts }
+enum Takes { text, number, yesNo, moment, texts, parts }
 
 /// A picture or a sound that a field can name, and where it is then.
 enum Shows {
   picture(''),
-  sound('assets/'),
-  eyeThing('assets/images/harbouq/eye/'),
-  background('assets/images/backgrounds/');
+  sound('assets/');
 
   const Shows(this.folder);
   final String folder;
 
-  /// The file that [value] stands for, or null when it isn't one (an emoji).
-  String? pathOf(String value) => switch (this) {
-    _ when value.isEmpty => null,
-    background => '$folder$value.webp',
-    eyeThing when !value.endsWith('.webp') => null,
-    _ => '$folder$value',
-  };
+  /// The file that [value] stands for, if there is one.
+  String? pathOf(String value) => value.isEmpty ? null : '$folder$value';
 }
 
 /// What the content page says about a field of an item, and lets in.
@@ -83,12 +77,12 @@ class Field {
     Takes.number => 0,
     Takes.yesNo => false,
     Takes.texts => choices != null ? <Object?>[] : [for (var i = 0; i < count; i++) ''],
-    Takes.pairs => [
-      for (var i = 0; i < count; i++) ['', ''],
-    ],
     Takes.parts => [for (var i = 0; i < count; i++) blankOf(parts)],
   };
 }
+
+/// Whether the app can make up a puzzle of this kind by itself.
+bool canMake(String kind) => made.containsKey(kind);
 
 /// Something new with these [fields].
 Json blankOf(List<Field> fields) => {
@@ -101,6 +95,8 @@ Json blankOf(List<Field> fields) => {
 List<Field> fieldsOf(String kind, {required Place place}) => switch (place) {
   top => _top,
   (level: _?, item: null) => _level,
+  // At a stop of the road, حربوق has something to say to each challenge.
+  (level: _?, item: _) => [_id, _intro, ...?_fields[kind]?.skip(1)],
   _ => _fields[kind] ?? const [_id],
 };
 
@@ -117,6 +113,7 @@ String inWords(String what, {required String file}) {
     if (file.startsWith('harbouq/'))
       for (final game in HarbouqGame.values) ?_fields[game.id],
     _level,
+    const [_intro],
   ];
   Iterable<Field> named(String name, List<Field> fields) => fields.expand((f) => [if (f.name == name) f, ...named(name, f.parts)]);
   return what.replaceAllMapped(RegExp(r'"([\w.]+)"'), (m) {
@@ -140,6 +137,7 @@ String nameOf(String file) => switch (kindOf(file)) {
   'packs' => '🎁 كروت الباقات',
   'cases' => '🕵️ القضايا',
   'daily' => '🔍 لغز اليوم',
+  'chapters' => '📖 فصول القصة',
   final kind when file.startsWith('harbouq/') =>
     [
           for (final g in HarbouqGame.values)
@@ -164,11 +162,80 @@ const _top = [
 
 const _level = [
   _id,
-  Field('title', 'اسم المرحلة'),
-  Field('seconds', 'كم ثانية لكل تحدي', takes: Takes.number, start: 60),
-  Field('lives', 'كم قلب', takes: Takes.number, optional: true),
-  Field('hintBudget', 'كم تلميح بالمرحلة كلها', takes: Takes.number, optional: true),
+  Field('title', 'اسم المحطة'),
+  Field('why', 'شو علاقتها بالقضية (حربوق بيقولها قبل ما تبدأ)'),
+  Field('found', 'شو لقينا فيها (حربوق بيقولها بعد ما تنحل)'),
+  Field('chapter', 'بأي فصل (id الفصل)', latin: true),
+  Field('boss', 'محطة النهاية', takes: Takes.yesNo, optional: true),
+  Field('lives', 'كم قلب', takes: Takes.number, optional: true, hint: 'فاضي = بدون قلوب'),
+  Field('chest', 'كم عدسة بالصندوق', takes: Takes.number, optional: true, hint: 'فاضي = ما في صندوق'),
 ];
+
+/// What is made up by the app, and by nobody's hand: moving one thing there
+/// would leave a puzzle with no answer, or with two. It can only be made anew
+/// (see [makeOne]).
+const made = <String, Set<String>>{
+  'eagle_eye': {'place', 'things', 'diffs'},
+  'witness': {'place', 'things', 'people', 'asks'},
+  'safe': {'code', 'tries', 'signs', 'digits', 'lie'},
+  'threads': {'people', 'spots', 'props', 'truth', 'clues', 'guilty'},
+  'liar': {'place', 'things', 'taker'},
+};
+
+const _intro = Field('intro', 'شو بيقول حربوق بأول اللغز', optional: true, hint: 'فاضي = وحدة من جمله العادية');
+const _seconds = Field('seconds', 'كم ثانية', takes: Takes.number, optional: true, hint: 'فاضي = المعتاد لهاللعبة');
+const _mistakes = Field('mistakes', 'كم غلطة مسموح', takes: Takes.number, optional: true, hint: 'فاضي = المعتاد لهاللعبة');
+
+final _beat = [
+  Field(
+    'who',
+    'مين بيحكي',
+    optional: true,
+    choicesIn: (_, _) => {'thief': 'الملثّم', 'salloum': 'سلّوم', 'told': 'بدون اسم (سرد)', ..._regulars},
+    hint: 'فاضي = حربوق',
+  ),
+  const Field('mood', 'وجه حربوق (أو سلّوم)', optional: true, choices: _moods),
+  const Field('pose', 'وقفة الملثّم', optional: true, choices: _poses),
+  const Field('text', 'شو بيقول'),
+];
+
+/// The faces of حربوق first, then those that only سلّوم has.
+const _moods = {
+  'normal': 'عادي',
+  'thinking': 'بيفكّر',
+  'win': 'واثق (غمزة)',
+  'shocked': 'مصدوم',
+  'investigate': 'بيحقّق',
+  'laugh': 'بيضحك',
+  'idea': 'لمعت معه',
+  'point': 'بيأشّر',
+  'lose': 'خيبة أمل',
+  'cheer': 'بيشجّع',
+  'announcing': 'سلّوم: بيعلن بالسمّاعة',
+  'celebrating': 'سلّوم: بيحتفل',
+  'happy': 'سلّوم: مبسوط',
+  'laughing': 'سلّوم: ميّت ضحك',
+  'cool': 'سلّوم: نظّارة شمس',
+  'wink': 'سلّوم: بيغمز',
+  'thumbsUp': 'سلّوم: برافو',
+  'pointing': 'سلّوم: بيأشّر',
+  'cheeky': 'سلّوم: مشاكس',
+  'sarcastic': 'سلّوم: بيستهزئ',
+  'puzzled': 'سلّوم: محتار',
+  'sad': 'سلّوم: زعلان',
+  'angry': 'سلّوم: معصّب',
+  'facepalm': 'سلّوم: إيده على وجهه',
+};
+const _poses = {'idle': 'واقف', 'laugh': 'بيضحك', 'grab': 'بيسرق', 'run': 'بيركض', 'sneak': 'بيتسلّل', 'caught': 'انمسك'};
+const _scenes = {
+  'majlis': 'المجلس',
+  'courtyard': 'حوش البيت',
+  'camp': 'المخيّم بالبر',
+  'city': 'المدينة',
+  'harbouq': 'ساحة الحارة',
+  'investigation': 'غرفة التحقيق',
+  'stage': 'المسرح',
+};
 
 const _countries = {
   'SA': 'السعودية',
@@ -261,6 +328,27 @@ final _fields = <String, List<Field>>{
     Field('clues', 'التلميحات، من الصعب للسهل', takes: Takes.texts, count: 5),
     Field('fact', 'معلومة بعد الحل'),
   ],
+  'chapters': [
+    _id,
+    const Field('title', 'اسم الفصل'),
+    const Field('scene', 'وين بيصير', choices: _scenes),
+    Field('treasure', 'صورة الكنز', choicesIn: (_, _) => {for (final p in Prop.values) p.id: '${p.emoji} ${p.title}'}),
+    const Field('lost', 'اسم الكنز'),
+    const Field('fact', 'شو عرفنا عن الملثّم (بالدفتر)'),
+    Field('opening', 'القصة قبل الفصل', takes: Takes.parts, parts: _beat),
+    Field('ending', 'القصة بعد الفصل', takes: Takes.parts, parts: _beat),
+    Field(
+      'accuse',
+      'المتهمين (بآخر فصل بس: اللاعب بيختار مين الملثّم)',
+      takes: Takes.parts,
+      optional: true,
+      parts: [
+        Field('who', 'مين', choicesIn: (_, _) => _regulars),
+        const Field('guilty', 'هو الملثّم', takes: Takes.yesNo, optional: true),
+        const Field('says', 'شو بيقول حربوق إذا اختاره وهو بريء', optional: true),
+      ],
+    ),
+  ],
   HarbouqGame.liar.id: [
     _id,
     const Field('story', 'القصة'),
@@ -272,73 +360,39 @@ final _fields = <String, List<Field>>{
       parts: [
         Field('who', 'مين', choicesIn: (_, _) => _regulars),
         const Field('says', 'شو قال'),
+        const Field('claim', 'نفس الكلام للعبة، عشان تفحصه', optional: true, latin: true, hint: 'لا تغيّره بالإيد. فاضي بالقصص المكتوبة'),
       ],
     ),
     Field('liar', 'الكذّاب', choicesIn: (_, _) => _regulars),
     _explanation,
     _hints,
     _hard,
+    _seconds,
   ],
-  HarbouqGame.trick.id: [
+  HarbouqGame.cipher.id: [
     _id,
-    _emoji,
-    const Field('question', 'السؤال'),
-    const Field('options', 'الخيارات', takes: Takes.texts, count: 4),
-    Field('answer', 'الجواب الصح', choicesIn: (item, _) => _oneOf(item['options'])),
-    _explanation,
-    _hints,
+    const Field('text', 'الجملة المشفّرة', hint: 'حروف عربية ومسافات بس'),
+    const Field('given', 'الحروف المكشوفة من الأول', optional: true, hint: 'ورا بعض بدون مسافات، مثل: ابت'),
+    const Field('meaning', 'شو بيقول حربوق بعد ما تنفك'),
+    Field('from', 'من مين', optional: true, choices: {for (final f in CipherFrom.values) f.name: f.title}),
+    _mistakes,
     _hard,
+    _seconds,
   ],
-  HarbouqGame.memory.id: const [
+  HarbouqGame.safe.id: [
     _id,
-    Field('pictures', 'الصور (إيموجي)', takes: Takes.texts, count: 6),
-    Field('misses', 'كم غلطة مسموح', takes: Takes.number, start: 8),
-    _explanation,
+    Field('loot', 'شو جوّات الخزنة', choicesIn: (_, _) => {for (final p in Prop.values) p.id: '${p.emoji} ${p.title}'}),
+    const Field('attempts', 'كم محاولة', takes: Takes.number, optional: true, hint: 'فاضي = 3'),
+    _seconds,
   ],
-  HarbouqGame.missing.id: [
+  HarbouqGame.threads.id: [
     _id,
-    const Field('things', 'الأغراض (إيموجي)', takes: Takes.texts, count: 5),
-    Field('missing', 'اللي بيختفي', choicesIn: (item, _) => _oneOf(item['things'])),
-    const Field('decoys', 'خيارات غلط', takes: Takes.texts, count: 3),
-    const Field('look', 'كم ثانية بيتفرّجوا', takes: Takes.number, start: 6),
-    const Field('reshuffle', 'بيتغيّر ترتيبهم', takes: Takes.yesNo, optional: true),
-    const Field('explanation', 'الشرح بعد الجواب', optional: true),
+    const Field('outcome', 'شو طلع عن الشخص المطلوب', optional: true, hint: 'فاضي = «هو اللي ندوّر عليه!»'),
+    _mistakes,
+    _seconds,
   ],
-  HarbouqGame.connect.id: const [
-    _id,
-    Field('title', 'العنوان'),
-    Field('pairs', 'الأزواج', takes: Takes.pairs, count: 4),
-    Field('mistakes', 'كم غلطة مسموح', takes: Takes.number, optional: true),
-    _explanation,
-  ],
-  HarbouqGame.eagleEye.id: [
-    _id,
-    const Field('scene', 'الخلفية', latin: true, shows: Shows.background),
-    const Field(
-      'things',
-      'الأغراض',
-      takes: Takes.parts,
-      count: 5,
-      parts: [
-        Field('t', 'صورة أو إيموجي', latin: true, shows: Shows.eyeThing),
-        Field('x', 'x (0 لـ1)', takes: Takes.number),
-        Field('y', 'y (0 لـ1)', takes: Takes.number),
-        Field('s', 'الحجم', takes: Takes.number, start: .12),
-      ],
-    ),
-    Field(
-      'diffs',
-      'الفروقات',
-      takes: Takes.parts,
-      count: 3,
-      parts: [
-        Field('i', 'أي غرض', takes: Takes.number, choicesIn: (item, _) => _placesOf(item['things'])),
-        Field('kind', 'شو بيصير فيه', choicesIn: (_, _) => {for (final k in DiffKind.values) k.name: k.word}),
-        const Field('to', 'شو بيصير بداله', optional: true, latin: true, shows: Shows.eyeThing),
-      ],
-    ),
-    const Field('mistakes', 'كم غلطة مسموح', takes: Takes.number, start: 3),
-  ],
+  HarbouqGame.eagleEye.id: [_id, const Field('camera', 'صورة كاميرا وحدة بتنط بين قبل وبعد', takes: Takes.yesNo, optional: true), _mistakes, _seconds],
+  HarbouqGame.witness.id: [_id, const Field('look', 'كم ثانية بيتفرّجوا', takes: Takes.number, start: 8), _mistakes, _seconds],
 };
 
 final Map<Object, String> _regulars = {for (final s in Suspect.values) s.id: s.name};
@@ -347,16 +401,4 @@ Map<Object, String> _named(Object? list) => {
   if (list is List)
     for (final j in list)
       if (j case {'id': final String id, 'name': final String name} when id.isNotEmpty) id: name,
-};
-
-Map<Object, String> _oneOf(Object? list) => {
-  if (list is List)
-    for (final text in list.whereType<String>())
-      if (text.isNotEmpty) text: text,
-};
-
-Map<Object, String> _placesOf(Object? list) => {
-  if (list is List)
-    for (final (i, j) in list.indexed)
-      if (j is Map) i: '${i + 1}. ${j['t']}',
 };

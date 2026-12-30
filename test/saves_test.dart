@@ -147,8 +147,18 @@ void main() {
 
     test('are written back in the same form', () {
       Map<String, dynamic> j(String s) => jsonDecode(s) as Map<String, dynamic>;
-      expect(HarbouqProgress.fromPlaces(j(harbouqSave)).toJson(), j(harbouqSaveNow));
-      expect(HarbouqProgress.fromJson(j(harbouqSaveNow)).toJson(), j(harbouqSaveNow));
+      // From before there were lenses: those of the ranks they have are theirs.
+      expect(HarbouqProgress.fromPlaces(j(harbouqSave)).toJson(), {...j(harbouqSaveNow), 'lens': 8});
+      final now = {
+        ...j(harbouqSaveNow),
+        'lens': 2,
+        'lensDay': 20261230,
+        'told': ['majlis_opening', 'rules_safe'],
+      };
+      (now['levels'] as Map)['safe'] = {
+        'endless': {'s': 1, 'b': 940, 'p': 2, 'm': 6},
+      };
+      expect(HarbouqProgress.fromJson(now).toJson(), now);
       expect(HarbouqProgress.fromPlaces(const {}).toJson(), const HarbouqProgress().toJson());
       expect(DailyStats.fromJson(j(dailySave)).toJson(), j(dailySave));
     });

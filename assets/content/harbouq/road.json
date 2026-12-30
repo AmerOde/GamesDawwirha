@@ -1,0 +1,576 @@
+{
+  "about": "محطات الرحلة بالترتيب. كل محطة: ليش إحنا هون (why)، وشو لقينا (found)، وألغازها. The id of a stop never changes: saves know it by that. boss = the last stop of a chapter, with hearts (lives); chest = lenses in the chest it opens. intro = what حربوق says when a puzzle begins. Safes, threads, scenes and witnesses are made by the game itself (صفحة المحتوى: «اعمل غيره»): changing one by hand can leave it without an answer, and the check says so.",
+  "levels": [
+    {
+      "id": "majlis_1",
+      "chapter": "majlis",
+      "title": "أول نظرة",
+      "why": "عندنا صورة للمجلس قبل السرقة وصورة بعدها. الدلّة راحت.. وغيرها وش تغيّر؟",
+      "found": "ما كسر شي ولا بعثر شي. هذا يعرف المجلس زين!",
+      "items": [
+        {"type": "eagle_eye", "id": "majlis_1_1", "intro": "الأولى قبل السرقة والثانية بعدها. وين راحت الدلّة؟", "place": "majlis", "things": [{"t": "lantern", "x": 0.315, "y": 0.561}, {"t": "backpack", "x": 0.665, "y": 0.582}, {"t": "tulip", "x": 0.261, "y": 0.772}, {"t": "dallah", "x": 0.524, "y": 0.76}, {"t": "cat", "x": 0.726, "y": 0.747, "flip": true}, {"t": "grapes", "x": 0.331, "y": 0.969}, {"t": "candle", "x": 0.662, "y": 0.975}], "diffs": [{"i": 3, "kind": "gone"}, {"i": 5, "kind": "swap", "to": "cherries"}]},
+        {"type": "eagle_eye", "id": "majlis_1_2", "intro": "وهذي الديوانية اللي جنبه. شكله مرّ عليها بعد!", "seconds": 80, "place": "room", "things": [{"t": "basket", "x": 0.299, "y": 0.41}, {"t": "falcon", "x": 0.487, "y": 0.415, "flip": true}, {"t": "books", "x": 0.722, "y": 0.418}, {"t": "radio", "x": 0.191, "y": 0.646, "flip": true}, {"t": "cat", "x": 0.47, "y": 0.687}, {"t": "gift", "x": 0.691, "y": 0.689}, {"t": "alarm_clock", "x": 0.617, "y": 0.907}], "diffs": [{"i": 6, "kind": "big"}, {"i": 5, "kind": "extra"}, {"i": 2, "kind": "gone"}]}
+      ]
+    },
+    {
+      "id": "majlis_2",
+      "chapter": "majlis",
+      "title": "ذاكرة الشاهد",
+      "why": "أبو ناصر يقول: أنا ما يفوتني شي! نشوف ذاكرة مين أقوى، ذاكرته ولا ذاكرتك",
+      "found": "ذاكرتك أقوى من ذاكرته. زعل شوي، بس بيرضى بفنجال",
+      "items": [
+        {"type": "witness", "id": "majlis_2_1", "intro": "احفظ المجلس زين، الأنوار بتنطفي بأي لحظة", "place": "majlis", "things": [{"t": "alarm_clock", "x": 0.449, "y": 0.553}, {"t": "camera", "x": 0.31, "y": 0.757}, {"t": "football", "x": 0.716, "y": 0.751}, {"t": "old_key", "x": 0.416, "y": 0.937}], "look": 7, "asks": [{"ask": "there", "options": ["key", "old_key", "pen", "mantel_clock"]}, {"ask": "where", "i": 1}]},
+        {"type": "witness", "id": "majlis_2_2", "intro": "وهذول ضيوف أمس. احفظ مين معه إيش!", "seconds": 90, "people": [{"who": "reem", "has": "books"}, {"who": "abu_fahad", "has": "lantern"}, {"who": "abu_faisal", "has": "teddy"}], "look": 8, "asks": [{"ask": "who", "of": "lantern"}, {"ask": "what", "who": "reem", "options": ["lantern", "teddy", "books"]}]}
+      ]
+    },
+    {
+      "id": "majlis_3",
+      "chapter": "majlis",
+      "title": "كلام ما يركب",
+      "why": "هذول آخر ناس طلعوا من المجلس، وفيهم واحد كلامه فيه خلل",
+      "found": "ريم سمعت السالفة من أبو سالم! بهالحارة السر يمشي أسرع من صاحبه",
+      "items": [
+        {"type": "liar", "id": "majlis_3_1", "intro": "اقرأ القصة على مهلك، وبعدين اسمعهم", "story": "آخر واحد طلع من المجلس طفّى الأنوار الساعة ١٢، وضلّت مطفية لين الفجر.", "suspects": [{"who": "khaled", "says": "مرّيت من برا الساعة ١، وكان نور المجلس مولّع"}, {"who": "noura", "says": "طلعت قبل ١٢، والأنوار لسا مولّعة"}, {"who": "abu_fahad", "says": "مرّيت الساعة ٢، وكان المكان ظلام"}], "liar": "khaled", "explanation": "الأنوار كانت مطفية من ١٢ لين الفجر، فما فيه نور يشوفه خالد الساعة ١.", "hints": ["متى انطفت أنوار المجلس؟"]},
+        {"type": "liar", "id": "majlis_3_2", "intro": "وهذول فيهم أحد يعرف زيادة عن اللزوم..", "seconds": 95, "story": "حربوق سألهم سؤال واحد: «وين كنتم أمس؟» وما قال لأحد وش اللي انسرق.", "suspects": [{"who": "majed", "says": "كنت بالبيت، وما سمعت بأي سالفة"}, {"who": "reem", "says": "ما أدري عن شي! ومين يبي دلّة قديمة أصلاً؟"}, {"who": "yousef", "says": "كنت بالنادي لين ١١، ورجعت نمت"}], "liar": "reem", "explanation": "حربوق ما قال إن اللي انسرق دلّة. ريم تقول ما تدري عن شي، فكيف عرفت؟", "hints": ["مين يعرف شي ما أحد قاله له؟"]}
+      ]
+    },
+    {
+      "id": "majlis_4",
+      "chapter": "majlis",
+      "title": "الخزنة الصغيرة",
+      "why": "الملثّم جرّب يفتح خزنة المجلس الصغيرة. محاولاته مسجّلة عليها، ومنها نعرف الرقم",
+      "found": "جوّاتها ورقة كلها رسومات.. هذي رسالة مشفّرة!",
+      "chest": 3,
+      "items": [
+        {"type": "safe", "id": "majlis_4_1", "intro": "فيه محاولة ولا رقم فيها صح. ابدأ منها!", "code": "035", "tries": ["152", "123", "345", "412"], "digits": 6, "loot": "envelope"},
+        {"type": "safe", "id": "majlis_4_2", "intro": "وجوّاها علبة، وقفلها رسومات بدل الأرقام!", "seconds": 190, "code": "570", "tries": ["576", "513", "604", "461"], "signs": ["dallah", "falcon", "star", "key", "palm", "moon", "lantern", "camel"], "loot": "envelope"}
+      ]
+    },
+    {
+      "id": "majlis_5",
+      "chapter": "majlis",
+      "title": "رسالة مشفّرة",
+      "why": "كل رسمة مكان حرف، ودايماً نفس الحرف. خلنا نشوف وش كاتب لنا",
+      "found": "يقول الدلّة قريبة.. يعني ما طلعت من المجلس أصلاً؟",
+      "items": [
+        {"type": "cipher", "id": "majlis_5_1", "intro": "الحروف المكشوفة مفتاحك. أي كلمة بانت لك؟", "text": "صباح الخير يا حربوق", "given": "لصوحري", "meaning": "يصبّح علينا بعد! واحد واثق من نفسه.. خلنا نقرا الثانية"},
+        {"type": "cipher", "id": "majlis_5_2", "intro": "عرفت الفكرة؟ هذي الثانية، وفيها الزبدة", "seconds": 190, "text": "الدلة قريبة منك", "given": "بنكدقل", "meaning": "قريبة منّا؟ يعني ممكن ما طلعت من المجلس!"}
+      ]
+    },
+    {
+      "id": "majlis_6",
+      "chapter": "majlis",
+      "title": "مين كان وين؟",
+      "why": "وقت السرقة كان فيه ثلاثة برا، وكل واحد بيده شي. رتّبهم ونعرف مين شاف الملثّم",
+      "found": "كلهم يقولون نفس الشي: ما شافوه طلع. إذن للحين الدلّة جوّا!",
+      "items": [
+        {"type": "threads", "id": "majlis_6_1", "intro": "ثلاثة كانوا برا وقت السرقة. مين كان وين؟", "people": ["abu_fahad", "lulwa", "hind"], "spots": ["toys", "station", "barn"], "props": ["envelope", "gift", "incense"], "truth": [[0, 2, 1], [2, 1, 0]], "clues": [{"clue": "is", "who": 2, "has": "p0"}, {"clue": "one", "who": 2, "or": 1, "has": "s1"}, {"clue": "either", "who": 0, "a": "p2", "b": "p0"}, {"clue": "is", "who": 0, "has": "s2", "not": true}, {"clue": "pair", "a": "s1", "b": "p1", "not": true}], "guilty": 2, "outcome": "وعينها كانت على الباب، وما طلع منه أحد!"},
+        {"type": "eagle_eye", "id": "majlis_6_2", "intro": "نرجع للمجلس.. أحد لمس شي من جديد؟", "seconds": 80, "place": "majlis", "things": [{"t": "cat", "x": 0.356, "y": 0.585}, {"t": "backpack", "x": 0.608, "y": 0.586}, {"t": "envelope", "x": 0.23, "y": 0.786}, {"t": "magnifier", "x": 0.483, "y": 0.786}, {"t": "alarm_clock", "x": 0.754, "y": 0.751}, {"t": "grapes", "x": 0.297, "y": 0.976}, {"t": "incense", "x": 0.652, "y": 0.947}], "diffs": [{"i": 5, "kind": "gone"}, {"i": 3, "kind": "big"}, {"i": 0, "kind": "swap", "to": "dog"}]}
+      ]
+    },
+    {
+      "id": "majlis_7",
+      "chapter": "majlis",
+      "title": "ورا الستارة",
+      "why": "إذا الدلّة ما طلعت من المجلس، فهي مخبّاة فيه. دوّر زين، وما تصدّق أي أحد",
+      "found": "ورا الستارة باب حديد.. خزنة كبيرة ما كان أحد يدري عنها!",
+      "items": [
+        {"type": "witness", "id": "majlis_7_1", "intro": "طالع كل زاوية. بسألك حتى عن اللي مو موجود!", "seconds": 85, "place": "majlis", "things": [{"t": "falcon", "x": 0.36, "y": 0.579, "flip": true}, {"t": "backpack", "x": 0.679, "y": 0.552}, {"t": "tulip", "x": 0.322, "y": 0.782}, {"t": "alarm_clock", "x": 0.713, "y": 0.756}, {"t": "football", "x": 0.493, "y": 0.945}], "look": 8, "asks": [{"ask": "absent", "options": ["football", "tulip", "mantel_clock", "alarm_clock"]}, {"ask": "where", "i": 1}]},
+        {"type": "liar", "id": "majlis_7_2", "intro": "لحظة.. وين عدستي؟!", "story": "عدسة حربوق كانت على الطاولة واختفت! وواحد من هالثلاثة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "lulwa", "says": "لا تصدّقون دانة، تكذب", "claim": "lies:1"}, {"who": "dana", "says": "لا تصدّقون هند، تكذب", "claim": "lies:2"}, {"who": "hind", "says": "لولوة هي اللي أخذتها", "claim": "took:0"}], "liar": "dana", "taker": "lulwa", "explanation": "الكذّابة دانة. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها لولوة.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام لولوة صحيح"]},
+        {"type": "eagle_eye", "id": "majlis_7_3", "intro": "قرّبنا! وش تغيّر من يوم دخلنا؟", "seconds": 85, "place": "room", "things": [{"t": "tulip", "x": 0.334, "y": 0.425}, {"t": "cat", "x": 0.518, "y": 0.423}, {"t": "pot", "x": 0.718, "y": 0.414}, {"t": "basket", "x": 0.216, "y": 0.666}, {"t": "camera", "x": 0.368, "y": 0.691}, {"t": "teddy", "x": 0.605, "y": 0.683}, {"t": "grapes", "x": 0.744, "y": 0.671}, {"t": "key", "x": 0.614, "y": 0.952}], "diffs": [{"i": 2, "kind": "big"}, {"i": 7, "kind": "gone"}, {"i": 6, "kind": "small"}]}
+      ]
+    },
+    {
+      "id": "majlis_8",
+      "chapter": "majlis",
+      "title": "الخزنة الكبيرة",
+      "why": "الدلّة ورا هالباب. عندك ثلاث قلوب، وأنا واقف وراك!",
+      "found": "انفتحت! وشوف وش يلمع جوّا..",
+      "boss": true,
+      "lives": 3,
+      "chest": 3,
+      "items": [
+        {"type": "liar", "id": "majlis_8_1", "intro": "الكاميرا صوّرت المجلس. كلام مين ما يطابقها؟", "story": "الكاميرا صوّرت المكان، وواحد كلامه ما يطابق الصورة.", "place": "majlis", "things": [{"t": "grapes", "x": 0.319, "y": 0.564}, {"t": "falcon", "x": 0.646, "y": 0.564, "flip": true}, {"t": "alarm_clock", "x": 0.249, "y": 0.773}, {"t": "watermelon", "x": 0.681, "y": 0.795, "flip": true}, {"t": "envelope", "x": 0.388, "y": 0.944}], "suspects": [{"who": "abu_salem", "says": "الصقر كان أقرب لنا من البطيخة", "claim": "front:falcon,watermelon"}, {"who": "dana", "says": "الظرف كان أقرب لنا من العنب", "claim": "front:envelope,grapes"}, {"who": "yousef", "says": "شفت المنبّه بعيني، كان هناك", "claim": "there:alarm_clock"}], "liar": "abu_salem", "explanation": "أبو سالم يكذب: الصقر كان أبعد عنّا من البطيخة.", "hints": ["خذ كلام كل واحد لحاله، ودوّر الشي بالصورة", "كلام دانة صحيح"]},
+        {"type": "eagle_eye", "id": "majlis_8_2", "intro": "آخر مرة نطالع المجلس.. أبي عيونك!", "seconds": 85, "place": "majlis", "things": [{"t": "teddy", "x": 0.298, "y": 0.547}, {"t": "falcon", "x": 0.507, "y": 0.569}, {"t": "guitar", "x": 0.684, "y": 0.586, "flip": true}, {"t": "backpack", "x": 0.253, "y": 0.762}, {"t": "cherries", "x": 0.471, "y": 0.748}, {"t": "books", "x": 0.797, "y": 0.776, "flip": true}, {"t": "alarm_clock", "x": 0.322, "y": 0.969}, {"t": "grapes", "x": 0.672, "y": 0.946}], "diffs": [{"i": 2, "kind": "big"}, {"i": 1, "kind": "swap", "to": "rooster"}, {"i": 4, "kind": "flip"}]},
+        {"type": "cipher", "id": "majlis_8_3", "intro": "ورقة ملصوقة على الباب الحديد. وش يقول؟", "seconds": 200, "text": "الرقم بين محاولاتي", "given": "قمانبر", "meaning": "يعترف بنفسه: الرقم مخبّى بمحاولاته الفاشلة. على الخزنة!"},
+        {"type": "safe", "id": "majlis_8_4", "intro": "هذي هي! خذ نفس، وافتحها", "seconds": 200, "code": "378", "tries": ["968", "804", "163", "109", "763"], "loot": "dallah"}
+      ]
+    },
+    {
+      "id": "hara_1",
+      "chapter": "hara",
+      "title": "أثر على التراب",
+      "why": "هذا الحوش اللي ورا البوابة، قبل السرقة وبعدها. الملثّم حرّك أشياء وهو يركض",
+      "found": "الأثر يروح ناحية السوق. يلا وراه!",
+      "items": [
+        {"type": "eagle_eye", "id": "hara_1_1", "intro": "مرّ من هنا وهو يركض. وش حرّك بطريقه؟", "seconds": 80, "place": "courtyard", "things": [{"t": "envelope", "x": 0.403, "y": 0.594}, {"t": "mantel_clock", "x": 0.62, "y": 0.586}, {"t": "gift", "x": 0.343, "y": 0.773}, {"t": "guitar", "x": 0.536, "y": 0.76}, {"t": "rooster", "x": 0.74, "y": 0.757}, {"t": "watermelon", "x": 0.356, "y": 0.931}, {"t": "tulip", "x": 0.778, "y": 0.925}], "diffs": [{"i": 6, "kind": "extra"}, {"i": 2, "kind": "swap", "to": "books"}, {"i": 3, "kind": "gone"}]},
+        {"type": "eagle_eye", "id": "hara_1_2", "intro": "وهذا حوش الجيران.. ما سلم منه!", "seconds": 85, "place": "courtyard", "things": [{"t": "goat", "x": 0.403, "y": 0.58}, {"t": "scooter", "x": 0.594, "y": 0.556, "flip": true}, {"t": "pot", "x": 0.313, "y": 0.76}, {"t": "gift", "x": 0.477, "y": 0.742}, {"t": "cactus", "x": 0.612, "y": 0.768}, {"t": "watermelon", "x": 0.807, "y": 0.745, "flip": true}, {"t": "camera", "x": 0.395, "y": 0.968}, {"t": "books", "x": 0.702, "y": 0.973}], "diffs": [{"i": 2, "kind": "gone"}, {"i": 7, "kind": "extra"}, {"i": 3, "kind": "tint", "turn": 180}]}
+      ]
+    },
+    {
+      "id": "hara_2",
+      "chapter": "hara",
+      "title": "شهود الزقاق",
+      "why": "هذول كانوا قاعدين بالزقاق. احفظ الوجوه ووش معهم قبل لا يتفرّقون",
+      "found": "كلهم شافوه.. وكل واحد يوصفه بطول غير الثاني! غريبة",
+      "items": [
+        {"type": "witness", "id": "hara_2_1", "intro": "ثلاثة كانوا قاعدين هنا. مين معه إيش؟", "seconds": 90, "people": [{"who": "abu_nasser", "has": "envelope"}, {"who": "sara", "has": "tulip"}, {"who": "khaled", "has": "top_hat"}], "look": 7, "asks": [{"ask": "who", "of": "top_hat"}, {"ask": "what", "who": "abu_nasser", "options": ["tulip", "top_hat", "envelope"]}]},
+        {"type": "witness", "id": "hara_2_2", "intro": "وأربعة على راس الزقاق. بسرعة!", "seconds": 90, "people": [{"who": "abu_fahad", "has": "parrot"}, {"who": "badr", "has": "teddy"}, {"who": "yousef", "has": "dallah"}, {"who": "dana", "has": "basket"}], "look": 9, "asks": [{"ask": "who", "of": "basket"}, {"ask": "what", "who": "badr", "options": ["basket", "dallah", "teddy", "parrot"]}, {"ask": "who", "of": "dallah"}]}
+      ]
+    },
+    {
+      "id": "hara_3",
+      "chapter": "hara",
+      "title": "مين اللي أخذها؟",
+      "why": "المفتاح كان بعلبة صغيرة، والعلبة ما طارت لحالها. واحد من الجيران شالها قبل الملثّم",
+      "found": "كانوا يبون يزيّتون القفل بس! تركوا العلبة على الطاولة.. ومن هناك انأخذت",
+      "items": [
+        {"type": "liar", "id": "hara_3_1", "intro": "كلٍ يرميها على الثاني. وواحد بس يكذب!", "seconds": 95, "story": "علبة المفتاح انشالت من مكانها الظهر، وواحد من هالثلاثة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "abu_salem", "says": "لا تصدّقون سارة، تكذب", "claim": "lies:2"}, {"who": "saud", "says": "سارة هي اللي أخذتها", "claim": "took:2"}, {"who": "sara", "says": "لا تصدّقون سعود، يكذب", "claim": "lies:1"}], "liar": "sara", "taker": "sara", "explanation": "الكذّابة سارة. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها سارة.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام سعود صحيح"]},
+        {"type": "liar", "id": "hara_3_2", "intro": "وعلبة الزيت بعد؟ وش السالفة؟", "seconds": 100, "story": "علبة الزيت اختفت من دكّان الحارس، وواحد من هالثلاثة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "abu_salem", "says": "لا تصدّقون يوسف، يكذب", "claim": "lies:1"}, {"who": "yousef", "says": "أبو فهد هو اللي أخذها", "claim": "took:2"}, {"who": "abu_fahad", "says": "أبو سالم هو اللي أخذها", "claim": "took:0"}], "liar": "yousef", "taker": "abu_salem", "explanation": "الكذّاب يوسف. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها أبو سالم.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام أبو فهد صحيح"]}
+      ]
+    },
+    {
+      "id": "hara_4",
+      "chapter": "hara",
+      "title": "قفل الرسومات",
+      "why": "صندوق الحارس عليه قفل رسومات بدل الأرقام، والملثّم سبقنا وجرّب",
+      "found": "جوّاته جدول الحراسة: أبو سالم «يرمش» من الساعة ٢ لين ٤ كل ليلة",
+      "chest": 3,
+      "items": [
+        {"type": "safe", "id": "hara_4_1", "intro": "نفس فكرة الأرقام، بس بالصور", "seconds": 190, "code": "247", "tries": ["720", "546", "035", "670"], "signs": ["dallah", "falcon", "star", "key", "palm", "moon", "lantern", "camel"], "loot": "key"},
+        {"type": "safe", "id": "hara_4_2", "intro": "القفل الثاني أصعب: كل محاولة فيها شي صح", "seconds": 205, "code": "324", "tries": ["163", "320", "236", "732", "205"], "signs": ["dallah", "falcon", "star", "key", "palm", "moon", "lantern", "camel"], "loot": "envelope"}
+      ]
+    },
+    {
+      "id": "hara_5",
+      "chapter": "hara",
+      "title": "كلام على الجدار",
+      "why": "كاتب لنا على الجدار بالطبشور. لازم أعترف: خطّه حلو",
+      "found": "يبينا نمشي وراه من فوق السطوح. زين.. نمشي!",
+      "items": [
+        {"type": "cipher", "id": "hara_5_1", "intro": "مكتوبة بالطبشور.. لحّق قبل لا ينمسح!", "seconds": 200, "text": "الحارة كلها عيون", "given": "هلوكرح", "meaning": "عيون؟ يعني فيه أحد يشوفنا الحين.."},
+        {"type": "cipher", "id": "hara_5_2", "intro": "كمّل لآخر الجدار. هنا قال وين راح", "seconds": 205, "text": "فوق السطح شي ينتظركم", "given": "حليظقنكف", "meaning": "على السطوح! كنت حاس إنه يمشي من فوق"}
+      ]
+    },
+    {
+      "id": "hara_6",
+      "chapter": "hara",
+      "title": "زحمة السوق",
+      "why": "وقت ما مرّ الملثّم كان السوق مليان. رتّب مين كان وين ونعرف مين صادفه",
+      "found": "كلهم صادفوه، وسلّم عليهم بالاسم! هذا يعرف الحارة كلها",
+      "items": [
+        {"type": "threads", "id": "hara_6_1", "intro": "ثلاثة صادفوه وهو يركض. مين كان وين؟", "seconds": 315, "people": ["dana", "abu_rashid", "majed"], "spots": ["garden", "airport", "barn"], "props": ["magnifier", "lantern", "drum"], "truth": [[0, 1, 2], [1, 0, 2]], "clues": [{"clue": "pair", "a": "s1", "b": "p0"}, {"clue": "pair", "a": "s2", "b": "p2"}, {"clue": "either", "who": 1, "a": "p0", "b": "p2"}, {"clue": "one", "who": 0, "or": 1, "has": "s0"}, {"clue": "is", "who": 1, "has": "p2", "not": true}], "guilty": 1, "outcome": "والملثّم سلّم عليه بالاسم!"},
+        {"type": "witness", "id": "hara_6_2", "intro": "وقّف وعدّ اللي قدامك.. بسألك كم!", "seconds": 90, "place": "courtyard", "things": [{"t": "scooter", "x": 0.389, "y": 0.561, "flip": true}, {"t": "cactus", "x": 0.589, "y": 0.555}, {"t": "football", "x": 0.299, "y": 0.762}, {"t": "camera", "x": 0.447, "y": 0.756}, {"t": "football", "x": 0.605, "y": 0.748}, {"t": "football", "x": 0.785, "y": 0.76}, {"t": "envelope", "x": 0.403, "y": 0.957}, {"t": "tulip", "x": 0.774, "y": 0.933}], "look": 8, "asks": [{"ask": "count", "of": "football", "options": [1, 2, 3, 4]}, {"ask": "there", "options": ["scooter", "magnifier", "bicycle", "radio"]}, {"ask": "where", "i": 7}]}
+      ]
+    },
+    {
+      "id": "hara_7",
+      "chapter": "hara",
+      "title": "فوق السطوح",
+      "why": "نطّ من سطح لسطح، وفي كل سطح ترك وراه شي",
+      "found": "حتى الكلب ما نبح عليه. الكلب يعرفه.. وإحنا لا!",
+      "items": [
+        {"type": "eagle_eye", "id": "hara_7_1", "intro": "من سطح لسطح.. وش ترك وراه؟", "seconds": 85, "place": "courtyard", "things": [{"t": "rooster", "x": 0.427, "y": 0.553}, {"t": "basket", "x": 0.631, "y": 0.576}, {"t": "scooter", "x": 0.277, "y": 0.772}, {"t": "pot", "x": 0.428, "y": 0.753}, {"t": "gift", "x": 0.636, "y": 0.774}, {"t": "dallah", "x": 0.776, "y": 0.764}, {"t": "basketball", "x": 0.355, "y": 0.93}, {"t": "envelope", "x": 0.554, "y": 0.952}, {"t": "camera", "x": 0.802, "y": 0.927}], "diffs": [{"i": 1, "kind": "extra"}, {"i": 6, "kind": "big"}, {"i": 0, "kind": "move", "x": 0.321, "y": 0.553}, {"i": 7, "kind": "small"}]},
+        {"type": "liar", "id": "hara_7_2", "intro": "الكلاب ما نبحت ولا مرة. غريبة، صح؟", "seconds": 100, "story": "الملثّم مرّ فوق السطوح، والكلاب ما نبحت أبد. والكلب ما يسكت إلا للي يعرفه.", "suspects": [{"who": "saud", "says": "كلبنا كان ينبح بقوة وقت ما مرّ فوق سطحنا"}, {"who": "dana", "says": "كنت بالسطح، وما سمعت ولا صوت"}, {"who": "abu_rashid", "says": "شفت ظلّ ينطّ من سطح لسطح، وبسرعة"}], "liar": "saud", "explanation": "الكلاب ما نبحت أبد ذيك الليلة، فكيف سمعها سعود؟", "hints": ["وش قالت القصة عن الكلاب؟"]},
+        {"type": "safe", "id": "hara_7_3", "intro": "صندوق مخبّى فوق السطح! وش فيه؟", "seconds": 200, "code": "906", "tries": ["605", "619", "406", "298", "251"], "loot": "star"}
+      ]
+    },
+    {
+      "id": "hara_8",
+      "chapter": "hara",
+      "title": "آخر الزقاق",
+      "why": "الزقاق مسدود من آخره. يا نلقى المفتاح هنا، يا نرجع من أول!",
+      "found": "تحت الجرّة! بارد وعتيق، وعليه تراب.. هو نفسه",
+      "boss": true,
+      "lives": 3,
+      "chest": 3,
+      "items": [
+        {"type": "witness", "id": "hara_8_1", "intro": "الزقاق مسدود. احفظ كل شي فيه!", "seconds": 90, "place": "courtyard", "things": [{"t": "bicycle", "x": 0.434, "y": 0.584}, {"t": "goat", "x": 0.635, "y": 0.57}, {"t": "watermelon", "x": 0.278, "y": 0.738}, {"t": "envelope", "x": 0.482, "y": 0.752}, {"t": "suitcase", "x": 0.598, "y": 0.766}, {"t": "cat", "x": 0.801, "y": 0.748}, {"t": "books", "x": 0.328, "y": 0.943, "flip": true}, {"t": "cat", "x": 0.721, "y": 0.971, "flip": true}], "look": 8, "asks": [{"ask": "count", "of": "cat", "options": [1, 2, 3, 4]}, {"ask": "there", "options": ["books", "backpack", "sheep", "gift"]}, {"ask": "where", "i": 1}]},
+        {"type": "cipher", "id": "hara_8_2", "intro": "ورقة تحت حجر. اقراها لي!", "seconds": 205, "text": "المفتاح تحت الجرة", "given": "امةتح", "meaning": "تحت الجرّة! بس فيه عشرين جرّة.. يلا"},
+        {"type": "threads", "id": "hara_8_3", "intro": "عشرين جرّة، وثلاثة يعرفون أي وحدة", "seconds": 315, "people": ["dana", "majed", "noura"], "spots": ["airport", "library", "garage"], "props": ["envelope", "camera", "falcon"], "truth": [[0, 1, 2], [2, 0, 1]], "clues": [{"clue": "pair", "a": "s2", "b": "p1"}, {"clue": "one", "who": 0, "or": 1, "has": "p2"}, {"clue": "one", "who": 1, "or": 2, "has": "s1"}, {"clue": "either", "who": 2, "a": "p1", "b": "p2"}, {"clue": "pair", "a": "s0", "b": "p0", "not": true}], "guilty": 0, "outcome": "وهي اللي دلّتنا على الجرّة!"},
+        {"type": "safe", "id": "hara_8_4", "intro": "الجرّة مربوطة بقفل! مين يقفل جرّة؟", "seconds": 205, "code": "175", "tries": ["254", "142", "710", "301", "123"], "signs": ["dallah", "falcon", "star", "key", "palm", "moon", "lantern", "camel"], "loot": "old_key"}
+      ]
+    },
+    {
+      "id": "barr_1",
+      "chapter": "barr",
+      "title": "كاميرا الذيابة",
+      "why": "أبو فيصل ناصب كاميرا ليلية يصوّر الذيابة. الصورة تنطّ بين قبل وبعد.. وش تغيّر؟",
+      "found": "ما فيه ذيب. فيه واحد يمشي على أطراف أصابعه!",
+      "items": [
+        {"type": "eagle_eye", "id": "barr_1_1", "intro": "الصورة تنطّ بين قبل وبعد. ثبّت عينك!", "seconds": 90, "place": "camp", "things": [{"t": "car", "x": 0.524, "y": 0.591}, {"t": "camel", "x": 0.679, "y": 0.59}, {"t": "camera", "x": 0.259, "y": 0.746}, {"t": "goat", "x": 0.461, "y": 0.772, "flip": true}, {"t": "rooster", "x": 0.749, "y": 0.784}, {"t": "radio", "x": 0.546, "y": 0.959}, {"t": "airplane", "x": 0.746, "y": 0.115, "s": 0.85}], "diffs": [{"i": 4, "kind": "extra"}, {"i": 0, "kind": "gone"}, {"i": 2, "kind": "small"}], "camera": true},
+        {"type": "eagle_eye", "id": "barr_1_2", "intro": "وهذي الكاميرا اللي عند النار", "seconds": 90, "place": "fire", "things": [{"t": "bicycle", "x": 0.477, "y": 0.461, "flip": true}, {"t": "camel", "x": 0.646, "y": 0.44, "flip": true}, {"t": "guitar", "x": 0.345, "y": 0.72, "flip": true}, {"t": "sheep", "x": 0.488, "y": 0.711, "flip": true}, {"t": "dog", "x": 0.698, "y": 0.699}, {"t": "pot", "x": 0.301, "y": 0.919}, {"t": "camera", "x": 0.561, "y": 0.936}], "diffs": [{"i": 1, "kind": "extra"}, {"i": 5, "kind": "swap", "to": "finjan"}, {"i": 3, "kind": "flip"}], "camera": true}
+      ]
+    },
+    {
+      "id": "barr_2",
+      "chapter": "barr",
+      "title": "حول النار",
+      "why": "انطفت النار دقيقة، ويوم رجعت كان فيه شي متغيّر. تذكّر وش كان موجود",
+      "found": "فيه فنجال زيادة على الجمر. الملثّم صبّ لنفسه ومشى!",
+      "items": [
+        {"type": "witness", "id": "barr_2_1", "intro": "احفظ وش حول النار قبل لا تنطفي", "seconds": 95, "place": "fire", "things": [{"t": "bicycle", "x": 0.563, "y": 0.461}, {"t": "backpack", "x": 0.334, "y": 0.676}, {"t": "old_key", "x": 0.498, "y": 0.687, "flip": true}, {"t": "basket", "x": 0.737, "y": 0.72}, {"t": "drum", "x": 0.264, "y": 0.964}, {"t": "magnifier", "x": 0.58, "y": 0.929}], "look": 8, "asks": [{"i": 5, "kind": "swap", "to": "camera", "ask": "changed"}, {"ask": "absent", "options": ["old_key", "basket", "bicycle", "top_hat"]}, {"ask": "where", "i": 1}]},
+        {"type": "witness", "id": "barr_2_2", "intro": "والحين المخيّم كله. وعدّ زين!", "seconds": 90, "place": "camp", "things": [{"t": "car", "x": 0.662, "y": 0.549, "flip": true}, {"t": "dog", "x": 0.183, "y": 0.765, "flip": true}, {"t": "goat", "x": 0.425, "y": 0.747}, {"t": "dog", "x": 0.625, "y": 0.747, "flip": true}, {"t": "dallah", "x": 0.805, "y": 0.757}, {"t": "dog", "x": 0.37, "y": 0.967}, {"t": "drum", "x": 0.687, "y": 0.945}, {"t": "airplane", "x": 0.789, "y": 0.173, "s": 0.85}], "look": 8, "asks": [{"ask": "count", "of": "dog", "options": [1, 2, 3, 4]}, {"ask": "there", "options": ["sheep", "goat", "lantern", "incense"]}, {"ask": "where", "i": 0}]}
+      ]
+    },
+    {
+      "id": "barr_3",
+      "chapter": "barr",
+      "title": "سوالف البر",
+      "why": "كلٍ عنده سالفة عن الملثّم. وفيهم واحد يملّح زيادة عن اللزوم",
+      "found": "أبو سالم كان نايم من المغرب. استحى يقول!",
+      "items": [
+        {"type": "liar", "id": "barr_3_1", "intro": "سوالف حول النار.. ووحدة منها ما تركب", "seconds": 100, "story": "ليلة ظلام، والقمر غايب من أولها لآخرها، وما ينشاف شي أبعد من النار.", "suspects": [{"who": "majed", "says": "كنت عند النار أقلّب الجمر طول الليل"}, {"who": "abu_salem", "says": "شفت الملثّم ورا الكثبان، ضو القمر كان على وجهه"}, {"who": "hind", "says": "كنت بالخيمة أقرا على الكشّاف"}], "liar": "abu_salem", "explanation": "القمر كان غايب طول الليل، فما فيه ضو قمر يشوف عليه أبو سالم أحد.", "hints": ["كيف كان القمر ذيك الليلة؟"]},
+        {"type": "liar", "id": "barr_3_2", "intro": "وهذي سالفة الهوا اللي ما خلّى أحد ينام", "seconds": 105, "story": "الهوا كان قوي من بعد العشا لين الفجر، ومسح كل أثر على الرمل.", "suspects": [{"who": "lulwa", "says": "الخيمة كانت تهتز من الهوا، وما نمت زين"}, {"who": "abu_rashid", "says": "طلعت قبل العشا أجيب حطب ورجعت"}, {"who": "khaled", "says": "لقيت أثره واضح على الرمل الفجر، من الخيمة لين الجبل"}], "liar": "khaled", "explanation": "الهوا مسح كل أثر على الرمل، فما بقى أثر يشوفه خالد الفجر.", "hints": ["وش صار للأثر اللي على الرمل؟"]}
+      ]
+    },
+    {
+      "id": "barr_4",
+      "chapter": "barr",
+      "title": "خيط بالرمل",
+      "why": "ثلاثة طلعوا من خيامهم بالليل. اربط كل واحد بمكانه وبالشي اللي معه",
+      "found": "كل واحد طلع لحاجته ورجع ينام. والملثّم كان يمشي بينهم وما حسّوا!",
+      "chest": 3,
+      "items": [
+        {"type": "threads", "id": "barr_4_1", "intro": "طلعوا من خيامهم بنص الليل. وين راحوا؟", "seconds": 330, "people": ["reem", "khaled", "dana"], "spots": ["office", "airport", "station"], "props": ["envelope", "mantel_clock", "top_hat"], "truth": [[1, 2, 0], [1, 2, 0]], "clues": [{"clue": "pair", "a": "s2", "b": "p2"}, {"clue": "either", "who": 2, "a": "p0", "b": "p2"}, {"clue": "one", "who": 0, "or": 2, "has": "p1"}, {"clue": "pair", "a": "s0", "b": "p1", "not": true}, {"clue": "is", "who": 1, "has": "p0", "not": true}], "guilty": 2, "outcome": "وهي اللي سمعت خطوات وراها، وما التفتت!"},
+        {"type": "threads", "id": "barr_4_2", "intro": "ورجعوا الفجر، وكل واحد من مكان غير", "seconds": 330, "people": ["sara", "lulwa", "abu_salem"], "spots": ["garage", "kitchen", "camp"], "props": ["mantel_clock", "lantern", "guitar"], "truth": [[0, 1, 2], [2, 0, 1]], "clues": [{"clue": "is", "who": 2, "has": "s2"}, {"clue": "pair", "a": "s2", "b": "p1"}, {"clue": "either", "who": 1, "a": "p0", "b": "p1"}, {"clue": "is", "who": 0, "has": "s1", "not": true}], "guilty": 2, "outcome": "وهو أول واحد رجع ينام!"}
+      ]
+    },
+    {
+      "id": "barr_5",
+      "chapter": "barr",
+      "title": "صندوق العشا",
+      "why": "صندوق عشا برق كان مقفول، وانفتح، ورجع انقفل! يعني الملثّم عرف الرقم",
+      "found": "أخذ أحسن قطعة لحم.. لبرق! حتى وهو يسرق ذوقه زين",
+      "items": [
+        {"type": "safe", "id": "barr_5_1", "intro": "انفتح بدون ما ينكسر. كيف عرف الرقم؟", "seconds": 200, "code": "405", "tries": ["065", "176", "463", "420", "473"], "loot": "pot"},
+        {"type": "safe", "id": "barr_5_2", "intro": "وصندوق الثلج نفس السالفة، بس أصعب", "seconds": 215, "code": "356", "tries": ["150", "230", "038", "746", "625"], "loot": "watermelon"}
+      ]
+    },
+    {
+      "id": "barr_6",
+      "chapter": "barr",
+      "title": "ورقة تحت حصاة",
+      "why": "حروف مكشوفة أقل من كل مرة. يا إنه مستعجل، يا إنه صار يحترمنا",
+      "found": "صار يحترمنا. أكيد!",
+      "items": [
+        {"type": "cipher", "id": "barr_6_1", "intro": "مخلّيها تحت حصاة عشان الهوا. ذوق!", "seconds": 215, "text": "الصقر شبعان ونايم", "given": "اصرلبق", "meaning": "نايم وشبعان! وإحنا على لحم بطننا من العصر"},
+        {"type": "cipher", "id": "barr_6_2", "intro": "وهذي كانت مربوطة بريشة", "seconds": 225, "text": "اتبعوا ريش الصقر", "given": "تعصشق", "meaning": "ريشة.. وبعدها ريشة. هذا طريقنا!"}
+      ]
+    },
+    {
+      "id": "barr_7",
+      "chapter": "barr",
+      "title": "أثر الجمل",
+      "why": "يقولون الملثّم مرّ مع الجمال. قارن كلامهم بالصورة، واعرف وين راح",
+      "found": "ما ركب الجمل. كان يمشي جنبه ويسولف عليه!",
+      "items": [
+        {"type": "liar", "id": "barr_7_1", "intro": "عندنا صورة وعندنا كلام. مين ما يطابقها؟", "seconds": 100, "story": "الكاميرا صوّرت المكان، وواحد كلامه ما يطابق الصورة.", "place": "camp", "things": [{"t": "lantern", "x": 0.529, "y": 0.555}, {"t": "incense", "x": 0.719, "y": 0.545}, {"t": "guitar", "x": 0.251, "y": 0.785, "flip": true}, {"t": "goat", "x": 0.531, "y": 0.75, "flip": true}, {"t": "dog", "x": 0.817, "y": 0.747}, {"t": "football", "x": 0.548, "y": 0.948}], "suspects": [{"who": "yousef", "says": "المبخرة كانت على يسار القيتار", "claim": "left:incense,guitar"}, {"who": "reem", "says": "الماعز كان أقرب لنا من الفانوس", "claim": "front:goat,lantern"}, {"who": "abu_salem", "says": "شفت الكلب بعيني، كان هناك", "claim": "there:dog"}], "liar": "yousef", "explanation": "يوسف يكذب: المبخرة كانت على يمين القيتار.", "hints": ["خذ كلام كل واحد لحاله، ودوّر الشي بالصورة", "كلام ريم صحيح"]},
+        {"type": "eagle_eye", "id": "barr_7_2", "intro": "الجمل مرّ من هنا. وش داس بطريقه؟", "seconds": 85, "place": "fire", "things": [{"t": "guitar", "x": 0.429, "y": 0.44}, {"t": "camel", "x": 0.655, "y": 0.444}, {"t": "dog", "x": 0.296, "y": 0.693, "flip": true}, {"t": "goat", "x": 0.449, "y": 0.719, "flip": true}, {"t": "pot", "x": 0.618, "y": 0.711}, {"t": "radio", "x": 0.734, "y": 0.705, "flip": true}, {"t": "watermelon", "x": 0.232, "y": 0.956}, {"t": "cactus", "x": 0.432, "y": 0.942}, {"t": "backpack", "x": 0.665, "y": 0.955}], "diffs": [{"i": 0, "kind": "extra"}, {"i": 7, "kind": "gone"}, {"i": 1, "kind": "move", "x": 0.794, "y": 0.444}, {"i": 8, "kind": "tint", "turn": 130}]},
+        {"type": "witness", "id": "barr_7_3", "intro": "احفظ المخيّم قبل لا نمشي عنه", "seconds": 95, "place": "camp", "things": [{"t": "guitar", "x": 0.616, "y": 0.559, "flip": true}, {"t": "dog", "x": 0.235, "y": 0.753}, {"t": "suitcase", "x": 0.551, "y": 0.785}, {"t": "lantern", "x": 0.753, "y": 0.786}, {"t": "camera", "x": 0.465, "y": 0.938}, {"t": "cloud", "x": 0.647, "y": 0.195, "s": 0.85}], "look": 8, "asks": [{"i": 2, "kind": "tint", "turn": 230, "ask": "changed"}, {"ask": "absent", "options": ["dog", "cat", "camera", "guitar"]}, {"ask": "where", "i": 3}]}
+      ]
+    },
+    {
+      "id": "barr_8",
+      "chapter": "barr",
+      "title": "عش برق",
+      "why": "الريش يوقف عند صخرة كبيرة. برق قريب، والملثّم بعد!",
+      "found": "برق! وجنبه قهوة وفناجيل على عددنا.. كان ينتظرنا!",
+      "boss": true,
+      "lives": 3,
+      "chest": 3,
+      "items": [
+        {"type": "eagle_eye", "id": "barr_8_1", "intro": "آخر كاميرا على الطريق. ركّز!", "seconds": 90, "place": "camp", "things": [{"t": "car", "x": 0.545, "y": 0.565}, {"t": "goat", "x": 0.683, "y": 0.564, "flip": true}, {"t": "suitcase", "x": 0.213, "y": 0.792}, {"t": "guitar", "x": 0.506, "y": 0.785}, {"t": "sheep", "x": 0.754, "y": 0.774, "flip": true}, {"t": "finjan", "x": 0.502, "y": 0.983}, {"t": "star", "x": 0.56, "y": 0.077, "s": 0.85}], "diffs": [{"i": 4, "kind": "extra"}, {"i": 0, "kind": "gone"}, {"i": 2, "kind": "tint", "turn": 130}], "camera": true},
+        {"type": "liar", "id": "barr_8_2", "intro": "ريشة برق كانت هنا من دقيقة!", "seconds": 110, "story": "ريشة برق كانت على الصخرة واختفت، وواحد من هالثلاثة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "abu_salem", "says": "لا تصدّقون خالد، يكذب", "claim": "lies:1"}, {"who": "khaled", "says": "أبو سالم هو اللي أخذها", "claim": "took:0"}, {"who": "abu_faisal", "says": "خالد هو اللي أخذها", "claim": "took:1"}], "liar": "khaled", "taker": "khaled", "explanation": "الكذّاب خالد. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها خالد.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام أبو فيصل صحيح"]},
+        {"type": "cipher", "id": "barr_8_3", "intro": "ورقة على الصخرة. وش كاتب لنا؟", "seconds": 225, "text": "القهوة بردت تعالوا", "given": "تقابة", "meaning": "ومسوّي لنا قهوة بعد؟ أحسن من بعض المعازيم"},
+        {"type": "safe", "id": "barr_8_4", "intro": "قفص برق مقفول، والمفتاح رقم. افتحه!", "seconds": 215, "code": "527", "tries": ["137", "548", "756", "179", "570"], "loot": "falcon"}
+      ]
+    },
+    {
+      "id": "madina_1",
+      "chapter": "madina",
+      "title": "غرفة الكاميرات",
+      "why": "ثلاثين شاشة وكاسة كرك. وفي كل شاشة شي تغيّر بعد ما مرّ الملثّم",
+      "found": "يعرف وين الكاميرات بالضبط.. ويأشّر لها بيده!",
+      "items": [
+        {"type": "eagle_eye", "id": "madina_1_1", "intro": "الشاشة رقم ٧. لا ترمش!", "seconds": 90, "place": "city", "things": [{"t": "traffic_light", "x": 0.519, "y": 0.655}, {"t": "bicycle", "x": 0.756, "y": 0.65}, {"t": "gift", "x": 0.301, "y": 0.795}, {"t": "top_hat", "x": 0.552, "y": 0.804}, {"t": "basket", "x": 0.731, "y": 0.825}, {"t": "watermelon", "x": 0.424, "y": 0.946}, {"t": "envelope", "x": 0.711, "y": 0.957}], "diffs": [{"i": 0, "kind": "gone"}, {"i": 1, "kind": "extra"}, {"i": 4, "kind": "small"}], "camera": true},
+        {"type": "eagle_eye", "id": "madina_1_2", "intro": "والشاشة رقم ١٢، وزحمتها أكثر", "seconds": 100, "place": "city", "things": [{"t": "radio", "x": 0.414, "y": 0.638}, {"t": "bicycle", "x": 0.588, "y": 0.656}, {"t": "traffic_light", "x": 0.768, "y": 0.662}, {"t": "teddy", "x": 0.36, "y": 0.803}, {"t": "books", "x": 0.548, "y": 0.817}, {"t": "cat", "x": 0.741, "y": 0.832}, {"t": "basket", "x": 0.435, "y": 0.981}, {"t": "camera", "x": 0.703, "y": 0.966}], "diffs": [{"i": 2, "kind": "big"}, {"i": 3, "kind": "swap", "to": "dog"}, {"i": 7, "kind": "small"}, {"i": 1, "kind": "tint", "turn": 230}], "camera": true}
+      ]
+    },
+    {
+      "id": "madina_2",
+      "chapter": "madina",
+      "title": "الصورة ما تكذب",
+      "why": "كلٍ حكى وش شاف بالكورنيش، والكاميرا صوّرت كل شي. قارن بينهم",
+      "found": "اللي كذب كان يبي يطلع بالأخبار بس",
+      "items": [
+        {"type": "liar", "id": "madina_2_1", "intro": "قارن كلامهم بالصورة، كلمة كلمة", "seconds": 110, "story": "الكاميرا صوّرت المكان، وواحد كلامه ما يطابق الصورة.", "place": "city", "things": [{"t": "guitar", "x": 0.437, "y": 0.641, "flip": true}, {"t": "radio", "x": 0.776, "y": 0.637, "flip": true}, {"t": "traffic_light", "x": 0.32, "y": 0.816}, {"t": "backpack", "x": 0.55, "y": 0.827}, {"t": "basket", "x": 0.766, "y": 0.828}, {"t": "magnifier", "x": 0.394, "y": 0.973, "flip": true}, {"t": "camera", "x": 0.799, "y": 0.946}], "suspects": [{"who": "yousef", "says": "السلّة كانت أقرب لنا من العدسة", "claim": "front:basket,magnifier"}, {"who": "sara", "says": "القيتار كان على يسار الكاميرا", "claim": "left:guitar,camera"}, {"who": "noura", "says": "شفت إشارة المرور بعيني، كانت هناك", "claim": "there:traffic_light"}], "liar": "yousef", "explanation": "يوسف يكذب: السلّة كانت أبعد عنّا من العدسة.", "hints": ["خذ كلام كل واحد لحاله، ودوّر الشي بالصورة", "كلام سارة صحيح"]},
+        {"type": "liar", "id": "madina_2_2", "intro": "أربعة شهود وصورة وحدة. مين يألّف؟", "seconds": 115, "story": "الكاميرا صوّرت المكان، وواحد كلامه ما يطابق الصورة.", "place": "city", "things": [{"t": "envelope", "x": 0.441, "y": 0.636}, {"t": "bicycle", "x": 0.627, "y": 0.648}, {"t": "suitcase", "x": 0.782, "y": 0.68}, {"t": "basket", "x": 0.337, "y": 0.796}, {"t": "camera", "x": 0.52, "y": 0.833}, {"t": "tulip", "x": 0.776, "y": 0.829}, {"t": "football", "x": 0.378, "y": 0.947}, {"t": "magnifier", "x": 0.682, "y": 0.977}], "suspects": [{"who": "reem", "says": "الدرّاجة كانت على يسار شنطة السفر", "claim": "left:bicycle,suitcase"}, {"who": "khaled", "says": "السلّة كانت على يسار الظرف", "claim": "left:basket,envelope"}, {"who": "majed", "says": "شفت كورة السلّة بعيني، كانت هناك", "claim": "there:basketball"}, {"who": "yousef", "says": "ما كان فيه راديو أبداً", "claim": "absent:radio"}], "liar": "majed", "explanation": "ماجد يكذب: ما كان فيه كورة سلّة بالصورة.", "hints": ["خذ كلام كل واحد لحاله، ودوّر الشي بالصورة", "كلام يوسف صحيح"], "hard": true}
+      ]
+    },
+    {
+      "id": "madina_3",
+      "chapter": "madina",
+      "title": "مين وصل أول؟",
+      "why": "صار الوقت مهم: مين وصل قبل مين؟ ومنها نعرف متى مرّ الملثّم",
+      "found": "مرّ تسع وربع بالضبط. اكتبها عندك، بنحتاجها",
+      "items": [
+        {"type": "threads", "id": "madina_3_1", "intro": "ثلاثة دخلوا المول ورا بعض. مين أول؟", "seconds": 345, "people": ["yousef", "dana", "hind"], "spots": ["barn", "farm", "cafe"], "props": ["candle", "radio", "gift"], "truth": [[2, 1, 0], [2, 1, 0], [1, 0, 2]], "clues": [{"clue": "pair", "a": "s2", "b": "p2"}, {"clue": "beforeMe", "a": "p1", "who": 2}, {"clue": "before", "a": "s2", "b": "s0", "next": true}, {"clue": "either", "who": 2, "a": "p0", "b": "p1"}, {"clue": "pair", "a": "p2", "b": "t0", "not": true}, {"clue": "is", "who": 1, "has": "t1", "not": true}], "guilty": 0, "outcome": "والملثّم دخل وراه بالضبط!"},
+        {"type": "threads", "id": "madina_3_2", "intro": "وثلاثة وصلوا الكورنيش. نفس السؤال", "seconds": 360, "people": ["hind", "noura", "yousef"], "spots": ["cafe", "barn", "garden"], "props": ["radio", "incense", "envelope"], "truth": [[1, 0, 2], [1, 0, 2], [2, 1, 0]], "clues": [{"clue": "is", "who": 0, "has": "p1"}, {"clue": "pair", "a": "s1", "b": "p1"}, {"clue": "beforeMe", "a": "p2", "who": 1}, {"clue": "before", "a": "p2", "b": "p1"}, {"clue": "one", "who": 1, "or": 0, "has": "s0"}, {"clue": "is", "who": 0, "has": "t1", "not": true}], "guilty": 0, "outcome": "وهي شافت الملثّم وطالعت ساعتها: تسع وربع"}
+      ]
+    },
+    {
+      "id": "madina_4",
+      "chapter": "madina",
+      "title": "الخزنة الكذّابة",
+      "why": "خزنة الأمن قديمة وفيها عطل: وحدة من المحاولات جوابها غلط. أي وحدة؟",
+      "found": "شريط مكتوب عليه: الكورنيش، تسع وربع. نشوفه؟",
+      "chest": 3,
+      "items": [
+        {"type": "safe", "id": "madina_4_1", "intro": "وحدة من المحاولات جوابها غلط. أي وحدة؟", "seconds": 225, "code": "016", "tries": ["267", "513", "537", "560", "047"], "digits": 8, "loot": "camera", "lie": {"i": 4, "placed": 0, "elsewhere": 0}},
+        {"type": "safe", "id": "madina_4_2", "intro": "وهذي أختها، وفيها نفس العطل!", "seconds": 225, "code": "754", "tries": ["260", "024", "450", "730", "462"], "digits": 8, "loot": "camera", "lie": {"i": 1, "placed": 0, "elsewhere": 0}}
+      ]
+    },
+    {
+      "id": "madina_5",
+      "chapter": "madina",
+      "title": "وجوه بالزحمة",
+      "why": "مرّوا من قدّام الكاميرا ثواني بس، وكل واحد معه شي. احفظ!",
+      "found": "الملثّم ما كان بينهم. كان ياخذ سيلفي وراهم!",
+      "items": [
+        {"type": "witness", "id": "madina_5_1", "intro": "يمشون بسرعة. مين معه إيش؟", "seconds": 90, "people": [{"who": "sara", "has": "cat"}, {"who": "khaled", "has": "dallah"}, {"who": "abu_fahad", "has": "gift"}, {"who": "majed", "has": "parrot"}], "look": 8, "asks": [{"ask": "who", "of": "gift"}, {"ask": "what", "who": "sara", "options": ["parrot", "gift", "dallah", "cat"]}, {"ask": "who", "of": "dallah"}]},
+        {"type": "witness", "id": "madina_5_2", "intro": "والحين خمسة. لا يفوتك ولا واحد", "seconds": 90, "people": [{"who": "sara", "has": "lantern"}, {"who": "abu_fahad", "has": "radio"}, {"who": "abu_salem", "has": "old_key"}, {"who": "reem", "has": "envelope"}, {"who": "noura", "has": "drum"}], "look": 9, "asks": [{"ask": "who", "of": "radio"}, {"ask": "what", "who": "noura", "options": ["old_key", "radio", "envelope", "drum"]}, {"ask": "who", "of": "old_key"}]}
+      ]
+    },
+    {
+      "id": "madina_6",
+      "chapter": "madina",
+      "title": "شاشة الإعلانات",
+      "why": "طلّع رسالته على أكبر شاشة بالمدينة! واثق بزيادة..",
+      "found": "الناس كانت تصوّر وتصفّق له. صار مشهور علينا!",
+      "items": [
+        {"type": "cipher", "id": "madina_6_1", "intro": "أكبر شاشة بالمدينة، وكاتب عليها لنا!", "seconds": 225, "text": "المدينة ما تنام وأنا مثلها", "given": "منتيث", "meaning": "ما ينام أبد؟ كيف يلحق على كل هذا لحاله؟"},
+        {"type": "cipher", "id": "madina_6_2", "intro": "غيّر الرسالة.. والناس واقفة تصوّر", "seconds": 235, "text": "الوقت يضيع وأنتم لحالكم", "given": "قكضتا", "meaning": "لحالنا؟ ليش هالكلمة بالذات..", "hard": true}
+      ]
+    },
+    {
+      "id": "madina_7",
+      "chapter": "madina",
+      "title": "تسع وربع",
+      "why": "شريط الكورنيش يقول تسع وربع، وشريط المول يقول تسع وربع. واحد منهم غلط؟",
+      "found": "الشريطين صح.. وهذا اللي مخوّفني",
+      "items": [
+        {"type": "eagle_eye", "id": "madina_7_1", "intro": "الكورنيش قبل تسع وربع، وبعدها", "seconds": 95, "place": "city", "things": [{"t": "guitar", "x": 0.431, "y": 0.646, "flip": true}, {"t": "scooter", "x": 0.599, "y": 0.649}, {"t": "traffic_light", "x": 0.811, "y": 0.681}, {"t": "cat", "x": 0.283, "y": 0.786, "flip": true}, {"t": "books", "x": 0.447, "y": 0.8}, {"t": "drum", "x": 0.634, "y": 0.816}, {"t": "backpack", "x": 0.754, "y": 0.81}, {"t": "gift", "x": 0.314, "y": 0.974}, {"t": "watermelon", "x": 0.534, "y": 0.946, "flip": true}, {"t": "envelope", "x": 0.813, "y": 0.958}], "diffs": [{"i": 8, "kind": "swap", "to": "cherries"}, {"i": 7, "kind": "tint", "turn": 230}, {"i": 3, "kind": "move", "x": 0.186, "y": 0.786}, {"i": 4, "kind": "flip"}]},
+        {"type": "threads", "id": "madina_7_2", "intro": "ثلاثة شافوه، وكل واحد حالف على الوقت", "seconds": 375, "people": ["abu_faisal", "saud", "abu_salem"], "spots": ["kitchen", "garden", "station"], "props": ["envelope", "candle", "tulip"], "truth": [[0, 2, 1], [1, 0, 2], [1, 0, 2]], "clues": [{"clue": "pair", "a": "s1", "b": "p2"}, {"clue": "pair", "a": "p0", "b": "t0"}, {"clue": "pair", "a": "s0", "b": "t1"}, {"clue": "beforeMe", "a": "p2", "who": 1, "after": true}, {"clue": "either", "who": 1, "a": "t0", "b": "t2"}, {"clue": "is", "who": 2, "has": "t1", "not": true}], "guilty": 2, "outcome": "وساعته مضبوطة على الثانية!"},
+        {"type": "liar", "id": "madina_7_3", "intro": "وهذي صورة تسع وربع بالضبط. مين يكذب؟", "seconds": 120, "story": "الكاميرا صوّرت المكان، وواحد كلامه ما يطابق الصورة.", "place": "city", "things": [{"t": "guitar", "x": 0.454, "y": 0.64, "flip": true}, {"t": "teddy", "x": 0.608, "y": 0.669}, {"t": "cart", "x": 0.783, "y": 0.656}, {"t": "basketball", "x": 0.317, "y": 0.796}, {"t": "top_hat", "x": 0.525, "y": 0.798}, {"t": "radio", "x": 0.767, "y": 0.83, "flip": true}, {"t": "magnifier", "x": 0.34, "y": 0.965, "flip": true}, {"t": "envelope", "x": 0.789, "y": 0.967}], "suspects": [{"who": "abu_salem", "says": "القبّعة كانت أقرب لنا من الظرف", "claim": "front:top_hat,envelope"}, {"who": "reem", "says": "ما كان فيه كورة قدم أبداً", "claim": "absent:football"}, {"who": "noura", "says": "الدبدوب كان على يسار عربة التسوّق", "claim": "left:teddy,cart"}, {"who": "hind", "says": "كورة السلّة كانت على يسار الراديو", "claim": "left:basketball,radio"}], "liar": "abu_salem", "explanation": "أبو سالم يكذب: القبّعة كانت أبعد عنّا من الظرف.", "hints": ["خذ كلام كل واحد لحاله، ودوّر الشي بالصورة", "كلام نورة صحيح"], "hard": true}
+      ]
+    },
+    {
+      "id": "madina_8",
+      "chapter": "madina",
+      "title": "برج الساعة",
+      "why": "الساعة فوق البرج، والدرج طويل. ثلاث قلوب توصّلك فوق",
+      "found": "تك.. تك.. تسمعها؟ وصلنا!",
+      "boss": true,
+      "lives": 3,
+      "chest": 3,
+      "items": [
+        {"type": "witness", "id": "madina_8_1", "intro": "زوّار البرج. احفظهم من أول الدرج!", "seconds": 90, "people": [{"who": "yousef", "has": "dallah"}, {"who": "abu_nasser", "has": "top_hat"}, {"who": "abu_salem", "has": "balloon"}, {"who": "abu_faisal", "has": "old_key"}, {"who": "noura", "has": "radio"}], "look": 9, "asks": [{"ask": "who", "of": "top_hat"}, {"ask": "what", "who": "abu_salem", "options": ["old_key", "top_hat", "balloon", "radio"]}, {"ask": "who", "of": "old_key"}]},
+        {"type": "liar", "id": "madina_8_2", "intro": "بطاقة الباب كانت هنا من شوي!", "seconds": 115, "story": "بطاقة باب البرج اختفت من الاستقبال، وواحد من هالأربعة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "lulwa", "says": "لا تصدّقون أبو فهد، يكذب", "claim": "lies:3"}, {"who": "saud", "says": "لولوة هي اللي أخذتها", "claim": "took:0"}, {"who": "reem", "says": "أبو فهد ما أخذها، أضمنه", "claim": "not:3"}, {"who": "abu_fahad", "says": "لا تصدّقون ريم، تكذب", "claim": "lies:2"}], "liar": "abu_fahad", "taker": "lulwa", "explanation": "الكذّاب أبو فهد. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها لولوة.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام لولوة صحيح"], "hard": true},
+        {"type": "cipher", "id": "madina_8_3", "intro": "مكتوبة على الدرج، كلمة على كل درجة", "seconds": 235, "text": "فوق البرج تلقون الوقت", "given": "جوقر", "meaning": "فوق البرج! يعني الساعة هناك", "hard": true},
+        {"type": "safe", "id": "madina_8_4", "intro": "باب الساعة. وانتبه: محاولة منها تكذب!", "seconds": 225, "code": "047", "tries": ["512", "064", "657", "620", "243"], "digits": 8, "loot": "mantel_clock", "lie": {"i": 0, "placed": 0, "elsewhere": 2}}
+      ]
+    },
+    {
+      "id": "bayt_1",
+      "chapter": "bayt",
+      "title": "غبار وذكريات",
+      "why": "يقولون ما دخل البيت أحد من سنين.. بس الغبار يقول غير كذا. وش اللي تحرّك؟",
+      "found": "فيه أحد ينظّف البيت كل أسبوع. حرامي؟ ولا صاحب بيت؟",
+      "items": [
+        {"type": "eagle_eye", "id": "bayt_1_1", "intro": "الغبار ما يكذب. وش تحرّك من مكانه؟", "seconds": 95, "place": "courtyard", "things": [{"t": "envelope", "x": 0.365, "y": 0.546}, {"t": "watermelon", "x": 0.495, "y": 0.555}, {"t": "drum", "x": 0.649, "y": 0.574}, {"t": "teddy", "x": 0.301, "y": 0.748}, {"t": "basket", "x": 0.438, "y": 0.783}, {"t": "candle", "x": 0.625, "y": 0.741}, {"t": "old_key", "x": 0.784, "y": 0.758}, {"t": "rooster", "x": 0.306, "y": 0.969}, {"t": "gift", "x": 0.587, "y": 0.952}, {"t": "cat", "x": 0.744, "y": 0.969, "flip": true}], "diffs": [{"i": 7, "kind": "extra"}, {"i": 6, "kind": "flip"}, {"i": 4, "kind": "move", "x": 0.539, "y": 0.783}, {"i": 2, "kind": "tint", "turn": 180}]},
+        {"type": "eagle_eye", "id": "bayt_1_2", "intro": "والديوانية القديمة. أحد قعد فيها قريب!", "seconds": 100, "place": "room", "things": [{"t": "drum", "x": 0.285, "y": 0.436}, {"t": "finjan", "x": 0.423, "y": 0.441}, {"t": "watermelon", "x": 0.579, "y": 0.405, "flip": true}, {"t": "guitar", "x": 0.71, "y": 0.405}, {"t": "basket", "x": 0.19, "y": 0.692}, {"t": "key", "x": 0.38, "y": 0.676, "flip": true}, {"t": "old_key", "x": 0.551, "y": 0.685, "flip": true}, {"t": "top_hat", "x": 0.759, "y": 0.646}, {"t": "grapes", "x": 0.421, "y": 0.938}, {"t": "books", "x": 0.687, "y": 0.938, "flip": true}], "diffs": [{"i": 8, "kind": "gone"}, {"i": 9, "kind": "swap", "to": "envelope"}, {"i": 6, "kind": "move", "x": 0.67, "y": 0.685}, {"i": 5, "kind": "flip"}, {"i": 0, "kind": "tint", "turn": 180}]}
+      ]
+    },
+    {
+      "id": "bayt_2",
+      "chapter": "bayt",
+      "title": "خزنة الجد",
+      "why": "أربع خانات هالمرة. الأولين كانوا ياخذون راحتهم",
+      "found": "جوّاتها رسايل قديمة، وما لمس ولا وحدة! وش يبي هذا بالضبط؟",
+      "items": [
+        {"type": "safe", "id": "bayt_2_1", "intro": "أربع رموز! خذها وحدة وحدة", "seconds": 235, "code": "4037", "tries": ["2561", "5631", "7413", "7310", "7564"], "signs": ["dallah", "falcon", "star", "key", "palm", "moon", "lantern", "camel"], "loot": "old_key"},
+        {"type": "safe", "id": "bayt_2_2", "intro": "وجوّاها صغيرة، ومحاولة منها تكذب", "seconds": 225, "code": "165", "tries": ["307", "265", "715", "605", "653"], "digits": 8, "loot": "envelope", "lie": {"i": 1, "placed": 0, "elsewhere": 1}}
+      ]
+    },
+    {
+      "id": "bayt_3",
+      "chapter": "bayt",
+      "title": "أربع روايات",
+      "why": "أربعة يحلفون، وواحد بس يكذب. وكلامهم كله عن بعض.. فكّها",
+      "found": "فيهم ناس تساعد الملثّم! وكل ما سألت: ليش؟ يبتسمون ويسكتون",
+      "items": [
+        {"type": "liar", "id": "bayt_3_1", "intro": "مكانها على الجدار لسا أنظف من اللي حوله", "seconds": 115, "story": "صورة قديمة انشالت من الجدار، وواحد من هالأربعة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "hind", "says": "سارة هي اللي أخذتها", "claim": "took:3"}, {"who": "noura", "says": "سارة ما أخذتها، أضمنها", "claim": "not:3"}, {"who": "abu_salem", "says": "نورة ما أخذتها، أضمنها", "claim": "not:1"}, {"who": "sara", "says": "هند هي اللي أخذتها", "claim": "took:0"}], "liar": "hind", "taker": "hind", "explanation": "الكذّابة هند. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها هند.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام نورة صحيح"], "hard": true},
+        {"type": "liar", "id": "bayt_3_2", "intro": "والعصا كانت هنا من أيام الجد!", "seconds": 120, "story": "عصا الجد راحت من ورا الباب، وواحد من هالأربعة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "lulwa", "says": "نورة ما أخذتها، أضمنها", "claim": "not:2"}, {"who": "majed", "says": "لا تصدّقون لولوة، تكذب", "claim": "lies:0"}, {"who": "noura", "says": "اللي أخذها يا ماجد يا خالد", "claim": "either:1,3"}, {"who": "khaled", "says": "ماجد ما أخذها، أضمنه", "claim": "not:1"}], "liar": "majed", "taker": "khaled", "explanation": "الكذّاب ماجد. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها خالد.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام خالد صحيح"], "hard": true}
+      ]
+    },
+    {
+      "id": "bayt_4",
+      "chapter": "bayt",
+      "title": "آخر سهرة",
+      "why": "آخر سهرة بهالحوش كانت قبل سنين. رتّب مين جاب إيش، ونعرف مين مشتاق لها",
+      "found": "كل واحد كان يجيب شي من بيته، والسهرة تصير لحالها",
+      "chest": 3,
+      "items": [
+        {"type": "threads", "id": "bayt_4_1", "intro": "أربعة كانوا بآخر سهرة. رتّبهم لي", "seconds": 390, "people": ["saud", "yousef", "sara", "majed"], "spots": ["office", "street", "kitchen", "garden"], "props": ["falcon", "lantern", "guitar", "top_hat"], "truth": [[3, 1, 2, 0], [1, 2, 0, 3]], "clues": [{"clue": "is", "who": 3, "has": "s0"}, {"clue": "pair", "a": "s2", "b": "p0"}, {"clue": "pair", "a": "s1", "b": "p2"}, {"clue": "one", "who": 2, "or": 0, "has": "p0"}, {"clue": "either", "who": 0, "a": "p1", "b": "p0"}, {"clue": "is", "who": 0, "has": "p0", "not": true}], "guilty": 0, "outcome": "وهو أكثر واحد مشتاق لذيك السهرات"},
+        {"type": "eagle_eye", "id": "bayt_4_2", "intro": "الحوش وقت السهرة.. والحوش اليوم", "seconds": 100, "place": "courtyard", "things": [{"t": "bicycle", "x": 0.368, "y": 0.56, "flip": true}, {"t": "guitar", "x": 0.489, "y": 0.574}, {"t": "lantern", "x": 0.652, "y": 0.559}, {"t": "gift", "x": 0.29, "y": 0.78}, {"t": "watermelon", "x": 0.453, "y": 0.74}, {"t": "parrot", "x": 0.644, "y": 0.76}, {"t": "goat", "x": 0.819, "y": 0.783}, {"t": "cat", "x": 0.319, "y": 0.96}, {"t": "pot", "x": 0.574, "y": 0.946}, {"t": "tulip", "x": 0.772, "y": 0.971}], "diffs": [{"i": 3, "kind": "extra"}, {"i": 4, "kind": "gone"}, {"i": 7, "kind": "move", "x": 0.176, "y": 0.96}, {"i": 0, "kind": "small"}, {"i": 9, "kind": "tint", "turn": 180}]}
+      ]
+    },
+    {
+      "id": "bayt_5",
+      "chapter": "bayt",
+      "title": "ألبوم الصور",
+      "why": "ألبوم الحارة: كل واحد متصوّر مع أحلى شي عنده. اقلب الصفحة واحفظ",
+      "found": "فيه صورة ناقصة.. مكانها فاضي، والغبار حولها جديد",
+      "items": [
+        {"type": "witness", "id": "bayt_5_1", "intro": "أول صفحة. مين متصوّر مع إيش؟", "seconds": 90, "people": [{"who": "dana", "has": "envelope"}, {"who": "sara", "has": "tulip"}, {"who": "lulwa", "has": "backpack"}, {"who": "badr", "has": "balloon"}, {"who": "hind", "has": "cat"}], "look": 9, "asks": [{"ask": "who", "of": "envelope"}, {"ask": "what", "who": "lulwa", "options": ["envelope", "balloon", "tulip", "backpack"]}, {"ask": "who", "of": "cat"}]},
+        {"type": "witness", "id": "bayt_5_2", "intro": "والصفحة الأخيرة فيها ستة!", "seconds": 90, "people": [{"who": "badr", "has": "watermelon"}, {"who": "abu_nasser", "has": "gift"}, {"who": "hind", "has": "camera"}, {"who": "yousef", "has": "guitar"}, {"who": "lulwa", "has": "balloon"}, {"who": "abu_fahad", "has": "dallah"}], "look": 11, "asks": [{"ask": "who", "of": "guitar"}, {"ask": "what", "who": "abu_fahad", "options": ["camera", "guitar", "balloon", "dallah"]}, {"ask": "who", "of": "camera"}, {"ask": "what", "who": "badr", "options": ["gift", "watermelon", "dallah", "guitar"]}]}
+      ]
+    },
+    {
+      "id": "bayt_6",
+      "chapter": "bayt",
+      "title": "خط من أول",
+      "why": "نفس الملثّم، بس الخط غير! هذا خط واحد تعلّم على لوح وطبشور",
+      "found": "الرسايل الأولى كاتبها واحد، وهذي كاتبها واحد ثاني..",
+      "items": [
+        {"type": "cipher", "id": "bayt_6_1", "intro": "خط مرتّب، مثل خط المعلّمين أول", "seconds": 245, "text": "كان الباب مفتوح والقلوب مفتوحة", "given": "ةلام", "meaning": "باب مفتوح وقلوب مفتوحة.. يحكي عن سهرات أول", "mistakes": 2, "hard": true},
+        {"type": "cipher", "id": "bayt_6_2", "intro": "وهذي فيها عتب.. اقراها زين", "seconds": 245, "text": "وين راحت لمة أول", "given": "حنل", "meaning": "يسأل وين راحت لمّة أول.. والله وأنا بعد أسأل", "mistakes": 2, "hard": true}
+      ]
+    },
+    {
+      "id": "bayt_7",
+      "chapter": "bayt",
+      "title": "همس الراديو",
+      "why": "الصوت يطلع من ورا الجدار، ويسكت كل ما قرّبنا منه",
+      "found": "فيه غرفة ما يعرفها إلا أهل البيت القديم",
+      "items": [
+        {"type": "witness", "id": "bayt_7_1", "intro": "ششش.. احفظ الحوش قبل لا يظلم علينا", "seconds": 105, "place": "courtyard", "things": [{"t": "suitcase", "x": 0.37, "y": 0.591}, {"t": "scooter", "x": 0.617, "y": 0.566}, {"t": "books", "x": 0.285, "y": 0.781}, {"t": "basket", "x": 0.43, "y": 0.744}, {"t": "drum", "x": 0.654, "y": 0.738}, {"t": "dallah", "x": 0.822, "y": 0.779}, {"t": "candle", "x": 0.323, "y": 0.942}, {"t": "football", "x": 0.584, "y": 0.946}, {"t": "football", "x": 0.749, "y": 0.966}], "look": 9, "asks": [{"ask": "count", "of": "football", "options": [1, 2, 3, 4]}, {"i": 0, "kind": "tint", "turn": 130, "ask": "changed"}, {"ask": "where", "i": 5}]},
+        {"type": "liar", "id": "bayt_7_2", "intro": "باب ما يتقفّل إلا من جوّا، والغرفة فاضية!", "seconds": 120, "story": "باب الغرفة ما يتقفّل إلا من جوّا. لقيناه مقفول، والغرفة فاضية، والشبّاك مفتوح.", "suspects": [{"who": "sara", "says": "سمعت الباب يتقفّل، وما شفت أحد طلع منه"}, {"who": "yousef", "says": "أنا اللي قفلت الباب من برا بعد ما طلعت"}, {"who": "abu_fahad", "says": "كنت بالحوش وشفت الشبّاك مفتوح"}, {"who": "dana", "says": "كنت قدّام الباب، وما طلع منه أحد"}], "liar": "yousef", "explanation": "الباب ما يتقفّل إلا من جوّا، فمستحيل يوسف قفله من برا. اللي قفله طلع من الشبّاك!", "hints": ["من وين يتقفّل الباب؟"], "hard": true},
+        {"type": "safe", "id": "bayt_7_3", "intro": "وعلى الجدار قفل من أربع خانات!", "seconds": 245, "code": "7352", "tries": ["3046", "4376", "1743", "6534", "4153", "2410"], "digits": 8, "loot": "key"}
+      ]
+    },
+    {
+      "id": "bayt_8",
+      "chapter": "bayt",
+      "title": "الغرفة المقفولة",
+      "why": "الراديو جوّا ويشتغل. أربع أقفال بينك وبينه، وثلاث قلوب",
+      "found": "الباب انفتح.. والصوت صار أوضح. اسمع!",
+      "boss": true,
+      "lives": 3,
+      "chest": 3,
+      "items": [
+        {"type": "eagle_eye", "id": "bayt_8_1", "intro": "قبل لا ندخل: وش تغيّر بالحوش؟", "seconds": 100, "place": "courtyard", "things": [{"t": "bicycle", "x": 0.374, "y": 0.555}, {"t": "lantern", "x": 0.506, "y": 0.578}, {"t": "pot", "x": 0.652, "y": 0.586}, {"t": "backpack", "x": 0.266, "y": 0.778}, {"t": "suitcase", "x": 0.433, "y": 0.775}, {"t": "basket", "x": 0.647, "y": 0.773}, {"t": "teddy", "x": 0.784, "y": 0.759}, {"t": "mantel_clock", "x": 0.349, "y": 0.964}, {"t": "camera", "x": 0.517, "y": 0.937}, {"t": "books", "x": 0.76, "y": 0.951}], "diffs": [{"i": 8, "kind": "big"}, {"i": 6, "kind": "swap", "to": "dog"}, {"i": 7, "kind": "small"}, {"i": 0, "kind": "flip"}, {"i": 3, "kind": "tint", "turn": 130}]},
+        {"type": "liar", "id": "bayt_8_2", "intro": "كان فيه شمعة قدّام الباب. وينها؟", "seconds": 120, "story": "الشمعة اللي قدّام الباب اختفت، وواحد من هالأربعة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "abu_rashid", "says": "أبو فهد هو اللي أخذها", "claim": "took:3"}, {"who": "lulwa", "says": "أبو سالم هو اللي أخذها", "claim": "took:2"}, {"who": "abu_salem", "says": "أبو راشد ما أخذها، أضمنه", "claim": "not:0"}, {"who": "abu_fahad", "says": "والله ما أخذتها أنا", "claim": "not:3"}], "liar": "abu_rashid", "taker": "abu_salem", "explanation": "الكذّاب أبو راشد. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها أبو سالم.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام لولوة صحيح"], "hard": true},
+        {"type": "cipher", "id": "bayt_8_3", "intro": "ورقة طلعت من تحت الباب!", "seconds": 245, "text": "اسمعوا صوت الزمن الجميل", "given": "وجسا", "meaning": "الراديو! يبينا نشغّله", "mistakes": 2, "hard": true},
+        {"type": "safe", "id": "bayt_8_4", "intro": "آخر قفل، والراديو وراه يغنّي", "seconds": 235, "code": "5427", "tries": ["7612", "1635", "3601", "2156", "4721"], "signs": ["dallah", "falcon", "star", "key", "palm", "moon", "lantern", "camel"], "loot": "radio"}
+      ]
+    },
+    {
+      "id": "masrah_1",
+      "chapter": "masrah",
+      "title": "ورا الكواليس",
+      "why": "المسرح انقلب فوق تحت قبل لا تطفي الأنوار. وش اللي تغيّر؟",
+      "found": "كراسي زيادة! جهّز مكان للحارة كلها",
+      "items": [
+        {"type": "eagle_eye", "id": "masrah_1_1", "intro": "المسرح قبل وبعد. وش انقلب فيه؟", "seconds": 100, "place": "stage", "things": [{"t": "suitcase", "x": 0.346, "y": 0.464}, {"t": "teddy", "x": 0.511, "y": 0.455}, {"t": "falcon", "x": 0.66, "y": 0.472, "flip": true}, {"t": "envelope", "x": 0.254, "y": 0.573}, {"t": "candle", "x": 0.419, "y": 0.546}, {"t": "gift", "x": 0.568, "y": 0.57}, {"t": "parrot", "x": 0.724, "y": 0.565, "flip": true}, {"t": "magnifier", "x": 0.206, "y": 0.948}, {"t": "top_hat", "x": 0.49, "y": 0.936}, {"t": "incense", "x": 0.794, "y": 0.928}], "diffs": [{"i": 0, "kind": "swap", "to": "backpack"}, {"i": 1, "kind": "gone"}, {"i": 5, "kind": "tint", "turn": 230}, {"i": 7, "kind": "flip"}, {"i": 9, "kind": "move", "x": 0.665, "y": 0.928}]},
+        {"type": "eagle_eye", "id": "masrah_1_2", "intro": "وهذي كاميرا الكواليس. الصورة تنطّ!", "seconds": 100, "place": "stage", "things": [{"t": "pot", "x": 0.326, "y": 0.468}, {"t": "radio", "x": 0.478, "y": 0.449}, {"t": "falcon", "x": 0.674, "y": 0.488, "flip": true}, {"t": "top_hat", "x": 0.25, "y": 0.587}, {"t": "candle", "x": 0.531, "y": 0.546}, {"t": "gift", "x": 0.747, "y": 0.559}, {"t": "drum", "x": 0.262, "y": 0.971}, {"t": "old_key", "x": 0.647, "y": 0.964}], "diffs": [{"i": 4, "kind": "extra"}, {"i": 3, "kind": "swap", "to": "basket"}, {"i": 5, "kind": "small"}, {"i": 6, "kind": "move", "x": 0.122, "y": 0.971}], "camera": true}
+      ]
+    },
+    {
+      "id": "masrah_2",
+      "chapter": "masrah",
+      "title": "كل الحضور",
+      "why": "كلهم جتهم دعوة من الملثّم، وكل واحد جاب معه شي. مين ناقص؟",
+      "found": "ما ناقص أحد. أول مرة من سنين..",
+      "items": [
+        {"type": "witness", "id": "masrah_2_1", "intro": "ستة، ومع كل واحد شي. تقدر عليهم؟", "seconds": 90, "people": [{"who": "abu_rashid", "has": "basket"}, {"who": "khaled", "has": "parrot"}, {"who": "hind", "has": "gift"}, {"who": "sara", "has": "old_key"}, {"who": "abu_nasser", "has": "balloon"}, {"who": "reem", "has": "camera"}], "look": 11, "asks": [{"ask": "who", "of": "basket"}, {"ask": "what", "who": "khaled", "options": ["balloon", "gift", "parrot", "old_key"]}, {"ask": "who", "of": "camera"}, {"ask": "what", "who": "hind", "options": ["parrot", "gift", "camera", "basket"]}]},
+        {"type": "witness", "id": "masrah_2_2", "intro": "سلّوم بيطفي أنوار المسرح. احفظ!", "seconds": 105, "place": "stage", "things": [{"t": "falcon", "x": 0.334, "y": 0.476, "flip": true}, {"t": "pot", "x": 0.637, "y": 0.47}, {"t": "drum", "x": 0.242, "y": 0.543}, {"t": "parrot", "x": 0.405, "y": 0.562}, {"t": "envelope", "x": 0.591, "y": 0.568}, {"t": "envelope", "x": 0.743, "y": 0.561}, {"t": "teddy", "x": 0.254, "y": 0.946}, {"t": "camera", "x": 0.516, "y": 0.945}, {"t": "candle", "x": 0.76, "y": 0.929}], "look": 9, "asks": [{"ask": "count", "of": "envelope", "options": [1, 2, 3, 4]}, {"i": 2, "kind": "tint", "turn": 230, "ask": "changed"}, {"ask": "where", "i": 1}]}
+      ]
+    },
+    {
+      "id": "masrah_3",
+      "chapter": "masrah",
+      "title": "قفل الستارة",
+      "why": "الستارة ما تنفتح إلا برقم، والملثّم صار يلعبها صح",
+      "found": "ورا الستارة صورة الحارة، مكبّرة بعرض المسرح!",
+      "items": [
+        {"type": "safe", "id": "masrah_3_1", "intro": "قفل الستارة الأول. أربع خانات", "seconds": 245, "code": "5413", "tries": ["0567", "3526", "7364", "7630", "5730", "5102"], "digits": 8, "loot": "gift"},
+        {"type": "safe", "id": "masrah_3_2", "intro": "والثاني فيه كذبة، ومعك محاولتين بس!", "seconds": 250, "code": "495", "tries": ["475", "214", "925", "250", "524", "429"], "loot": "camera", "lie": {"i": 3, "placed": 0, "elsewhere": 0}, "attempts": 2}
+      ]
+    },
+    {
+      "id": "masrah_4",
+      "chapter": "masrah",
+      "title": "آخر كذبة",
+      "why": "أربعة يعرفون الملثّم ويغطّون عليه. بس ثلاثة منهم ما قدروا يكذبون",
+      "found": "قالوا: بنعترف، بس خلّوه يكمّل اللي بدأه",
+      "chest": 3,
+      "items": [
+        {"type": "liar", "id": "masrah_4_1", "intro": "الكاميرا كانت على المسرح. مين يغطّي عليه؟", "seconds": 125, "story": "الكاميرا صوّرت المكان، وواحد كلامه ما يطابق الصورة.", "place": "stage", "things": [{"t": "gift", "x": 0.347, "y": 0.459}, {"t": "pot", "x": 0.5, "y": 0.457}, {"t": "mantel_clock", "x": 0.667, "y": 0.494}, {"t": "books", "x": 0.284, "y": 0.557}, {"t": "camera", "x": 0.505, "y": 0.56}, {"t": "magnifier", "x": 0.745, "y": 0.566}, {"t": "radio", "x": 0.336, "y": 0.955}, {"t": "suitcase", "x": 0.693, "y": 0.932}], "suspects": [{"who": "majed", "says": "شفت الكاميرا بعيني، كانت هناك", "claim": "there:camera"}, {"who": "abu_salem", "says": "ما كان فيه مبخرة أبداً", "claim": "absent:incense"}, {"who": "abu_fahad", "says": "الراديو كان على يسار العدسة", "claim": "left:radio,magnifier"}, {"who": "saud", "says": "الهدية كانت أقرب لنا من رصّة الكتب", "claim": "front:gift,books"}], "liar": "saud", "explanation": "سعود يكذب: الهدية كانت أبعد عنّا من رصّة الكتب.", "hints": ["خذ كلام كل واحد لحاله، ودوّر الشي بالصورة", "كلام أبو سالم صحيح"], "hard": true},
+        {"type": "liar", "id": "masrah_4_2", "intro": "البدلة السودا! يعني اللثام قريب منّا", "seconds": 125, "story": "البدلة السودا اختفت من الكواليس، وواحد من هالأربعة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "reem", "says": "أبو راشد ما أخذها، أضمنه", "claim": "not:2"}, {"who": "abu_faisal", "says": "ماجد هو اللي أخذها", "claim": "took:3"}, {"who": "abu_rashid", "says": "ريم ما أخذتها، أضمنها", "claim": "not:0"}, {"who": "majed", "says": "أبو راشد هو اللي أخذها", "claim": "took:2"}], "liar": "majed", "taker": "majed", "explanation": "الكذّاب ماجد. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها ماجد.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام أبو راشد صحيح"], "hard": true}
+      ]
+    },
+    {
+      "id": "masrah_5",
+      "chapter": "masrah",
+      "title": "كرسي كرسي",
+      "why": "الصف الأول: مين جاء قبل، ومن وين، وبيده إيش؟",
+      "found": "الصف الأول ناقصه كرسيين.. واحد لكبير، وواحد لصغير",
+      "items": [
+        {"type": "threads", "id": "masrah_5_1", "intro": "الصف الأول: كلٍ من وين جاء، ومعه إيش؟", "seconds": 405, "people": ["abu_faisal", "reem", "lulwa", "sara"], "spots": ["pitch", "library", "garden", "office"], "props": ["dallah", "magnifier", "watermelon", "incense"], "truth": [[2, 1, 0, 3], [3, 2, 1, 0]], "clues": [{"clue": "is", "who": 0, "has": "p3"}, {"clue": "pair", "a": "s0", "b": "p1"}, {"clue": "pair", "a": "s3", "b": "p0"}, {"clue": "pair", "a": "s1", "b": "p2"}, {"clue": "one", "who": 2, "or": 0, "has": "s0"}, {"clue": "is", "who": 3, "has": "s1", "not": true}], "guilty": 2, "outcome": "وهي اللي حجزت كرسيين زيادة!"},
+        {"type": "threads", "id": "masrah_5_2", "intro": "وثلاثة وصلوا متأخرين. مين قبل مين؟", "seconds": 375, "people": ["abu_fahad", "dana", "abu_faisal"], "spots": ["airport", "farm", "kitchen"], "props": ["dallah", "envelope", "magnifier"], "truth": [[2, 0, 1], [2, 1, 0], [1, 0, 2]], "clues": [{"clue": "pair", "a": "s2", "b": "p2"}, {"clue": "before", "a": "s0", "b": "p0"}, {"clue": "one", "who": 1, "or": 0, "has": "t0"}, {"clue": "one", "who": 0, "or": 1, "has": "t1"}, {"clue": "is", "who": 0, "has": "s1", "not": true}, {"clue": "pair", "a": "s2", "b": "t0", "not": true}, {"clue": "is", "who": 1, "has": "t1", "not": true}], "guilty": 2, "outcome": "وهو اللي سأل: وين أبو ناصر وبدر؟"}
+      ]
+    },
+    {
+      "id": "masrah_6",
+      "chapter": "masrah",
+      "title": "آخر رسالة",
+      "why": "هذي آخر رسالة منه. أو.. منهم؟",
+      "found": "منهم! كان لازم أعرفها من أول",
+      "items": [
+        {"type": "cipher", "id": "masrah_6_1", "intro": "حروف قليلة مكشوفة، وكلام كبير", "seconds": 250, "text": "ما سرقت شي لي كله لكم", "given": "سقل", "meaning": "ما أخذ شي لنفسه.. كله لنا؟", "mistakes": 2, "hard": true},
+        {"type": "cipher", "id": "masrah_6_2", "intro": "وهذي بخطّين! كل كلمة بخط", "seconds": 250, "text": "إحنا اثنين مو واحد", "given": "ود", "meaning": "اثنين!! مكانين بنفس الدقيقة.. أكيد اثنين!", "mistakes": 2, "hard": true}
+      ]
+    },
+    {
+      "id": "masrah_7",
+      "chapter": "masrah",
+      "title": "كل الأدلة",
+      "why": "قبل لا نتّهم أحد نراجع كل شي: عينك، وذاكرتك، ومنطقك",
+      "found": "كل شي ركب على بعضه. جاهز؟",
+      "items": [
+        {"type": "eagle_eye", "id": "masrah_7_1", "intro": "عينك أول: خمس أشياء تغيّرت", "seconds": 105, "place": "stage", "things": [{"t": "parrot", "x": 0.319, "y": 0.465, "flip": true}, {"t": "falcon", "x": 0.436, "y": 0.458}, {"t": "dallah", "x": 0.573, "y": 0.451, "flip": true}, {"t": "guitar", "x": 0.682, "y": 0.481}, {"t": "magnifier", "x": 0.247, "y": 0.563, "flip": true}, {"t": "top_hat", "x": 0.442, "y": 0.575}, {"t": "camera", "x": 0.558, "y": 0.576}, {"t": "mantel_clock", "x": 0.766, "y": 0.566}, {"t": "books", "x": 0.195, "y": 0.968}, {"t": "suitcase", "x": 0.46, "y": 0.953}, {"t": "drum", "x": 0.722, "y": 0.935}], "diffs": [{"i": 8, "kind": "swap", "to": "gift"}, {"i": 0, "kind": "flip"}, {"i": 9, "kind": "move", "x": 0.353, "y": 0.953}, {"i": 10, "kind": "tint", "turn": 230}, {"i": 5, "kind": "small"}], "mistakes": 2},
+        {"type": "witness", "id": "masrah_7_2", "intro": "والحين ذاكرتك: أربع أسئلة!", "seconds": 110, "place": "stage", "things": [{"t": "suitcase", "x": 0.311, "y": 0.455}, {"t": "mantel_clock", "x": 0.516, "y": 0.46}, {"t": "radio", "x": 0.681, "y": 0.485}, {"t": "magnifier", "x": 0.241, "y": 0.56}, {"t": "drum", "x": 0.391, "y": 0.582}, {"t": "incense", "x": 0.582, "y": 0.583}, {"t": "magnifier", "x": 0.739, "y": 0.578}, {"t": "envelope", "x": 0.217, "y": 0.946}, {"t": "magnifier", "x": 0.463, "y": 0.958}, {"t": "candle", "x": 0.758, "y": 0.958}], "look": 9, "asks": [{"ask": "count", "of": "magnifier", "options": [2, 3, 4, 5]}, {"i": 0, "kind": "move", "x": 0.166, "y": 0.455, "ask": "changed"}, {"ask": "absent", "options": ["mantel_clock", "drum", "finjan", "incense"]}, {"ask": "where", "i": 2}]},
+        {"type": "liar", "id": "masrah_7_3", "intro": "وآخر شي منطقك. اقرا كل كلمة!", "seconds": 125, "story": "باب المسرح الكبير انقفل الساعة ٧ وما انفتح بعدها. والباب الخلفي مفتاحه مع أبو ناصر بس.", "suspects": [{"who": "khaled", "says": "دخلت الساعة ٨ من الباب الكبير، وأخذت كرسيي"}, {"who": "sara", "says": "دخلت ٦ ونص، وما قمت من مكاني"}, {"who": "abu_nasser", "says": "فتحت الباب الخلفي الساعة ٧ ونص، ودخل بدر"}, {"who": "abu_salem", "says": "أنا قفلت الباب الكبير ٧ بالضبط، ووقفت عنده"}], "liar": "khaled", "explanation": "الباب الكبير مقفول من ٧، فما دخل منه أحد الساعة ٨. وانتبه: مين اللي معه مفتاح الباب الخلفي؟", "hints": ["متى انقفل الباب الكبير؟"], "hard": true}
+      ]
+    },
+    {
+      "id": "masrah_8",
+      "chapter": "masrah",
+      "title": "ليلة الكشف",
+      "why": "المسرح لك يا محقق. خلّص هذي، وبعدها قل للكل مين ورا اللثام",
+      "found": "الأدلة كلها بيدك. الحين.. قل الاسم!",
+      "boss": true,
+      "lives": 3,
+      "chest": 5,
+      "items": [
+        {"type": "witness", "id": "masrah_8_1", "intro": "الحارة كلها هنا. مين معه إيش؟", "seconds": 90, "people": [{"who": "saud", "has": "old_key"}, {"who": "abu_rashid", "has": "parrot"}, {"who": "majed", "has": "dallah"}, {"who": "abu_faisal", "has": "cat"}, {"who": "abu_salem", "has": "basket"}, {"who": "abu_fahad", "has": "guitar"}], "look": 10, "asks": [{"ask": "who", "of": "parrot"}, {"ask": "what", "who": "abu_faisal", "options": ["old_key", "cat", "parrot", "dallah"]}, {"ask": "who", "of": "basket"}]},
+        {"type": "liar", "id": "masrah_8_2", "intro": "ورقة عليها اسم الملثّم! وينها؟", "seconds": 125, "story": "ورقة اسم الملثّم كانت على الطاولة، وواحد من هالأربعة هو اللي أخذها. اللي يكذب واحد بس!", "suspects": [{"who": "saud", "says": "والله ما أخذتها أنا", "claim": "not:0"}, {"who": "sara", "says": "لا تصدّقون أبو فيصل، يكذب", "claim": "lies:2"}, {"who": "abu_faisal", "says": "سعود هو اللي أخذها", "claim": "took:0"}, {"who": "lulwa", "says": "اللي أخذها يا سعود يا أبو فيصل", "claim": "either:0,2"}], "liar": "abu_faisal", "taker": "abu_faisal", "explanation": "الكذّاب أبو فيصل. الباقين صادقين، وكلامهم ما يركب إلا إذا اللي أخذها أبو فيصل.", "hints": ["جرّب كل واحد: لو كان هو الكذّاب، يركب كلام الباقين؟", "كلام لولوة صحيح"], "hard": true},
+        {"type": "cipher", "id": "masrah_8_3", "intro": "آخر كلام له.. وما كشف لنا كثير", "seconds": 260, "text": "الليلة ما فيه كرسي فاضي", "given": "رضف", "meaning": "ولا كرسي فاضي.. يبي الحارة كلها تجتمع!", "mistakes": 2, "hard": true},
+        {"type": "threads", "id": "masrah_8_4", "intro": "أربعة عند باب المسرح. مين قبل مين؟", "seconds": 420, "people": ["sara", "hind", "lulwa", "majed"], "spots": ["camp", "office", "station", "mall"], "props": ["tulip", "top_hat", "gift", "magnifier"], "truth": [[2, 0, 3, 1], [0, 1, 2, 3], [3, 1, 2, 0]], "clues": [{"clue": "is", "who": 2, "has": "p2"}, {"clue": "pair", "a": "s2", "b": "t3"}, {"clue": "before", "a": "p1", "b": "p2"}, {"clue": "beforeMe", "a": "p3", "who": 1}, {"clue": "one", "who": 0, "or": 3, "has": "s2"}, {"clue": "either", "who": 1, "a": "s0", "b": "s1"}, {"clue": "one", "who": 3, "or": 2, "has": "s1"}, {"clue": "pair", "a": "s3", "b": "t0", "not": true}], "guilty": 2, "outcome": "وهي تقول: الملثّم بينكم، ومعه مفتاح!", "mistakes": 1},
+        {"type": "safe", "id": "masrah_8_5", "intro": "آخر قفل بالرحلة كلها. كله عليك!", "seconds": 260, "code": "6984", "tries": ["0769", "6708", "7246", "6258", "7593", "5417"], "loot": "lantern", "attempts": 2}
+      ]
+    }
+  ]
+}

@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:majlis/cases/case_file.dart';
 import 'package:majlis/cases/cases_screen.dart';
-import 'package:majlis/content/content_file.dart';
 import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/seen_store.dart';
@@ -22,8 +21,12 @@ import 'package:majlis/harbouq/engine/progress.dart';
 import 'package:majlis/harbouq/friends/challenge_code.dart';
 import 'package:majlis/harbouq/friends/friends_screen.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
-import 'package:majlis/harbouq/screens/levels_screen.dart';
+import 'package:majlis/harbouq/road/notebook_screen.dart';
+import 'package:majlis/harbouq/road/road.dart';
+import 'package:majlis/harbouq/road/road_screen.dart';
+import 'package:majlis/harbouq/road/story_screen.dart';
 import 'package:majlis/harbouq/screens/play_screen.dart';
+import 'package:majlis/harbouq/screens/world_screen.dart';
 import 'package:majlis/online/online_screen.dart';
 import 'package:majlis/online/online_setup.dart';
 import 'package:majlis/online/room_screen.dart';
@@ -51,7 +54,13 @@ Future<T> Function() secondTry<T>(T value, {int fails = 1}) {
 }
 
 void main() {
-  setUpAll(loadAppFonts);
+  late Road road;
+  late Pools pools;
+  setUpAll(() async {
+    await loadAppFonts();
+    road = await Road.load(Files());
+    pools = await Pools.load(Files());
+  });
 
   test('another try loads for real, not the failure the bundle remembers', () async {
     final files = Flaky();
@@ -59,7 +68,8 @@ void main() {
       () => QuestionBank.loadBundled(files),
       () => loadDailyPuzzles(files),
       () => loadCases(files),
-      () => loadHarbouqLevels(files, HarbouqGame.liar),
+      () => Road.load(files),
+      () => Pools.load(files),
     ]) {
       files.down = true;
       await expectLater(load(), throwsA(isA<FlutterError>()));
@@ -72,7 +82,6 @@ void main() {
     for (final j in ((jsonDecode(File('assets/content/daily_base.json').readAsStringSync()) as Map)['items'] as List))
       DailyPuzzle.fromJson(j as Map<String, dynamic>),
   ];
-  final levels = [for (final j in contentFile('harbouq/liar.json').json.objects('levels')) HarbouqLevel.fromJson(j)];
 
   late TestRooms rooms;
 
@@ -82,7 +91,8 @@ void main() {
     rooms = TestRooms();
     final daily = secondTry(puzzles),
         files = secondTry(cases),
-        liar = secondTry(levels),
+        stops = secondTry(road),
+        written = secondTry(pools),
         questions = secondTry(bank, fails: fails),
         packs = secondTry(packCards);
     await tester.binding.setSurfaceSize(const Size(360, 640));
@@ -93,7 +103,8 @@ void main() {
           dailyStoreProvider.overrideWith((_) async => DailyStore.memory()),
           casesProvider.overrideWith((_) => files()),
           caseStoreProvider.overrideWith((_) async => CaseStore.memory()),
-          harbouqLevelsProvider.overrideWith((_, _) => liar()),
+          roadProvider.overrideWith((_) => stops()),
+          poolsProvider.overrideWith((_) => written()),
           harbouqStoreProvider.overrideWith((_) async => HarbouqStore.memory()),
           if (noPacks) ...[
             packCardsProvider.overrideWith((_) => packs()),
@@ -121,8 +132,12 @@ void main() {
   for (final (name, screen, content) in [
     ('the daily puzzle', const DailyScreen(), find.byType(DailyBoard)),
     ('the cases', const CasesScreen(), find.byKey(ValueKey('case-${cases.first.id}'))),
-    ('the levels of a game', const HarbouqLevelsScreen(game: HarbouqGame.liar), find.text(levels.first.title)),
-    ('a level', const HarbouqPlayScreen(game: HarbouqGame.liar, level: 'lv1'), find.text('يلا نبدأ')),
+    ('the road', const RoadScreen(), find.text('ليلة المجلس')),
+    ('the notebook', const NotebookScreen(), find.byType(ThiefNote)),
+    ('عالم حربوق itself', const HarbouqWorldScreen(), find.text('ابدأ الرحلة')),
+    ('a stop', const HarbouqPlayScreen.road('majlis_1'), find.text('يلا نبدأ')),
+    ('a run', const HarbouqPlayScreen.run(HarbouqGame.cipher), find.text('يلا نبدأ')),
+    ('the challenge of the day', const HarbouqPlayScreen.daily(daily: 20270208), find.text('يلا نبدأ')),
   ]) {
     testWidgets('$name: says it in words, with another try and a way back', (tester) async {
       await open(tester, screen);
@@ -138,11 +153,11 @@ void main() {
     });
   }
 
-  testWidgets('a friend’s challenge whose level did not load can be opened again', (tester) async {
+  testWidgets('a friend’s challenge whose stop did not load can be opened again', (tester) async {
     Future<void> paste() async {
       await tester.tap(find.text('عندي تحدي من صاحبي'));
       await tester.pump(const Duration(seconds: 1));
-      const code = ChallengeCode(game: HarbouqGame.liar, level: 'lv2', score: 420, name: 'Sara', playerId: 'q1');
+      final code = ChallengeCode(gameId: HarbouqGame.road.id, level: 'majlis_2', score: 420, name: 'Sara', playerId: 'q1');
       await tester.enterText(find.byType(TextField), code.encode());
       await tester.tap(find.text('افتح'));
       await tester.pump(const Duration(seconds: 1));
@@ -158,8 +173,8 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a level that is not in this version says so instead of breaking', (tester) async {
-    await open(tester, const HarbouqPlayScreen(game: HarbouqGame.liar, level: 'souq'));
+  testWidgets('a stop that is not in this version says so instead of breaking', (tester) async {
+    await open(tester, const HarbouqPlayScreen.road('souq'));
     await tester.tap(find.text('جرّب مرة ثانية'));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(LoadFailed), findsOneWidget);

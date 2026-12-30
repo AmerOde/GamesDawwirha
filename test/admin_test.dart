@@ -12,12 +12,19 @@ import 'package:majlis/admin/fields.dart';
 import 'package:majlis/admin/form.dart';
 import 'package:majlis/admin/publish.dart';
 import 'package:majlis/admin/workbench.dart';
+import 'package:majlis/content/check/rules.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/content/release/content_control.dart';
 import 'package:majlis/content/release/rehearse.dart';
 import 'package:majlis/content/release/shelf.dart';
 import 'package:majlis/core/remote_control.dart';
 import 'package:majlis/core/times.dart';
+import 'package:majlis/features/host/salloum.dart';
+import 'package:majlis/harbouq/games/mix.dart';
+import 'package:majlis/harbouq/harbouq_game.dart';
+import 'package:majlis/harbouq/host/harbouq.dart';
+import 'package:majlis/harbouq/road/road.dart';
+import 'package:majlis/widgets/background_theme.dart';
 
 import 'admin_helpers.dart';
 import 'content_helpers.dart';
@@ -89,7 +96,7 @@ void main() {
         ('[1, 2]', 'مش ملف محتوى'),
         ('{"items": "x"}', 'مش ملف محتوى'),
         ('{"items": ["x"]}', 'مش ملف محتوى'),
-        ('{"levels": [{"id": "lv1"}]}', 'مرحلة ما فيها "items"'),
+        ('{"levels": [{"id": "lv1"}]}', 'محطة ما فيها "items"'),
       ]) {
         expect(() => openFile(text), throwsA(isA<FormatException>().having((e) => e.message, 'message', contains(why))), reason: text);
       }
@@ -98,11 +105,21 @@ void main() {
 
   test('an item is known by what it says', () {
     expect(titleOf({'start': 'الجار قبل…', 'end': 'الدار'}), 'الجار قبل… الدار');
+    final road = contentFile('harbouq/road.json').json;
+    final titles = {
+      for (final p in road.places)
+        if (p.item != null) kindOf('harbouq/road.json', road.at(p)): titleOf(road.at(p)),
+    };
+    expect(titles.keys.toSet(), {for (final g in HarbouqGame.puzzles) g.id});
+    for (final MapEntry(key: kind, value: title) in titles.entries) {
+      expect(title.length, greaterThan(4), reason: '$kind: «$title»');
+    }
     expect(
       titleOf({
-        'things': const ['🎩', '🍋'],
+        'code': '482',
+        'tries': const ['123'],
       }),
-      '🎩 🍋',
+      '🔐 482',
     );
     expect(titleOf({'id': 'x'}), '');
   });
@@ -114,7 +131,7 @@ void main() {
   test('a new item gets the next id that nobody has', () {
     expect(nextId('t099', {'t099'}), 't100');
     expect(nextId('d009', {'d010', 'd011'}), 'd012');
-    expect(nextId('connect_1_3', {}), 'connect_1_4');
+    expect(nextId('majlis_1_3', {}), 'majlis_1_4');
     expect(nextId('ramadan', {}), 'ramadan_2');
   });
 
@@ -124,7 +141,12 @@ void main() {
         for (final place in file.places) {
           final item = file.at(place), fields = {for (final f in fieldsOf(kindOf(name, item), place: place)) f.name: f};
           for (final MapEntry(:key, :value) in item.entries) {
-            if (place == top && const {'pack', 'type', 'version', 'game'}.contains(key) || key == 'type' && name == 'harbouq/genius.json') continue;
+            if (place == top && const {'pack', 'type', 'version', 'game'}.contains(key) || key == 'type' && name == 'harbouq/road.json') continue;
+            // Those nobody writes by hand have no box.
+            if (place.item != null && (made[kindOf(name, item)]?.contains(key) ?? false)) {
+              expect(fields, isNot(contains(key)), reason: '$name: $key');
+              continue;
+            }
             final f = fields[key];
             expect(f, isNotNull, reason: '$name: $key');
             expect(
@@ -133,7 +155,6 @@ void main() {
                 Takes.number => value is num,
                 Takes.yesNo => value is bool,
                 Takes.texts => value is List && value.every((v) => v is String),
-                Takes.pairs => value is List && value.every((v) => v is List),
                 Takes.parts => value is List && value.every((v) => v is Map && v.keys.every(f.parts.map((p) => p.name).contains)),
               },
               isTrue,
@@ -146,6 +167,27 @@ void main() {
           }
           for (final f in fields.values) {
             if (place != top && !f.optional) expect(item, contains(f.name), reason: '$name ${item['id']}');
+          }
+        }
+      }
+    });
+
+    test('has a name for everything that can be picked in the story', () {
+      Field of(String name) => fieldsOf('chapters', place: (level: null, item: 0)).firstWhere((f) => f.name == name);
+      Field part(String name) => of('opening').parts.firstWhere((f) => f.name == name);
+      expect(of('scene').choices!.keys, unorderedEquals([for (final s in GameScene.values) s.name]));
+      expect(part('mood').choices!.keys.toSet(), {for (final m in HarbouqMood.values) m.name, for (final m in HostMood.values) m.name});
+      expect(part('pose').choices!.keys, unorderedEquals([for (final p in ThiefPose.values) p.name]));
+    });
+
+    test('a puzzle that the app makes is a good one, of the game that was asked for', () {
+      for (final kind in made.keys) {
+        for (final grade in [1, 5, 10]) {
+          final json = makeOne(kind, id: 'x_1', grade: grade), item = MixItem.fromJson(json);
+          expect((item.game.id, item.id), (kind, 'x_1'));
+          expect(mistakesIn(item, hasAsset: (_) => true), isEmpty);
+          for (final (field, text) in textsIn(json)) {
+            expect(text.length, lessThanOrEqualTo(textLimits['harbouq']![field] ?? 999), reason: '$kind $field');
           }
         }
       }
@@ -196,7 +238,7 @@ void main() {
     test('and what goes away with the stars, and a pack that is too thin', () {
       expect(said(after('packs.json', (f) => f.without((level: null, item: 1)))), [contains('باقة «رمضان» انحذفت')]);
       expect(said(after('cases_base.json', (f) => f.without((level: null, item: 0)))), [contains('قضية «الدلّة الذهبية» انحذفت')]);
-      expect(said(after('harbouq/liar.json', (f) => f.without((level: 0, item: null)))), [contains('مرحلة «تحمية» انحذفت')]);
+      expect(said(after('harbouq/road.json', (f) => f.without((level: 0, item: null)))), [contains('محطة «أول نظرة» انحذفت')]);
       expect(said(after('trivia_jordan.json', (f) => {...f, 'items': (f['items'] as List).take(10).toList()})), [contains('في 10 بس بـtrivia_jordan.json')]);
     });
 

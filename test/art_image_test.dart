@@ -77,7 +77,7 @@ void main() {
     expect(artOf(avatar, high: 60), const AssetImage('assets/images/avatars/tiny/avatar_01.webp'));
     expect(artOf(avatar, high: 150), const AssetImage('assets/images/avatars/small/avatar_01.webp'));
     expect(smallArtOf(avatar), artOf(avatar, high: 150));
-    const game = 'assets/images/harbouq/games/game_memory.webp';
+    const game = 'assets/images/harbouq/games/game_safe.webp';
     expect(artOf(game, high: 50), const ResizeImage(AssetImage(game), height: 50), reason: 'there is no small one');
   });
 

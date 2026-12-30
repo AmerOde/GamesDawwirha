@@ -104,7 +104,7 @@ Iterable<String> cautions(Content live, Content draft, DateTime now, {int newest
       if (place == top || names.contains(gone['id'])) continue;
       if (file == 'packs.json') yield 'باقة «${gone['name']}» انحذفت. اللي مختارينها بيرجعوا للأساسية. إذا بدك تخبّيها بس، خلي حالتها «مخفية»';
       if (file == 'cases_base.json') yield 'قضية «${gone['title']}» انحذفت، ونجومها بتروح من عند اللي حلّوها';
-      if (place.level != null && place.item == null) yield '${nameOf(file)}: مرحلة «${gone['title']}» انحذفت، ونجومها بتروح من عند الناس';
+      if (place.level != null && place.item == null) yield '${nameOf(file)}: محطة «${gone['title']}» انحذفت، ونجومها بتروح من عند الناس';
     }
   }
 

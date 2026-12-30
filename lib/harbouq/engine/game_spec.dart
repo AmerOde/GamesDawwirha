@@ -14,17 +14,27 @@ abstract class HarbouqChallenge {
 
   /// Hard challenges get حربوق's "only a genius" line when solved.
   bool get hard => false;
+
+  /// The way it is written in the content files.
+  Map<String, dynamic> toJson();
 }
 
 /// Lets a game's view report back to the play screen.
 class ChallengeHandle {
-  ChallengeHandle({required this.answer, required this.answered, this.room = double.infinity, this.place});
+  ChallengeHandle({required this.answer, required this.answered, this.hints = 0, this.spare = 0, this.room = double.infinity, this.place});
 
   /// Call once with whether the player got it right.
   final void Function(bool correct) answer;
 
   /// True after the answer, so the view can show the right one and lock taps.
   final bool answered;
+
+  /// How many of the challenge's hints have been given: the view does its part
+  /// of each (crosses something out, turns a sign into its letter).
+  final int hints;
+
+  /// So many wrong tries more than the challenge allows.
+  final int spare;
 
   /// How high the view can be with all of it in sight, while it is played.
   final double room;
@@ -40,6 +50,9 @@ abstract class GameSpec<C extends HarbouqChallenge> {
   const GameSpec();
 
   HarbouqGame get game;
+
+  /// It needs all the height there is: حربوق makes himself small beside it.
+  bool get tall => false;
 
   C parse(Map<String, dynamic> json);
 

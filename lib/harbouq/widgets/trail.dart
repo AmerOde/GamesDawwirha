@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/art_image.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/juice.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/slab.dart';
@@ -12,15 +14,33 @@ import '../../widgets/tokens.dart';
 /// A place on a [Trail]: a level, and how it went.
 @immutable
 class TrailStop {
-  const TrailStop({required this.number, required this.title, required this.note, required this.stars, required this.open});
+  const TrailStop({
+    required this.number,
+    required this.title,
+    required this.note,
+    required this.stars,
+    required this.open,
+    this.boss = false,
+    this.chest = false,
+    this.guard,
+  });
   final int number, stars;
   final String title, note;
   final bool open;
+
+  /// The last of a chapter, and a red one.
+  final bool boss;
+
+  /// A chest stands there that has not been opened.
+  final bool chest;
+
+  /// The picture of who, or what, is waiting there.
+  final String? guard;
 }
 
 /// The levels of a game as a path that winds down the screen, with footsteps
 /// from one to the next. Those that have been taken are golden.
-class Trail extends StatelessWidget {
+class Trail extends StatefulWidget {
   const Trail({super.key, required this.stops, required this.color, required this.onTap});
   final List<TrailStop> stops;
 
@@ -28,21 +48,39 @@ class Trail extends StatelessWidget {
   final Color color;
   final void Function(int i) onTap;
 
-  static const _medal = 84.0, _least = 128.0;
+  @override
+  State<Trail> createState() => _TrailState();
+}
+
+class _TrailState extends State<Trail> {
+  static const _medal = 84.0, _least = 122.0;
+
+  ScrollController? _scroll;
+
+  @override
+  void dispose() {
+    _scroll?.dispose();
+    super.dispose();
+  }
 
   /// The next one to play: open, and nothing earned there yet.
-  int get _next => stops.indexWhere((s) => s.open && s.stars == 0);
+  int get _next => widget.stops.indexWhere((s) => s.open && s.stars == 0);
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
+      final Trail(:stops, :color, :onTap) = widget;
       final step = max(_least, min(170.0, box.maxHeight / max(1, stops.length)));
       final wide = box.maxWidth, next = _next;
       // From side to side, the first one on the right.
       Offset at(int i) => Offset(i.isEven ? wide - _medal / 2 - 6 : _medal / 2 + 6, step * (i + .5) - 8);
+      // It opens where the player is, or at the end when all of it is behind them.
+      final here = next >= 0 ? next : (stops.last.stars > 0 ? stops.length - 1 : 0), high = max(step * stops.length + 10, box.maxHeight);
+      _scroll ??= ScrollController(initialScrollOffset: (at(here).dy - box.maxHeight * .5).clamp(0, high - box.maxHeight));
       return SingleChildScrollView(
+        controller: _scroll,
         child: SizedBox(
-          height: max(step * stops.length, box.maxHeight),
+          height: high,
           child: Stack(
             children: [
               Positioned.fill(
@@ -54,14 +92,10 @@ class Trail extends StatelessWidget {
                   height: step,
                   left: 0,
                   right: 0,
-                  child: _Stop(
-                    stop,
-                    color: color,
-                    medal: _medal,
-                    medalFirst: i.isEven,
-                    here: i == next,
-                    onTap: () => onTap(i),
-                  ).animate(delay: (140 * i).ms).fadeIn(duration: 200.ms).scale(begin: const Offset(.7, .7), curve: Curves.easeOutBack, duration: 420.ms),
+                  child: _Stop(stop, color: color, medal: _medal, medalFirst: i.isEven, here: i == next, onTap: () => onTap(i))
+                      .animate(delay: (90 * (i - here).abs()).ms)
+                      .fadeIn(duration: 200.ms)
+                      .scale(begin: const Offset(.7, .7), curve: Curves.easeOutBack, duration: 420.ms),
                 ),
             ],
           ),
@@ -81,7 +115,7 @@ class _Stop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final open = stop.open;
+    final open = stop.open, color = stop.boss ? const Color(0xFFC4314F) : this.color;
     Widget coin = open
         ? Medal.text(
             '${stop.number}',
@@ -119,8 +153,17 @@ class _Stop extends StatelessWidget {
       ),
     );
     return Stack(
+      clipBehavior: Clip.none,
       alignment: medalFirst ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
       children: [
+        if (stop.guard case final guard?)
+          PositionedDirectional(
+            end: medalFirst ? 0 : null,
+            start: medalFirst ? null : 0,
+            top: -14,
+            bottom: 34,
+            child: IgnorePointer(child: ArtImage(guard, height: 110)),
+          ),
         Padding(
           padding: EdgeInsetsDirectional.only(start: medalFirst ? medal / 2 + 6 : 0, end: medalFirst ? 0 : medal / 2 + 6),
           child: FractionallySizedBox(
@@ -140,6 +183,7 @@ class _Stop extends StatelessWidget {
                 alignment: Alignment.center,
                 children: [
                   coin,
+                  if (stop.chest) PositionedDirectional(top: -2, end: -14, child: ArtImage(GameArt.chest, height: open ? 40 : 34)),
                   if (open) Positioned(bottom: -4, child: TokenRow(Token.star, stop.stars, size: 25, arch: -7, gap: 1)),
                 ],
               ),

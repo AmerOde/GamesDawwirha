@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../../cases/case_file.dart';
 import '../../daily/daily_puzzle.dart';
 import '../../harbouq/engine/content.dart';
-import '../../harbouq/games/registry.dart';
-import '../../harbouq/harbouq_game.dart';
+import '../../harbouq/games/mix.dart';
+import '../../harbouq/road/road.dart';
 import '../content_file.dart';
 import '../packs.dart';
 import '../question_bank.dart';
@@ -69,9 +69,12 @@ class _Check {
     }
     _file('cases_base.json', (file) => _items(file, 'cases', file.json['items'], CaseFile.fromJson));
     _file('daily_base.json', (file) => _items(file, 'daily', file.json['items'], DailyPuzzle.fromJson));
-    for (final game in gameSpecs.keys) {
-      _file('harbouq/${game.id}.json', (file) => _levels(file, game));
+    for (final game in Pools.games) {
+      _file('harbouq/${game.id}.json', (file) => _items(file, 'harbouq', file.json['items'], gameSpecs[game]!.parse));
     }
+    final chapters = <Chapter>[];
+    _file('harbouq/chapters.json', (file) => chapters.addAll(_items(file, 'chapters', file.json['items'], Chapter.fromJson)));
+    _file('harbouq/road.json', (file) => _road(file, {for (final c in chapters) c.id}));
     for (final name in files.keys.where((name) => !_read.contains(name))) {
       _say(name, null, 'ما في شي باللعبة بيقرا هالملف. إذا كان لباقة، اكتبه بكرتها بـpacks.json');
     }
@@ -129,27 +132,33 @@ class _Check {
     return good;
   }
 
-  void _levels(ContentFile file, HarbouqGame game) {
-    if (file.json['game'] case final name? when name != game.id) _say(file.name, null, 'مكتوب جوّاته "game": "$name"، وهذا مش اسمه');
-    final ids = <String>{};
+  /// The stops of the road, which belong to one of these [chapters] each.
+  void _road(ContentFile file, Set<String> chapters) {
+    final stops = <String, List<HarbouqLevel>>{}, ids = <String>{};
     for (final j in file.json.objects('levels')) {
-      final HarbouqLevel level;
+      void say(String what) => _say(file.name, '${j['id']}', what);
+      final good = _items(file, 'harbouq', j['items'], MixItem.fromJson);
+      final HarbouqLevel stop;
       try {
-        level = HarbouqLevel.fromJson(j);
+        stop = HarbouqLevel.fromJson(j, items: good);
       } catch (e) {
-        _say(file.name, '${j['id']}', _why(e));
+        say(_why(e));
         continue;
       }
-      if (!ids.add(level.id)) _say(file.name, level.id, 'في مرحلتين بهالاسم');
-      _texts(file.name, level.id, 'levels', {...j}..remove('items'));
-      final good = _items(file, 'harbouq', level.items, gameSpecs[game]!.parse);
-      for (final what in mistakesIn(level, hasAsset: hasAsset)) {
-        _say(file.name, level.id, what);
+      if (!ids.add(stop.id)) say('في محطتين بهالاسم');
+      if (!chapters.contains(stop.chapter)) say('ما في فصل اسمه "${stop.chapter}"');
+      stops.putIfAbsent(stop.chapter!, () => []).add(stop);
+      _texts(file.name, stop.id, 'levels', {...j}..remove('items'));
+      mistakesIn(stop, hasAsset: hasAsset).forEach(say);
+      if (good.isEmpty) say('ولا تحدي بهالمحطة بينلعب');
+      if (stop.lives > good.length) say('القلوب (lives) ${stop.lives}، وهي أكثر من التحديات');
+    }
+    for (final chapter in chapters) {
+      final here = stops[chapter] ?? const [];
+      if (here.isEmpty) _say(file.name, null, 'الفصل "$chapter" ما فيه ولا محطة');
+      for (final (i, stop) in here.indexed) {
+        if (stop.boss != (i == here.length - 1)) _say(file.name, stop.id, 'محطة النهاية (boss) لازم تكون آخر وحدة بالفصل، ووحدة بس');
       }
-      if (game != HarbouqGame.genius) continue;
-      if (level.lives <= 0 || level.lives >= good.length) _say(file.name, level.id, 'القلوب (lives) ${level.lives}، ولازم تكون أقل من التحديات');
-      if (level.hintBudget == null) _say(file.name, level.id, 'مش مكتوب كم تلميح فيها (hintBudget)');
-      if ({for (final item in level.items) item['type']}.length < 2) _say(file.name, level.id, 'كل تحدياتها من نفس اللعبة');
     }
   }
 

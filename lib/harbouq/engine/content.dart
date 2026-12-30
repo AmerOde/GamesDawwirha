@@ -4,86 +4,95 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../content/content_file.dart';
 import '../../content/release/content_control.dart';
-import '../games/registry.dart';
+import '../games/cipher.dart';
+import '../games/liar.dart';
+import '../games/mix.dart';
 import '../harbouq_game.dart';
 
-/// One level of a game as written in `assets/content/harbouq/<game>.json`.
-/// Each game parses its own [items]; this layer only knows levels and time.
+/// What is played in one go: one challenge after another, of any of the games.
 @immutable
 class HarbouqLevel {
-  const HarbouqLevel({required this.id, this.number = 0, required this.title, required this.seconds, required this.items, this.lives = 0, this.hintBudget});
+  const HarbouqLevel({
+    required this.id,
+    this.number = 0,
+    required this.title,
+    this.why,
+    this.found,
+    this.chapter,
+    this.items = const [],
+    this.more,
+    this.lives = 0,
+    this.hintBudget,
+    this.boss = false,
+    this.chest = 0,
+  });
 
-  factory HarbouqLevel.fromJson(Map<String, dynamic> j) => HarbouqLevel(
+  /// A stop of the road, as it is written in `road.json`. The challenges are
+  /// read by themselves: one that can't be played is only left out.
+  factory HarbouqLevel.fromJson(Map<String, dynamic> j, {int number = 0, List<MixItem> items = const []}) => HarbouqLevel(
     id: j.text('id'),
+    number: number,
     title: j.text('title'),
-    seconds: j['seconds'] as int? ?? 0,
-    items: j.objects('items'),
+    why: j.text('why'),
+    found: j.text('found'),
+    chapter: j.text('chapter'),
+    items: items,
     lives: j['lives'] as int? ?? 0,
-    hintBudget: j['hintBudget'] as int?,
+    boss: j['boss'] as bool? ?? false,
+    chest: j['chest'] as int? ?? 0,
   );
 
-  /// What saves and challenge codes know it by: unlike its place in the file,
-  /// it never changes. Every game has its own.
+  /// What saves and challenge codes know it by: unlike its place, it never
+  /// changes.
   final String id;
 
-  /// Its place among the levels that can be played, from 1.
+  /// Its place in its chapter, from 1.
   final int number;
   final String title;
 
-  /// Time for each challenge in seconds; 0 means untimed.
-  final int seconds;
-  final List<Map<String, dynamic>> items;
+  /// What it has to do with the case, and what came of it: حربوق says the one
+  /// before it starts and the other when it is done.
+  final String? why, found;
 
-  /// Wrong answers allowed before the level ends; 0 means no limit.
+  /// The chapter of the road it is in.
+  final String? chapter;
+  final List<MixItem> items;
+
+  /// Makes the challenges one by one where there is no end to them.
+  final MixItem Function(int i)? more;
+
+  /// How many there are, or null when there is no end.
+  int? get count => more == null ? items.length : null;
+
+  /// Wrong answers allowed before it ends; 0 means no limit.
   final int lives;
 
-  /// Hints for the whole level; null means each challenge's own hints.
+  /// Hints for all of it; null means each challenge's own.
   final int? hintBudget;
+
+  /// The last stop of a chapter.
+  final bool boss;
+
+  /// How many lenses lie in the chest that is opened by it; 0 when there is
+  /// none.
+  final int chest;
 }
 
-/// Reads a game's levels from its JSON file. A challenge the game can't read is
-/// left out of its level, and a level with none left is left out as well.
-Future<List<HarbouqLevel>> loadHarbouqLevels(AssetBundle bundle, HarbouqGame game) async {
-  final file = await ContentFile.read(bundle, 'harbouq/${game.id}.json');
-  final spec = gameSpecs[game]!;
-  final ids = <String>{};
-  var number = 0;
-  final levels = file.list('levels', (j) {
-    final level = HarbouqLevel.fromJson(j);
-    must(ids.add(level.id), 'في مرحلتين اسمهم "${level.id}"');
-    final good = ContentFile.readEach(level.items, (item) {
-      spec.parse(item);
-      return item;
-    }, where: '${file.name} ${level.id} item').nonNulls.toList();
-    must(good.isNotEmpty, 'ولا تحدي بهالمرحلة بينلعب');
-    return HarbouqLevel(
-      id: level.id,
-      number: ++number,
-      title: level.title,
-      seconds: level.seconds,
-      items: good,
-      lives: level.lives,
-      hintBudget: level.hintBudget,
-    );
-  });
-  must(levels.isNotEmpty, 'ولا مرحلة فيهم بتنلعب');
-  return levels;
-}
+/// The challenges that somebody wrote, for the games that can't make up all of
+/// theirs: sentences to decode, and stories with a liar in them.
+@immutable
+class Pools {
+  const Pools({this.ciphers = const [], this.stories = const []});
+  final List<CipherPuzzle> ciphers;
+  final List<LiarPuzzle> stories;
 
-extension HarbouqLevels on List<HarbouqLevel> {
-  /// The level [id], or null when this version of the game doesn't have it.
-  HarbouqLevel? byId(String id) {
-    for (final l in this) {
-      if (l.id == id) return l;
-    }
-    return null;
+  static Future<Pools> load(AssetBundle files) async {
+    final [ciphers, stories] = await Future.wait([for (final g in games) ContentFile.read(files, 'harbouq/${g.id}.json')]);
+    return Pools(ciphers: ciphers.list('items', CipherPuzzle.fromJson), stories: stories.list('items', LiarPuzzle.fromJson));
   }
 
-  /// The one after the level [id], or null after the last.
-  HarbouqLevel? after(String id) {
-    final next = indexWhere((l) => l.id == id) + 1;
-    return next > 0 && next < length ? this[next] : null;
-  }
+  /// The games that have a file with written challenges.
+  static const games = [HarbouqGame.cipher, HarbouqGame.liar];
 }
 
-final harbouqLevelsProvider = FutureProvider.family<List<HarbouqLevel>, HarbouqGame>((ref, game) => loadHarbouqLevels(ref.watch(contentProvider), game));
+final poolsProvider = FutureProvider<Pools>((ref) => Pools.load(ref.watch(contentProvider)));

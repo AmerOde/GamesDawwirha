@@ -41,6 +41,14 @@ enum Sound {
 
   /// The wheel closes over the screen and opens again.
   wipe,
+
+  /// عالم حربوق: a safe opens, or does not; a sign of the thief's letters is
+  /// read; the lights go out; two threads meet.
+  unlock,
+  clank,
+  decode,
+  dark,
+  link,
 }
 
 class Sfx {
@@ -98,6 +106,11 @@ class Sfx {
     Sound.scroll: 'scroll',
     Sound.thunder: 'thunder',
     Sound.wipe: 'wipe',
+    Sound.unlock: 'unlock',
+    Sound.clank: 'clank',
+    Sound.decode: 'decode',
+    Sound.dark: 'dark',
+    Sound.link: 'link',
   };
 
   /// Reads them all, once there is time for it [after] something else.

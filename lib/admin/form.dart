@@ -159,37 +159,6 @@ class ItemForm extends StatelessWidget {
             ],
           ),
         );
-      case Takes.pairs:
-        final list = [for (final pair in value as List? ?? const []) List<Object?>.of(pair as List)];
-        return _Group(
-          f.label,
-          hint: f.hint,
-          onAdd: () => _set(f, [
-            ...list,
-            ['', ''],
-          ]),
-          child: Column(
-            children: [
-              for (final (i, pair) in list.indexed)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: Row(
-                    children: [
-                      for (final (k, one) in pair.indexed) ...[
-                        Expanded(child: text(one, '$place.$i.$k', (t) => _set(f, [...list]..[i] = ([...pair]..[k] = t), typing: '$place.$i.$k'))),
-                        if (k == 0)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 8),
-                            child: Text('↔', style: Look.body),
-                          ),
-                      ],
-                      _remove(() => _set(f, [...list]..removeAt(i))),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        );
       case Takes.parts:
         final list = [...?(value as List?)?.cast<Json>()];
         return _Group(

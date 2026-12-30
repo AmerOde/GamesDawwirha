@@ -13,6 +13,7 @@ const high = {
   avatars: { small: 204, tiny: 102 },
   salloum: { small: 336 },
   harbouq: { small: 300 },
+  'harbouq/thief': { small: 300 },
   covers: { small: 400 },
   objects: { small: 240, tiny: 120 },
   'harbouq/eye': { tiny: 120 },

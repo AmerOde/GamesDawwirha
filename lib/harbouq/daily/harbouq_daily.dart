@@ -1,16 +1,16 @@
 import 'dart:math';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../content/release/content_control.dart';
 import '../../core/numbers.dart';
 import '../../core/remote.dart';
 import '../../core/remote_control.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../engine/scoring.dart';
+import '../games/mix.dart';
 import '../harbouq_game.dart';
+import '../make/mixer.dart';
 
 /// A day as yyyymmdd, the key of the daily challenge.
 int dayKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
@@ -22,49 +22,36 @@ int yesterdayOf(int day) {
   return dayKey(d);
 }
 
-/// The games the daily challenge draws from, and from which of their levels
-/// (the harder ones need more time than a daily question gets). To change this,
-/// or what is in these levels, is to change the days to come: phones with
-/// another version of the game get other questions.
-const dailyGames = {
-  HarbouqGame.liar: ['lv1', 'lv2'],
-  HarbouqGame.trick: ['lv1', 'lv2'],
-  HarbouqGame.missing: ['lv1', 'lv2'],
-  HarbouqGame.connect: ['lv1', 'lv2'],
-  HarbouqGame.eagleEye: ['lv1'],
-  HarbouqGame.memory: ['lv1'],
-};
-
-/// Builds the challenge of [day] from every game's content: five games, one
-/// challenge each, chosen by the date so every phone gets the same five.
-/// Each item is tagged with its game, as تحدي الداهية reads them.
+/// Makes the challenge of [day]: one challenge of each game, harder and harder,
+/// and the same ones on every phone, as nothing but the date decides. So to
+/// change the makers or the written challenges is to change the days to come.
 ///
-/// Another game takes the place of one that [remote] switched off, and the
-/// questions of the others stay the same.
-HarbouqLevel buildDaily(int day, Map<HarbouqGame, List<HarbouqLevel>> content, {Remote remote = const Remote()}) {
-  final rnd = Random(day);
-  final games = [...dailyGames.keys]..shuffle(rnd);
-  final items = <Map<String, dynamic>>[];
-  for (final g in games) {
+/// Where [remote] switched a game off, the sixth one takes its place, and the
+/// challenges of the others stay the same.
+HarbouqLevel buildDaily(int day, Pools pools, {Remote remote = const Remote()}) {
+  final nth = DateTime.utc(day ~/ 10000, day ~/ 100 % 100, day % 100).difference(DateTime.utc(2026)).inDays;
+  const cipher = HarbouqGame.cipher, threads = HarbouqGame.threads;
+  final games = [
+    HarbouqGame.eagleEye,
+    HarbouqGame.witness,
+    HarbouqGame.liar,
+    HarbouqGame.safe,
+    if (nth.isEven) ...[cipher, threads] else ...[threads, cipher],
+  ];
+  final items = <MixItem>[];
+  for (final (i, g) in games.indexed) {
     if (items.length == HarbouqNumbers.dailyQuestions) break;
-    final pool = [for (final id in dailyGames[g]!) ...?content[g]?.byId(id)?.items];
-    if (pool.isEmpty) continue;
-    final item = pool[rnd.nextInt(pool.length)];
-    if (remote.isOn(g)) items.add({...item, 'type': g.id});
+    if (!remote.isOn(g)) continue;
+    final mixer = Mixer(Random(day * 10 + i), pools);
+    items.add(mixer.make(g, 3 + i ~/ 2, id: '$day-$i', turn: g == cipher ? nth ~/ 2 : nth));
   }
-  return HarbouqLevel(id: 'daily', title: 'تحدي اليوم', seconds: HarbouqNumbers.dailySeconds, items: items, hintBudget: HarbouqNumbers.dailyHints);
-}
-
-/// The challenge of [day], with the files of all its games read at once.
-Future<HarbouqLevel> loadDaily(AssetBundle files, int day, {Remote remote = const Remote()}) async {
-  final levels = await Future.wait(dailyGames.keys.map((g) => loadHarbouqLevels(files, g)));
-  return buildDaily(day, Map.fromIterables(dailyGames.keys, levels), remote: remote);
+  return HarbouqLevel(id: 'daily', title: 'تحدي اليوم', items: items, hintBudget: HarbouqNumbers.dailyHints);
 }
 
 /// The challenge of a day, put together when it is opened: what is switched off
 /// after that doesn't change it.
 final harbouqDailyProvider = FutureProvider.autoDispose.family<HarbouqLevel, int>(
-  (ref, day) => loadDaily(ref.read(contentProvider), day, remote: ref.read(remoteProvider)),
+  (ref, day) async => buildDaily(day, await ref.watch(poolsProvider.future), remote: ref.read(remoteProvider)),
 );
 
 /// The text shared after the daily challenge: the marks, not the answers.
@@ -85,6 +72,6 @@ Future<bool> settleOpenDaily(HarbouqStore store) async {
   final p = store.progress;
   if (!p.dailyLeftOpen) return false;
   final day = p.dailyStarted;
-  await store.finishDaily(day, yesterdayOf(day), LevelResult.cutShort(const [], HarbouqNumbers.dailyQuestions, HarbouqNumbers.dailySeconds * 1000));
+  await store.finishDaily(day, yesterdayOf(day), LevelResult.cutShort(const [], HarbouqNumbers.dailyQuestions));
   return true;
 }

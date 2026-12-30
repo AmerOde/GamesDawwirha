@@ -153,48 +153,78 @@ void main() {
       }
     }
 
-    // The same for the second challenge of a game's first level.
-    for (final (game, what, slip) in <(String, String, void Function(Json))>[
-      ('liar', '2 بيحكوا، والمطلوب 3 أو 4', (j) => j['liar'] = (j['suspects'] = j.objects('suspects').take(2).toList()).first['who']),
-      ('liar', 'ما في تلميحات', (j) => j.remove('hints')),
-      ('liar', 'ما في واحد اسمه "abu_x"', (j) => j['liar'] = 'abu_x'),
-      ('trick', 'الجواب مش من الخيارات', (j) => j['answer'] = 'x'),
-      ('trick', '5 خيارات، والمطلوب من 2 لـ4', (j) => j['options'] = ['1', '2', '3', '4', '5']),
-      ('trick', '"explanation" ناقص أو فاضي', (j) => j.remove('explanation')),
-      ('memory', '3 صور، والمطلوب من 4 لـ8', (j) => j['pictures'] = ['🍉', '🍇', '🍊']),
-      ('memory', 'المحاولات قليلة: 1', (j) => j['misses'] = 1),
-      ('missing', '2 خيارات غلط، والمطلوب 3', (j) => (j['decoys'] as List).removeLast()),
-      ('missing', 'واحد من الخيارات الغلط كان معروض، أو ما في خيارات', (j) => (j['decoys'] as List)[0] = '🍎'),
-      ('connect', '2 أزواج، والمطلوب من 3 لـ6', (j) => j['pairs'] = (j['pairs'] as List).take(2).toList()),
-      ('connect', 'في شي إله صاحبين', (j) => (j['pairs'] as List)[1] = (j['pairs'] as List)[0]),
-      ('eagle_eye', 'الصورة مش موجودة: assets/images/backgrounds/bg_moon.webp', (j) => j['scene'] = 'bg_moon'),
-      ('eagle_eye', '2 فروقات، والمطلوب من 3 لـ6', (j) => (j['diffs'] as List).removeLast()),
-      ('eagle_eye', '🌙 طالع عن الصورة', (j) => _thing(j, 3)['y'] = .02),
-      ('eagle_eye', '🥁 بيتبدّل بنفسه', (j) => ((j['diffs'] as List)[2] as Json)['to'] = '🥁'),
+    // The same for the challenges on the road, by their ids.
+    for (final (id, what, slip) in <(String, String, void Function(Json))>[
+      ('majlis_1_1', 'ما في مكان اسمه "moon"', (j) => j['place'] = 'moon'),
+      ('majlis_1_1', 'ما في غرض اسمه "spoon"', (j) => _thing(j, 1)['t'] = 'spoon'),
+      ('majlis_1_1', 'شنطة الظهر طالع عن الصورة', (j) => _thing(j, 1)['x'] = .99),
+      ('majlis_1_1', '"x" لازم يكون بين 0 و1', (j) => _thing(j, 1)['x'] = 1.2),
+      ('majlis_1_1', 'في فرق بشي مش موجود بالصورة', (j) => _diff(j, 0)['i'] = 99),
+      ('majlis_1_1', 'العنب بيتبدّل بنفسه', (j) => _diff(j, 1)['to'] = 'grapes'),
       (
-        'eagle_eye',
-        '🏺 قريب كثير من الفرق 🌙',
-        (j) => _thing(j, 2)
-          ..['x'] = .85
-          ..['y'] = .3,
+        'majlis_1_1',
+        'العنب لفّ وجهه، بس هاد ما بيبيّن عليه',
+        (j) => _diff(j, 1)
+          ..remove('to')
+          ..['kind'] = 'flip',
       ),
-      ('genius', 'ما في لعبة اسمها "x"', (j) => j['type'] = 'x'),
+      ('majlis_1_1', '1 فروقات، والمطلوب من 2 لـ6', (j) => (j['diffs'] as List).removeLast()),
+      ('majlis_1_2', '"intro" طويل: 61 حرف، والحد 60', (j) => j['intro'] = 'ا' * 61),
+      ('majlis_1_2', 'ما إلها وقت (seconds)', (j) => j['seconds'] = 0),
+      ('majlis_2_1', 'بيتفرّجوا 3 ثواني، والمطلوب من 4 لـ15', (j) => j['look'] = 3),
+      ('majlis_2_1', 'مسموح يغلط بكل الأسئلة', (j) => j['mistakes'] = 2),
+      ('majlis_2_2', 'ما في واحد اسمه "abu_x"', (j) => (j['people'] as List)[0] = {'who': 'abu_x', 'has': 'books'}),
+      ('majlis_3_1', '2 بيحكوا، والمطلوب 3 أو 4', (j) => (j['suspects'] as List).removeLast()),
+      ('majlis_3_1', 'ما في تلميحات', (j) => j.remove('hints')),
+      ('majlis_3_1', 'الكذّاب ما قال شي', (j) => j['liar'] = 'reem'),
+      ('majlis_3_1', '"explanation" ناقص أو فاضي', (j) => j.remove('explanation')),
+      ('majlis_4_1', 'المحاولات بتترك 36 احتمال، ولازم واحد بس', (j) => j['tries'] = ['152']),
+      ('majlis_4_1', 'في رقم مكرر بالرقم السري', (j) => j['code'] = '055'),
+      ('majlis_4_1', 'في رمز مش موجود عالخزنة', (j) => j['digits'] = 4),
+      ('majlis_4_1', 'ما في ولا محاولة', (j) => j['attempts'] = 0),
+      ('majlis_5_1', 'مكشوف حرف مش بالجملة: ظ', (j) => j['given'] = 'لصظ'),
+      ('majlis_5_1', 'الجملة لازم تكون حروف عربية ومسافات بس', (j) => j['text'] = 'صباح الخير 7'),
+      ('majlis_5_2', 'ضلّ أقل من 3 حروف ينفكّوا', (j) => j['given'] = 'بنكدقلامر'),
+      ('majlis_6_1', 'الفاعل مش من الناس', (j) => j['guilty'] = 5),
+      ('majlis_6_1', 'لازم عدد الأماكن والأغراض مثل عدد الناس', (j) => (j['spots'] as List).removeLast()),
+      ('majlis_4_1', 'ما في لعبة اسمها "x"', (j) => j['type'] = 'x'),
     ]) {
-      test('harbouq/$game.json: $what', () {
-        final said = after((files) => slip(files['harbouq/$game.json']!.objects('levels').first.objects('items')[1]));
-        final id = contentFile('harbouq/$game.json').json.objects('levels').first.objects('items')[1]['id'];
-        expect(said, ['harbouq/$game.json ($id): $what']);
+      test('harbouq/road.json, $id: $what', () {
+        final said = after((files) => slip(_challenge(files, id)));
+        expect(said, ['harbouq/road.json ($id): $what']);
       });
     }
 
     // And for whole levels, cards and files.
     for (final (where, what, slip) in <(String, String, void Function(Map<String, Json>))>[
-      ('harbouq/liar.json (lv1)', 'في مرحلتين بهالاسم', (f) => f['harbouq/liar.json']!.objects('levels')[1]['id'] = 'lv1'),
-      ('harbouq/liar.json (lv2)', 'ما إلها وقت (seconds)', (f) => f['harbouq/liar.json']!.objects('levels')[1].remove('seconds')),
-      ('harbouq/liar.json (lv2)', '"title" ناقص أو فاضي', (f) => f['harbouq/liar.json']!.objects('levels')[1].remove('title')),
-      ('harbouq/liar.json', 'مكتوب جوّاته "game": "trick"، وهذا مش اسمه', (f) => f['harbouq/liar.json']!['game'] = 'trick'),
-      ('harbouq/genius.json (lv1)', 'القلوب (lives) 6، ولازم تكون أقل من التحديات', (f) => f['harbouq/genius.json']!.objects('levels')[0]['lives'] = 6),
-      ('harbouq/genius.json (lv1)', 'مش مكتوب كم تلميح فيها (hintBudget)', (f) => f['harbouq/genius.json']!.objects('levels')[0].remove('hintBudget')),
+      ('harbouq/road.json (majlis_1)', 'في محطتين بهالاسم', (f) => _stop(f, 1)['id'] = 'majlis_1'),
+      ('harbouq/road.json (majlis_2)', '"title" ناقص أو فاضي', (f) => _stop(f, 1).remove('title')),
+      ('harbouq/road.json (majlis_2)', '"title" طويل: 19 حرف، والحد 18', (f) => _stop(f, 1)['title'] = 'ا' * 19),
+      ('harbouq/road.json (majlis_2)', 'ما في فصل اسمه "moon"', (f) => _stop(f, 1)['chapter'] = 'moon'),
+      ('harbouq/road.json (majlis_2)', 'ولا تحدي بهالمحطة بينلعب', (f) => _stop(f, 1)['items'] = <Object>[]),
+      ('harbouq/road.json (majlis_2)', 'القلوب (lives) 6، وهي أكثر من التحديات', (f) => _stop(f, 1)['lives'] = 6),
+      ('harbouq/road.json (majlis_8)', 'محطة النهاية لازم يكون فيها قلوب (lives)', (f) => _stop(f, 7).remove('lives')),
+      ('harbouq/road.json (majlis_8)', 'محطة النهاية (boss) لازم تكون آخر وحدة بالفصل، ووحدة بس', (f) => _stop(f, 7).remove('boss')),
+      ('harbouq/road.json (majlis_2)', 'محطة النهاية (boss) لازم تكون آخر وحدة بالفصل، ووحدة بس', (f) => _stop(f, 1).addAll({'boss': true, 'lives': 1})),
+      (
+        'harbouq/road.json',
+        'الفصل "hara" ما فيه ولا محطة',
+        (f) => (f['harbouq/road.json']!['levels'] as List).removeWhere((s) => (s as Map)['chapter'] == 'hara'),
+      ),
+      ('harbouq/chapters.json (majlis)', 'ما في مكان اسمه "moon"', (f) => _chapter(f, 0)['scene'] = 'moon'),
+      ('harbouq/chapters.json (majlis)', 'ما في "pose" اسمه "fly"', (f) => _chapter(f, 0).objects('opening')[3]['pose'] = 'fly'),
+      ('harbouq/chapters.json (majlis)', 'ما في واحد اسمه "abu_x"', (f) => _chapter(f, 0).objects('opening')[2]['who'] = 'abu_x'),
+      ('harbouq/chapters.json (majlis)', '"opening.text" طويل: 131 حرف، والحد 130', (f) => _chapter(f, 0).objects('opening')[2]['text'] = 'ا' * 131),
+      ('harbouq/chapters.json (majlis)', 'الفصل ما إله بداية أو ما إله نهاية', (f) => _chapter(f, 0)['ending'] = <Object>[]),
+      ('harbouq/chapters.json (masrah)', 'لازم اثنين من المتهمين يكونوا الملثّم، لا أكثر ولا أقل', (f) => (_chapter(f, 5)['accuse'] as List).removeAt(0)),
+      (
+        'harbouq/road.json (majlis_3_1)',
+        'نفس النص مكتوب كمان بـharbouq/liar.json (story_01)',
+        (f) => f['harbouq/liar.json']!.objects('items')[0].addAll({..._challenge(f, 'majlis_3_1')}..remove('id')),
+      ),
+      ('harbouq/cipher.json (thief_01)', '"meaning" ناقص أو فاضي', (f) => f['harbouq/cipher.json']!.objects('items')[0].remove('meaning')),
+      ('harbouq/chapters.json', 'الملف مش موجود', (f) => f.remove('harbouq/chapters.json')),
+      ('harbouq/genius.json', 'ما في شي باللعبة بيقرا هالملف. إذا كان لباقة، اكتبه بكرتها بـpacks.json', (f) => f['harbouq/genius.json'] = {}),
       ('packs.json (ramadan)', '"line" ناقص أو فاضي', (f) => _card(f, 'ramadan').remove('line')),
       ('packs.json (youth)', 'ما في فقرة اسمها "songs"', (f) => _card(f, 'youth')['has'] = [..._card(f, 'youth')['has'] as List, 'songs']),
       ('packs.json (youth)', 'ما في شي بكرت الباقة اسمه "form"', (f) => _card(f, 'youth')['form'] = '2027-02-08T00:00:00+03:00'),
@@ -255,4 +285,9 @@ void main() {
 
 final _first = contentFile('daily_base.json').json.objects('items').first;
 Json _thing(Json scene, int i) => (scene['things'] as List)[i] as Json;
+Json _diff(Json scene, int i) => (scene['diffs'] as List)[i] as Json;
+Json _stop(Map<String, Json> files, int i) => (files['harbouq/road.json']!['levels'] as List)[i] as Json;
+Json _chapter(Map<String, Json> files, int i) => (files['harbouq/chapters.json']!['items'] as List)[i] as Json;
+Json _challenge(Map<String, Json> files, String id) =>
+    [for (final stop in files['harbouq/road.json']!.objects('levels')) ...stop.objects('items')].firstWhere((j) => j['id'] == id);
 Json _card(Map<String, Json> files, String id) => files['packs.json']!.objects('items').firstWhere((j) => j['id'] == id);

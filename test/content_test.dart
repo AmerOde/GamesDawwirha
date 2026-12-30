@@ -7,8 +7,7 @@ import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/core/telemetry.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
 import 'package:majlis/harbouq/engine/content.dart';
-import 'package:majlis/harbouq/games/registry.dart';
-import 'package:majlis/harbouq/harbouq_game.dart';
+import 'package:majlis/harbouq/road/road.dart';
 
 import 'content_helpers.dart';
 
@@ -93,53 +92,96 @@ void main() {
     });
   }
 
-  /// A game's file with [spoil] done to the second challenge of its first level.
-  String spoiledGame(HarbouqGame g, void Function(Map<String, dynamic> item) spoil) {
-    final j = contentFile('harbouq/${g.id}.json').json;
-    spoil((((j['levels'] as List)[0] as Map)['items'] as List)[1] as Map<String, dynamic>);
-    return jsonEncode(j);
-  }
-
-  for (final (game, what, slip) in <(HarbouqGame, String, void Function(Map<String, dynamic>))>[
-    (HarbouqGame.liar, 'a liar who says nothing', (j) => j['liar'] = 'abu_x'),
-    (HarbouqGame.trick, 'an answer that is not an option', (j) => j['answer'] = 'x'),
-    (HarbouqGame.memory, 'the same picture twice', (j) => (j['pictures'] as List)[1] = (j['pictures'] as List)[0]),
-    (HarbouqGame.missing, 'a missing thing that was never there', (j) => j['missing'] = 'x'),
-    (HarbouqGame.connect, 'a thing with two partners', (j) => (j['pairs'] as List)[1] = (j['pairs'] as List)[0]),
-    (HarbouqGame.eagleEye, 'a difference in a thing that is not there', (j) => ((j['diffs'] as List)[0] as Map)['i'] = 99),
-    (HarbouqGame.genius, 'a game nobody knows', (j) => j['type'] = 'x'),
+  for (final (file, what, slip) in <(String, String, void Function(Map<String, dynamic>))>[
+    ('liar', 'a liar who says nothing', (j) => j['liar'] = 'abu_x'),
+    ('liar', 'the same one twice', (j) => ((j['suspects'] as List)[1] as Map)['who'] = ((j['suspects'] as List)[0] as Map)['who']),
+    ('cipher', 'nothing to find out', (j) => j['given'] = (j['text'] as String).replaceAll(' ', '')),
+    ('cipher', 'no word on what it means', (j) => j.remove('meaning')),
   ]) {
-    test('${game.id}, $what: the challenge is left out and reported, its level still plays', () async {
-      final whole = await loadHarbouqLevels(Files(), game);
-      final levels = await loadHarbouqLevels(Files({'$dir/harbouq/${game.id}.json': spoiledGame(game, slip)}), game);
-      expect(errors.where, ['harbouq/${game.id}.json lv1 item 2']);
-      expect([for (final l in levels) l.items.length], [whole.first.items.length - 1, for (final l in whole.skip(1)) l.items.length]);
-      for (final l in levels) {
-        l.items.forEach(gameSpecs[game]!.parse);
+    test('harbouq/$file.json, $what: it is left out and reported, the rest play', () async {
+      Future<int> playable(Files files) async {
+        final pools = await Pools.load(files);
+        return pools.ciphers.length + pools.stories.length;
       }
+
+      final whole = await playable(Files());
+      expect(errors.where, isEmpty);
+      expect(await playable(Files({'$dir/harbouq/$file.json': spoiled('harbouq/$file.json', slip)})), whole - 1);
+      expect(errors.where, ['harbouq/$file.json item 4']);
     });
   }
 
-  test('a level that is broken or has the name of another is left out, and the rest count on from one', () async {
-    final j = contentFile('harbouq/liar.json').json;
-    final [first, second, third] = j.objects('levels');
-    final levels = await loadHarbouqLevels(
-      Files({
-        '$dir/harbouq/liar.json': jsonEncode({
-          'levels': [
-            {...first}..remove('id'),
-            {...third, 'id': 'new'},
-            {...second, 'id': 'new'},
-            {...second, 'items': <Object>[]},
-            first,
-          ],
-        }),
-      }),
-      HarbouqGame.liar,
+  /// The road with [spoil] done to its files.
+  Future<Road> spoiledRoad(void Function(List<Map<String, dynamic>> stops, List<Map<String, dynamic>> chapters) spoil) async {
+    final road = contentFile('harbouq/road.json').json, chapters = contentFile('harbouq/chapters.json').json;
+    final stops = road.objects('levels'), all = chapters.objects('items');
+    spoil(stops, all);
+    road['levels'] = stops;
+    chapters['items'] = all;
+    return Road.load(Files({'$dir/harbouq/road.json': jsonEncode(road), '$dir/harbouq/chapters.json': jsonEncode(chapters)}));
+  }
+
+  /// The first challenge of [type] on the road, whose stop has others as well.
+  (Map<String, dynamic> stop, int item) first(List<Map<String, dynamic>> stops, String type) {
+    for (final s in stops) {
+      final items = s.objects('items'), i = items.indexWhere((j) => j['type'] == type);
+      if (i >= 0 && items.length > 1) return (s, i);
+    }
+    throw StateError('no $type');
+  }
+
+  for (final (type, what, slip) in <(String, String, void Function(Map<String, dynamic>))>[
+    ('eagle_eye', 'a difference in a thing that is not there', (j) => ((j['diffs'] as List)[0] as Map)['i'] = 99),
+    ('eagle_eye', 'a place nobody knows', (j) => j['place'] = 'moon'),
+    ('witness', 'a question about somebody who was not there', (j) => (j['asks'] as List)[0] = {'ask': 'what', 'who': 'nobody', 'options': <Object>[]}),
+    ('safe', 'tries that leave more than one combination', (j) => j['tries'] = (j['tries'] as List).take(1).toList()),
+    ('cipher', 'no sentence', (j) => j['text'] = ''),
+    ('threads', 'clues that leave more than one way', (j) => j['clues'] = <Object>[]),
+    ('liar', 'a liar who says nothing', (j) => j['liar'] = 'abu_x'),
+    ('safe', 'a game nobody knows', (j) => j['type'] = 'x'),
+  ]) {
+    test('the road, $type with $what: the challenge is left out and reported, its stop still plays', () async {
+      final whole = await Road.load(Files());
+      expect(errors.where, isEmpty);
+      late final String id;
+      late final int place;
+      final road = await spoiledRoad((stops, _) {
+        final (stop, i) = first(stops, type);
+        (id, place) = (stop['id'] as String, i);
+        slip(stop.objects('items')[i]);
+      });
+      expect(errors.where, ['harbouq/road.json $id item ${place + 1}']);
+      expect([for (final s in road.stops) (s.id, s.items.length)], [for (final s in whole.stops) (s.id, s.items.length - (s.id == id ? 1 : 0))]);
+    });
+  }
+
+  test('a stop that is broken or has the name of another is left out, and the rest count on from one', () async {
+    final road = await spoiledRoad((stops, _) {
+      stops[0].remove('title');
+      stops[2]['id'] = 'majlis_2';
+      stops[4]['items'] = <Object>[];
+    });
+    expect(
+      [for (final s in road.chapters.first.stops) (s.number, s.id)],
+      [(1, 'majlis_2'), (2, 'majlis_4'), (3, 'majlis_6'), (4, 'majlis_7'), (5, 'majlis_8')],
     );
-    expect([for (final l in levels) (l.number, l.id, l.title)], [(1, 'new', third['title']), (2, 'lv1', first['title'])]);
-    expect(errors.where, ['harbouq/liar.json item 1', 'harbouq/liar.json item 3', 'harbouq/liar.json item 4']);
-    expect((levels.byId('lv1')!.number, levels.byId('lv9'), levels.after('new')!.id, levels.after('lv1'), levels.after('lv9')), (2, null, 'lv1', null, null));
+    expect(errors.where, ['harbouq/road.json item 1', 'harbouq/road.json item 3', 'harbouq/road.json item 5']);
+    expect((road.byId('majlis_1'), road.after('majlis_2')!.id, road.before('hara_1')!.id), (null, 'majlis_4', 'majlis_8'));
+  });
+
+  test('a chapter that is broken, or has no stops, is left out with its stops', () async {
+    final road = await spoiledRoad((stops, chapters) {
+      chapters[1].remove('treasure');
+      stops.removeWhere((s) => s['chapter'] == 'barr');
+    });
+    expect([for (final c in road.chapters) c.id], ['majlis', 'madina', 'bayt', 'masrah']);
+    expect([for (final c in road.chapters) c.number], [1, 2, 3, 4]);
+    expect(errors.where, ['harbouq/chapters.json item 2', 'harbouq/chapters.json item 3']);
+    expect(road.after('majlis_8')!.id, 'madina_1');
+  });
+
+  test('a road with nothing on it is an error, not an empty screen', () {
+    expect(spoiledRoad((stops, _) => stops.clear()), throwsA(isA<FormatException>()));
   });
 
   test('a pack file that is broken leaves its pack out and is reported', () async {

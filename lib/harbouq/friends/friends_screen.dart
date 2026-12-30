@@ -30,8 +30,10 @@ import '../../widgets/slab.dart';
 import '../../widgets/still_paint.dart';
 import '../engine/content.dart';
 import '../engine/progress.dart';
+import '../engine/ranks.dart';
 import '../harbouq_game.dart';
 import '../host/harbouq.dart';
+import '../road/road.dart';
 import '../screens/play_screen.dart';
 import '../widgets/loot.dart';
 import '../widgets/note_card.dart';
@@ -58,14 +60,14 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
     _mood = mood;
   });
 
-  /// The levels of [g], or null once it is said that they didn't load.
-  Future<List<HarbouqLevel>?> _levels(HarbouqGame g) async {
+  /// The road, or null once it is said that it didn't load.
+  Future<Road?> _road() async {
     try {
-      return await ref.read(harbouqLevelsProvider(g).future);
+      return await ref.read(roadProvider.future);
     } catch (e, st) {
-      Telemetry.error(e, st, where: 'challenge levels');
+      Telemetry.error(e, st, where: 'challenge road');
       if (!mounted) return null;
-      ref.invalidate(harbouqLevelsProvider(g));
+      ref.invalidate(roadProvider);
       _say(LoadFailed.line, HarbouqMood.shocked);
       return null;
     }
@@ -102,32 +104,46 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
       return;
     }
 
-    if (!remote.isOn(code.game)) return _say('«${code.game.title}» أعدّلها شوي… خلّ الرسالة عندك والصقها بعدين', HarbouqMood.thinking);
-    final levels = await _levels(code.game);
-    if (levels == null || !mounted) return;
-    final level = levels.byId(code.level);
-    if (level == null) return _say('هالتحدي من نسخة أحدث من اللعبة… حدّثها وارجع', HarbouqMood.shocked);
+    final game = code.game;
+    if (game == null || !code.isPlayable) return _say('هالتحدي من نسخة قديمة من اللعبة… خلّه يتحداك من جديد!', HarbouqMood.thinking);
+    if (!remote.isOn(game)) return _say('«${game.title}» أعدّلها شوي… خلّ الرسالة عندك والصقها بعدين', HarbouqMood.thinking);
+    HarbouqLevel? stop;
+    if (game == HarbouqGame.road) {
+      final road = await _road();
+      if (road == null || !mounted) return;
+      stop = road.byId(code.level);
+      if (stop == null) return _say('هالتحدي من نسخة أحدث من اللعبة… حدّثها وارجع', HarbouqMood.shocked);
+    }
     final go = await showDialog<bool>(
       context: context,
-      builder: (_) => _ChallengeDialog(code: code, number: level.number),
+      builder: (_) => _ChallengeDialog(code: code, game: game, stop: stop),
     );
     if (go != true || !mounted) return;
-    await pushScreen(context, HarbouqPlayScreen(game: code.game, level: code.level, challenge: code));
+    await pushScreen(context, stop == null ? HarbouqPlayScreen.run(game, challenge: code) : HarbouqPlayScreen.road(stop.id, challenge: code));
     ref.invalidate(harbouqStoreProvider);
   }
 
-  /// Challenges friends with the best score on the last level played.
+  /// Challenges friends with the best score on the last stop that was played.
   Future<void> _scoreChallenge(HarbouqProgress p) async {
-    const playFirst = 'العب أي مرحلة أول، وبعدين تحدّاهم بنتيجتك 😉';
-    final g = p.lastGame == null ? null : HarbouqGame.byId(p.lastGame!);
-    final last = p.lastLevel;
-    final best = g == null || last == null ? 0 : p.record(g, last).best;
-    if (g == null || last == null || best == 0 || !ref.read(remoteProvider).isOn(g)) return _say(playFirst);
-    final levels = await _levels(g);
-    if (levels == null || !mounted) return;
-    final level = levels.byId(last);
-    if (level == null) return _say(playFirst);
-    await shareChallenge(context, ref, game: g, level: level, score: best);
+    const playFirst = 'العب أي محطة أول، وبعدين تحدّاهم بنتيجتك 😉';
+    final last = p.lastGame == HarbouqGame.road.id ? p.lastLevel : null;
+    final best = last == null ? 0 : p.record(HarbouqGame.road, last).best;
+    if (last == null || best == 0) return _say(playFirst);
+    final road = await _road();
+    if (road == null || !mounted) return;
+    final stop = road.byId(last);
+    if (stop == null) return _say(playFirst);
+    await shareChallenge(
+      context,
+      ref,
+      game: HarbouqGame.road,
+      level: stop,
+      score: best,
+      aids: {
+        for (final perk in Perk.values)
+          if (p.has(perk)) perk,
+      },
+    );
   }
 
   Future<void> _invite() async {
@@ -143,7 +159,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
       ShareParams(
         text: [
           '🕵️ أنا «${p.title}» في عالم حربوق!',
-          'المستوى ${p.playerLevel} • ⭐ ${p.totalStars + (ref.read(caseStoreProvider).value?.progress.total ?? 0)} • 🏅 ${p.earned.length} إنجاز',
+          'المستوى ${p.playerLevel} • ⭐ ${p.totalStars + (ref.read(caseStoreProvider).value?.progress.total ?? 0)} • 🏅 ${p.achieved} إنجاز',
           'تقدر توصل لي؟ العبها في دوّرها',
         ].join('\n'),
         sharePositionOrigin: shareOrigin(context),
@@ -202,7 +218,7 @@ class _HarbouqFriendsScreenState extends ConsumerState<HarbouqFriendsScreen> {
               art: GameArt.bigTrophy,
               color: const Color(0xFF3F63D8),
               title: 'تحدي النتيجة',
-              sub: 'تحدّاهم بأعلى نتيجة بآخر مرحلة لعبتها',
+              sub: 'تحدّاهم بأعلى نتيجة بآخر محطة لعبتها',
               onTap: () => _scoreChallenge(p),
             ),
             _Action(art: GameArt.chat, color: const Color(0xFF2A9E58), title: 'دعوة أصدقاء', sub: 'ادعهم يلعبون معك', onTap: _invite),
@@ -549,11 +565,12 @@ class _PasteDialogState extends State<_PasteDialog> {
 }
 
 class _ChallengeDialog extends StatelessWidget {
-  const _ChallengeDialog({required this.code, required this.number});
+  const _ChallengeDialog({required this.code, required this.game, required this.stop});
   final ChallengeCode code;
+  final HarbouqGame game;
 
-  /// The level's, as this version counts them.
-  final int number;
+  /// Of the road; null for a run.
+  final HarbouqLevel? stop;
 
   @override
   Widget build(BuildContext context) => GameDialog(
@@ -570,16 +587,21 @@ class _ChallengeDialog extends StatelessWidget {
           child: GoldFrame(
             wide: 6,
             radius: 18,
-            child: Image.asset(code.game.asset, fit: BoxFit.cover, width: double.infinity, height: double.infinity, filterQuality: FilterQuality.medium),
+            child: Image.asset(game.asset, fit: BoxFit.cover, width: double.infinity, height: double.infinity, filterQuality: FilterQuality.medium),
           ),
         ),
         const SizedBox(height: 2),
         Text(
-          '${code.game.title} • المرحلة $number',
+          stop == null ? game.title : 'محطة «${stop!.title}»',
           textAlign: TextAlign.center,
           style: AppText.button.copyWith(fontSize: 18, color: AppColors.ink),
         ),
-        Text('نتيجته: ${code.score} نقطة', style: AppText.big.copyWith(fontSize: 27, height: 1.25, color: SlabLook.right.side)),
+        Text(
+          'نتيجته: ${code.score} نقطة${code.solved == null ? '' : '، وحل ${code.solved}'}',
+          textAlign: TextAlign.center,
+          style: AppText.big.copyWith(fontSize: 27, height: 1.25, color: SlabLook.right.side),
+        ),
+        if (stop == null) Text('نفس ألغازه بالضبط', style: AppText.small.copyWith(fontSize: 15, color: const Color(0xFF8A5A1E))),
       ],
     ),
   );

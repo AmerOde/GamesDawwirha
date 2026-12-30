@@ -7,13 +7,18 @@ import '../../widgets/medal.dart';
 import '../../widgets/show_title.dart';
 import '../../widgets/slab.dart';
 import '../engine/achievements.dart' show titleFor;
+import '../engine/ranks.dart';
+import 'gift_picture.dart';
 import 'rank_plate.dart';
 
 /// The player's level went up: rays, the new number slammed in on its medal,
-/// and the title that goes with it.
+/// the title that goes with it, and the present.
 class LevelUp extends StatelessWidget {
-  const LevelUp({super.key, required this.level, required this.onTap});
+  const LevelUp({super.key, required this.level, this.gifts = const [], required this.onTap});
   final int level;
+
+  /// More than one, when more than one level was taken at once.
+  final List<Gift> gifts;
   final VoidCallback onTap;
 
   static const _light = Color(0xFFB57CFF), _rays = 430.0;
@@ -68,10 +73,48 @@ class LevelUp extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 3),
             child: Text(titleFor(level), style: AppText.big.copyWith(fontSize: 32, color: AppColors.ink)),
           ).animate(delay: 450.ms).fadeIn(duration: 150.ms).scale(begin: const Offset(.6, .6), curve: Curves.elasticOut, duration: 800.ms),
+          if (gifts.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            _Present(gifts.last).animate(delay: 800.ms).fadeIn(duration: 200.ms).slideY(begin: .4, curve: Curves.easeOutBack, duration: 420.ms),
+          ],
           const SizedBox(height: 26),
           Text('اضغط للمتابعة', style: AppText.small.copyWith(color: Colors.white60)).animate(delay: 1200.ms).fadeIn(),
         ],
       ),
     ),
   ).animate().fadeIn(duration: 220.ms);
+}
+
+/// What the new level brings.
+class _Present extends StatelessWidget {
+  const _Present(this.gift);
+  final Gift gift;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 26),
+    child: Slab(
+      look: SlabLook.night,
+      radius: 22,
+      rim: AppColors.gold,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 14,
+        children: [
+          GiftPicture(gift, size: 70),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('هديتك', style: AppText.small.copyWith(fontSize: 14.5, color: AppColors.sand)),
+                Text(gift.title, style: AppText.big.copyWith(fontSize: 24, height: 1.25, color: AppColors.gold)),
+                Text(gift.says, style: AppText.small.copyWith(fontSize: 15, height: 1.35, color: AppColors.cream)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

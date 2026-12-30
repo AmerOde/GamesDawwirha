@@ -57,13 +57,14 @@
     "4. ألعاب حربوق": {
       "description": "false بتقفل اللعبة وبيطلع عليها «راجعة قريب». النجوم والتقدّم ما بيضيعوا.",
       "parameters": {
+        "game_road": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"الرحلة «ورا الملثّم» كلها" },
+        "game_eagle_eye": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"عين الصقر. لما تتسكّر لعبة من هالست، بيصير مكانها بالرحلة لغز من لعبة ثانية" },
+        "game_witness": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"شاهد عيان" },
         "game_liar": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"مين الكذّاب؟" },
-        "game_mystery": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"القضية الغامضة، وكمان «قضية سلّوم» بالأونلاين" },
-        "game_eagle_eye": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"عين الصقر" },
-        "game_trick": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"خدعة حربوق" },
-        "game_memory": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"ذاكرتك حديد؟" },
-        "game_connect": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"اربطها ببعض" },
-        "game_missing": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"وش الناقص؟" },
+        "game_safe": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"افتح الخزنة" },
+        "game_cipher": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"فك الشفرة" },
+        "game_threads": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"اربط الخيوط" },
+        "game_mystery": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"ملفات القضايا، وكمان «قضية سلّوم» بالأونلاين" },
         "game_genius": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"تحدي الداهية" }
       }
     },

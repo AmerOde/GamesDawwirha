@@ -1,15 +1,16 @@
-import 'dart:math';
-
 import '../../cases/case_file.dart';
 import '../../daily/daily_puzzle.dart';
 import '../../harbouq/engine/content.dart';
-import '../../harbouq/games/connect.dart';
+import '../../harbouq/games/cipher.dart';
 import '../../harbouq/games/eagle_eye.dart';
-import '../../harbouq/games/genius.dart';
 import '../../harbouq/games/liar.dart';
-import '../../harbouq/games/memory.dart';
-import '../../harbouq/games/missing.dart';
-import '../../harbouq/games/trick.dart';
+import '../../harbouq/games/mix.dart';
+import '../../harbouq/games/safe.dart';
+import '../../harbouq/games/threads.dart';
+import '../../harbouq/games/witness.dart';
+import '../../harbouq/make/scene_maker.dart';
+import '../../harbouq/road/road.dart';
+import '../../harbouq/scene/scene.dart';
 import '../content_file.dart';
 import '../items.dart';
 import '../packs.dart';
@@ -27,8 +28,9 @@ const textLimits = <String, Map<String, int>>{
   'dialects': {'text': 50, 'meaning': 55},
   'cases': {'title': 20, 'intro': 140, 'evidence.text': 75, 'suspects.name': 14, 'suspects.role': 20, 'suspects.statement': 80, 'hint': 60, 'solution': 170},
   'daily': {'clues': 50, 'fact': 80},
-  'levels': {'title': 16},
-  'harbouq': {'title': 24, 'story': 140, 'suspects.says': 85, 'question': 90, 'options': 20, 'answer': 20, 'pairs': 16, 'hints': 55, 'explanation': 190},
+  'chapters': {'title': 14, 'lost': 18, 'fact': 70, 'opening.text': 130, 'ending.text': 130, 'accuse.says': 90},
+  'levels': {'title': 18, 'why': 110, 'found': 110},
+  'harbouq': {'intro': 60, 'story': 140, 'suspects.says': 85, 'hints': 55, 'explanation': 190, 'text': 60, 'meaning': 120, 'outcome': 60},
 };
 
 /// How many items of its own a pack needs in a file to feel like that pack.
@@ -59,9 +61,9 @@ String? sayingOf(Object item) => switch (item) {
   ProverbItem(:final start) => start,
   CaseFile(:final title) => title,
   DailyPuzzle(:final answer) => answer,
-  GeniusItem(:final inner) => sayingOf(inner),
-  ChoiceQuestion(:final question) => question,
-  LiarPuzzle(:final story) => story,
+  MixItem(:final inner) => sayingOf(inner),
+  LiarPuzzle(:final story, :final statements) => '$story ${statements.map((s) => s.says).join(' ')}',
+  CipherPuzzle(:final text) => text,
   _ => null,
 };
 
@@ -95,23 +97,32 @@ Iterable<String> mistakesIn(Object item, {required bool Function(String path) ha
     case DailyPuzzle():
       yield* _puzzleMistakes(item);
     case HarbouqLevel():
+      if (item.lives < 0 || item.chest < 0) yield 'في رقم تحت الصفر';
+      if (item.boss && item.lives == 0) yield 'محطة النهاية لازم يكون فيها قلوب (lives)';
+    case Chapter():
+      if (item.opening.isEmpty || item.ending.isEmpty) yield 'الفصل ما إله بداية أو ما إله نهاية';
+      if (item.accused.isNotEmpty && item.accused.where((a) => a.isGuilty).length != 2) yield 'لازم اثنين من المتهمين يكونوا الملثّم، لا أكثر ولا أقل';
+    case MixItem():
       if (item.seconds <= 0) yield 'ما إلها وقت (seconds)';
-    case GeniusItem():
       yield* mistakesIn(item.inner, hasAsset: hasAsset);
     case LiarPuzzle():
       if (item.statements.length < 3 || item.statements.length > 4) yield '${item.statements.length} بيحكوا، والمطلوب 3 أو 4';
       if (item.hints.isEmpty) yield 'ما في تلميحات';
-    case ChoiceQuestion():
-      if (item.hints.isEmpty) yield 'ما في تلميحات';
-    case MemoryBoard():
-      if (item.pictures.length < 4 || item.pictures.length > 8) yield '${item.pictures.length} صور، والمطلوب من 4 لـ8';
-      if (item.misses < item.pictures.length ~/ 2) yield 'المحاولات قليلة: ${item.misses}';
-    case MissingRound():
-      if (item.decoys.length != 3) yield '${item.decoys.length} خيارات غلط، والمطلوب 3';
-    case ConnectBoard():
-      if (item.pairs.length < 3 || item.pairs.length > 6) yield '${item.pairs.length} أزواج، والمطلوب من 3 لـ6';
-    case EyeScene():
-      yield* _sceneMistakes(item, hasAsset);
+      if (item.scene case final scene?) yield* _sceneMistakes(scene);
+    case EyePuzzle():
+      yield* _eyeMistakes(item);
+    case WitnessPuzzle():
+      if (item.look < 4 || item.look > 15) yield 'بيتفرّجوا ${item.look} ثواني، والمطلوب من 4 لـ15';
+      if (item.asks.length > 5) yield '${item.asks.length} أسئلة، والحد 5';
+      if (item.mistakes >= item.asks.length) yield 'مسموح يغلط بكل الأسئلة';
+      if (item.scene case final scene?) yield* _sceneMistakes(scene);
+    case SafePuzzle():
+      if (item.attempts < 1) yield 'ما في ولا محاولة';
+    case CipherPuzzle():
+      if (item.given.difference(item.letters) case final others when others.isNotEmpty) yield 'مكشوف حرف مش بالجملة: ${others.join(' ')}';
+      if (item.letters.difference(item.given).length < 3) yield 'ضلّ أقل من 3 حروف ينفكّوا';
+    case ThreadsPuzzle():
+      if (item.clues.length > 9) yield '${item.clues.length} أدلة، والحد 9';
   }
 }
 
@@ -135,28 +146,27 @@ Iterable<String> _puzzleMistakes(DailyPuzzle p) sync* {
   }
 }
 
-Iterable<String> _sceneMistakes(EyeScene s, bool Function(String path) hasAsset) sync* {
-  final pictures = {
-    'assets/images/backgrounds/${s.background}.webp',
-    for (final look in [for (final t in s.things) t.look, for (final d in s.diffs) ?d.to])
-      if (look.endsWith('.webp')) 'assets/images/harbouq/eye/$look',
-  };
-  for (final path in pictures) {
-    if (!hasAsset(path)) yield 'الصورة مش موجودة: $path';
-  }
-  if (s.diffs.length < 3 || s.diffs.length > 6) yield '${s.diffs.length} فروقات، والمطلوب من 3 لـ6';
-  for (final t in s.things) {
-    if (t.x < .05 || t.x > .95 || t.y < .08 || t.y > .92) yield '${t.look} طالع عن الصورة';
-  }
-  for (final (i, d) in s.diffs.indexed) {
-    final t = s.things[d.thing];
-    if (d.to == t.look) yield '${t.look} بيتبدّل بنفسه';
-    // A tap finds the difference it is on and no other, and what stays the
-    // same is never close enough to be taken for it.
-    if (s.diffAt(t.x, t.y) != i) yield '${t.look} قريب كثير من فرق ثاني';
-    for (final (k, other) in s.things.indexed) {
-      final dx = other.x - t.x, dy = (other.y - t.y) / EyeScene.aspect;
-      if (k != d.thing && sqrt(dx * dx + dy * dy) <= s.reach(d)) yield '${other.look} قريب كثير من الفرق ${t.look}';
+/// Everything has to be in the picture, and nothing behind anything else.
+Iterable<String> _sceneMistakes(Scene s) sync* {
+  for (final (i, t) in s.things.indexed) {
+    if (!s.holds(t)) yield '${t.what.title} طالع عن الصورة';
+    for (final other in s.things.skip(i + 1)) {
+      if (s.overlap(t, other) > SceneMaker.hidden) yield '${t.what.title} و${other.what.title} فوق بعض';
     }
+  }
+}
+
+Iterable<String> _eyeMistakes(EyePuzzle p) sync* {
+  if (p.changes.length < 2 || p.changes.length > 6) yield '${p.changes.length} فروقات، والمطلوب من 2 لـ6';
+  yield* {..._sceneMistakes(p.before), ..._sceneMistakes(p.after)};
+  for (final (i, c) in p.changes.indexed) {
+    final what = p.scene.things[c.thing].what;
+    if (c.to == what) yield '${what.title} بيتبدّل بنفسه';
+    // What looks the same after it is no difference.
+    if (c.kind == ChangeKind.flip && !what.flips || c.kind == ChangeKind.tilt && !what.tilts || c.kind == ChangeKind.tint && !what.tints) {
+      yield '${p.told(c)}، بس هاد ما بيبيّن عليه';
+    }
+    // A tap finds the difference it is on and no other.
+    if (p.placesOf(c.thing).any((at) => p.changeAt(at.center.dx, at.center.dy) != i)) yield '${what.title} قريب كثير من شي ثاني';
   }
 }

@@ -227,27 +227,36 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('a level can be emptied and filled again', (tester) async {
+  testWidgets('a stop can be emptied and filled again, and a puzzle made anew', (tester) async {
     final box = await open(tester, FakeDesk());
     await wait(tester, () => find.text('👀 مين فينا؟').evaluate().isNotEmpty);
-    const game = 'harbouq/connect.json';
-    Json file() => box.read(draftProvider)!.content.files[game]!;
-    final files = find.byType(ListView).first, row = find.descendant(of: files, matching: find.text('🔗 اربطها ببعض'));
+    const road = 'harbouq/road.json';
+    Json file() => box.read(draftProvider)!.content.files[road]!;
+    final files = find.byType(ListView).first, row = find.descendant(of: files, matching: find.text('🗺️ ورا الملثّم'));
     while (row.evaluate().isEmpty) {
       await tester.drag(files, const Offset(0, -300));
       await tester.pump();
     }
     await tap(tester, row);
-    await tap(tester, find.text('connect_1_1'));
+    await tap(tester, find.text('majlis_1_1'));
+    // Another one in its place keeps its name and what حربوق says to it.
+    final was = file().at((level: 0, item: 0));
+    await tap(tester, find.text('اعمل غيره'));
+    await tap(tester, find.text('صعوبة 4'));
+    final now = file().at((level: 0, item: 0));
+    expect((now['id'], now['type'], now['intro']), (was['id'], was['type'], was['intro']));
+    expect(jsonEncode(now['things']), isNot(jsonEncode(was['things'])));
+    expect(box.read(checkProvider).$1, isEmpty);
     // The next one is open each time.
     for (var left = file().among((level: 0, item: 0)); left > 0; left--) {
       await tap(tester, find.text('احذفه'));
     }
     expect(file().places.where((p) => p.level == 0), [(level: 0, item: null)]);
-    await tap(tester, find.text('lv1'));
+    // The stop itself is open then, and the next one goes into it.
     await tap(tester, find.text('جديد'));
-    expect(file().at((level: 0, item: 0))['id'], 'connect_1_1');
+    expect(file().at((level: 0, item: 0)), containsPair('type', 'safe'));
     expect(file().keys, isNot(contains('items')));
+    expect(box.read(checkProvider).$1, isEmpty);
     await tester.pump(const Duration(seconds: 2));
   });
 
@@ -283,13 +292,10 @@ void main() {
       ('🗣️ تحدي اللهجات', 'dialects_base.json'),
       ('🕵️ القضايا', 'cases_base.json'),
       ('🔍 لغز اليوم', 'daily_base.json'),
+      ('📖 فصول القصة', 'harbouq/chapters.json'),
+      ('🗺️ ورا الملثّم', 'harbouq/road.json'),
+      ('🔣 فك الشفرة', 'harbouq/cipher.json'),
       ('🤥 مين الكذّاب؟', 'harbouq/liar.json'),
-      ('🦅 عين الصقر', 'harbouq/eagle_eye.json'),
-      ('🎩 خدعة حربوق', 'harbouq/trick.json'),
-      ('🧠 ذاكرتك حديد؟', 'harbouq/memory.json'),
-      ('🔗 اربطها ببعض', 'harbouq/connect.json'),
-      ('🧩 وش الناقص؟', 'harbouq/missing.json'),
-      ('👑 تحدي الداهية', 'harbouq/genius.json'),
     ]) {
       final row = find.descendant(of: files, matching: find.text(name));
       while (row.evaluate().isEmpty) {

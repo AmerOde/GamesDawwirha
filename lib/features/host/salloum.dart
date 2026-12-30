@@ -601,7 +601,7 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
             child: Padding(
               padding: widget.fromAbove ? const EdgeInsets.fromLTRB(18, 24, 18, 14) : const EdgeInsets.fromLTRB(18, 14, 18, 24),
               child: ShrinkToFit(
-                child: _Said(
+                child: Said(
                   widget.text,
                   far: far,
                   child: Text(
@@ -619,21 +619,21 @@ class _SpeechBubbleState extends State<SpeechBubble> with SingleTickerProviderSt
   }
 }
 
-/// Lets the words on the bubble be heard one by one. They are set as a whole,
+/// Lets the words of [text] be heard one by one. They are set as a whole,
 /// and as long as he talks each line by itself too: what he hasn't said of it
-/// yet lies under the color of the bubble.
-class _Said extends SingleChildRenderObjectWidget {
-  const _Said(this.text, {required this.far, required Text super.child});
+/// yet is not there.
+class Said extends SingleChildRenderObjectWidget {
+  const Said(this.text, {super.key, required this.far, required Text super.child});
   final String text;
 
   /// How far he is with it, 0 to 1.
   final Animation<double> far;
 
   @override
-  _RenderSaid createRenderObject(BuildContext context) => _RenderSaid(text, far);
+  RenderObject createRenderObject(BuildContext context) => _RenderSaid(text, far);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderSaid renderObject) => renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) => (renderObject as _RenderSaid)
     ..text = text
     ..far = far;
 }

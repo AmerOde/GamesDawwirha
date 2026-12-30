@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import 'art_image.dart';
 import 'juice.dart';
 import 'medal.dart';
+import 'portrait_frame.dart';
 import 'slab.dart';
 import 'still_paint.dart';
 
@@ -13,7 +14,8 @@ class PlayerAvatar extends StatelessWidget {
 
   final String emoji;
 
-  /// A painted portrait that fills the circle in place of the emoji.
+  /// A painted portrait that fills the circle in place of the emoji. The frame
+  /// it is in is the edge of the circle, unless there is a [ring].
   final String? avatar;
   final Color color;
   final double size;
@@ -29,9 +31,10 @@ class PlayerAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final edge = size > 90 ? 5.0 : (size < 28 ? 1.5 : 3.0);
+    final frame = avatar == null || ring != null ? null : PortraitFrame.split(avatar!).$2;
+    final edge = frame != null ? size * .095 : (size > 90 ? 5.0 : (size < 28 ? 1.5 : 3.0));
     return StillPaint(
-      painter: _DiscPainter(color, ring ?? AppColors.cream, edge),
+      painter: _DiscPainter(color, ring ?? AppColors.cream, edge, frame),
       child: SizedBox.square(
         dimension: size,
         child: Padding(
@@ -50,7 +53,10 @@ class PlayerAvatar extends StatelessWidget {
                     child: SizedBox.square(
                       dimension: size,
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(size * .08, size * (1 - _high), size * .08, 0),
+                        // A frame is wider than the usual edge.
+                        padding: frame == null
+                            ? EdgeInsets.fromLTRB(size * .08, size * (1 - _high), size * .08, 0)
+                            : EdgeInsets.fromLTRB(size * .02, size * .03, size * .02, 0),
                         child: SoftImage(
                           picture(context, avatar!, size),
                           width: size,
@@ -72,33 +78,36 @@ class PlayerAvatar extends StatelessWidget {
 /// The disc in the [color] of a player that their portrait is on, with an
 /// [edge] around it.
 class _DiscPainter extends StillPainter {
-  const _DiscPainter(this.color, this.ring, this.edge);
+  const _DiscPainter(this.color, this.ring, this.edge, this.frame);
   final Color color, ring;
   final double edge;
+
+  /// In place of the edge.
+  final PortraitFrame? frame;
 
   @override
   void paint(Canvas canvas, Size size) {
     final at = size.center(Offset.zero), r = size.shortestSide / 2, big = r > 45;
     // The ink line around it, a little thicker below.
     if (r >= 14) canvas.drawCircle(at + Offset(0, big ? 2 : 1), r + (big ? 3 : 1.6), Paint()..color = Slab.ink);
-    canvas
-      ..drawCircle(
-        at,
-        r,
-        Paint()..shader = RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]).createShader(Rect.fromCircle(center: at, radius: r)),
-      )
-      ..drawCircle(
-        at,
-        r - edge / 2,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = edge
-          ..color = ring,
-      );
+    canvas.drawCircle(
+      at,
+      r,
+      Paint()..shader = RadialGradient(colors: [Color.lerp(color, Colors.white, .35)!, color]).createShader(Rect.fromCircle(center: at, radius: r)),
+    );
+    if (frame case final frame?) return frame.paint(canvas, at, r);
+    canvas.drawCircle(
+      at,
+      r - edge / 2,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = edge
+        ..color = ring,
+    );
   }
 
   @override
-  Object get traits => (color, ring, edge);
+  Object get traits => (color, ring, edge, frame);
 }
 
 /// A player's portrait in a golden case, with their own color shining out from

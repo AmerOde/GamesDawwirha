@@ -1,10 +1,15 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
 import '../content/content_file.dart';
 import '../content/release/release.dart';
+import '../harbouq/engine/content.dart';
 import '../harbouq/harbouq_game.dart';
+import '../harbouq/make/mixer.dart';
+import '../harbouq/scene/place.dart';
+import '../harbouq/suspects.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -151,7 +156,7 @@ Json openFile(String text) {
   bool isList(Object? list) => list is List && list.every((j) => j is Json);
   must(json is Json && (isList(json['items']) || isList(json['levels'])), 'مش ملف محتوى: ما فيه "items" ولا "levels"');
   final file = json as Json;
-  must(file._list('levels').every((level) => isList(level['items'])), 'في مرحلة ما فيها "items"');
+  must(file._list('levels').every((level) => isList(level['items'])), 'في محطة ما فيها "items"');
   return file;
 }
 
@@ -159,14 +164,18 @@ Json openFile(String text) {
 String kindOf(String file, [Json item = const {}]) {
   final name = file.split('/').last.replaceFirst('.json', '');
   if (!file.startsWith('harbouq/')) return name.split('_').first;
-  // Its items are of other games, and each says of which.
-  return name == HarbouqGame.genius.id && item['type'] is String ? item['type'] as String : name;
+  // Its items are of all the games, and each says of which.
+  return name == HarbouqGame.road.id && item['type'] is String ? item['type'] as String : name;
 }
 
 /// A line to know an item by in a list.
 String titleOf(Json j) => switch (j) {
   {'start': final String start, 'end': final String end} => '${start.replaceFirst(RegExp(r'[ .…]+$'), '')}… $end',
-  {'pictures': final List<dynamic> all} || {'things': final List<dynamic> all} => all.map((t) => t is Map ? t['t'] : t).join(' '),
+  {'code': final String code} => '🔐 $code',
+  {'clues': List<dynamic> _, 'people': final List<dynamic> all} => '🧵 ${_names(all)}',
+  {'asks': final List<dynamic> asks, 'people': final List<dynamic> all} => '👁️ ${_names(all.map((p) => p is Map ? p['who'] : null))}: ${asks.length} أسئلة',
+  {'asks': final List<dynamic> asks, 'place': final String place} => '👁️ ${_placeName(place)}: ${asks.length} أسئلة',
+  {'diffs': final List<dynamic> diffs, 'place': final String place} => '🦅 ${_placeName(place)}: ${diffs.length} فروقات',
   {'text': final String line} ||
   {'question': final String line} ||
   {'title': final String line} ||
@@ -175,6 +184,16 @@ String titleOf(Json j) => switch (j) {
   {'answer': final String line} => line,
   _ => '',
 };
+
+String _names(Iterable<Object?> ids) => ids.map((id) => Suspect.values.where((s) => s.id == id).firstOrNull?.name ?? id).join(' و');
+String _placeName(String id) => ScenePlace.values.asNameMap()[id]?.title ?? id;
+
+/// A puzzle of the kind [kind] that the app makes up, as hard as [grade] says
+/// (see [Mixer]).
+Json makeOne(String kind, {required String id, required int grade}) {
+  final rnd = Random(), item = Mixer(rnd, const Pools()).make(HarbouqGame.byId(kind)!, grade, id: id, turn: 1 + rnd.nextInt(2));
+  return item.toJson();
+}
 
 /// The first id after [like] that nobody has: «t124» after «t123».
 String nextId(String like, Set<String> taken) {

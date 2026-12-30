@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:majlis/content/check/rules.dart';
 import 'package:majlis/content/content_file.dart';
 import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
+import 'package:majlis/harbouq/harbouq_game.dart';
+import 'package:majlis/harbouq/road/road.dart';
 
 import 'content_helpers.dart';
 
@@ -52,6 +56,40 @@ QuestionBank longestBank() => QuestionBank({
   ContentKind.dares: _longest(ContentKind.dares, {'text': 10}),
   ContentKind.dialects: _longest(ContentKind.dialects, {'text': 5, 'meaning': 5}),
 });
+
+/// The road after the masked one as it is, and one chapter more whose texts
+/// are as long as they may be: its only stop has the biggest challenge of every
+/// game.
+Future<Road> longestRoad() {
+  final chapters = contentFile('harbouq/chapters.json').json, road = contentFile('harbouq/road.json').json;
+  final last = road.objects('levels').last;
+  final all = [for (final stop in road.objects('levels')) ...stop.objects('items')]..sort((a, b) => jsonEncode(b).length.compareTo(jsonEncode(a).length));
+  return Road.load(
+    Files({
+      '$contentDir/harbouq/chapters.json': jsonEncode({
+        ...chapters,
+        'items': [...chapters.objects('items'), stretched(chapters.objects('items').last, 'chapters')..['id'] = 'long'],
+      }),
+      '$contentDir/harbouq/road.json': jsonEncode({
+        ...road,
+        'levels': [
+          ...road.objects('levels'),
+          {
+            ...stretched({...last}..remove('items'), 'levels'),
+            'id': 'long_1',
+            'chapter': 'long',
+            'items': [
+              for (final g in HarbouqGame.puzzles)
+                if (all.firstWhere((j) => j['type'] == g.id) case final most)
+                  // A sentence to decode has to fit the screen: as many lines as it has.
+                  {...stretched(most, 'harbouq'), 'id': 'long_${g.id}', 'text': ?most['text']},
+            ],
+          },
+        ],
+      }),
+    }),
+  );
+}
 
 /// The longest items of [kind] by each of [fields], so many of each.
 List<ContentItem> _longest(ContentKind kind, Map<String, int> fields) {

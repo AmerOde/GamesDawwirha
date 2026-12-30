@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 ///
 /// A browser shows a file as it is, without the steps in between that make a big
 /// picture small. At less than about half its size it gets rough edges.
-const smallArt = {'avatars': 204, 'salloum': 336, 'harbouq': 300, 'covers': 400, 'objects': 240};
+const smallArt = {'avatars': 204, 'salloum': 336, 'harbouq': 300, 'thief': 300, 'covers': 400, 'objects': 240};
 const tinyArt = {'avatars': 102, 'objects': 120, 'eye': 120, 'rounds': 96, 'awards': 72};
 
 /// The picture [asset] for a place on the screen that is so [wide], or so
@@ -22,8 +22,10 @@ ImageProvider smallArtOf(String asset) => artOf(asset, high: smallArt[_folder(as
 
 String _folder(String asset) => asset.split('/').reversed.elementAt(1);
 
-/// The same for a place of so many pixels.
+/// The same for a place of so many pixels. What is written behind a portrait
+/// (see PortraitFrame) is not part of its name.
 ImageProvider artOf(String asset, {int? wide, int? high}) {
+  asset = asset.split('#').first;
   for (final (size, files) in const [('tiny', tinyArt), ('small', smallArt)]) {
     if (files[_folder(asset)] case final pixels? when high != null && high <= pixels * 1.05) {
       final at = asset.lastIndexOf('/');

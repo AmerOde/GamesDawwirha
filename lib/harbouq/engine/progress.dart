@@ -7,22 +7,28 @@ import '../../core/numbers.dart';
 import '../../core/remote.dart';
 import '../../core/remote_control.dart';
 import '../../core/saves.dart';
+import '../../widgets/portrait_frame.dart';
 import '../harbouq_game.dart';
 import 'achievements.dart';
+import 'ranks.dart';
 import 'scoring.dart';
 
 /// Best result on one level.
 @immutable
 class LevelRecord {
-  const LevelRecord({this.stars = 0, this.best = 0, this.plays = 0});
+  const LevelRecord({this.stars = 0, this.best = 0, this.plays = 0, this.most = 0});
 
-  factory LevelRecord.fromJson(Map<String, dynamic> j) => LevelRecord(stars: j['s'] as int? ?? 0, best: j['b'] as int? ?? 0, plays: j['p'] as int? ?? 0);
+  factory LevelRecord.fromJson(Map<String, dynamic> j) =>
+      LevelRecord(stars: j['s'] as int? ?? 0, best: j['b'] as int? ?? 0, plays: j['p'] as int? ?? 0, most: j['m'] as int? ?? 0);
 
   final int stars;
   final int best;
   final int plays;
 
-  Map<String, dynamic> toJson() => {'s': stars, 'b': best, 'p': plays};
+  /// The most that were solved in one run, where there is no end.
+  final int most;
+
+  Map<String, dynamic> toJson() => {'s': stars, 'b': best, 'p': plays, if (most > 0) 'm': most};
 }
 
 /// What a finished level (or case, daily, friend challenge) earned.
@@ -36,6 +42,10 @@ class LevelReward {
     required this.levelUp,
     this.achievements = const [],
     this.times = 1,
+    this.lenses = 0,
+    this.chest = 0,
+    this.gifts = const [],
+    this.treasure = false,
   });
 
   /// Nothing: it was paid for before.
@@ -54,6 +64,15 @@ class LevelReward {
 
   /// How many times the usual the play paid, during an event.
   final int times;
+
+  /// All the lenses that came with it, and how many of them lay in a chest.
+  final int lenses, chest;
+
+  /// The presents of the ranks it led to.
+  final List<Gift> gifts;
+
+  /// It was the end of a chapter: what was stolen there is back.
+  final bool treasure;
 
   /// The XP for the play itself, without the achievements'.
   int get baseXp => xp - achievements.fold(0, (s, a) => s + a.xp);
@@ -104,6 +123,9 @@ class HarbouqProgress {
     this.dailyStarted = 0,
     this.friends = const {},
     this.seenCodes = const {},
+    this.lenses = HarbouqNumbers.lenses,
+    this.lensDay = 0,
+    this.told = const {},
   });
 
   factory HarbouqProgress.fromJson(Map<String, dynamic> j) => HarbouqProgress(
@@ -127,6 +149,10 @@ class HarbouqProgress {
       for (final MapEntry(:key, :value) in (j['friends'] as Map<String, dynamic>? ?? {}).entries) key: FriendRecord.fromJson(value as Map<String, dynamic>),
     },
     seenCodes: Set<String>.from(j['seen'] as List? ?? const []),
+    // Who was here before there were lenses gets those of the ranks they have.
+    lenses: j['lens'] as int? ?? HarbouqNumbers.lenses + _lensesOf(giftsUpTo(_levelAt(j['xp'] as int? ?? 0))),
+    lensDay: j['lensDay'] as int? ?? 0,
+    told: Set<String>.from(j['told'] as List? ?? const []),
   );
 
   /// Reads a save from when levels went by their place (see [levelAt]).
@@ -178,6 +204,13 @@ class HarbouqProgress {
   /// Challenge codes already played or counted, so one code pays once.
   final Set<String> seenCodes;
 
+  /// العدسات: a hint takes one. [lensDay] is the last day they were filled up.
+  final int lenses, lensDay;
+
+  /// The parts of the story that have been told, and the games whose rules
+  /// have been shown.
+  final Set<String> told;
+
   Map<String, dynamic> toJson() => {
     'xp': xp,
     'levels': {
@@ -193,6 +226,9 @@ class HarbouqProgress {
     if (dailyStarted > 0) 'dStart': dailyStarted,
     if (friends.isNotEmpty) 'friends': {for (final MapEntry(:key, :value) in friends.entries) key: value.toJson()},
     if (seenCodes.isNotEmpty) 'seen': [...seenCodes],
+    'lens': lenses,
+    if (lensDay > 0) 'lensDay': lensDay,
+    if (told.isNotEmpty) 'told': [...told],
   };
 
   HarbouqProgress copyWith({
@@ -211,6 +247,9 @@ class HarbouqProgress {
     int? dailyStarted,
     Map<String, FriendRecord>? friends,
     Set<String>? seenCodes,
+    int? lenses,
+    int? lensDay,
+    Set<String>? told,
   }) => HarbouqProgress(
     xp: xp ?? this.xp,
     levels: levels ?? this.levels,
@@ -227,11 +266,16 @@ class HarbouqProgress {
     dailyStarted: dailyStarted ?? this.dailyStarted,
     friends: friends ?? this.friends,
     seenCodes: seenCodes ?? this.seenCodes,
+    lenses: lenses ?? this.lenses,
+    lensDay: lensDay ?? this.lensDay,
+    told: told ?? this.told,
   );
 
   // Player level: level n starts at 50·n·(n−1) XP (0, 100, 300, 600, 1000…).
   static int xpToReach(int level) => HarbouqNumbers.xpStep * level * (level - 1);
-  int get playerLevel {
+  int get playerLevel => _levelAt(xp);
+
+  static int _levelAt(int xp) {
     var n = 1;
     while (xp >= xpToReach(n + 1)) {
       n++;
@@ -247,6 +291,30 @@ class HarbouqProgress {
 
   int stat(Stat s) => stats[s.name] ?? 0;
 
+  /// How many challenges of [g] were solved, wherever they came up.
+  int solvedIn(HarbouqGame g) => stats[_solved(g)] ?? 0;
+
+  static String _solved(HarbouqGame g) => 'solved:${g.id}';
+
+  /// Whether the ranks reached so far make something easier.
+  bool has(Perk perk) => giftsUpTo(playerLevel).any((g) => g.perk == perk);
+
+  /// The frames that came with them.
+  Set<PortraitFrame> get frames => {for (final g in giftsUpTo(playerLevel)) ?g.frame};
+
+  static int _lensesOf(Iterable<Gift> gifts) => gifts.fold(0, (sum, g) => sum + g.lenses);
+
+  /// On a new [day] there are always some lenses.
+  HarbouqProgress onDay(int day) => day <= lensDay ? this : copyWith(lensDay: day, lenses: max(lenses, HarbouqNumbers.lensesADay));
+
+  HarbouqProgress withLensUsed() => copyWith(lenses: max(0, lenses - 1));
+
+  /// Remembers that [id] has been told.
+  HarbouqProgress hearing(String id) => told.contains(id) ? this : copyWith(told: {...told, id});
+
+  /// The achievements they have, of those there are today.
+  int get achieved => achievements.where((a) => earned.contains(a.id)).length;
+
   LevelRecord record(HarbouqGame g, String level) => levels[g.id]?[level] ?? const LevelRecord();
   int starsIn(HarbouqGame g) => (levels[g.id] ?? const {}).values.fold(0, (a, r) => a + r.stars);
   int get totalStars => levels.values.expand((m) => m.values).fold(0, (a, r) => a + r.stars);
@@ -257,8 +325,13 @@ class HarbouqProgress {
   /// Levels with all three stars.
   int get perfectLevels => levels.values.expand((m) => m.values).where((r) => r.stars >= 3).length;
 
-  /// How many of the eight games have been played at least once.
-  int get gamesPlayed => HarbouqGame.values.where((g) => levels.containsKey(g.id) || (g == HarbouqGame.mystery && stat(Stat.cases) > 0)).length;
+  /// Of how many games something has been solved.
+  int get gamesPlayed => HarbouqGame.puzzles.where((g) => solvedIn(g) > 0).length;
+
+  /// What an endless run of a game is written down as, among its levels.
+  static const endless = 'endless';
+
+  LevelRecord runOf(HarbouqGame g) => record(g, endless);
 
   /// The first level is always open; each one after needs a star on the one
   /// [before] it. One already passed stays open, whatever comes before it later.
@@ -274,6 +347,7 @@ class HarbouqProgress {
     for (final o in result.outcomes) {
       streak = o.correct ? streak + 1 : 0;
       best = max(best, streak);
+      if (o.game case final g? when o.correct) s[_solved(g)] = (s[_solved(g)] ?? 0) + 1;
     }
     s[Stat.streak.name] = streak;
     s[Stat.bestStreak.name] = best;
@@ -314,11 +388,19 @@ class HarbouqProgress {
     int newStars = 0,
     bool firstClear = false,
     bool newBest = false,
+    int chest = 0,
+    int lenses = 0,
+    bool treasure = false,
   }) {
     final times = remote.xpTimes;
     final (done, got) = _unlock(next.copyWith(xp: next.xp + base * times));
+    final gifts = [
+      for (final g in giftsUpTo(done.playerLevel))
+        if (g.level > playerLevel) g,
+    ];
+    final all = lenses + chest + _lensesOf(gifts);
     return (
-      done,
+      done.copyWith(lenses: done.lenses + all),
       LevelReward(
         xp: done.xp - xp,
         newStars: newStars,
@@ -327,6 +409,10 @@ class HarbouqProgress {
         levelUp: done.playerLevel > playerLevel ? done.playerLevel : null,
         achievements: got,
         times: times,
+        lenses: all,
+        chest: chest,
+        gifts: gifts,
+        treasure: treasure,
       ),
     );
   }
@@ -335,8 +421,10 @@ class HarbouqProgress {
   static int _answersXp(LevelResult r, Remote remote) => min(remote[Dial.xpCorrectCap], remote[Dial.xpPerCorrect] * r.correct);
 
   /// Records [result] and works out the reward. Replaying only pays for real
-  /// improvement, so farming an easy level earns little.
-  (HarbouqProgress, LevelReward) finish(HarbouqGame g, String level, LevelResult result, {Remote remote = const Remote()}) {
+  /// improvement, so farming an easy level earns little. The first time also
+  /// opens the [chest] there, and brings the treasure back at the end of a
+  /// chapter ([boss]).
+  (HarbouqProgress, LevelReward) finish(HarbouqGame g, String level, LevelResult result, {Remote remote = const Remote(), int chest = 0, bool boss = false}) {
     final old = record(g, level);
     final stars = result.stars;
     final gained = max(0, stars - old.stars);
@@ -351,13 +439,34 @@ class HarbouqProgress {
         },
         lastGame: g.id,
         lastLevel: level,
-        stats: _counted(result, extra: {if (allRight && result.hints == 0) Stat.cleanLevels: 1, if (allRight && g == HarbouqGame.genius) Stat.geniusClean: 1}),
+        stats: _counted(result, extra: {if (allRight && result.hints == 0) Stat.cleanLevels: 1, if (firstClear && boss) Stat.treasures: 1}),
       ),
       base: _answersXp(result, remote) + remote[Dial.xpPerNewStar] * gained + (firstClear ? remote[Dial.xpFirstClear] : 0),
       remote: remote,
       newStars: gained,
       firstClear: firstClear,
       newBest: result.score > old.best,
+      chest: firstClear ? chest : 0,
+      treasure: firstClear && boss,
+    );
+  }
+
+  /// Records a run of [g] without an end: it pays for everything solved.
+  (HarbouqProgress, LevelReward) finishRun(HarbouqGame g, LevelResult run, {Remote remote = const Remote()}) {
+    final old = runOf(g), solved = run.correct, gained = max(0, run.stars - old.stars);
+    final updated = LevelRecord(stars: max(old.stars, run.stars), best: max(old.best, run.score), plays: old.plays + 1, most: max(old.most, solved));
+    return _reward(
+      copyWith(
+        levels: {
+          ...levels,
+          g.id: {...?levels[g.id], endless: updated},
+        },
+        stats: _counted(run),
+      ),
+      base: remote[Dial.xpPerCorrect] * HarbouqNumbers.xpRunTimes * solved + remote[Dial.xpPerNewStar] * gained,
+      remote: remote,
+      newStars: gained,
+      newBest: solved > old.most,
     );
   }
 
@@ -392,6 +501,7 @@ class HarbouqProgress {
       copyWith(stats: s, dailyDay: day, dailyStreak: streak, dailyScore: result.score, dailyMarks: result.outcomes.map((o) => o.correct ? '✅' : '❌').join()),
       base: remote[Dial.xpDaily] + _answersXp(result, remote) + remote[Dial.xpDailyStreak] * min(streak, HarbouqNumbers.dailyStreakCap),
       remote: remote,
+      lenses: HarbouqNumbers.dailyLenses,
     );
   }
 
@@ -460,7 +570,7 @@ class HarbouqProgress {
 }
 
 /// The running counts kept in [HarbouqProgress.stats].
-enum Stat { correct, wrong, fast, hints, plays, ms, streak, bestStreak, cleanLevels, geniusClean, cases, dailies, bestDaily, duels, duelWins }
+enum Stat { correct, wrong, fast, hints, plays, ms, streak, bestStreak, cleanLevels, treasures, cases, dailies, bestDaily, duels, duelWins }
 
 /// Keeps [HarbouqProgress] on the phone.
 class HarbouqStore {
@@ -495,7 +605,10 @@ class HarbouqStore {
     return _cache = caughtUp;
   }
 
-  Future<LevelReward> finish(HarbouqGame g, String level, LevelResult result) => _save(progress.finish(g, level, result, remote: _remote()));
+  Future<LevelReward> finish(HarbouqGame g, String level, LevelResult result, {int chest = 0, bool boss = false}) =>
+      _save(progress.finish(g, level, result, remote: _remote(), chest: chest, boss: boss));
+
+  Future<LevelReward> finishRun(HarbouqGame g, LevelResult run) => _save(progress.finishRun(g, run, remote: _remote()));
 
   Future<LevelReward> solveCase({required int oldStars, required int stars}) => _save(progress.solveCase(oldStars: oldStars, stars: stars, remote: _remote()));
 

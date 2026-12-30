@@ -106,6 +106,8 @@ flutter:
     - assets/images/harbouq/suspects/
     - assets/images/harbouq/eye/
     - assets/images/harbouq/eye/tiny/
+    - assets/images/harbouq/thief/
+    - assets/images/harbouq/thief/small/
     - assets/content/harbouq/
     - assets/audio/dialects/
     # A phone has emoji of its own. A browser gets the game's after the first
