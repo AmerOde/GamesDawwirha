@@ -265,8 +265,15 @@ class _Page extends StatelessWidget {
   /// It is as high as there is room for, between these: the photo grows with it.
   static const width = 344.0, least = 430.0, most = 545.0;
 
-  /// «أكثر واحد …؟» is no question any more. The others stay as they were.
-  String get _news => question.startsWith('أكثر ') && question.endsWith('؟') ? 'رسمياً: ${question.substring(0, question.length - 1)}' : question;
+  /// «مين …؟» is no question any more once somebody was chosen. What asks in
+  /// another way stays as it was: the photo is the answer.
+  String get _news {
+    if (!question.endsWith('؟')) return question;
+    final said = question.substring(0, question.length - 1);
+    if (question.startsWith('مين ') && chosen.isNotEmpty) return 'عرفنا $said!';
+    if (question.startsWith('أكثر ')) return 'رسمياً: $said';
+    return question;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -457,8 +464,7 @@ class _Votes extends StatelessWidget {
       for (final e in r.counts.entries)
         if (!r.chosen.contains(e.key)) (game.playerById(e.key), e.value),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
-    // With a few of them there is room for their names.
-    final named = others.length <= (chosen.isEmpty ? 4 : 3);
+    final named = _namesFit([for (final (p, _) in others) p], portrait: 8, letters: chosen.isEmpty ? 62 : 36);
     final small = AppText.small.copyWith(color: _ink, fontSize: 14, height: 1.2, fontWeight: FontWeight.w800);
     return SizedBox(
       height: 46,
@@ -504,6 +510,11 @@ class _Votes extends StatelessWidget {
   };
 }
 
+/// Whether the names of [players] can stand next to their portraits, and still
+/// be read on the smallest phone: there is room for so many [letters], and a
+/// portrait takes as much as [portrait] of them.
+bool _namesFit(List<Player> players, {required int portrait, required int letters}) => players.fold(0, (sum, p) => sum + portrait + p.name.length) <= letters;
+
 /// Whoever voted like most of them, and what they get for it.
 class _Winners extends StatelessWidget {
   const _Winners({required this.result, required this.game});
@@ -512,35 +523,47 @@ class _Winners extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final winners = [for (final id in result.majorityVoters) game.playerById(id)], named = winners.length <= 3;
+    final winners = [for (final id in result.majorityVoters) game.playerById(id)];
+    // Their names next to what they get, or on a line of their own.
+    final beside = _namesFit(winners, portrait: 6, letters: 31), under = !beside && _namesFit(winners, portrait: 6, letters: 55);
     final style = AppText.small.copyWith(color: Colors.white, fontSize: 15, height: 1.2, fontWeight: FontWeight.w800);
+    final what = [
+      Text('فاهمين الجماعة', style: style),
+      const SizedBox(width: 8),
+      Text(
+        '+${PartyNumbers.whoPoints * game.multiplier}',
+        textDirection: TextDirection.ltr,
+        style: AppText.big.copyWith(fontSize: 24, height: 1.2, color: AppColors.gold),
+      ),
+    ];
+    final who = [
+      for (final (i, p) in winners.indexed) ...[
+        if (i > 0) SizedBox(width: beside || under ? 10 : 4),
+        PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 28),
+        if (beside || under) ...[const SizedBox(width: 4), Text(p.name, style: style.copyWith(fontSize: 14))],
+      ],
+    ];
+    Widget line(List<Widget> children) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(children: children),
+    );
     return Container(
-      height: 40,
+      height: under ? 66 : 40,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: const Color(0xFF0E8377),
         border: Border.all(color: _ink, width: 2),
       ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          children: [
-            Text('فاهمين الجماعة', style: style),
-            const SizedBox(width: 8),
-            Text(
-              '+${PartyNumbers.whoPoints * game.multiplier}',
-              textDirection: TextDirection.ltr,
-              style: AppText.big.copyWith(fontSize: 24, height: 1.2, color: AppColors.gold),
-            ),
-            const SizedBox(width: 10),
-            for (final p in winners) ...[
-              PlayerAvatar(emoji: p.emoji, avatar: p.avatar, color: p.color, size: 28),
-              const SizedBox(width: 4),
-              if (named) ...[Text(p.name, style: style.copyWith(fontSize: 14)), const SizedBox(width: 6)],
-            ],
-          ],
-        ),
-      ),
+      child: under
+          ? Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(child: line(what)),
+                Expanded(child: line(who)),
+                const SizedBox(height: 2),
+              ],
+            )
+          : line([...what, const SizedBox(width: 10), ...who]),
     );
   }
 }

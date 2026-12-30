@@ -14,8 +14,10 @@ import 'package:majlis/widgets/big_button.dart';
 import 'package:majlis/widgets/night_background.dart';
 
 import 'fonts.dart';
+import 'long_texts.dart';
 import 'party_helpers.dart';
 import 'pause_test.dart' show away, goOn, veil;
+import 'phone.dart';
 
 /// Any vote a group can come up with: nobody votes for themselves.
 Map<int, int> _anyVotes(Random r) {
@@ -174,11 +176,12 @@ void main() {
   });
 
   testWidgets('the page says what the group said: a tie, nobody, and all of them', (tester) async {
-    for (final (votes, stamp, headline) in [
-      ({1: 2, 2: 1, 3: 1, 4: 2}, 'تعادل', RegExp(r'^لاعب [12] ولاعب [12]$')),
-      ({1: 2, 2: 3, 3: 4, 4: 1}, 'عاجل', RegExp(r'^محد اتفق!$')),
-      ({1: 2, 2: 3, 3: 2, 4: 2}, 'بالإجماع', RegExp(r'^لاعب 2$')),
-      ({1: 2, 2: 1, 3: 2, 4: 3}, 'عاجل', RegExp(r'^لاعب 2$')),
+    const late = 'مين يقول «أنا بالطريق» وهو لسا بالبيت؟';
+    for (final (votes, stamp, headline, question, news) in [
+      ({1: 2, 2: 1, 3: 1, 4: 2}, 'تعادل', RegExp(r'^لاعب [12] ولاعب [12]$'), late, 'عرفنا مين يقول «أنا بالطريق» وهو لسا بالبيت!'),
+      ({1: 2, 2: 3, 3: 4, 4: 1}, 'عاجل', RegExp(r'^محد اتفق!$'), late, late),
+      ({1: 2, 2: 3, 3: 2, 4: 2}, 'بالإجماع', RegExp(r'^لاعب 2$'), 'لو ضاع الريموت، مين أخذه؟', 'لو ضاع الريموت، مين أخذه؟'),
+      ({1: 2, 2: 1, 3: 2, 4: 3}, 'عاجل', RegExp(r'^لاعب 2$'), 'أكثر واحد يتأخر على المواعيد؟', 'رسمياً: أكثر واحد يتأخر على المواعيد'),
     ]) {
       final p = Party(tester, RoundType.whoAmongUs, players: 4)..game.beginRound();
       final result = GameController.tallyVotes(votes);
@@ -188,7 +191,7 @@ void main() {
           home: Directionality(
             textDirection: TextDirection.rtl,
             child: Material(
-              child: WhoFrontPage(question: 'أكثر واحد يتأخر على المواعيد؟', result: result, game: p.state!, last: false, onNext: () {}),
+              child: WhoFrontPage(question: question, result: result, game: p.state!, last: false, onNext: () {}),
             ),
           ),
         ),
@@ -196,9 +199,45 @@ void main() {
       await wait(tester, 4);
       expect(find.text(stamp), findsOneWidget);
       expect(find.textContaining(headline), findsWidgets);
-      expect(find.text('رسمياً: أكثر واحد يتأخر على المواعيد'), findsOneWidget);
+      expect(find.text(news), findsOneWidget);
       expect(find.text('فاهمين الجماعة'), result.majorityVoters.isEmpty ? findsNothing : findsOneWidget);
       await p.close();
+    }
+  });
+
+  testWidgets('names are on the page where they can be read, on the smallest phone', (tester) async {
+    const short = ['خالد', 'نورة', 'سلمان', 'ريم', 'فهد', 'هيا'];
+    for (final votes in <Map<int, int>>[
+      {1: 2, 2: 1, 3: 2},
+      {1: 2, 2: 3, 3: 2, 4: 2},
+      {1: 2, 2: 3, 3: 4, 4: 1},
+      {1: 2, 2: 1, 3: 2, 4: 3, 5: 4},
+      {1: 2, 2: 1, 3: 2, 4: 3, 5: 2},
+      {1: 2, 2: 3, 3: 4, 4: 5, 5: 1},
+      {1: 2, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5},
+      {1: 2, 2: 1, 3: 2, 4: 2, 5: 2, 6: 2},
+    ]) {
+      final result = GameController.tallyVotes(votes);
+      for (final names in [longNames, short]) {
+        final p = Party(tester, RoundType.whoAmongUs, players: votes.length, names: names)..game.beginRound();
+        final phone = Phone(tester, size: const Size(360, 640), bars: const EdgeInsets.only(top: 24, bottom: 48));
+        await phone.use(
+          p.box,
+          Material(
+            child: WhoFrontPage(question: 'مين فينا؟', result: result, game: p.state!, last: false, onNext: () {}),
+          ),
+          () async {
+            await phone.wait(4);
+            await phone.see('$votes');
+            if (names == short && result.majorityVoters.length < 4) {
+              for (final id in result.majorityVoters) {
+                expect(find.text(short[id - 1]), findsOneWidget, reason: 'who gets the points, $votes');
+              }
+            }
+          },
+        );
+        expect(phone.problems, isEmpty);
+      }
     }
   });
 }
