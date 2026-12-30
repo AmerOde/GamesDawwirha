@@ -44,8 +44,8 @@ void main() {
           if (image.image case ResizeImage(imageProvider: AssetImage(:final assetName)) || AssetImage(:final assetName)) assetName,
       };
       expect(shown.length, greaterThan(10));
-      // The two cards further down come up last.
-      shown.removeWhere((f) => f.contains('round_daily') || f.contains('harbouq'));
+      // The three cards further down come up last.
+      shown.removeWhere((f) => f.contains('round_daily') || f.contains('harbouq') || f.contains('salloum_cool'));
       expect(shown.difference({for (final f in list('logo_word')) 'assets/images/$f'}), isEmpty);
     });
   });

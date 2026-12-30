@@ -1,11 +1,10 @@
-import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../content/question_bank.dart';
 import '../../../content/release/content_control.dart';
+import '../../../core/clip_player.dart';
 import '../../../core/numbers.dart';
 import '../../../core/sfx.dart';
 import '../../../core/theme.dart';
@@ -72,20 +71,10 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   /// تحدي اللهجات: the clip is heard, unless the sound is off, then the
   /// sentence is shown instead.
   late final bool _listen = _q.audio != null && !Sfx.instance.muted;
-  AudioPlayer? _audio;
+  final _clip = ClipPlayer();
 
-  Future<void> _play() async {
-    final clip = _q.audio;
-    if (clip == null) return;
-    try {
-      final a = _audio ??= AudioPlayer();
-      await a.stop();
-      final content = ref.read(contentProvider), path = 'assets/$clip';
-      final came = content.has(path);
-      await a.play(came ? BytesSource(Uint8List.sublistView(await content.load(path)), mimeType: 'audio/mpeg') : AssetSource(clip));
-    } catch (e) {
-      debugPrint('clip $clip failed: $e');
-    }
+  void _play() {
+    if (_q.audio case final clip?) _clip.play(ref.read(contentProvider), clip);
   }
 
   @override
@@ -98,7 +87,7 @@ class _TriviaTurnViewState extends ConsumerState<TriviaTurnView> {
   void dispose() {
     if (_golden) Sfx.instance.stop(Sound.drumroll);
     _shake.dispose();
-    _audio?.dispose();
+    _clip.dispose();
     super.dispose();
   }
 
@@ -426,7 +415,7 @@ class _CardFront extends StatelessWidget {
           child: Middle(
             children: [
               if (listen && !revealed)
-                _ReplayButton(onTap: onReplay)
+                ReplayButton(onTap: onReplay)
               else ...[
                 if (question.audio != null) Text('من وين هاللهجة؟', style: AppText.small.copyWith(color: SlabLook.deep(color, .8))),
                 Text(question.text, style: AppText.question.copyWith(fontSize: 30, height: 1.4), textAlign: TextAlign.center),
@@ -441,8 +430,8 @@ class _CardFront extends StatelessWidget {
 }
 
 /// A big round play button: hear the clip again.
-class _ReplayButton extends StatelessWidget {
-  const _ReplayButton({this.onTap});
+class ReplayButton extends StatelessWidget {
+  const ReplayButton({super.key, this.onTap});
   final VoidCallback? onTap;
 
   @override

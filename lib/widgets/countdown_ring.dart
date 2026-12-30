@@ -14,6 +14,7 @@ class CountdownController {
   _CountdownRingState? _state;
   void start() => _state?._start();
   void stop() => _state?._stop();
+  bool get running => _state?.running ?? false;
   int get secondsLeft => _state?._secondsLeft ?? 0;
 
   /// Time used so far on this run, without the pauses.
@@ -91,7 +92,8 @@ class _CountdownRingState extends State<CountdownRing> with SingleTickerProvider
 
   @override
   void dispose() {
-    widget.controller._state = null;
+    // One that is on its way out must not take the clock away from the next.
+    if (widget.controller._state == this) widget.controller._state = null;
     _c.dispose();
     super.dispose();
   }

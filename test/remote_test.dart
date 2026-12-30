@@ -13,12 +13,19 @@ import 'package:majlis/core/telemetry.dart';
 import 'package:majlis/core/version.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/harbouq/harbouq_game.dart';
+import 'package:majlis/solo/solo_game.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'content_helpers.dart';
 
-/// Everything with a switch.
-const switches = <Switchable>[...Part.values, ...RoundType.values, ...HarbouqGame.values];
+/// Everything with a switch. A round of the evening against سلّوم that a سهرة
+/// has too goes by that one's.
+final switches = <Switchable>[
+  ...Part.values,
+  ...RoundType.values,
+  ...HarbouqGame.values,
+  ...SoloRound.values.where((s) => !RoundType.values.any((t) => t.switchName == s.switchName)),
+];
 
 /// The console as a test wants it: what it says, or the reason it can't.
 class Console implements RemoteSource {
@@ -173,6 +180,7 @@ void main() {
     test('has everything the app asks for, and nothing else', () {
       expect(all.keys, unorderedEquals([for (final s in switches) s.switchName, for (final d in Dial.values) d.key, ...RemoteKeys.all]));
       expect({for (final s in switches) s.switchName}, hasLength(switches.length), reason: 'two things on one switch');
+      expect(switches.whereType<SoloRound>(), [SoloRound.riddle, SoloRound.mind]);
     });
 
     test('starts out as the game was built', () {

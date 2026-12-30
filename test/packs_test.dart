@@ -12,6 +12,7 @@ import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/core/remote_control.dart';
 import 'package:majlis/core/telemetry.dart';
 import 'package:majlis/features/game/winner_view.dart';
+import 'package:majlis/features/setup/setup_pieces.dart';
 import 'package:majlis/features/setup/setup_screen.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';

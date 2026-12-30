@@ -135,12 +135,11 @@ void main() {
     }
   });
 
-  testWidgets('without a podium: two who play, a team, one alone, and a night of zeros', (tester) async {
+  testWidgets('without a podium: two who play, a team, and a night of zeros', (tester) async {
     for (final (points, teams, title, name, crowns) in [
       ([200, 90], false, 'فايز السهرة', 'لاعب 1', 1),
       ([200, 200], false, 'تعادل!', 'لاعب 1 ولاعب 2', 2),
       ([80, 200, 90, 40], true, 'فايز السهرة', 'فريق الشاي', 2),
-      ([120], false, 'نتيجتك', 'لاعب 1', 1),
       ([0, 0, 0], false, 'ما أحد فاز!', 'صفر للكل', 0),
       ([0, 0], false, 'ما أحد فاز!', 'صفر للكل', 0),
     ]) {

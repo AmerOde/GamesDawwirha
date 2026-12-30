@@ -12,7 +12,7 @@ import 'package:majlis/game/titles.dart';
 import 'frozen_bank.dart';
 import 'recording.dart';
 
-/// Whole parties on one phone, from one player to ten, dealt with the same luck
+/// Whole parties on one phone, from two players to ten, dealt with the same luck
 /// and played by the same script as when they were saved.
 
 /// What the game counts, written down with the rest.
@@ -201,7 +201,6 @@ const _all = GameSettings.allRounds;
 
 /// The groups kept in full.
 List<_Group> _known() => [
-  _Group('alone', players: 1, settings: const GameSettings(length: GameLength.long), luck: 1),
   _Group('two', players: 2, settings: GameSettings(pack: 'youth'), luck: 2),
   _Group(
     'three',
@@ -233,7 +232,10 @@ List<_Group> _known() => [
   ),
 ];
 
-/// Many more, so that every way to set up a party comes by.
+/// Many more, so that every way to set up a party comes by. Every tenth would be
+/// one player alone, from the days when that was a party too (now it is an
+/// evening against سلّوم, `lib/solo/`): it is left out, and the others keep the
+/// number and the luck they were saved with.
 List<_Group> _many() {
   final r = Random(2026);
   T one<T>(List<T> of) => of[r.nextInt(of.length)];
@@ -286,12 +288,12 @@ List<_Group> _many() {
           quitsAfter: i % 17 == 16 ? 9 : null,
         );
       }(),
-  ];
+  ].where((g) => g.players > 1).toList();
 }
 
 /// The same friends, five nights in a row: what they have played comes last.
 List<_Group> _nights() => [
-  for (final (name, bank, players, pack) in [('usual', _usual, 4, 'ramadan'), ('small', _small, 3, 'youth'), ('alone', _usual, 1, 'base')])
+  for (final (name, bank, players, pack) in [('usual', _usual, 4, 'ramadan'), ('small', _small, 3, 'youth')])
     ...() {
       final seen = SeenStore.memory();
       return [

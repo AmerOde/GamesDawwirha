@@ -97,7 +97,7 @@ enum RoundType implements Switchable {
   dialect('تحدي اللهجات', '🗣️', deals: ContentKind.dialects, perTurn: true),
   wheel('عجلة الحكم', '🎡', deals: ContentKind.dares, plannable: false, minPlayers: PartyNumbers.wheelMinPlayers);
 
-  const RoundType(this.label, this.emoji, {this.deals, this.perTurn = false, this.plannable = true, this.minPlayers = 1});
+  const RoundType(this.label, this.emoji, {this.deals, this.perTurn = false, this.plannable = true, this.minPlayers = PartyNumbers.minPlayers});
   final String label;
   final String emoji;
 

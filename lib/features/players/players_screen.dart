@@ -6,18 +6,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/nav.dart';
 import '../../core/numbers.dart';
+import '../../core/remote.dart';
+import '../../core/remote_control.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../harbouq/engine/progress.dart';
 import '../../harbouq/engine/ranks.dart';
+import '../../solo/solo_setup.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
+import '../../widgets/game_icon.dart';
 import '../../widgets/game_icon_button.dart';
 import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
+import '../../widgets/player_bust.dart';
 import '../../widgets/portrait_frame.dart';
 import '../../widgets/scroll_shade.dart';
 import '../../widgets/seat_card.dart';
@@ -27,12 +32,18 @@ import '../../widgets/slab.dart';
 import '../../widgets/woven_title.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
+import '../rounds/duel/duel_intro.dart';
 import '../rounds/round_widgets.dart';
 import '../setup/setup_screen.dart';
 
-/// "مين معنا؟": add 1–10 players, each with a portrait (or emoji) and a color.
+/// "مين معنا؟": add up to 10 players, each with a portrait (or emoji) and a
+/// color. One alone goes on to an evening against سلّوم, more to a سهرة.
 class PlayersScreen extends ConsumerStatefulWidget {
-  const PlayersScreen({super.key});
+  const PlayersScreen({super.key, this.against});
+
+  /// Set when it is only about who plays against سلّوم: what to do once there
+  /// is a name.
+  final VoidCallback? against;
 
   @override
   ConsumerState<PlayersScreen> createState() => _PlayersScreenState();
@@ -43,10 +54,16 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   final _focus = FocusNode();
   final _scroll = ScrollController();
   late String _line = switch (ref.read(rosterProvider)) {
-    [] => HostLines.pick(HostLines.addPlayers),
-    [final one] => 'هلا ${one.name}! لحالك اليوم؟ أو ضيف الشلّة 👋',
+    [] => widget.against != null ? 'قبل ما نبدأ… وش اسم خصمي؟ 😏' : HostLines.pick(HostLines.addPlayers),
+    _ when widget.against != null => 'مين فيكم يبي يتحدّاني؟ 😏',
+    [final one] => _alone(one),
     _ => 'نفس الشلّة؟ حيّاكم من جديد… زيدوا أو شيلوا اللي تبون 👇',
   };
+
+  String _alone(Player one) => _solo ? 'هلا ${one.name}! لحالك؟ أنا خصمك الليلة 😏 أو ضيف الشلّة' : 'هلا ${one.name}! ضيف الشلّة ونبدأ 👋';
+
+  /// Whether one alone can play.
+  bool get _solo => ref.read(remoteProvider).isOn(Part.solo);
   HostMood _mood = HostMood.normal;
 
   /// The group before «امسح الكل», until someone new is added.
@@ -65,7 +82,8 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     super.dispose();
   }
 
-  void _add() {
+  /// Whether that worked. When it did not, سلّوم says why.
+  bool _add() {
     final error = ref.read(rosterProvider.notifier).add(_name.text, avatar: _newAvatar, emoji: _newEmoji);
     setState(() {
       if (error != null) {
@@ -83,7 +101,8 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
         final roster = ref.read(rosterProvider);
         final name = roster.last.name;
         _line = switch (roster.length) {
-          1 => 'هلا $name! تقدر تلعب لحالك… أو ضيف الشلّة 👋',
+          _ when widget.against != null => 'أهلاً $name! جاهز تخسر؟ 😏',
+          1 => _alone(roster.last),
           2 => 'هلا $name! اثنين؟ يمشي… والأحلى ثلاثة وفوق 😉',
           _ => 'هلا $name! 👋',
         };
@@ -94,6 +113,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     });
     _focus.requestFocus();
     if (error == null) WidgetsBinding.instance.addPostFrameCallback((_) => _showNewest());
+    return error == null;
   }
 
   /// The keyboard leaves little room for them.
@@ -186,9 +206,14 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final roster = ref.watch(rosterProvider);
-    final ready = roster.length >= PartyNumbers.minPlayers;
+    final roster = ref.watch(rosterProvider), against = widget.against;
+    final solo = roster.isNotEmpty && (against != null || roster.length == 1 && ref.watch(remoteProvider).isOn(Part.solo));
+    final ready = solo || roster.length >= PartyNumbers.minPlayers;
+    // The very first name, for an evening against him.
+    final first = against != null && roster.isEmpty;
     final full = roster.length >= PartyNumbers.maxPlayers;
+    final free = ref.read(rosterProvider.notifier).nextLook;
+    final next = (emoji: _newEmoji ?? free.emoji, avatar: _newEmoji != null ? null : _newAvatar ?? free.avatar, color: free.color);
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: NightBackground(
@@ -204,14 +229,14 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   children: [
                     GameIconButton.back(context),
                     const SizedBox(width: 8),
-                    const Expanded(
-                      child: Align(alignment: AlignmentDirectional.centerStart, child: ShowTitle('مين معنا؟', size: 40)),
+                    Expanded(
+                      child: Align(alignment: AlignmentDirectional.centerStart, child: ShowTitle(against != null ? 'مين خصمي؟' : 'مين معنا؟', size: 40)),
                     ),
                     if (roster.length > 1) ...[
                       GameIconButton(icon: Icons.delete_sweep_rounded, tooltip: 'امسح الكل', size: 42, onPressed: _clear),
                       const SizedBox(width: 8),
                     ],
-                    InfoChip(text: '${roster.length} من ${PartyNumbers.maxPlayers}', color: ready ? AppColors.turquoise : InfoChip.plain),
+                    if (!first) InfoChip(text: '${roster.length} من ${PartyNumbers.maxPlayers}', color: ready ? AppColors.turquoise : InfoChip.plain),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -223,15 +248,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   enabled: !full,
                   onSubmit: _add,
                   onLook: _pickNew,
-                  look: () {
-                    final next = ref.read(rosterProvider.notifier).nextLook;
-                    return PlayerAvatar(
-                      emoji: _newEmoji ?? next.emoji,
-                      avatar: _newEmoji != null ? null : _newAvatar ?? next.avatar,
-                      color: next.color,
-                      size: _NameField.portrait,
-                    );
-                  }(),
+                  look: PlayerAvatar(emoji: next.emoji, avatar: next.avatar, color: next.color, size: _NameField.portrait),
                 ),
                 const SizedBox(height: 10),
                 Expanded(
@@ -244,12 +261,17 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                         children: [
                           if (roster.isEmpty) ...[
                             Text(
-                              'ضيف نفسك وتلعب لحالك… أو الشلّة كلها 👥',
+                              first ? 'اكتب اسمك، واختار صورتك 👆' : 'ضيف نفسك وتحدّى سلّوم… أو الشلّة كلها 👥',
                               style: AppText.body.copyWith(color: AppColors.cream),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 10),
                           ],
+                          if (first)
+                            ValueListenableBuilder(
+                              valueListenable: _name,
+                              builder: (_, typed, _) => _Against(name: typed.text.trim(), emoji: next.emoji, avatar: next.avatar),
+                            ),
                           if (roster.isEmpty && _cleared != null) ...[
                             PressSlab(
                               look: SlabLook.right,
@@ -267,28 +289,68 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                             ),
                             const SizedBox(height: 12),
                           ],
-                          _Seats(
-                            roster: roster,
-                            onLook: _pickEmoji,
-                            onRemove: (p) {
-                              Sfx.instance.play(Sound.whoosh);
-                              ref.read(rosterProvider.notifier).remove(p);
-                            },
-                            onEmpty: _focus.requestFocus,
-                          ),
+                          if (!first)
+                            _Seats(
+                              roster: roster,
+                              onLook: _pickEmoji,
+                              onRemove: (p) {
+                                Sfx.instance.play(Sound.whoosh);
+                                ref.read(rosterProvider.notifier).remove(p);
+                              },
+                              onEmpty: _focus.requestFocus,
+                            ),
                         ],
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
-                BigButton(
-                  label: ready ? 'التالي' : 'ضيف لاعب',
-                  shine: ready,
-                  icon: ready ? Icons.arrow_forward_rounded : null,
-                  color: AppColors.turquoise,
-                  textColor: AppColors.ink,
-                  onPressed: ready ? () => pushScreen(context, const SetupScreen()) : null,
+                ValueListenableBuilder(
+                  valueListenable: _name,
+                  builder: (_, typed, _) {
+                    // A name that is still in the field: whoever forgot the + is not left behind.
+                    final name = full ? '' : typed.text.trim();
+                    if (against != null) {
+                      return BigButton(
+                        key: const ValueKey('solo'),
+                        label: 'تحدّى سلّوم',
+                        shine: !first,
+                        sign: GameArt.duel,
+                        onPressed: first && name.isEmpty
+                            ? null
+                            : () {
+                                if (name.isEmpty || _add()) against();
+                              },
+                      );
+                    }
+                    if (name.isNotEmpty) {
+                      return BigButton(
+                        key: const ValueKey('add'),
+                        label: 'ضيف $name',
+                        icon: Icons.person_add_alt_1_rounded,
+                        color: AppColors.turquoise,
+                        textColor: AppColors.ink,
+                        onPressed: _add,
+                      );
+                    }
+                    return solo
+                        ? BigButton(
+                            key: const ValueKey('solo'),
+                            label: 'تحدّى سلّوم',
+                            shine: true,
+                            sign: GameArt.duel,
+                            onPressed: () => pushScreen(context, const SoloSetupScreen()),
+                          )
+                        : BigButton(
+                            key: const ValueKey('group'),
+                            label: ready ? 'التالي' : (roster.isEmpty ? 'ضيف لاعب' : 'ضيف لاعب ثاني'),
+                            shine: ready,
+                            icon: ready ? Icons.arrow_forward_rounded : null,
+                            color: AppColors.turquoise,
+                            textColor: AppColors.ink,
+                            onPressed: ready ? () => pushScreen(context, const SetupScreen()) : null,
+                          );
+                  },
                 ),
                 const SizedBox(height: 18),
               ],
@@ -298,6 +360,63 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
       ),
     );
   }
+}
+
+/// How it is going to be: whoever is being written down, against سلّوم.
+class _Against extends StatelessWidget {
+  const _Against({required this.name, required this.emoji, required this.avatar});
+  final String name, emoji;
+  final String? avatar;
+
+  static const _high = 150.0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      const SizedBox(height: 8),
+      SizedBox(
+        height: _high,
+        child: Stack(
+          alignment: Alignment.bottomCenter,
+          clipBehavior: Clip.none,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    transitionBuilder: (child, a) => ScaleTransition(
+                      scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+                      alignment: Alignment.bottomCenter,
+                      child: FadeTransition(opacity: a, child: child),
+                    ),
+                    child: PlayerBust(key: ValueKey(avatar ?? emoji), emoji: emoji, avatar: avatar, high: _high, flip: true),
+                  ),
+                ),
+                Expanded(
+                  child: PlayerBust(emoji: '😎', avatar: HostMood.cool.asset, high: _high),
+                ),
+              ],
+            ),
+            const Positioned(bottom: 12, child: VersusBadge(size: 74)),
+          ],
+        ),
+      ),
+      const GoldLedge(),
+      const SizedBox(height: 4),
+      Row(
+        children: [
+          for (final who in [name.isEmpty ? '؟' : name, 'سلّوم'])
+            Expanded(
+              child: Center(
+                child: FittedBox(fit: BoxFit.scaleDown, child: ShowTitle.cream(who, size: 31)),
+              ),
+            ),
+        ],
+      ),
+    ],
+  );
 }
 
 /// The portrait of a player, with a pencil: pressed, it can be changed.

@@ -15,13 +15,28 @@ import '../../host/salloum.dart';
 import '../round_widgets.dart';
 import 'split_field.dart';
 
+/// What a fight between two is called, how it goes, and what starts it.
+typedef FightCard = ({String title, List<(IconData, Color, String)> rules, IconData counts, String button, String sign, Color color, HostMood mood});
+
 /// Who is against whom: their names on the edge of the board that they stand
 /// on, see [DuelFighters], and under it what happens now.
 class DuelIntro extends StatelessWidget {
-  const DuelIntro({super.key, required this.pair, required this.scores, required this.pose, required this.clock, required this.line, required this.onReady});
+  const DuelIntro({
+    super.key,
+    required this.pair,
+    required this.scores,
+    required this.pose,
+    required this.clock,
+    required this.line,
+    required this.onReady,
+    this.card = revenge,
+  });
 
   final (Player, Player) pair;
+
+  /// What each of them has: points, or whatever else the [card] counts.
   final (int, int) scores;
+  final FightCard card;
 
   /// The halves of the [board].
   final SplitPose pose;
@@ -70,11 +85,20 @@ class DuelIntro extends StatelessWidget {
     },
   );
 
-  static const _rules = [
-    (Icons.stay_primary_portrait_rounded, AppColors.turquoise, 'حطّوا الجوال بينكم، كل واحد من جهته'),
-    (Icons.bolt_rounded, AppColors.gold, 'سؤال واحد، وأول جواب صح ياخذ ${PartyNumbers.duelPoints} من الثاني'),
-    (Icons.lock_rounded, AppColors.coral, 'جواب غلط؟ تنقفل جهتك'),
-  ];
+  /// ⚔️ الثأر
+  static const FightCard revenge = (
+    title: 'الثأر!',
+    rules: [
+      (Icons.stay_primary_portrait_rounded, AppColors.turquoise, 'حطّوا الجوال بينكم، كل واحد من جهته'),
+      (Icons.bolt_rounded, AppColors.gold, 'سؤال واحد، وأول جواب صح ياخذ ${PartyNumbers.duelPoints} من الثاني'),
+      (Icons.lock_rounded, AppColors.coral, 'جواب غلط؟ تنقفل جهتك'),
+    ],
+    counts: Icons.star_rounded,
+    button: 'جاهزين',
+    sign: GameArt.duel,
+    color: AppColors.coral,
+    mood: HostMood.angry,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +109,7 @@ class DuelIntro extends StatelessWidget {
           left: 0,
           right: 0,
           top: edges.top + 2,
-          child: Center(child: _pop(1180, const ShowTitle('الثأر!', size: 64))),
+          child: Center(child: _pop(1180, ShowTitle(card.title, size: 64))),
         ),
         _versus(size),
         _name(size, pair.$1, scores.$1, first: true),
@@ -97,10 +121,16 @@ class DuelIntro extends StatelessWidget {
           bottom: edges.bottom,
           child: Column(
             children: [
-              Expanded(child: Middle(children: [for (final (i, rule) in _rules.indexed) _comes(1350 + 120 * i, _rule(rule))])),
-              _comes(1500, HostRow(mood: HostMood.angry, line: line, delay: const Duration(milliseconds: 1550))),
+              Expanded(child: Middle(children: [for (final (i, rule) in card.rules.indexed) _comes(1350 + 120 * i, _rule(rule))])),
+              _comes(1500, HostRow(mood: card.mood, line: line, delay: const Duration(milliseconds: 1550))),
               const SizedBox(height: 12),
-              BigButton(label: 'جاهزين', sign: GameArt.duel, color: AppColors.coral, onPressed: onReady),
+              BigButton(
+                label: card.button,
+                sign: card.sign,
+                color: card.color,
+                textColor: card.color == AppColors.gold ? AppColors.ink : Colors.white,
+                onPressed: onReady,
+              ),
               const SizedBox(height: 18),
             ],
           ),
@@ -140,7 +170,7 @@ class DuelIntro extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(height: 58, child: Center(child: ShowTitle.cream(p.name, size: 40))),
-          _Points(score),
+          _Points(score, card.counts),
         ],
       ),
       from: 1.8,
@@ -286,8 +316,9 @@ class _BurstPainter extends CustomPainter {
 
 /// What someone has, before it is fought over.
 class _Points extends StatelessWidget {
-  const _Points(this.score);
+  const _Points(this.score, this.icon);
   final int score;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -300,7 +331,7 @@ class _Points extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.star_rounded, color: AppColors.gold, size: 20),
+        Icon(icon, color: AppColors.gold, size: 20),
         const SizedBox(width: 4),
         Text('$score', style: AppText.big.copyWith(fontSize: 21, height: 1.25, color: AppColors.cream)),
       ],

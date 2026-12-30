@@ -27,14 +27,15 @@ enum AnswerState {
 /// An answer to press: a thick piece with its letter on a coin. When the right
 /// one is known, the coin turns into the sign for that.
 class AnswerSlab extends StatefulWidget {
-  const AnswerSlab({super.key, this.text = '', this.picture, required this.place, this.state = AnswerState.open, this.onTap, this.size = 24});
+  const AnswerSlab({super.key, this.text = '', this.picture, this.place, this.state = AnswerState.open, this.onTap, this.size = 24});
   final String text;
 
   /// In place of [text].
   final Widget? picture;
 
-  /// Which of the answers it is: 0 for أ.
-  final int place;
+  /// Which of the answers it is: 0 for أ. Without one there is no letter, only
+  /// the sign for right or wrong.
+  final int? place;
   final AnswerState state;
   final VoidCallback? onTap;
 
@@ -75,17 +76,14 @@ class _AnswerSlabState extends State<AnswerSlab> with SingleTickerProviderStateM
       AnswerState.wrong => SlabLook.wrong,
       AnswerState.waiting || AnswerState.passed => SlabLook.off,
     };
+    final letter = place == null ? null : AnswerSlab.letters[place % AnswerSlab.letters.length];
     final coin = switch (state) {
       AnswerState.right => Medal.icon(Icons.check_rounded, key: const ValueKey('right'), size: _coin + 2, look: SlabLook.right),
       AnswerState.wrong => Medal.icon(Icons.close_rounded, key: const ValueKey('wrong'), size: _coin + 2, look: SlabLook.wrong),
-      AnswerState.open => Medal.text(AnswerSlab.letters[place % AnswerSlab.letters.length], key: const ValueKey('letter'), size: _coin),
-      AnswerState.picked => Medal.text(
-        AnswerSlab.letters[place % AnswerSlab.letters.length],
-        key: const ValueKey('picked'),
-        size: _coin + 2,
-        look: SlabLook.violet,
-      ),
-      _ => Medal.text(AnswerSlab.letters[place % AnswerSlab.letters.length], key: const ValueKey('off'), size: _coin, look: SlabLook.off),
+      _ when letter == null => const SizedBox(key: ValueKey('none')),
+      AnswerState.open => Medal.text(letter, key: const ValueKey('letter'), size: _coin),
+      AnswerState.picked => Medal.text(letter, key: const ValueKey('picked'), size: _coin + 2, look: SlabLook.violet),
+      _ => Medal.text(letter, key: const ValueKey('off'), size: _coin, look: SlabLook.off),
     };
     final tile = Stack(
       clipBehavior: Clip.none,
@@ -102,7 +100,7 @@ class _AnswerSlabState extends State<AnswerSlab> with SingleTickerProviderStateM
                   child: Center(child: picture),
                 )
               : CustomSingleChildLayout(
-                  delegate: const _Beside(_coin + 2 - _out + 1, 12),
+                  delegate: letter == null ? const _Beside(8, 8) : const _Beside(_coin + 2 - _out + 1, 12),
                   child: state == AnswerState.waiting
                       ? null
                       : AnswerText(

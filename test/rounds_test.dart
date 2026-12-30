@@ -15,8 +15,8 @@ import 'party_helpers.dart';
 
 /// A round of a سهرة that is about to begin: the first, or the last, where the
 /// points count double.
-GameState _night(RoundType round, {bool last = false, bool alone = false}) {
-  final roster = [for (var i = 0; i < (alone ? 1 : 3); i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])];
+GameState _night(RoundType round, {bool last = false}) {
+  final roster = [for (var i = 0; i < 3; i++) Player(id: i + 1, name: 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])];
   return GameState(
     settings: const GameSettings(),
     roster: roster,
@@ -48,9 +48,7 @@ void main() {
       expect(intro.toSet(), hasLength(intro.length));
       expect(File(art).existsSync(), isTrue, reason: art);
       for (final last in [false, true]) {
-        for (final alone in [false, if (t.minPlayers == 1) true]) {
-          expect(t.spec.rules(_night(t, last: last, alone: alone)), t.plannable ? isNotEmpty : isEmpty);
-        }
+        expect(t.spec.rules(_night(t, last: last)), t.plannable ? isNotEmpty : isEmpty);
       }
     });
   }

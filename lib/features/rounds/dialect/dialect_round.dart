@@ -28,11 +28,7 @@ class DialectRound extends RoundSpec {
   static const _silent = '🤫 الجوال صامت؟ الجملة تنكتب بدال ما تنسمع';
 
   @override
-  List<String> rules(GameState game) => [
-    game.alone ? 'تسمع جملة بلهجة، وتخمّن من وين' : 'كل واحد يسمع جملة بلهجة، والجوال يلفّ',
-    game.alone ? '${TriviaRound.choices(game)}، والأسرع ياخذ أكثر' : 'خمّن من وين: ${TriviaRound.choices(game)}',
-    _silent,
-  ];
+  List<String> rules(GameState game) => ['كل واحد يسمع جملة بلهجة، والجوال يلفّ', 'خمّن من وين: ${TriviaRound.choices(game)}', _silent];
 
   @override
   Widget view(GameState game, {Key? key}) => TriviaTurnView(key: key, game: game);

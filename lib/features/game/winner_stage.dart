@@ -285,7 +285,7 @@ class WinnerStand extends StatelessWidget {
   /// Emoji and portrait of each. Nobody won when there is no one.
   final List<(String, String?)> people;
 
-  /// Before that: both sides, or one player who plays alone.
+  /// Before that: both sides.
   final List<List<(String, String?)>> rivals;
   final WinnerPlan plan;
   final Animation<double> clock;

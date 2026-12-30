@@ -130,6 +130,8 @@ const roundNames = {
   'proverbs': '📜 كمّل المثل',
   'dares': '🎡 أحكام العجلة',
   'dialects': '🗣️ تحدي اللهجات',
+  'riddles': '💬 وش قصدي؟ (للي بيلعب لحاله)',
+  'pairs': '🔮 أقرا أفكارك (للي بيلعب لحاله)',
 };
 
 /// What a file is called on the page.
@@ -295,6 +297,32 @@ final _fields = <String, List<Field>>{
     Field('meaning', 'معناه'),
     _family,
   ],
+  'riddles': const [
+    _id,
+    Field('text', 'الكلمة'),
+    Field('others', 'كلمات ثانية على اللوح (بتزبط مع أول تلميح)', takes: Takes.texts, count: 5),
+    Field('clues', 'شو بيقول سلّوم عنها، من الصعب للسهل', takes: Takes.texts, count: 4),
+    _family,
+  ],
+  'pairs': const [
+    _id,
+    Field('ask', 'الموقف'),
+    Field(
+      'sides',
+      'الخيارين',
+      takes: Takes.parts,
+      count: 2,
+      parts: [
+        _emoji,
+        Field('text', 'الخيار'),
+        Field('traits', 'شو بيقول عن اللي بيختاره', takes: Takes.texts, choices: PairItem.traits),
+        Field('says', 'شو بيقوله سلّوم'),
+      ],
+    ),
+    Field('his', 'شو بيختار سلّوم نفسه', takes: Takes.number, choices: {1: 'الأول', 2: 'الثاني'}, start: 1),
+    Field('why', 'ليش (كلام سلّوم)'),
+    _family,
+  ],
   'dares': const [_id, _emoji, Field('kind', 'النوع (صورته على العجلة)', choices: DareItem.kinds), Field('text', 'الحكم'), _family],
   'dialects': [
     _id,
@@ -385,12 +413,7 @@ final _fields = <String, List<Field>>{
     const Field('attempts', 'كم محاولة', takes: Takes.number, optional: true, hint: 'فاضي = 3'),
     _seconds,
   ],
-  HarbouqGame.threads.id: [
-    _id,
-    const Field('outcome', 'شو طلع عن الشخص المطلوب', optional: true, hint: 'فاضي = «هو اللي ندوّر عليه!»'),
-    _mistakes,
-    _seconds,
-  ],
+  HarbouqGame.threads.id: [_id, const Field('outcome', 'شو طلع عن الشخص المطلوب', optional: true, hint: 'فاضي = «هو اللي ندوّر عليه!»'), _mistakes, _seconds],
   HarbouqGame.eagleEye.id: [_id, const Field('camera', 'صورة كاميرا وحدة بتنط بين قبل وبعد', takes: Takes.yesNo, optional: true), _mistakes, _seconds],
   HarbouqGame.witness.id: [_id, const Field('look', 'كم ثانية بيتفرّجوا', takes: Takes.number, start: 8), _mistakes, _seconds],
 };

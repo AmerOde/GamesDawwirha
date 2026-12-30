@@ -45,9 +45,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
   _Stage _stage = _Stage.ask;
   Player? _winner;
   bool _showMeaning = false;
-  late String _line = _askLine();
-
-  String _askLine() => widget.game.roster.length == 1 ? HostLines.pick(ProverbLines.askAlone) : HostLines.pick(ProverbLines.ask);
+  late String _line = HostLines.pick(ProverbLines.ask);
   HostMood _mood = HostMood.thinking;
 
   ProverbItem get _p => _items[_i];
@@ -59,7 +57,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
       ..light();
     setState(() {
       _stage = _Stage.revealed;
-      _line = widget.game.roster.length == 1 ? 'عرفته؟ اكبس على صورتك 👇' : 'مين قالها أول؟ اكبس على اسمه 👇';
+      _line = 'مين قالها أول؟ اكبس على اسمه 👇';
       _mood = HostMood.happy;
     });
   }
@@ -97,7 +95,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
       _stage = _Stage.ask;
       _winner = null;
       _showMeaning = false;
-      _line = _askLine();
+      _line = HostLines.pick(ProverbLines.ask);
       _mood = HostMood.thinking;
     });
   }
@@ -176,11 +174,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
     switch (_stage) {
       case _Stage.ask:
         return Center(
-          child: ScreenTitle(
-            widget.game.roster.length == 1 ? 'كمّله بصوت عالي!' : 'أسرع واحد يكمّل!',
-            art: GameArt.chat,
-            size: 32,
-          ).restless((a) => a.scaleXY(begin: 1, end: 1.06, duration: 600.ms)),
+          child: ScreenTitle('أسرع واحد يكمّل!', art: GameArt.chat, size: 32).restless((a) => a.scaleXY(begin: 1, end: 1.06, duration: 600.ms)),
         );
       case _Stage.revealed:
         return PlayerGrid(
@@ -205,7 +199,7 @@ class _ProverbRoundViewState extends ConsumerState<ProverbRoundView> {
       child: TextButton.icon(
         onPressed: () => _judge(null),
         icon: const Icon(Icons.close_rounded, color: AppColors.sand, size: 24),
-        label: Text(g.roster.length == 1 ? 'ما عرفته' : 'ولا أحد عرفه', style: AppText.button.copyWith(color: AppColors.sand, fontSize: 20)),
+        label: Text('ولا أحد عرفه', style: AppText.button.copyWith(color: AppColors.sand, fontSize: 20)),
       ),
     ),
     _Stage.judged => NextButton(

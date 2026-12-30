@@ -26,6 +26,7 @@ import 'core/theme.dart';
 import 'features/home/home_screen.dart';
 import 'game/party_store.dart';
 import 'online/online_setup.dart';
+import 'solo/solo_record.dart';
 import 'widgets/fit.dart';
 
 Future<void> main() async {
@@ -43,12 +44,13 @@ Future<void> main() async {
       .catchError((Object e, StackTrace st) => Telemetry.error(e, st, where: 'sound init'));
   unawaited(Music.instance.init());
   LicenseRegistry.addLicense(_fontLicenses);
-  final (party, remote, releases) = await (PartyStore.load(), RemoteStore.load(), ReleaseStore.load()).wait;
+  final (party, solo, remote, releases) = await (PartyStore.load(), SoloStore.load(), RemoteStore.load(), ReleaseStore.load()).wait;
   final tried = kIsWeb ? int.tryParse(Uri.base.queryParameters['release'] ?? '') : null;
   final box = ProviderContainer(
     observers: [_LoadWatch()],
     overrides: [
       partyStoreProvider.overrideWithValue(party),
+      soloStoreProvider.overrideWithValue(solo),
       remoteStoreProvider.overrideWithValue(remote),
       // What is only being tried out leaves nothing behind.
       if (tried != null)

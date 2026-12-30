@@ -55,6 +55,8 @@ QuestionBank longestBank() => QuestionBank({
   ContentKind.proverbs: _longest(ContentKind.proverbs, {'start': 4, 'end': 4, 'meaning': 4}),
   ContentKind.dares: _longest(ContentKind.dares, {'text': 10}),
   ContentKind.dialects: _longest(ContentKind.dialects, {'text': 5, 'meaning': 5}),
+  ContentKind.riddles: _longest(ContentKind.riddles, {'text': 4, 'others': 4, 'clues': 4}),
+  ContentKind.pairs: _longest(ContentKind.pairs, {'ask': 4, 'sides': 4, 'why': 4}),
 });
 
 /// The road after the masked one as it is, and one chapter more whose texts
@@ -100,6 +102,7 @@ List<ContentItem> _longest(ContentKind kind, Map<String, int> fields) {
   int length(Object? v) => switch (v) {
     final String text => text.length,
     final List<Object?> texts => texts.fold(0, (n, t) => n > length(t) ? n : length(t)),
+    final Map<String, dynamic> parts => length(parts.values.toList()),
     _ => 0,
   };
   final picked = {

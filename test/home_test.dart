@@ -32,7 +32,7 @@ void main() {
   });
   tearDown(() => FirebaseStart.enabled = false);
 
-  const start = 'ابدأ السهرة', online = 'أصحابك بعيدين؟ العبوا عن بعد', daily = 'لغز اليوم', world = 'عالم حربوق';
+  const start = 'ابدأ السهرة', online = 'أصحابك بعيدين؟ العبوا عن بعد', daily = 'لغز اليوم', world = 'عالم حربوق', solo = 'تحدّى سلّوم';
 
   /// A moment some time from now, as the console has it.
   String after(Duration d) => clock.now().add(d).toUtc().toIso8601String();
@@ -62,10 +62,11 @@ void main() {
       (['play_online'], [online]),
       (['play_daily'], [daily]),
       (['play_harbouq'], [world]),
-      (['play_online', 'play_daily', 'play_harbouq'], [online, daily, world]),
+      (['play_solo'], [solo]),
+      (['play_online', 'play_daily', 'play_harbouq', 'play_solo'], [online, daily, world, solo]),
     ]) {
       await open(tester, {for (final s in off) s: 'false'}, (phone, _) async {
-        for (final text in [start, online, daily, world]) {
+        for (final text in [start, online, daily, world, solo]) {
           expect(find.text(text), gone.contains(text) ? findsNothing : findsOneWidget, reason: '$text without $off');
         }
       });
@@ -73,7 +74,7 @@ void main() {
   });
 
   group('the entrance', () {
-    final buttons = [start, online, daily, world].map(find.text), bubble = find.byType(SpeechBubble);
+    final buttons = [start, online, daily, world, solo].map(find.text), bubble = find.byType(SpeechBubble);
 
     /// How much of [f] can be seen: from 0 to 1.
     double seen(WidgetTester tester, Finder f) =>
@@ -165,7 +166,7 @@ void main() {
     await open(tester, closed(), (phone, _) async {
       expect(find.textContaining('نرتّب المجلس'), findsOneWidget);
       expect(find.textContaining('نرجع لكم الساعة'), findsWidgets);
-      for (final text in [start, online, daily, world]) {
+      for (final text in [start, online, daily, world, solo]) {
         expect(find.text(text), findsNothing);
       }
       await phone.tap(find.byTooltip('الإعدادات والخصوصية'));

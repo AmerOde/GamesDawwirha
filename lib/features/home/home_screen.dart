@@ -23,6 +23,8 @@ import '../../harbouq/host/harbouq.dart';
 import '../../harbouq/screens/world_screen.dart';
 import '../../online/online_screen.dart';
 import '../../online/online_setup.dart';
+import '../../solo/solo_record.dart';
+import '../../solo/solo_setup.dart';
 import '../../widgets/ahead.dart';
 import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
@@ -219,7 +221,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
 
   /// Everything there is to play now.
   List<Widget> _play(Remote remote) {
-    final daily = remote.isOn(Part.daily), harbouq = remote.isOn(Part.harbouq);
+    final alone = [
+      if (remote.isOn(Part.solo)) const _SoloButton(),
+      if (remote.isOn(Part.daily)) const _DailyButton(),
+      if (remote.isOn(Part.harbouq)) const _HarbouqButton(),
+    ];
+    // Online rooms need Firebase (or a dev build with rooms in memory).
+    final online = onlineAvailable && remote.isOn(Part.online);
     return [
       if (remote.event case final event?) ...[_comes(600, EventCard(event)), const SizedBox(height: 12)],
       _comes(
@@ -238,11 +246,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
         780,
         const FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text('لحالك أو مع الشلّة لين ${PartyNumbers.maxPlayers} • جوال واحد يدور بينكم', style: AppText.small),
+          child: Text('من ${PartyNumbers.minPlayers} لـ${PartyNumbers.maxPlayers} لاعبين • جوال واحد يدور بينكم', style: AppText.small),
         ),
       ),
-      // Online rooms need Firebase (or a dev build with rooms in memory).
-      if (onlineAvailable && remote.isOn(Part.online))
+      if (online)
         _comes(
           840,
           Padding(
@@ -266,17 +273,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
             ),
           ),
         ),
-      // For playing alone: سلّوم's daily puzzle and حربوق's world.
-      if (daily || harbouq) ...[
-        const SizedBox(height: 27),
+      // For playing alone: against سلّوم, his daily puzzle, and حربوق's world.
+      if (alone.isNotEmpty) ...[
+        // Their pictures lean out over the edge of the button, not over words.
+        SizedBox(height: online ? 27 : 37),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (daily) Expanded(child: _comes(920, const _DailyButton())),
-              if (daily && harbouq) const SizedBox(width: 10),
-              if (harbouq) Expanded(child: _comes(1010, const _HarbouqButton())),
-            ],
+            spacing: 9,
+            children: [for (final (i, card) in alone.indexed) Expanded(child: _comes(900 + 70.0 * i, card))],
           ),
         ),
       ],
@@ -305,6 +310,34 @@ class _MuteButton extends StatelessWidget {
   }
 }
 
+/// ⚔️ تحدّى سلّوم: an evening for one, and how often he was beaten.
+class _SoloButton extends ConsumerWidget {
+  const _SoloButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final record = ref.watch(soloRecordProvider), won = record.won;
+    return _ModeCard(
+      art: const Salloum(mood: HostMood.cool, size: _ModeCard.high),
+      title: 'تحدّى سلّوم',
+      below: [
+        Text(
+          won == 0
+              ? 'أنت ضده'
+              : won == 1
+              ? 'فزت عليه مرة'
+              : 'فزت عليه $won',
+          style: _ModeCard.small,
+        ),
+      ],
+      color: const Color(0xFFDD5A24),
+      onTap: () => ref.read(soloMeProvider) != null
+          ? pushScreen(context, const SoloSetupScreen())
+          : pushScreen(context, PlayersScreen(against: () => swapScreen(context, const SoloSetupScreen()))),
+    );
+  }
+}
+
 /// 🔍 لغز اليوم, for playing alone: shows the streak, and whether today's
 /// puzzle is still waiting.
 class _DailyButton extends ConsumerWidget {
@@ -319,7 +352,7 @@ class _DailyButton extends ConsumerWidget {
     return _ModeCard(
       art: const ArtImage(GameArt.daily, height: _ModeCard.high),
       title: 'لغز اليوم',
-      below: [Text(done ? 'حلّيته! تعال بكرة' : 'لحالك؟ حلّ لغز', style: _ModeCard.small)],
+      below: [Text(done ? 'حلّيته!' : 'لغز جديد', style: _ModeCard.small)],
       color: const Color(0xFF0E9087),
       corner: streak > 0
           ? StreakChip(streak)
@@ -335,7 +368,7 @@ class _DailyButton extends ConsumerWidget {
   }
 }
 
-/// 🔍 عالم حربوق: eight brain games for playing alone, with levels, stars and XP.
+/// 🔍 عالم حربوق: a road of puzzles for playing alone, with stars and a rank.
 class _HarbouqButton extends ConsumerWidget {
   const _HarbouqButton();
 
@@ -347,12 +380,8 @@ class _HarbouqButton extends ConsumerWidget {
       art: const HarbouqMedal(mood: HarbouqMood.investigate, size: _ModeCard.high),
       title: 'عالم حربوق',
       below: p == null || p.xp == 0
-          ? [Text('تحديات ذكاء لحالك', style: _ModeCard.small)]
-          : [
-              Text('مستواك ${p.playerLevel}', style: _ModeCard.small),
-              const TokenRow.star(size: 17),
-              Text('${p.totalStars + caseStars}', style: _ModeCard.small),
-            ],
+          ? [Text('امسك الملثّم', style: _ModeCard.small)]
+          : [Text('رتبة ${p.playerLevel}', style: _ModeCard.small), const TokenRow.star(size: 17), Text('${p.totalStars + caseStars}', style: _ModeCard.small)],
       color: const Color(0xFF7A45D8),
       onTap: () async {
         await pushScreen(context, const HarbouqWorldScreen());

@@ -23,9 +23,6 @@ mixin WinnerShow<T extends StatefulWidget> on State<T>, SingleTickerProviderStat
   /// The whole table, the best first.
   List<Standing> get ranking;
 
-  /// One player alone: no crown fight, just their result.
-  bool get solo => false;
-
   /// The winner is there.
   void onReveal() {}
 
@@ -112,9 +109,7 @@ mixin WinnerShow<T extends StatefulWidget> on State<T>, SingleTickerProviderStat
   /// What the show has come to.
   String _titleAt(double t) {
     if (t >= plan.reveal) {
-      return solo
-          ? 'نتيجتك'
-          : nobody
+      return nobody
           ? 'ما أحد فاز!'
           : tie
           ? 'تعادل!'
@@ -125,7 +120,7 @@ mixin WinnerShow<T extends StatefulWidget> on State<T>, SingleTickerProviderStat
         if (t < plan.up(rank) + 550) return rank == 3 ? 'المركز الثالث' : 'المركز الثاني';
       }
     }
-    return solo ? 'ونتيجتك...' : 'والفايز هو...';
+    return 'والفايز هو...';
   }
 
   void _reveal() {
@@ -205,8 +200,8 @@ mixin WinnerShow<T extends StatefulWidget> on State<T>, SingleTickerProviderStat
                   WinnerPodium(top: ranking.take(3).toList(), ranks: _ranks, plan: plan, clock: clock, high: high)
                 else
                   WinnerStand(
-                    name: nobody && !solo ? 'صفر للكل' : winnerName,
-                    people: nobody && !solo ? const [] : [for (final s in winners) ...all(s)],
+                    name: nobody ? 'صفر للكل' : winnerName,
+                    people: nobody ? const [] : [for (final s in winners) ...all(s)],
                     rivals: ranking.length > 2 ? const [] : [for (final s in ranking) all(s)],
                     plan: plan,
                     clock: clock,

@@ -26,6 +26,8 @@ const textLimits = <String, Map<String, int>>{
   'proverbs': {'start': 32, 'end': 32, 'meaning': 50},
   'dares': {'text': 70},
   'dialects': {'text': 50, 'meaning': 55},
+  'riddles': {'text': 15, 'others': 15, 'clues': 50},
+  'pairs': {'ask': 45, 'sides.text': 26, 'sides.says': 45, 'why': 50},
   'cases': {'title': 20, 'intro': 140, 'evidence.text': 75, 'suspects.name': 14, 'suspects.role': 20, 'suspects.statement': 80, 'hint': 60, 'solution': 170},
   'daily': {'clues': 50, 'fact': 80},
   'chapters': {'title': 14, 'lost': 18, 'fact': 70, 'opening.text': 130, 'ending.text': 130, 'accuse.says': 90},
@@ -34,7 +36,7 @@ const textLimits = <String, Map<String, int>>{
 };
 
 /// How many items of its own a pack needs in a file to feel like that pack.
-const enoughOf = {'trivia': 25, 'who': 30, 'act': 40, 'dares': 12};
+const enoughOf = {'trivia': 25, 'who': 30, 'act': 40, 'dares': 12, 'riddles': 12, 'pairs': 12};
 
 /// Every text in [json] with the field it is in: `suspects.role` for a role
 /// inside a list of suspects.
@@ -59,6 +61,8 @@ String? sayingOf(Object item) => switch (item) {
   TriviaItem(:final text, :final answer, audio: _?) => '$text $answer',
   TriviaItem(:final text) || WhoItem(:final text) || ActWord(:final text) || DareItem(:final text) => text,
   ProverbItem(:final start) => start,
+  RiddleItem(:final text) => text,
+  PairItem(:final ask) => ask,
   CaseFile(:final title) => title,
   DailyPuzzle(:final answer) => answer,
   MixItem(:final inner) => sayingOf(inner),
@@ -92,6 +96,15 @@ Iterable<String> mistakesIn(Object item, {required bool Function(String path) ha
       if (!DareItem.kinds.containsKey(item.kind)) yield (item.kind ?? '').isEmpty ? '"kind" ناقص أو فاضي' : 'ما في نوع أحكام اسمه "${item.kind}"';
     case ProverbItem():
       if (!ProverbItem.regions.containsKey(item.region)) yield 'ما في منطقة اسمها "${item.region}"';
+    case RiddleItem():
+      yield* _saidBy(item.clues, item.text);
+    case PairItem():
+      for (final s in item.sides) {
+        if (s.traits.isEmpty) yield '«${s.text}» ما بيقول شي عن اللي بيختاره (traits)';
+      }
+      for (final t in item.sides[0].traits.where(item.sides[1].traits.contains)) {
+        yield 'نفس الصفة عالخيارين: $t';
+      }
     case CaseFile():
       yield* _caseMistakes(item);
     case DailyPuzzle():
@@ -140,9 +153,14 @@ Iterable<String> _puzzleMistakes(DailyPuzzle p) sync* {
   if (p.letters.length < 3 || p.letters.length > 10) yield 'الجواب ${p.letters.length} حروف، والمطلوب من 3 لـ10';
   if (!RegExp('^[\u0621-\u063A\u0641-\u064A ]+\$').hasMatch(p.answer)) yield 'الجواب لازم يكون حروف عربية بس، بدون تشكيل ولا أرقام';
   if (p.fact.trim().isEmpty) yield 'ما في معلومة (fact)';
-  final answer = _words(p.answer);
-  for (final clue in p.clues) {
-    if (_words(clue).any(answer.contains)) yield 'التلميح «$clue» بيقول الجواب';
+  yield* _saidBy(p.clues, p.answer);
+}
+
+/// The [clues] that say a word of the [answer].
+Iterable<String> _saidBy(List<String> clues, String answer) sync* {
+  final words = _words(answer);
+  for (final clue in clues) {
+    if (_words(clue).any(words.contains)) yield 'التلميح «$clue» بيقول الجواب';
   }
 }
 

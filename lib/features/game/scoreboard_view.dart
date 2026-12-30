@@ -42,8 +42,7 @@ class _ScoreboardViewState extends ConsumerState<ScoreboardView> {
 
   (String, HostMood) _pickComment() {
     final top = _rows.first;
-    if (_rows.length == 1) return (HostLines.pick(HostLines.soloRound, top.label), HostMood.happy);
-    if (_rows.length > 1 && _rows[1].score == top.score) return (HostLines.pick(HostLines.tie), HostMood.shocked);
+    if (_rows[1].score == top.score) return (HostLines.pick(HostLines.tie), HostMood.shocked);
     // Alternate between teasing the leader and the last place.
     if (widget.game.roundIndex.isEven || _rows.last.score == top.score) {
       return (HostLines.pick(HostLines.leader, top.label), HostMood.cool);

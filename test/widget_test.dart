@@ -13,6 +13,7 @@ import 'package:majlis/core/times.dart';
 import 'package:majlis/features/rounds/act/act_turn_view.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
+import 'package:majlis/game/plan.dart';
 import 'package:majlis/game/setup_providers.dart';
 import 'package:majlis/game/titles.dart';
 
@@ -117,10 +118,9 @@ void main() {
 
     test('rounds never repeat back to back, and every type shows up', () {
       for (var seed = 0; seed < 30; seed++) {
-        final plan = GameController.planRounds(8, Random(seed));
+        final plan = Plan.rounds(8, Random(seed), [...GameSettings.allRounds]);
         expect(plan, hasLength(8));
-        expect(plan, isNot(contains(RoundType.wheel)), reason: 'the wheel is an interlude');
-        expect(plan.take(5).toSet(), hasLength(5), reason: 'all five rounds before any repeat');
+        expect(plan.take(6).toSet(), hasLength(6), reason: 'all six rounds before any repeat');
         for (var i = 1; i < plan.length; i++) {
           expect(plan[i], isNot(plan[i - 1]), reason: 'seed $seed');
         }
@@ -128,9 +128,9 @@ void main() {
     });
 
     test('the wheel comes after every second round, never after the last', () {
-      expect([for (var i = 0; i < 5; i++) GameController.wheelDue(i, 5)], [false, true, false, true, false]);
-      expect([for (var i = 0; i < 3; i++) GameController.wheelDue(i, 3)], [false, true, false]);
-      expect([for (var i = 0; i < 8; i++) GameController.wheelDue(i, 8)].where((x) => x), hasLength(3));
+      expect([for (var i = 0; i < 5; i++) Plan.wheelDue(i, 5)], [false, true, false, true, false]);
+      expect([for (var i = 0; i < 3; i++) Plan.wheelDue(i, 3)], [false, true, false]);
+      expect([for (var i = 0; i < 8; i++) Plan.wheelDue(i, 8)].where((x) => x), hasLength(3));
     });
 
     test('solo turn order rotates the starting player each round', () {
@@ -355,42 +355,17 @@ void main() {
     });
   });
 
-  group('alone or two', () {
+  group('two players', () {
     test('settings drop what a small group cannot play', () {
-      final solo = const GameSettings(mode: GameMode.teams).fitTo(1);
-      expect(solo.rounds, {RoundType.proverb, RoundType.trivia, RoundType.dialect});
-      expect(solo.mode, GameMode.solo);
-      expect([solo.wheel, solo.duels, solo.bets], [false, false, false]);
-      // Only group rounds picked: alone you still get every solo round.
-      expect(const GameSettings(rounds: {RoundType.whoAmongUs}).fitTo(1).rounds, GameSettings.roundsFor(1));
-
-      final two = const GameSettings().fitTo(2);
+      final two = const GameSettings(mode: GameMode.teams).fitTo(2);
+      expect(two.mode, GameMode.solo);
       expect(two.rounds, isNot(contains(RoundType.whoAmongUs)));
       expect(two.rounds, containsAll([RoundType.actIt, RoundType.fingers]));
       expect([two.wheel, two.duels, two.bets], [true, false, false]);
+      // Only rounds for more than two picked: they still get everything two can play.
+      expect(const GameSettings(rounds: {RoundType.whoAmongUs}).fitTo(2).rounds, GameSettings.roundsFor(2));
 
       expect(const GameSettings().fitTo(3).rounds, GameSettings.allRounds);
-    });
-
-    test('a player alone skips the hand-off and gets a full round of questions', () {
-      final c = ProviderContainer();
-      addTearDown(c.dispose);
-      final game = c.read(gameProvider.notifier);
-      game.start(
-        roster: players(1),
-        settings: const GameSettings(length: GameLength.short),
-        teams: const {},
-        bank: bank(),
-      );
-      final s = c.read(gameProvider)!;
-      expect(GameSettings.roundsFor(1), containsAll(s.plan));
-      expect(s.turnOrder, hasLength(PartyNumbers.soloTurns));
-      if (s.round.perTurn) {
-        game.beginRound();
-        expect(c.read(gameProvider)!.phase, GamePhase.turn);
-      }
-      playThrough(c);
-      expect(c.read(gameProvider)!.phase, GamePhase.finished);
     });
 
     test('two players take two turns each', () {
@@ -656,7 +631,7 @@ void main() {
       expect(due(8), [2, 4, 6]);
       for (final n in [3, 5, 8]) {
         for (var i = 0; i < n; i++) {
-          expect(GameController.duelDue(i, n) && GameController.wheelDue(i, n), isFalse);
+          expect(GameController.duelDue(i, n) && Plan.wheelDue(i, n), isFalse);
         }
       }
     });

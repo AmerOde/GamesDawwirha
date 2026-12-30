@@ -36,12 +36,13 @@
       "parameters": {
         "play_online": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"اللعب عن بعد (الغرف). الغرف المفتوحة هلأ بتكمّل." },
         "play_daily": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"لغز اليوم." },
+        "play_solo": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"«تحدّى سلّوم»، سهرة اللاعب الواحد. من دونها السهرة بتبدأ من لاعبين." },
         "play_harbouq": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"عالم حربوق كله." },
         "play_harbouq_daily": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"«تحدي اليوم» جوّا عالم حربوق." }
       }
     },
     "3. فقرات السهرة": {
-      "description": "false بتشيل الفقرة من السهرات الجديدة ومن الأونلاين. اللي بنص سهرة ما بيتأثر. لازم يضل فقرة وحدة على الأقل لكل عدد لاعبين.",
+      "description": "false بتشيل الفقرة من السهرات الجديدة ومن الأونلاين ومن «تحدّى سلّوم». اللي بنص سهرة ما بيتأثر. لازم يضل فقرة وحدة على الأقل لكل عدد لاعبين.",
       "parameters": {
         "round_whoAmongUs": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"مين فينا؟" },
         "round_actIt": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"مثّلها" },
@@ -49,6 +50,8 @@
         "round_trivia": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"تحدي المعلومات" },
         "round_fingers": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"حطّ إصبعك" },
         "round_dialect": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"تحدي اللهجات" },
+        "solo_riddle": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"«وش قصدي؟»: بس بـ«تحدّى سلّوم»" },
+        "solo_mind": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"«أقرا أفكارك»: بس بـ«تحدّى سلّوم»" },
         "round_wheel": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"عجلة الحكم" },
         "round_duel": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"الثأر" },
         "round_bet": { "defaultValue":{"value":"true"},"valueType":"BOOLEAN","description":"رهان الجولة الأخيرة" }

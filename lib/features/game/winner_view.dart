@@ -10,7 +10,6 @@ import '../../core/music.dart';
 import '../../core/nav.dart';
 import '../../core/theme.dart';
 import '../../game/game_controller.dart';
-import '../../game/models.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/fit.dart';
@@ -18,7 +17,6 @@ import '../../widgets/game_icon_button.dart';
 import '../../widgets/music_spot.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/score_bar.dart';
-import '../../widgets/slab.dart';
 import '../host/host_lines.dart';
 import '../host/salloum.dart';
 import '../result/result_screen.dart';
@@ -38,9 +36,6 @@ class _WinnerViewState extends ConsumerState<WinnerView> with SingleTickerProvid
   @override
   late final List<Standing> ranking = widget.game.standings;
 
-  @override
-  late final bool solo = widget.game.roster.length == 1;
-
   late String _line = HostLines.pick(HostLines.drumroll);
 
   @override
@@ -50,23 +45,11 @@ class _WinnerViewState extends ConsumerState<WinnerView> with SingleTickerProvid
   }
 
   @override
-  void onReveal() => _line = solo
-      ? _soloLine()
-      : nobody
+  void onReveal() => _line = nobody
       ? 'صفر للكل! الشاي الليلة عليكم كلكم ☕'
       : tie
       ? 'تعادل! ما قدرت أفرّق بينكم 😅'
       : HostLines.pick(HostLines.winner, winnerName);
-
-  /// سلّوم's verdict for a player alone, by how many they got right.
-  String _soloLine() {
-    final st = widget.game.stats[widget.game.roster.single.id]!;
-    final rate = st.answered == 0 ? (st.proverbsWon > 0 ? 1.0 : 0.0) : st.correct / st.answered;
-    if (nobody) return 'ولا نقطة؟ عيدها… وأنا متأكد بتكسّرها 😅';
-    if (rate >= .8) return 'وحش! ${widget.game.roster.single.name} ما يغلبه أحد 🔥';
-    if (rate >= .5) return 'مو بطّال أبداً! جرّب مرة ثانية وكسّر رقمك 💪';
-    return 'بداية… الجولة الجاية بتكون أحسن، أنا معك 😉';
-  }
 
   /// Same players, same settings, fresh rounds.
   Future<void> _rematch() async {
@@ -146,20 +129,13 @@ class _WinnerViewState extends ConsumerState<WinnerView> with SingleTickerProvid
 
   /// The podium or the winner, and the rest of the table under it.
   Widget _stage() => stage(
-    under: solo
-        ? [
-            _SoloStats(
-              score: ranking.first.score,
-              stats: widget.game.stats[widget.game.roster.single.id]!,
-            ).animate(delay: 1200.ms).fadeIn().slideY(begin: .3, curve: Curves.easeOutBack),
-          ]
-        : [
-            for (final (i, p) in ranking.indexed.skip(podium ? 3 : 0))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: ScoreBar.done(p, rank: rankOf(p), best: ranking.first.score),
-              ).animate(delay: (1100 + 130 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
-          ],
+    under: [
+      for (final (i, p) in ranking.indexed.skip(podium ? 3 : 0))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: ScoreBar.done(p, rank: rankOf(p), best: ranking.first.score),
+        ).animate(delay: (1100 + 130 * i).ms).fadeIn().slideX(begin: -.3, curve: Curves.easeOutBack),
+    ],
   );
 
   Widget _host() => Row(
@@ -200,39 +176,4 @@ class _WinnerViewState extends ConsumerState<WinnerView> with SingleTickerProvid
       ],
     ),
   );
-}
-
-/// A player alone: their points and how many they got right.
-class _SoloStats extends StatelessWidget {
-  const _SoloStats({required this.score, required this.stats});
-  final int score;
-  final PlayerStats stats;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget tile(String value, String label, Color color) => Expanded(
-      child: Slab(
-        look: SlabLook.night,
-        rim: color,
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-        child: Column(
-          children: [
-            Text(
-              value,
-              textDirection: TextDirection.ltr,
-              style: AppText.logo.copyWith(fontSize: 34, height: 1.3, color: color),
-            ),
-            Text(label, style: AppText.small.copyWith(color: AppColors.sand)),
-          ],
-        ),
-      ),
-    );
-    return Row(
-      children: [
-        tile('$score', 'نقطة', AppColors.gold),
-        if (stats.answered > 0) ...[const SizedBox(width: 10), tile('${stats.correct}/${stats.answered}', 'جواب صح', AppColors.turquoise)],
-        if (stats.proverbsWon > 0) ...[const SizedBox(width: 10), tile('${stats.proverbsWon}', 'مثل عرفته', AppColors.orange)],
-      ],
-    );
-  }
 }

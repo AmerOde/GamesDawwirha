@@ -10,6 +10,8 @@ import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
 import 'package:majlis/online/room_session.dart';
 import 'package:majlis/online/room_state.dart';
+import 'package:majlis/solo/rival.dart';
+import 'package:majlis/solo/solo_game.dart';
 
 import 'online_helpers.dart';
 
@@ -109,6 +111,49 @@ void main() {
     expect(s['number'], 1);
     expect(RoundType.values.map((r) => r.name), contains(s['round']));
     expect(['passPhone', 'playing'], contains(s['at']));
+    expectClean();
+  });
+
+  test('an evening against سلّوم is counted from start to end as well', () {
+    Telemetry.plug(sink);
+    fakeAsync((async) {
+      final box = ProviderContainer(), c = box.read(soloProvider.notifier);
+      void start() => c.start(me: roster.first, form: RivalForm.calm, length: SoloLength.short, bank: bank);
+      start();
+      final rounds = box.read(soloProvider)!.plan;
+      while (box.read(soloProvider)!.phase != SoloPhase.finished) {
+        async.elapse(const Duration(minutes: 1));
+        switch (box.read(soloProvider)!.phase) {
+          case SoloPhase.intro:
+            c.beginRound();
+          case SoloPhase.playing:
+            c
+              ..score(mine: 100)
+              ..finishRound();
+          case SoloPhase.board:
+            c.afterBoard();
+          case SoloPhase.luck:
+            c
+              ..settle(Luck.nothing)
+              ..afterLuck();
+          default:
+            c.stake(100);
+        }
+      }
+      expect(sink.last('solo_start'), {'form': 'calm', 'pack': 'base', 'rounds': rounds.length});
+      expect(sink.events.where((e) => e.$1 == 'round_start').map((e) => (e.$2['round'], e.$2['number'])), [
+        for (final (i, r) in rounds.indexed) ('solo_${r.name}', i + 1),
+      ]);
+      expect(sink.last('solo_finish'), {'form': 'calm', 'rounds': rounds.length, 'won': 1, 'minutes': greaterThan(3)});
+      c.quit();
+      expect(sink.names, isNot(contains('solo_quit')), reason: 'leaving after the end is no walk-out');
+      start();
+      c
+        ..beginRound()
+        ..quit();
+      expect(sink.last('solo_quit'), {'round': isIn(SoloRound.values.map((r) => r.name)), 'number': 1, 'at': 'playing', 'minutes': 0});
+      box.dispose();
+    });
     expectClean();
   });
 

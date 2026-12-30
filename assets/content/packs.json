@@ -7,7 +7,7 @@
       "emoji": "🎉",
       "art": "assets/images/objects/obj_cards.webp",
       "state": "on",
-      "has": ["trivia", "who", "act", "proverbs", "dares", "dialects"],
+      "has": ["trivia", "who", "act", "proverbs", "dares", "dialects", "riddles", "pairs"],
       "line": "الباقة الأساسية… من كل شي شوي 🎉"
     },
     {

@@ -87,7 +87,7 @@ void main() {
 
   /// Shows [screen] with a load that fails once; with [noPacks], that is the
   /// packs' cards instead of the questions.
-  Future<void> open(WidgetTester tester, Widget screen, {bool noPacks = false, int fails = 1}) async {
+  Future<void> open(WidgetTester tester, Widget screen, {bool noPacks = false, int fails = 1, double high = 640}) async {
     rooms = TestRooms();
     final daily = secondTry(puzzles),
         files = secondTry(cases),
@@ -95,7 +95,7 @@ void main() {
         written = secondTry(pools),
         questions = secondTry(bank, fails: fails),
         packs = secondTry(packCards);
-    await tester.binding.setSurfaceSize(const Size(360, 640));
+    await tester.binding.setSurfaceSize(Size(360, high));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -183,7 +183,8 @@ void main() {
 
   /// Where a سهرة is set up, and the button that starts it.
   Future<void> setUpThree(WidgetTester tester, {required int fails}) async {
-    await open(tester, const SetupScreen(), fails: fails);
+    // High enough for the packs, which come last.
+    await open(tester, const SetupScreen(), fails: fails, high: 1600);
     expect(find.textContaining(packCards.first.name), findsOneWidget);
     final box = ProviderScope.containerOf(tester.element(find.byType(SetupScreen)));
     box.read(rosterProvider.notifier)
@@ -233,7 +234,7 @@ void main() {
   }
 
   testWidgets('the packs whose cards did not load are there after another try', (tester) async {
-    await open(tester, const SetupScreen(), noPacks: true);
+    await open(tester, const SetupScreen(), noPacks: true, high: 1600);
     expect(find.textContaining(packCards.first.name), findsNothing);
     await tester.tap(find.text('يلا نبدأ'));
     await tester.pump();

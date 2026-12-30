@@ -32,6 +32,9 @@ enum Save {
   /// The questions this phone has seen, so new ones come first: `SeenStore`.
   seen('seen_content_v1'),
 
+  /// The evenings against سلّوم: `SoloStore`.
+  solo('solo_v1'),
+
   /// What decides when an ad may show: `AdPolicyStore`.
   ads('ads_v1'),
 

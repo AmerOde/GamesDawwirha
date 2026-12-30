@@ -118,6 +118,10 @@ enum Prop {
 
   static Prop of(String id) => _byId[id] ?? (throw FormatException('ما في غرض اسمه "$id"'));
 
+  /// The thing that [emoji] shows, if there is one: its picture says more than
+  /// the letter does.
+  static Prop? seen(String emoji) => _byId[emoji] ?? _byId['$emoji\uFE0F'];
+
   /// The thing under [key] in an item of a content file.
   static Prop read(Map<String, dynamic> j, String key) => of(j.text(key));
 

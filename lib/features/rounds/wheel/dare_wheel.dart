@@ -81,21 +81,25 @@ class DareWheel extends StatelessWidget {
     // The camera goes up to it.
     zoom: 1.5,
     pictures: [for (final d in dares) DarePicture(d, size: pictureSize)],
-    front: [
-      _pointer(),
-      Positioned.fromRect(
-        rect: Rect.fromCircle(center: hub, radius: _medal),
-        child: WheelArt(GameArt.wheelMedal, wide: 2 * _medal, wheel: width),
-      ),
-      Positioned.fromRect(
-        rect: Rect.fromCircle(center: hub, radius: _face),
-        child: _Face(mood, motion: motion),
-      ),
-    ],
+    front: front(width: width, motion: motion, mood: mood),
   );
 
+  /// What is in front of a wheel so [width]: its pointer, and سلّوم in the
+  /// middle.
+  static List<Widget> front({required double width, required WheelMotion motion, required HostMood? mood}) => [
+    _pointer(width, motion),
+    Positioned.fromRect(
+      rect: Rect.fromCircle(center: hub, radius: _medal),
+      child: WheelArt(GameArt.wheelMedal, wide: 2 * _medal, wheel: width),
+    ),
+    Positioned.fromRect(
+      rect: Rect.fromCircle(center: hub, radius: _face),
+      child: _Face(mood, motion: motion),
+    ),
+  ];
+
   /// It hangs from the ring, on the middle of its round head.
-  Widget _pointer() {
+  static Widget _pointer(double width, WheelMotion motion) {
     const high = 160.0, wide = high * 181 / 266, head = .338;
     final picture = WheelArt(GameArt.wheelPointer, wide: wide, wheel: width);
     Widget lean(Widget child) => AnimatedBuilder(

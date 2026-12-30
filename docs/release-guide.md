@@ -108,9 +108,12 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk
 | الحدث | متى | شو معه |
 |---|---|---|
 | `party_start` | بدت سهرة | `players`, `mode`, `length`, `pack`, `rounds` |
-| `round_start` | بدت فقرة | `round`, `number` |
+| `round_start` | بدت فقرة (فقرات «تحدّى سلّوم» اسمها بيبلش بـ `solo_`) | `round`, `number` |
 | `party_finish` | خلصت السهرة | `players`, `rounds`, `minutes` |
 | `party_quit` | طلعوا بالنص | `round`, `number`, `rounds`, `at`, `minutes` |
+| `solo_start` | بدا «تحدّى سلّوم» | `form` (أي سلّوم)، `pack`, `rounds` |
+| `solo_finish` | خلص «تحدّى سلّوم» | `form`, `rounds`, `won`, `minutes` |
+| `solo_quit` | طلع من «تحدّى سلّوم» بالنص | `round`, `number`, `at`, `minutes` |
 | `daily_done` | خلص لغز اليوم | `won`, `clues`, `streak` |
 | `case_done` | خلصت قضية | `case`, `solved`, `stars`, `detectives` |
 | `harbouq_level_done` | خلصت محطة أو تحدي بعالم حربوق | `game`, `level` (اسم المحطة الثابت: `majlis_1`…، أو `endless` للتحدي المفتوح)، `stars`, `solved` (كم لغز بالتحدي المفتوح)، `kind` |

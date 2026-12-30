@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,10 +25,10 @@ import '../../host/salloum.dart';
 import '../round_widgets.dart';
 import 'dare_wheel.dart';
 import 'verdict_scroll.dart';
+import 'wheel_hand.dart';
 import 'wheel_lines.dart';
 import 'wheel_round.dart';
 import 'wheel_set.dart';
-import 'wheel_spin.dart';
 
 enum _Stage { intro, spinning, dare, after }
 
@@ -46,128 +45,53 @@ class WheelView extends ConsumerStatefulWidget {
   ConsumerState<WheelView> createState() => _WheelViewState();
 }
 
-class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateMixin, PausableState {
+class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateMixin, PausableState, WheelHand {
   late final Player _player = widget.game.wheelPlayer!;
   late final List<DareItem> _dares = apart(ref.read(gameProvider.notifier).drawDares(PartyNumbers.wheelDares));
-  late final double _slice = 2 * pi / _dares.length;
-  late final _rnd = widget.random ?? Random();
-
-  /// The wheel comes down on the stage.
-  late final _arrival = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
-
-  /// From the press of the button to the dare on its scroll.
-  late final _c = AnimationController(vsync: this)..addListener(() => _cues.at(_t));
-  var _cues = Cues();
+  @override
+  late final Random luck = widget.random ?? Random();
+  @override
+  int get slices => _dares.length;
+  @override
+  bool get loose => _stage == _Stage.intro;
+  @override
+  void onFlick(int way) => _go(way: way, flicked: true);
 
   /// The seal or the stamp on the paper.
   late final AnimationController _mark = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
     ..addListener(() => _bangs.at(_mark.value * 900));
   var _bangs = Cues();
-  late final Ticker _clock = createTicker(_tick);
   final _confetti = ConfettiController(duration: const Duration(milliseconds: 900));
-
-  final _motion = WheelMotion();
-  final _pointer = WheelPointer();
 
   _Stage _stage = _Stage.intro;
   late int _target;
-  SpinPlan? _plan;
   bool _skipped = false;
-  bool _still = false;
-
-  /// Where a finger left the wheel. It begins with the pointer on the middle of
-  /// a slice, clear of the pegs.
-  late double _hand = -_slice / 2;
 
   late String _line = HostLines.pick(WheelLines.intro, _player.name);
   HostMood _mood = HostMood.normal;
 
   DareItem get _dare => _dares[_target];
 
-  double get _t => _c.value * (_c.duration?.inMilliseconds ?? 0);
-
-  @override
-  void initState() {
-    super.initState();
-    _motion.turned = _hand;
-    WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _arrive() : null);
-  }
-
-  void _arrive() {
-    _still = MediaQuery.disableAnimationsOf(context);
-    if (_still) {
-      _motion.lights = WheelLights.landed;
-      _arrival.value = 1;
-      setState(() {});
-      return;
-    }
-    _clock.start();
-    _arrival.addListener(_thud);
-    _arrival.forward();
-  }
-
-  double get _since => _arrival.value * _arrival.duration!.inMilliseconds;
-
-  /// The wheel is on the floor: its lights go on, and سلّوم looks out of it.
-  void _thud() {
-    if (_since < WheelSet.down || _motion.lights != WheelLights.off) return;
-    Sfx.instance
-      ..play(Sound.slam)
-      ..heavy();
-    setState(() => _motion.lights = WheelLights.waiting);
-  }
-
-  Duration _last = Duration.zero;
-  double _ticked = 0, _tapped = 0;
-
-  /// Once a frame: the wheel goes on, its pegs push the pointer along.
-  void _tick(Duration now) {
-    final seconds = min((now - _last).inMicroseconds / 1e6, .25);
-    _last = now;
-    if (seconds <= 0) return;
-    final from = _motion.turned, to = _plan == null ? _hand : _plan!.angle(_t);
-    final gone = _pointer.follow(from: from, to: to, slice: _slice, seconds: seconds);
-    _motion
-      ..clock += seconds
-      ..turned = to
-      ..speed = _plan?.speed(_t) ?? 0
-      ..lean = _pointer.lean
-      ..show();
-    if (gone == 0) return;
-    // At full speed there are more pegs than anyone can hear.
-    if (_motion.clock - _ticked > .055) {
-      _ticked = _motion.clock;
-      Sfx.instance.play(Sound.peg);
-    }
-    if (_motion.clock - _tapped > .09) {
-      _tapped = _motion.clock;
-      Sfx.instance.tap();
-    }
-  }
-
   // The spin ------------------------------------------------------------
 
   /// [way] is 1 clockwise, or -1 when a finger sent it the other way round.
   void _go({int way = 1, bool flicked = false}) {
     if (_stage != _Stage.intro) return;
-    _target = _rnd.nextInt(_dares.length);
-    final plan = SpinPlan.draw(slices: _dares.length, target: _target, random: _rnd, from: _hand, way: way, windUp: !flicked);
+    _target = luck.nextInt(_dares.length);
+    final to = planTo(_target, way: way, flicked: flicked);
     final sfx = Sfx.instance;
-    if (_still) {
-      _motion
-        ..turned = _hand = plan.to
-        ..chosen = _target
-        ..show();
+    if (still) {
+      jumpTo(to, _target);
       sfx.play(Sound.win);
       _reveal();
       return;
     }
-    _cues = Cues([
-      (plan.off, () => sfx.play(Sound.whoosh)),
+    final cues = Cues([
+      (to.off, () => sfx.play(Sound.whoosh)),
       (
-        plan.there,
+        to.there,
         () {
-          _motion
+          motion
             ..chosen = _target
             ..lights = WheelLights.landed;
           setState(() => _mood = HostMood.laughing);
@@ -176,26 +100,22 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
             ..heavy();
         },
       ),
-      (plan.there + WheelSet.falls, () => sfx.play(Sound.whoosh)),
+      (to.there + WheelSet.falls, () => sfx.play(Sound.whoosh)),
       (
-        plan.there + WheelSet.lands,
+        to.there + WheelSet.lands,
         () => sfx
           ..play(Sound.pop)
           ..medium(),
       ),
-      (plan.there + WheelSet.opens, () => sfx.play(Sound.scroll)),
-      (plan.there + WheelSet.opens + 200, _reveal),
+      (to.there + WheelSet.opens, () => sfx.play(Sound.scroll)),
+      (to.there + WheelSet.opens + 200, _reveal),
     ]);
-    _c.duration = Duration(milliseconds: plan.there + WheelSet.over);
     setState(() {
-      _plan = plan;
       _stage = _Stage.spinning;
       _line = WheelLines.spinning;
       _mood = HostMood.shocked;
-      _motion.lights = WheelLights.spinning;
+      play(to, cues: cues, all: to.there + WheelSet.over);
     });
-    sfx.medium();
-    _c.forward(from: 0);
   }
 
   void _reveal() => setState(() {
@@ -216,7 +136,7 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
       _skipped = skipped;
       _line = HostLines.pick(skipped ? WheelLines.skip : WheelLines.done);
       _mood = skipped ? HostMood.sad : HostMood.celebrating;
-      _motion.lights = skipped ? WheelLights.low : WheelLights.party;
+      motion.lights = skipped ? WheelLights.low : WheelLights.party;
     });
     _bangs = Cues([
       (
@@ -230,42 +150,8 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
       ),
       (WheelSet.press + 260, () => sfx.play(skipped ? Sound.wrong : Sound.correct)),
     ]);
-    _still ? _mark.value = 1 : _mark.forward();
+    still ? _mark.value = 1 : _mark.forward();
   }
-
-  // A finger on the wheel -------------------------------------------------
-  Offset _finger = Offset.zero;
-
-  void _grab(Offset at) => _finger = at;
-
-  void _drag(DragUpdateDetails d, double width) {
-    final hub = DareWheel.hub * (width / DareWheel.size.width);
-    double angle(Offset at) => (at - hub).direction;
-    final by = (angle(d.localPosition) - angle(_finger) + pi) % (2 * pi) - pi;
-    _finger = d.localPosition;
-    // Across the middle there is no telling which way it goes.
-    if ((_finger - hub).distance > width * .08) _hand += by;
-    if (_still) {
-      _motion
-        ..turned = _hand
-        ..show();
-    }
-  }
-
-  void _fling(DragEndDetails d, double width) {
-    final arm = _finger - DareWheel.hub * (width / DareWheel.size.width), v = d.velocity.pixelsPerSecond;
-    if (arm.distance < 10) return;
-    final speed = (arm.dx * v.dy - arm.dy * v.dx) / arm.distanceSquared;
-    if (speed.abs() > 2.5) _go(way: speed > 0 ? 1 : -1, flicked: true);
-  }
-
-  // ------------------------------------------------------------------------
-  @override
-  bool get running => _c.isAnimating;
-  @override
-  void hold() => _c.stop();
-  @override
-  void release() => _c.forward();
 
   @override
   void didChangeDependencies() {
@@ -278,12 +164,8 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
 
   @override
   void dispose() {
-    _clock.dispose();
-    _arrival.dispose();
-    _c.dispose();
     _mark.dispose();
     _confetti.dispose();
-    _motion.dispose();
     super.dispose();
   }
 
@@ -294,12 +176,12 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
       type: MaterialType.transparency,
       child: LayoutBuilder(
         builder: (context, c) {
-          final set = WheelSet(c.biggest, MediaQuery.paddingOf(context), host: fitted(context, 84, 100), there: _plan?.there ?? 0);
+          final set = WheelSet(c.biggest, MediaQuery.paddingOf(context), host: fitted(context, 84, 100), there: plan?.there ?? 0);
           return ClipRect(
             child: AnimatedBuilder(
-              animation: Listenable.merge([_c, _arrival]),
+              animation: Listenable.merge([spin, arrival]),
               builder: (_, child) =>
-                  Transform(transform: _plan == null ? set.jolt(_still ? 0 : swing(_since, WheelSet.down, fast: 38, calm: 10)) : set.camera(_t), child: child),
+                  Transform(transform: plan == null ? set.jolt(still ? 0 : swing(since, WheelSet.down, fast: 38, calm: 10)) : set.camera(spun), child: child),
               child: NightBackground(
                 scene: const WheelRound().scene,
                 veil: SceneVeil.stage,
@@ -313,39 +195,23 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
   }
 
   List<Widget> _wheel(WheelSet set) {
-    final box = set.wheel;
     return [
-      Positioned.fill(child: CustomPaint(painter: WheelFloor(set, _arrival))),
+      Positioned.fill(child: CustomPaint(painter: WheelFloor(set, arrival))),
       if (_stage != _Stage.intro)
         Positioned.fromRect(
           rect: Rect.fromCircle(center: set.hub, radius: 380),
           child: AnimatedBuilder(
-            animation: _c,
+            animation: spin,
             child: const SunRays(size: 760, rays: 16),
-            builder: (_, child) => Opacity(opacity: _still ? 1 : span(_t, set.there, set.there + 200), child: child),
+            builder: (_, child) => Opacity(opacity: still ? 1 : span(spun, set.there, set.there + 200), child: child),
           ),
         ),
-      Positioned.fromRect(
-        rect: box,
-        child: AnimatedBuilder(
-          animation: _arrival,
-          builder: (_, child) {
-            final t = _since, fall = _still ? 1.0 : span(t, 220, WheelSet.down), give = _still ? 0.0 : swing(t, WheelSet.down, fast: 24, calm: 7);
-            return Transform.translate(
-              offset: Offset(0, -(1 - fall * fall) * (box.bottom + 40)),
-              child: Transform.scale(scaleX: 1 + .05 * give, scaleY: 1 - .07 * give, alignment: Alignment.bottomCenter, child: child),
-            );
-          },
-          child: GestureDetector(
-            onPanStart: _stage == _Stage.intro ? (d) => _grab(d.localPosition) : null,
-            onPanUpdate: _stage == _Stage.intro ? (d) => _drag(d, box.width) : null,
-            onPanEnd: _stage == _Stage.intro ? (d) => _fling(d, box.width) : null,
-            child: DareWheel(width: box.width, dares: _dares, motion: _motion, mood: _motion.lights == WheelLights.off ? null : _mood),
-          ),
-        ),
+      landing(
+        set,
+        wheel: DareWheel(width: set.wheel.width, dares: _dares, motion: motion, mood: motion.lights == WheelLights.off ? null : _mood),
       ),
       Positioned.fill(
-        child: IgnorePointer(child: CustomPaint(painter: WheelDust(set, _arrival))),
+        child: IgnorePointer(child: CustomPaint(painter: WheelDust(set, arrival))),
       ),
     ];
   }
@@ -367,9 +233,9 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
         Expanded(
           // It leaves when the scroll comes: his name is on there too.
           child: AnimatedBuilder(
-            animation: _c,
+            animation: spin,
             builder: (_, child) =>
-                Opacity(opacity: _stage == _Stage.intro ? 1 : 1 - (_still ? 1 : span(_t - set.there, WheelSet.falls - 200, WheelSet.falls)), child: child),
+                Opacity(opacity: _stage == _Stage.intro ? 1 : 1 - (still ? 1 : span(spun - set.there, WheelSet.falls - 200, WheelSet.falls)), child: child),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: FittedBox(
@@ -400,16 +266,16 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
 
   /// The dark over the wheel, and the scroll in front of it.
   List<Widget> _verdict(WheelSet set) => [
-    if (_plan != null || _still && _stage != _Stage.intro)
+    if (plan != null || still && _stage != _Stage.intro)
       Positioned.fill(
         child: AnimatedBuilder(
-          animation: Listenable.merge([_c, _mark]),
+          animation: Listenable.merge([spin, _mark]),
           child: _paper(set),
           builder: (_, paper) {
             // What happens after the wheel has stopped.
-            final t = _still ? WheelSet.over.toDouble() : _t - set.there;
+            final t = still ? WheelSet.over.toDouble() : spun - set.there;
             if (t < 0) return const SizedBox.shrink();
-            final fall = span(t, WheelSet.falls, WheelSet.lands), give = _still ? 0.0 : swing(t, WheelSet.lands, fast: 20, calm: 6);
+            final fall = span(t, WheelSet.falls, WheelSet.lands), give = still ? 0.0 : swing(t, WheelSet.lands, fast: 20, calm: 6);
             final open = span(t, WheelSet.opens, WheelSet.opens + 520, Curves.easeOutCubic);
             final hit = _mark.isAnimating || _mark.isCompleted ? swing(_mark.value * 900, WheelSet.press, fast: 40, calm: 12) : 0.0;
             final sheet = set.scroll;
@@ -485,7 +351,7 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
   /// Done: a seal of red wax. Let off: a stamp, and what it cost.
   List<Widget> _marks(WheelSet set) {
     if (_stage != _Stage.after) return const [];
-    final down = _still ? 1.0 : span(_mark.value * 900, WheelSet.press - 130, WheelSet.press), w = set.scroll.width;
+    final down = still ? 1.0 : span(_mark.value * 900, WheelSet.press - 130, WheelSet.press), w = set.scroll.width;
     return [
       if (_skipped)
         Positioned.fill(
@@ -517,9 +383,9 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
 
   /// The picture of the dare leaves its slice and lands on the upper rod.
   Widget _badge(WheelSet set, double t) {
-    final go = span(t, WheelSet.lifts, WheelSet.lands + 60, Curves.easeInOutCubic), pop = _still ? 0.0 : swing(t, WheelSet.lands + 60, fast: 22, calm: 8);
+    final go = span(t, WheelSet.lifts, WheelSet.lands + 60, Curves.easeInOutCubic), pop = still ? 0.0 : swing(t, WheelSet.lands + 60, fast: 22, calm: 8);
     // In its slice first, just as the wheel left it.
-    final lean = _motion.angleOf(_target, _dares.length), beat = t < WheelSet.lifts ? .13 * sin(t / 900 * 3 * pi).abs() : 0.0;
+    final lean = motion.angleOf(_target, _dares.length), beat = t < WheelSet.lifts ? .13 * sin(t / 900 * 3 * pi).abs() : 0.0;
     final from = set.onWheel(DareWheel.place(lean)), to = Offset(set.scroll.center.dx, set.scroll.top + VerdictScroll.rod(set.scroll.width));
     final size = set.wheel.width / DareWheel.size.width * DareWheel.pictureSize * (1 - go) + set.badge * go;
     final at = Offset.lerp(from, to, go)! - Offset(0, 46 * sin(go * pi));
@@ -548,8 +414,8 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
         children: [
           if (inWheel)
             AnimatedBuilder(
-              animation: _c,
-              builder: (_, child) => Opacity(opacity: _plan == null ? 1 : 1 - span(_t, set.there, set.there + 200), child: child),
+              animation: spin,
+              builder: (_, child) => Opacity(opacity: plan == null ? 1 : 1 - span(spun, set.there, set.there + 200), child: child),
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: set.bubble),
                 child: SpeechBubble(text: _line, fromAbove: true, maxWidth: 400, delay: const Duration(milliseconds: 900)),

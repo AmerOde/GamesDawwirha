@@ -23,7 +23,7 @@ abstract class RoundSpec {
   List<String> get intro;
 
   /// Its rules on the intro of a round of [game]: with the points of the last
-  /// round when it is the last, and in other words for a player alone.
+  /// round when it is the last.
   List<String> rules(GameState game);
 
   /// Its screen: one player's turn, or a round of the whole group.

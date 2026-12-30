@@ -144,6 +144,107 @@ class ProverbItem implements ContentItem {
   String get regionLabel => regions[region] ?? regions['common']!;
 }
 
+/// «وش قصدي؟»: a word سلّوم talks around, among [others] that it could be just
+/// as well while he has said little.
+@immutable
+class RiddleItem implements ContentItem {
+  const RiddleItem({required this.id, required this.text, required this.others, required this.clues, required this.pack});
+
+  factory RiddleItem.fromJson(Map<String, dynamic> j, String pack) {
+    final text = j.text('text'), others = j.texts('others'), clues = j.texts('clues');
+    must(others.length == wordsOnBoard - 1, '${others.length} كلمات ثانية، والمطلوب ${wordsOnBoard - 1}');
+    must({text, ...others}.length == wordsOnBoard, 'في كلمة مكتوبة مرتين');
+    must(clues.length == cluesEach, '${clues.length} تلميحات، والمطلوب $cluesEach');
+    return RiddleItem(id: j.text('id'), text: text, others: others, clues: clues, pack: pack);
+  }
+
+  static const wordsOnBoard = 6, cluesEach = 4;
+
+  @override
+  final String id;
+  final String text;
+  final List<String> others;
+
+  /// What he says about it, one after the other: the first could be about any
+  /// of them, the last gives it away.
+  final List<String> clues;
+  @override
+  final String pack;
+}
+
+/// One of the two things of a [PairItem].
+@immutable
+class PairSide {
+  const PairSide({required this.emoji, required this.text, required this.traits, required this.says});
+
+  factory PairSide.fromJson(Map<String, dynamic> j) {
+    final traits = j.texts('traits');
+    for (final t in traits) {
+      must(PairItem.traits.containsKey(t), 'ما في صفة اسمها "$t"');
+    }
+    return PairSide(emoji: j.text('emoji'), text: j.text('text'), traits: traits, says: j.text('says'));
+  }
+
+  final String emoji, text;
+
+  /// What it says about whoever takes it, some of [PairItem.traits].
+  final List<String> traits;
+
+  /// What سلّوم says to them.
+  final String says;
+}
+
+/// «أقرا أفكارك»: two things to pick one of. سلّوم guesses which the player
+/// takes, and what he takes himself never changes: whoever knows him knows it.
+@immutable
+class PairItem implements ContentItem {
+  const PairItem({required this.id, required this.ask, required this.sides, required this.his, required this.why, required this.pack});
+
+  factory PairItem.fromJson(Map<String, dynamic> j, String pack) {
+    final sides = j.objects('sides').map(PairSide.fromJson).toList(), his = j['his'];
+    must(sides.length == 2, '${sides.length} خيارات، والمطلوب 2');
+    must(sides[0].text != sides[1].text, 'الخيارين نفس الشي');
+    must(his == 1 || his == 2, '"his" لازم يكون 1 أو 2');
+    return PairItem(id: j.text('id'), ask: j.text('ask'), sides: sides, his: (his as int) - 1, why: j.text('why'), pack: pack);
+  }
+
+  @override
+  final String id;
+
+  /// When, or for what: «نص الليل، والجوع مسكك…»
+  final String ask;
+  final List<PairSide> sides;
+
+  /// Which one he takes, 0 or 1, and why. (In the files 1 or 2.)
+  final int his;
+  final String why;
+  @override
+  final String pack;
+
+  /// What there is to know about somebody, two and two against each other,
+  /// each with what سلّوم calls them for it.
+  static const traits = {
+    'home': 'بيتوتي',
+    'out': 'راعي طلعات',
+    'calm': 'رايق',
+    'bold': 'جريء',
+    'sweet': 'راعي حلا',
+    'salty': 'راعي مالح',
+    'tidy': 'مرتّب',
+    'free': 'على البركة',
+    'old': 'راعي قديم',
+    'new': 'راعي جديد',
+    'late': 'سهران',
+    'early': 'راعي الصبح',
+    'people': 'اجتماعي',
+    'alone': 'يحب الهدوء',
+    'save': 'موفّر',
+    'spoil': 'كريم على نفسه',
+    'head': 'عقلاني',
+    'heart': 'قلبه يمشّيه',
+  };
+}
+
 /// A light dare for عجلة الحكم.
 @immutable
 class DareItem implements ContentItem {

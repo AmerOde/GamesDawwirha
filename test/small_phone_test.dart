@@ -38,7 +38,7 @@ void main() {
   }
 
   group('with just enough room', () {
-    for (final players in [1, 2, 4, 5, 10]) {
+    for (final players in [2, 4, 5, 10]) {
       for (final mode in [GameMode.solo, if (players >= 4) GameMode.teams]) {
         for (final length in [GameLength.short, GameLength.long]) {
           testWidgets('$players, ${mode.name}, ${length.name}', (tester) async {

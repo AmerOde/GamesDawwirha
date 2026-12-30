@@ -28,11 +28,7 @@ class TriviaRound extends RoundSpec {
   List<String> get intro => TriviaLines.intro;
 
   @override
-  List<String> rules(GameState game) => [
-    game.alone ? '${PartyNumbers.soloTurns} أسئلة ورا بعض' : 'كل واحد يجيه سؤال، والجوال يلفّ',
-    '${choices(game)}، والأسرع ياخذ أكثر',
-    game.alone ? '⭐ واحد منهم سؤال ذهبي: دبل' : '⭐ واحد منكم يجيه السؤال الذهبي: دبل',
-  ];
+  List<String> rules(GameState game) => ['كل واحد يجيه سؤال، والجوال يلفّ', '${choices(game)}، والأسرع ياخذ أكثر', '⭐ واحد منكم يجيه السؤال الذهبي: دبل'];
 
   @override
   Widget view(GameState game, {Key? key}) => TriviaTurnView(key: key, game: game);

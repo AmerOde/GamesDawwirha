@@ -37,6 +37,9 @@ enum Part implements Switchable {
   harbouq('play_harbouq'),
   harbouqDaily('play_harbouq_daily'),
 
+  /// تحدّى سلّوم, the evening for one. Without it a سهرة begins with two.
+  solo('play_solo'),
+
   /// ⚔️ الثأر and 💰 the bets, between the rounds of a سهرة.
   duels('round_duel'),
   bets('round_bet'),

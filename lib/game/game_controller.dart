@@ -11,6 +11,7 @@ import '../core/remote.dart';
 import '../core/remote_control.dart';
 import '../core/telemetry.dart';
 import 'models.dart';
+import 'plan.dart';
 
 /// Where the سهرة is right now. The game screen shows one view per phase.
 ///
@@ -111,9 +112,6 @@ class GameState {
   /// everyone gets the same.
   final int triviaSeconds;
 
-  /// One player, with nobody to hand the phone to.
-  bool get alone => roster.length == 1;
-
   /// The last round counts double, so nobody is out of it until the end.
   int get multiplier => isLastRound && plan.length > 1 ? PartyNumbers.lastRoundTimes : 1;
 
@@ -128,7 +126,7 @@ class GameState {
   Player playerById(int id) => roster.firstWhere((p) => p.id == id);
 
   /// Whether عجلة الحكم follows this round's scoreboard.
-  bool get wheelAfterThisRound => settings.wheel && GameController.wheelDue(roundIndex, roundCount);
+  bool get wheelAfterThisRound => settings.wheel && Plan.wheelDue(roundIndex, roundCount);
 
   /// Whether a ⚔️ duel follows this round's scoreboard.
   bool get duelAfterThisRound => settings.duels && GameController.duelDue(roundIndex, roundCount);
@@ -213,7 +211,7 @@ class GameController extends Notifier<GameState?> {
     assert(roster.length >= PartyNumbers.minPlayers && roster.length <= PartyNumbers.maxPlayers);
     final remote = ref.read(remoteProvider);
     settings = settings.fitTo(roster.length, remote: remote);
-    _decks = {for (final kind in ContentKind.values) kind: kind.deckFrom(bank, pack: settings.pack, rnd: _rnd, seen: seen)};
+    _decks = {for (final kind in ContentKind.party) kind: kind.deckFrom(bank, pack: settings.pack, rnd: _rnd, seen: seen)};
     var available = [
       for (final t in RoundType.values)
         if (t.plannable && _hasContent(t) && settings.rounds.contains(t)) t,
@@ -224,7 +222,7 @@ class GameController extends Notifier<GameState?> {
           if (t.plannable && _hasContent(t)) t,
       ];
     }
-    final plan = planRounds(remote[settings.length.rounds], _rnd, available);
+    final plan = Plan.rounds(remote[settings.length.rounds], _rnd, available);
     final teamMap = settings.mode == GameMode.teams ? teams : <int, Team>{};
     state = GameState(
       settings: settings,
@@ -271,15 +269,6 @@ class GameController extends Notifier<GameState?> {
     // One player per trivia round gets the golden question.
     _goldenTurn = s.round == RoundType.trivia ? _rnd.nextInt(s.turnOrder.length) : -1;
     state = s.copyWith(phase: s.round.perTurn ? GamePhase.passPhone : GamePhase.playing);
-    if (s.round.perTurn && s.alone) beginTurn();
-  }
-
-  /// The trivia level for a round: 1 in the first third of the night, 2 in
-  /// the middle, 3 in the last third.
-  static int triviaLevel(int roundIndex, int roundCount) {
-    if (roundCount <= 1) return 2;
-    final p = roundIndex / (roundCount - 1);
-    return p < 1 / 3 ? 1 : (p < 2 / 3 ? 2 : 3);
   }
 
   /// The player has the phone: deal their question, and maybe a surprise.
@@ -291,7 +280,7 @@ class GameController extends Notifier<GameState?> {
     final golden = trivia && s.turnIndex == _goldenTurn;
     // Easy questions early in the night, hard ones near the end (and for the
     // golden question).
-    final level = golden ? 3 : triviaLevel(s.roundIndex, s.roundCount);
+    final level = golden ? 3 : Plan.level(s.roundIndex, s.roundCount);
     state = s.copyWith(
       phase: GamePhase.turn,
       trivia: trivia
@@ -316,7 +305,6 @@ class GameController extends Notifier<GameState?> {
     final s = state!;
     if (!s.isLastTurn) {
       state = s.copyWith(turnIndex: s.turnIndex + 1, phase: GamePhase.passPhone);
-      if (s.alone) beginTurn();
     } else {
       finishRound();
     }
@@ -478,16 +466,10 @@ class GameController extends Notifier<GameState?> {
   /// Speed scoring (GAME_DESIGN.md §4): faster right answers earn more.
   static int triviaPoints(int secondsLeft) => PartyNumbers.triviaPoints + secondsLeft * PartyNumbers.triviaPerSecond;
 
-  /// عجلة الحكم comes after every second round ([PartyNumbers.wheelEvery]), but
-  /// never after the last: the winner reveal ends the night.
-  static bool wheelDue(int roundIndex, int roundCount) => _wheelRound(roundIndex) && roundIndex < roundCount - 1;
-
   /// ⚔️ comes after the rounds the wheel skips: after round 1 of a short
   /// night, then after rounds 3, 5 and 7. Never after the last.
   static bool duelDue(int roundIndex, int roundCount) =>
-      !_wheelRound(roundIndex) && roundIndex < roundCount - 1 && (roundIndex > 0 || roundCount <= PartyNumbers.shortRounds);
-
-  static bool _wheelRound(int roundIndex) => (roundIndex + 1) % PartyNumbers.wheelEvery == 0;
+      !Plan.afterWheelRound(roundIndex) && roundIndex < roundCount - 1 && (roundIndex > 0 || roundCount <= PartyNumbers.shortRounds);
 
   /// The two closest scores face off. In team mode, one player from each
   /// team. Ties are broken at random.
@@ -602,43 +584,14 @@ class GameController extends Notifier<GameState?> {
     return lowest[rnd.nextInt(lowest.length)];
   }
 
-  /// Picks a round type per round, never the same type twice in a row when
-  /// there is more than one to choose from. With enough rounds, every type
-  /// shows up before any repeats.
-  static List<RoundType> planRounds(int count, Random rnd, [List<RoundType>? available]) {
-    final types = available ?? RoundType.values.where((t) => t.plannable).toList();
-    final plan = <RoundType>[];
-    var bag = <RoundType>[];
-    for (var i = 0; i < count; i++) {
-      if (bag.isEmpty) bag = [...types]..shuffle(rnd);
-      var pick = bag.indexWhere((t) => plan.isEmpty || t != plan.last || types.length == 1);
-      if (pick < 0) {
-        // Only the last type is left in the bag: refill so it is not repeated.
-        bag = [
-          ...bag,
-          ...([...types]..shuffle(rnd)),
-        ];
-        pick = bag.indexWhere((t) => t != plan.last);
-      }
-      plan.add(bag.removeAt(pick));
-    }
-    return plan;
-  }
-
   /// Everyone plays once per round. The starting player rotates each round;
   /// in team mode the teams alternate turns and the starting team swaps.
   static List<Player> turnOrderFor(List<Player> roster, Map<int, Team> teams, int round) {
     List<Player> rotate(List<Player> l) => l.isEmpty ? l : [...l.skip(round % l.length), ...l.take(round % l.length)];
     if (teams.isEmpty) {
-      // A small group still gets a proper round: a player alone goes five
-      // times, and two take two turns each.
-      final reps = switch (roster.length) {
-        1 => PartyNumbers.soloTurns,
-        2 => PartyNumbers.pairTurns,
-        _ => 1,
-      };
+      // Two still get a proper round.
       final order = rotate(roster);
-      return [for (var i = 0; i < reps; i++) ...order];
+      return [for (var i = 0; i < (roster.length == 2 ? PartyNumbers.pairTurns : 1); i++) ...order];
     }
     final first = round.isEven ? Team.coffee : Team.tea;
     final a = rotate(roster.where((p) => teams[p.id] == first).toList());

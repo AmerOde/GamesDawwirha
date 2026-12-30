@@ -21,12 +21,10 @@ import '../../game/game_controller.dart';
 import '../../game/models.dart';
 import '../../game/setup_providers.dart';
 import '../../widgets/big_button.dart';
-import '../../widgets/content_pictures.dart';
 import '../../widgets/cover_picture.dart';
 import '../../widgets/game_icon.dart';
 import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
-import '../../widgets/medal.dart';
 import '../../widgets/night_background.dart';
 import '../../widgets/player_avatar.dart';
 import '../../widgets/wheel_wipe.dart';
@@ -40,8 +38,8 @@ import '../../widgets/scroll_shade.dart';
 import '../../widgets/setting_rows.dart';
 import '../../widgets/show_title.dart';
 import '../../widgets/slab.dart';
-import '../../widgets/woven_title.dart';
 import 'round_tiles.dart';
+import 'setup_pieces.dart';
 
 /// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack.
 class SetupScreen extends ConsumerStatefulWidget {
@@ -64,7 +62,6 @@ class SetupScreen extends ConsumerStatefulWidget {
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
   late String _line = switch (ref.read(rosterProvider).length) {
-    1 => 'لحالك الليلة؟ جهّزتلك الفقرات اللي تنلعب فردي 😎',
     2 => 'اثنين بس؟ جهّزتلكم الفقرات اللي تمشي على اثنين ⚔️',
     _ => HostLines.pick(HostLines.setup),
   };
@@ -200,12 +197,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
                     children: [
                       if (group) ...[
-                        const _SectionTitle('نوع السهرة'),
+                        const SetupTitle('نوع السهرة'),
                         Row(
                           spacing: _between,
                           children: [
                             Expanded(
-                              child: _Choice(
+                              child: SetupChoice(
                                 picture: PlayerAvatar(emoji: '', avatar: playerAvatars[2], color: AppColors.gold, size: SetupScreen._face),
                                 label: 'كل واحد لحاله',
                                 selected: s.mode == GameMode.solo,
@@ -213,7 +210,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               ),
                             ),
                             Expanded(
-                              child: _Choice(
+                              child: SetupChoice(
                                 picture: SizedBox(
                                   width: 86,
                                   height: SetupScreen._face,
@@ -246,13 +243,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         ],
                         const SizedBox(height: 18),
                       ],
-                      const _SectionTitle('طول السهرة'),
+                      const SetupTitle('طول السهرة'),
                       Row(
                         spacing: _between,
                         children: [
                           for (final l in GameLength.values)
                             Expanded(
-                              child: _Choice(
+                              child: SetupChoice(
                                 label: l.label,
                                 sub: '${remote[l.rounds]} جولات',
                                 selected: s.length == l,
@@ -262,7 +259,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         ],
                       ),
                       const SizedBox(height: 18),
-                      const _SectionTitle('الفقرات'),
+                      const SetupTitle('الفقرات'),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Row(
@@ -323,7 +320,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           ),
                         ),
                       const SizedBox(height: 12),
-                      if (n >= RoundType.wheel.minPlayers && remote.isOn(RoundType.wheel))
+                      if (remote.isOn(RoundType.wheel))
                         SwitchRow(
                           picture: const CoverPicture(GameArt.wheelCover, emoji: '🎡', art: GameArt.wheel),
                           title: 'عجلة الحكم',
@@ -362,7 +359,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         ),
                       ],
                       const SizedBox(height: 18),
-                      const _SectionTitle('الباقة'),
+                      const SetupTitle('الباقة'),
                       Wrap(
                         alignment: WrapAlignment.center,
                         spacing: 9,
@@ -422,53 +419,6 @@ class _MiniToggle extends StatelessWidget {
       ),
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 9), child: WovenTitle(text, size: 27));
-}
-
-/// One of two or three to pick from. The one that is picked is lit.
-class _Choice extends StatelessWidget {
-  const _Choice({required this.label, required this.selected, required this.onTap, this.picture, this.sub});
-  final String label;
-  final Widget? picture;
-  final String? sub;
-  final bool selected;
-  final VoidCallback onTap;
-
-  static final _lit = SlabLook.of(AppColors.orange, text: Colors.white);
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    child: PressSlab(
-      look: selected ? _lit : SlabLook.night,
-      rim: selected ? AppColors.gold : null,
-      radius: 20,
-      quiet: selected,
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
-      child: SizedBox(
-        width: double.infinity,
-        child: Column(
-          children: [
-            if (picture case final picture?) ...[picture, const SizedBox(height: 4)],
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(label, style: AppText.big.copyWith(fontSize: 21, height: 1.3, color: selected ? Colors.white : AppColors.cream)),
-            ),
-            if (sub case final sub?) Text(sub, style: AppText.small.copyWith(fontSize: 14.5, height: 1.25, color: selected ? Colors.white : AppColors.sand)),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// Who is in which team: a tap sends someone over to the other.
@@ -568,64 +518,4 @@ class _TeamMember extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// A pack of questions: its sign on a coin, and its name.
-class PackChip extends StatelessWidget {
-  const PackChip({super.key, required this.pack, required this.selected, required this.featured, required this.onTap});
-  final ContentPack pack;
-  final bool selected;
-
-  /// The one to look at now: it gets a star and a gold rim.
-  final bool featured;
-  final VoidCallback onTap;
-
-  static const _coin = 40.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final look = !pack.on
-        ? SlabLook.off
-        : selected
-        ? SlabLook.right
-        : SlabLook.violet;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          PressSlab(
-            look: look,
-            rim: featured ? AppColors.gold : null,
-            radius: 19,
-            depth: 5,
-            // What says that it is closed has a sound of its own.
-            quiet: !pack.on,
-            onTap: onTap,
-            padding: const EdgeInsetsDirectional.fromSTEB(5, 3, 13, 3),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 7,
-              children: [
-                Medal(
-                  size: _coin,
-                  look: pack.on ? SlabLook.gold : SlabLook.off,
-                  core: SlabLook.night,
-                  child: pack.art == null
-                      ? Text(pack.emoji, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 18, height: 1.2))
-                      : ContentPictures(
-                          child: GameIcon(emoji: pack.emoji, asset: pack.art, size: 23, light: pack.on ? 1 : .5),
-                        ),
-                ),
-                Text(pack.name, style: AppText.big.copyWith(fontSize: 19, height: 1.3, color: look.text)),
-                if (!pack.on) Icon(Icons.lock_rounded, size: 18, color: look.text),
-              ],
-            ),
-          ),
-          if (featured) PositionedDirectional(top: -10, start: -6, child: IgnorePointer(child: ArtImage(GameArt.star, width: 26, height: 26))),
-        ],
-      ),
-    );
-  }
 }

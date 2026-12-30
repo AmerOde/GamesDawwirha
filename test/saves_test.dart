@@ -15,6 +15,7 @@ import 'package:majlis/core/saves.dart';
 import 'package:majlis/core/sfx.dart';
 import 'package:majlis/daily/daily_puzzle.dart';
 import 'package:majlis/features/players/players_screen.dart';
+import 'package:majlis/features/setup/setup_pieces.dart';
 import 'package:majlis/features/setup/setup_screen.dart';
 import 'package:majlis/game/game_controller.dart';
 import 'package:majlis/game/models.dart';
@@ -102,6 +103,7 @@ void main() {
           'remote': 'remote_v1',
           'lot': 'lot_v1',
           'content': 'content_v1',
+          'solo': 'solo_v1',
         },
       );
     });

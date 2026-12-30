@@ -25,12 +25,11 @@ class ProverbRound extends RoundSpec {
   List<String> get intro => ProverbLines.intro;
 
   @override
-  List<String> rules(GameState game) {
-    final points = PartyNumbers.proverbPoints * game.multiplier;
-    return game.alone
-        ? ['سلّوم يقول أول المثل', 'كمّله بصوت عالي، وبعدها اكشف الجواب', 'عرفته؟ اكبس على صورتك: $points نقطة']
-        : ['سلّوم يقول أول المثل', 'أسرع واحد يصرخ بالكمّلة', 'ماسك الجوال يختار مين سبق: $points نقطة'];
-  }
+  List<String> rules(GameState game) => [
+    'سلّوم يقول أول المثل',
+    'أسرع واحد يصرخ بالكمّلة',
+    'ماسك الجوال يختار مين سبق: ${PartyNumbers.proverbPoints * game.multiplier} نقطة',
+  ];
 
   @override
   Widget view(GameState game, {Key? key}) => ProverbRoundView(key: key, game: game);

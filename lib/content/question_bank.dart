@@ -24,9 +24,16 @@ abstract class ContentKind<T extends ContentItem> {
   static const ContentKind<ProverbItem> proverbs = _Plain('proverbs', ProverbItem.fromJson);
   static const ContentKind<DareItem> dares = _Plain('dares', DareItem.fromJson);
   static const dialects = DialectClips();
+  static const ContentKind<RiddleItem> riddles = _Plain('riddles', RiddleItem.fromJson, needed: false);
+  static const ContentKind<PairItem> pairs = _Plain('pairs', PairItem.fromJson, needed: false);
 
-  /// In the order a سهرة shuffles their decks.
-  static const List<ContentKind> values = [trivia, who, act, proverbs, dares, dialects];
+  /// What a سهرة of a group deals from, in the order it shuffles their decks.
+  static const List<ContentKind> party = [trivia, who, act, proverbs, dares, dialects];
+
+  /// What an evening against سلّوم deals from.
+  static const List<ContentKind> solo = [trivia, proverbs, dialects, riddles, pairs];
+
+  static const List<ContentKind> values = [...party, riddles, pairs];
 
   final String file;
 
@@ -54,7 +61,7 @@ abstract class ContentKind<T extends ContentItem> {
 /// whoever wrote it had children and grandparents in mind. One that doesn't
 /// say so is not played.
 class _Plain<T extends ContentItem> extends ContentKind<T> {
-  const _Plain(super.file, this._parse);
+  const _Plain(super.file, this._parse, {super.needed});
   final T Function(Map<String, dynamic> json, String pack) _parse;
 
   @override
@@ -210,6 +217,22 @@ class QuestionDeck<T> {
   }
 
   List<T> drawMany(int n) => [for (var i = 0; i < n; i++) draw()];
+
+  /// What could be dealt next, to pick from: all of the top rank, or the next
+  /// [atLeast] when those are fewer.
+  List<T> next(int atLeast) {
+    if (_pile.length < min(atLeast, _all.length)) _refill();
+    final r = rank;
+    final top = r == null ? _pile.length : _pile.reversed.takeWhile((q) => r(q) == r(_pile.last)).length;
+    return _pile.reversed.take(max(top, atLeast)).toList();
+  }
+
+  /// Deals [item], one of the [next].
+  T take(T item) {
+    _pile.remove(item);
+    onDraw?.call(item);
+    return item;
+  }
 }
 
 final questionBankProvider = FutureProvider<QuestionBank>((ref) async {

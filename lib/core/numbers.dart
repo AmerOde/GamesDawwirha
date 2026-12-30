@@ -21,8 +21,8 @@ abstract final class NameNumbers {
 
 /// The سهرة: one phone, the whole majlis (GAME_DESIGN.md §4).
 abstract final class PartyNumbers {
-  /// One player can play alone (only the rounds that work solo show up).
-  static const minPlayers = 1;
+  /// One alone plays against سلّوم: [SoloNumbers].
+  static const minPlayers = 2;
   static const maxPlayers = 10;
 
   /// Teams, ⚔️ duels and 💰 bets need a real group.
@@ -33,8 +33,7 @@ abstract final class PartyNumbers {
   static const normalRounds = 5;
   static const longRounds = 8;
 
-  /// Turns each in a per-turn round for a player alone, and for two.
-  static const soloTurns = 5;
+  /// Turns each for two, in a round where the phone goes round.
   static const pairTurns = 2;
 
   // Points, all on the scale of ~100 a hit.
@@ -91,6 +90,58 @@ abstract final class PartyNumbers {
   /// rounded to [betStep].
   static const freeBet = 100;
   static const betStep = 10;
+}
+
+/// «تحدّى سلّوم»: an evening for one player, against him. As long as a سهرة of
+/// the same name (see [PartyNumbers]), but every round has steps of its own.
+abstract final class SoloNumbers {
+  /// Evenings to win against one of him before the next one comes.
+  static const winsToOpen = 2;
+
+  /// How many rounds an evening has. The wheel of luck comes after every
+  /// second one, and the last one counts [lastRoundTimes].
+  static const shortRounds = 3;
+  static const normalRounds = 5;
+  static const longRounds = 8;
+
+  /// A pack has to bring so many kinds of rounds, or the others come in too.
+  static const leastKinds = 3;
+
+  /// How many steps a round has.
+  static const quizSteps = 5;
+  static const proverbSteps = 4;
+  static const dialectSteps = 4;
+  static const riddleSteps = 4;
+  static const mindSteps = 5;
+  static const fingerSteps = 4;
+
+  /// A question by its level, 1 to 3, and so much more for every second left.
+  /// A clip in a dialect counts as one of level 2.
+  static const quizPoints = [100, 150, 200];
+  static const quizPerSecond = 10;
+  static const goldenTimes = 2;
+
+  /// The end of a proverb, put together word by word: a wrong word costs
+  /// [proverbSlip].
+  static const proverbSeconds = 30;
+  static const proverbPoints = 150;
+  static const proverbPerSecond = 5;
+  static const proverbSlip = 25;
+
+  /// What is in the pot for a word سلّوم talks around, and what goes over to
+  /// him with every clue after the first and every wrong guess.
+  static const riddlePot = 200;
+  static const riddleStep = 50;
+
+  /// For whoever was right about what the other one takes.
+  static const mindPoints = 150;
+
+  /// For whoever wins a ✋ challenge, and how many seconds to stop the clock at.
+  static const fingerPoints = 150;
+  static const stopAt = 5;
+
+  /// Everything in the last round counts so many times.
+  static const lastRoundTimes = 2;
 }
 
 /// Online rooms, a phone each. The room's rules (firestore.rules) hold the
