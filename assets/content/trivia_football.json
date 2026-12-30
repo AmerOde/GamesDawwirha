@@ -1,7 +1,7 @@
 {
   "pack": "football",
   "type": "trivia",
-  "version": 2,
+  "version": 3,
   "_note": "باقة الكورة: world, Gulf and Arab football. Trivia sourced. level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
   "items": [
     {
@@ -37,37 +37,6 @@
       "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2018"
     },
     {
-      "id": "fbt04",
-      "category": "football",
-      "level": 2,
-      "text": "مين فاز بكأس العالم ٢٠١٤؟",
-      "answer": "ألمانيا",
-      "wrong": ["الأرجنتين", "البرازيل", "هولندا"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2014"
-    },
-    {
-      "id": "fbt05",
-      "category": "football",
-      "level": 2,
-      "text": "مين فاز بكأس العالم ٢٠١٠؟",
-      "answer": "إسبانيا",
-      "wrong": ["هولندا", "ألمانيا", "إيطاليا"],
-      "fact": "هدف النهائي سجّله إنييستا بالوقت الإضافي.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2010"
-    },
-    {
-      "id": "fbt06",
-      "category": "football",
-      "level": 3,
-      "text": "كأس العالم ٢٠١٠ انقام بأي دولة؟",
-      "answer": "جنوب أفريقيا",
-      "wrong": ["مصر", "المغرب", "نيجيريا"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كأس_العالم_لكرة_القدم_2010"
-    },
-    {
       "id": "fbt07",
       "category": "football",
       "level": 2,
@@ -87,46 +56,6 @@
       "wrong": ["ميلان", "بايرن ميونخ", "ليفربول"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/دوري_أبطال_أوروبا"
-    },
-    {
-      "id": "fbt09",
-      "category": "football",
-      "level": 1,
-      "text": "ملعب برشلونة اسمه…؟",
-      "answer": "كامب نو",
-      "wrong": ["سانتياغو برنابيو", "أنفيلد", "أولد ترافورد"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كامب_نو"
-    },
-    {
-      "id": "fbt10",
-      "category": "football",
-      "level": 1,
-      "text": "ملعب ريال مدريد اسمه…؟",
-      "answer": "سانتياغو برنابيو",
-      "wrong": ["كامب نو", "سان سيرو", "الإمارات"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ملعب_سانتياغو_برنابيو"
-    },
-    {
-      "id": "fbt11",
-      "category": "football",
-      "level": 1,
-      "text": "أنفيلد ملعب أي نادي؟",
-      "answer": "ليفربول",
-      "wrong": ["تشيلسي", "أرسنال", "مانشستر سيتي"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أنفيلد"
-    },
-    {
-      "id": "fbt12",
-      "category": "football",
-      "level": 1,
-      "text": "«الهاتريك» يعني اللاعب سجّل كم هدف بالمباراة؟",
-      "answer": "٣",
-      "wrong": ["٢", "٤", "٥"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/هاتريك"
     },
     {
       "id": "fbt13",
@@ -253,16 +182,6 @@
       "source": "https://ar.wikipedia.org/wiki/منتخب_المغرب_لكرة_القدم"
     },
     {
-      "id": "fbt25",
-      "category": "football",
-      "level": 1,
-      "text": "وش لقب منتخب مصر؟",
-      "answer": "الفراعنة",
-      "wrong": ["أسود الأطلس", "النشامى", "العنابي"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/منتخب_مصر_لكرة_القدم"
-    },
-    {
       "id": "fbt26",
       "category": "football",
       "level": 2,
@@ -303,16 +222,6 @@
       "source": "https://ar.wikipedia.org/wiki/ياسين_بونو"
     },
     {
-      "id": "fbt30",
-      "category": "football",
-      "level": 1,
-      "text": "الشوط الواحد بكرة القدم كم دقيقة؟",
-      "answer": "٤٥",
-      "wrong": ["٣٠", "٤٠", "٥٠"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كرة_القدم"
-    },
-    {
       "id": "fbt31",
       "category": "football",
       "level": 2,
@@ -322,6 +231,655 @@
       "fact": "١٣ مرة، كلها مع المدرب أليكس فيرغسون.",
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/الدوري_الإنجليزي_الممتاز"
+    },
+    {
+      "id": "fbt32",
+      "category": "football",
+      "level": 2,
+      "text": "البطاقة الصفرا والحمرا، الحكم اللي اخترعها أخذ الفكرة من وين؟",
+      "answer": "من إشارة المرور",
+      "wrong": ["من علب الكاتشب والخردل", "من علم بلده", "من دفتر المدرسة"],
+      "fact": "كين أستون كان واقف على الإشارة بلندن، وطلعت له الفكرة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Penalty_card"
+    },
+    {
+      "id": "fbt33",
+      "category": "football",
+      "level": 2,
+      "text": "سنة ١٩٦٦ انسرق كأس العالم بإنجلترا. مين اللي لقاه؟",
+      "answer": "كلب اسمه بيكلز",
+      "wrong": ["شرطي متقاعد", "ولد راجع من المدرسة", "عامل نظافة"],
+      "fact": "لقاه ملفوف بجريدة جنب سيارة، وعزموه على حفلة الفوز!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Pickles_(dog)"
+    },
+    {
+      "id": "fbt34",
+      "category": "football",
+      "level": 3,
+      "text": "أسرع هدف بتاريخ كأس العالم، بعد كم ثانية انسجّل؟",
+      "answer": "حوالي ١١ ثانية",
+      "wrong": ["٢٧ ثانية", "٤٠ ثانية", "دقيقة"],
+      "fact": "التركي هاكان شوكور، على كوريا الجنوبية سنة ٢٠٠٢.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Hakan_%C5%9E%C3%BCk%C3%BCr"
+    },
+    {
+      "id": "fbt35",
+      "category": "football",
+      "level": 2,
+      "text": "أكبر نتيجة بتاريخ مباريات المنتخبات؟",
+      "answer": "٣١ مقابل صفر",
+      "wrong": ["١٣ مقابل واحد", "١٧ مقابل صفر", "٢٢ مقابل صفر"],
+      "fact": "أستراليا على ساموا الأمريكية سنة ٢٠٠١، ولاعب واحد جاب ١٣!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Australia_31%E2%80%930_American_Samoa"
+    },
+    {
+      "id": "fbt36",
+      "category": "football",
+      "level": 2,
+      "text": "يوفنتوس قبل الأبيض والأسود، وش كان لون قميصه؟",
+      "answer": "وردي",
+      "wrong": ["أخضر", "برتقالي", "بنفسجي"],
+      "fact": "طلبوا قمصان من إنجلترا، وصلتهم مخططة… وكمّلوا فيها!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Juventus_FC"
+    },
+    {
+      "id": "fbt37",
+      "category": "football",
+      "level": 3,
+      "text": "بكأس العالم ٢٠١٠، مين المنتخب الوحيد اللي ما خسر؟",
+      "answer": "نيوزيلندا",
+      "wrong": ["إسبانيا", "هولندا", "البرازيل"],
+      "fact": "تعادل ٣ مرات وروّح. حتى البطل إسبانيا خسر أول مباراة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/2010_FIFA_World_Cup"
+    },
+    {
+      "id": "fbt38",
+      "category": "football",
+      "level": 2,
+      "text": "روجيريو سيني سجّل ١٢٩ هدف بمسيرته. وش كان مركزه؟",
+      "answer": "حارس مرمى",
+      "wrong": ["رأس حربة", "جناح", "مدافع"],
+      "fact": "البرازيلي كان يسدّد الضربات الحرة وضربات الجزاء بنفسه.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Rog%C3%A9rio_Ceni"
+    },
+    {
+      "id": "fbt39",
+      "category": "football",
+      "level": 2,
+      "text": "علم إيطاليا ما فيه أزرق. ليش منتخبهم يلبس أزرق؟",
+      "answer": "لون عائلة ملكية قديمة",
+      "wrong": ["لون البحر", "غلطة من المصنع", "قرعة قبل أول مباراة"],
+      "fact": "أزرق «سافوي»، العائلة اللي كانت تحكم إيطاليا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Italy_national_football_team"
+    },
+    {
+      "id": "fbt40",
+      "category": "football",
+      "level": 3,
+      "text": "أول لاعب بالعالم وصل ٢٠٠ مباراة دولية، من أي بلد؟",
+      "answer": "الكويت",
+      "wrong": ["البرتغال", "الأرجنتين", "مصر"],
+      "fact": "بدر المطوع، نجم الأزرق، قبل كريستيانو وميسي!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/List_of_men's_footballers_with_100_or_more_international_caps"
+    },
+    {
+      "id": "fbt41",
+      "category": "football",
+      "level": 2,
+      "text": "كأس العالم الذهبي، كم وزنه تقريباً؟",
+      "answer": "٦ كيلو",
+      "wrong": ["كيلو ونص", "١٢ كيلو", "٢٠ كيلو"],
+      "fact": "ذهب عيار ١٨. يعني حتى الفرحة لها وزن!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/FIFA_World_Cup_Trophy"
+    },
+    {
+      "id": "fbt42",
+      "category": "football",
+      "level": 3,
+      "text": "أيام الحرب العالمية، وين انخبّى كأس العالم؟",
+      "answer": "بعلبة جزمة تحت السرير",
+      "wrong": ["ببنك سويسري", "بقاع بحيرة", "ببيت ملك إيطاليا"],
+      "fact": "خبّاه مسؤول إيطالي ببيته عشان ما ينسرق.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/FIFA_World_Cup_Trophy"
+    },
+    {
+      "id": "fbt43",
+      "category": "football",
+      "level": 2,
+      "text": "ضربة «بانينكا» الهادية بنص المرمى، مسمّاة على…؟",
+      "answer": "لاعب تشيكي",
+      "wrong": ["مدينة إيطالية", "رقصة برازيلية", "نوع آيسكريم"],
+      "fact": "سوّاها بنهائي يورو ١٩٧٦، والحارس طار للجهة الغلط.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Anton%C3%ADn_Panenka"
+    },
+    {
+      "id": "fbt44",
+      "category": "football",
+      "level": 3,
+      "text": "الحارس الوحيد اللي أخذ الكرة الذهبية؟",
+      "answer": "ليف ياشين",
+      "wrong": ["بوفون", "كاسياس", "مانويل نوير"],
+      "fact": "لقبه «العنكبوت الأسود»، لأن لبسه غامق من فوق لتحت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Lev_Yashin"
+    },
+    {
+      "id": "fbt45",
+      "category": "football",
+      "level": 3,
+      "text": "غاري لينيكر لعب ١٦ سنة. كم بطاقة أخذ بحياته؟",
+      "answer": "ولا وحدة",
+      "wrong": ["وحدة", "خمس", "عشر"],
+      "fact": "لا صفرا ولا حمرا، بأكثر من ٦٥٠ مباراة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Gary_Lineker"
+    },
+    {
+      "id": "fbt46",
+      "category": "football",
+      "level": 2,
+      "text": "بيليه فاز بأول كأس عالم له وهو عمره كم؟",
+      "answer": "١٧ سنة",
+      "wrong": ["٢٠ سنة", "٢٢ سنة", "٢٥ سنة"],
+      "fact": "سجّل هدفين بالنهائي، وبعد الصافرة أغمي عليه من الفرحة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Pel%C3%A9"
+    },
+    {
+      "id": "fbt47",
+      "category": "football",
+      "level": 3,
+      "text": "أكثر أهداف سجّلها لاعب بنسخة وحدة من كأس العالم؟",
+      "answer": "١٣",
+      "wrong": ["٨", "١٠", "١٧"],
+      "fact": "الفرنسي جوست فونتين سنة ١٩٥٨، وهو مولود بمراكش.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Just_Fontaine"
+    },
+    {
+      "id": "fbt48",
+      "category": "football",
+      "level": 2,
+      "text": "أول عقد بين ميسي وبرشلونة انكتب على…؟",
+      "answer": "منديل ورق",
+      "wrong": ["ورقة امتحان", "ظهر صورة", "قميص"],
+      "fact": "كان عمره ١٣ سنة، وما كان قدّامهم ورقة ثانية!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Lionel_Messi"
+    },
+    {
+      "id": "fbt49",
+      "category": "football",
+      "level": 2,
+      "text": "كريستيانو رونالدو، أبوه سمّاه على مين؟",
+      "answer": "رونالد ريغان",
+      "wrong": ["رونالدو البرازيلي", "جدّه", "مغنّي برتغالي"],
+      "fact": "كان ممثل أفلام قبل لا يصير رئيس أمريكا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo"
+    },
+    {
+      "id": "fbt50",
+      "category": "football",
+      "level": 1,
+      "text": "البوق اللي جنّن الناس بكأس العالم ٢٠١٠، وش اسمه؟",
+      "answer": "فوفوزيلا",
+      "wrong": ["مزمار", "كازو", "كلاكسون"],
+      "fact": "بلاستيك، وطوله حوالي ٦٥ سم، وله نغمة وحدة بس!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Vuvuzela"
+    },
+    {
+      "id": "fbt51",
+      "category": "football",
+      "level": 1,
+      "text": "«بول» توقّع صح كل مباريات ألمانيا بكأس العالم ٢٠١٠. وش هو؟",
+      "answer": "أخطبوط",
+      "wrong": ["محلّل رياضي", "ببغاء", "قطو"],
+      "fact": "كان يختار الفايز من صندوقين فيهم أكل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Paul_the_Octopus"
+    },
+    {
+      "id": "fbt52",
+      "category": "football",
+      "level": 2,
+      "text": "ميلان وإنتر، أشرس منافسين، يتشاركون بـ…؟",
+      "answer": "الملعب",
+      "wrong": ["المدرّب", "لون القميص", "رئيس النادي"],
+      "fact": "«سان سيرو»، واسمه الرسمي «جوزيبي مياتزا».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/San_Siro"
+    },
+    {
+      "id": "fbt53",
+      "category": "football",
+      "level": 3,
+      "text": "بوكا جونيورز احتاروا بلون القميص، فأخذوا ألوان…؟",
+      "answer": "أول سفينة توصل الميناء",
+      "wrong": ["أول سيارة تمرّ", "أول مشجّع يدخل", "باقي صبغ الملعب"],
+      "fact": "وصلت سفينة سويدية، فصاروا أزرق وأصفر لين اليوم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Boca_Juniors"
+    },
+    {
+      "id": "fbt54",
+      "category": "football",
+      "level": 3,
+      "text": "نادي ميلان الإيطالي، اللي أسّسه من أي بلد؟",
+      "answer": "إنجلترا",
+      "wrong": ["سويسرا", "فرنسا", "إيطاليا"],
+      "fact": "هربرت كيلبن، سنة ١٨٩٩.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/AC_Milan"
+    },
+    {
+      "id": "fbt55",
+      "category": "football",
+      "level": 2,
+      "text": "كلمة «ريال» بـ«ريال مدريد» وش معناها؟",
+      "answer": "ملكي",
+      "wrong": ["حقيقي", "كبير", "نادي"],
+      "fact": "لقب عطاه ملك إسبانيا للنادي سنة ١٩٢٠.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Real_Madrid_CF"
+    },
+    {
+      "id": "fbt56",
+      "category": "football",
+      "level": 3,
+      "text": "أتلتيك بلباو ما يلعّب إلا لاعبين…؟",
+      "answer": "من إقليم الباسك",
+      "wrong": ["مولودين بالنادي", "أعمارهم تحت ٣٠", "يتكلمون ٣ لغات"],
+      "fact": "ومع كذا، من يوم بدا الدوري ما هبط ولا مرة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Athletic_Bilbao"
+    },
+    {
+      "id": "fbt57",
+      "category": "football",
+      "level": 2,
+      "text": "بيبيتو بكأس العالم ١٩٩٤ احتفل بهدفه كأنه…؟",
+      "answer": "يهزّ طفل",
+      "wrong": ["يصيد سمك", "يسوق سيكل", "يتصوّر"],
+      "fact": "ولده كان مولود قبلها بأيام، والعالم كله قلّد الحركة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Bebeto"
+    },
+    {
+      "id": "fbt58",
+      "category": "football",
+      "level": 2,
+      "text": "أول تميمة بتاريخ كأس العالم، سنة ١٩٦٦، كانت…؟",
+      "answer": "أسد",
+      "wrong": ["ديك", "برتقالة", "كورة بعيون"],
+      "fact": "اسمه «ويلي»، والبطولة كانت بإنجلترا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/World_Cup_Willie"
+    },
+    {
+      "id": "fbt59",
+      "category": "football",
+      "level": 1,
+      "text": "«لعيب» تميمة كأس العالم ٢٠٢٢، وش هو؟",
+      "answer": "غترة",
+      "wrong": ["صقر", "جمل", "دلّة"],
+      "fact": "غترة بيضا تطير وتلعب كورة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/La'eeb"
+    },
+    {
+      "id": "fbt60",
+      "category": "football",
+      "level": 3,
+      "text": "كورة كأس العالم ١٩٧٠، ليش كانت أبيض وأسود؟",
+      "answer": "عشان تبان بالتلفزيون",
+      "wrong": ["كانت أرخص", "عشان ما تتوسّخ", "عشان لون الفيفا"],
+      "fact": "أغلب التلفزيونات وقتها كانت بدون ألوان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Adidas_Telstar"
+    },
+    {
+      "id": "fbt61",
+      "category": "football",
+      "level": 3,
+      "text": "ليستر سيتي فاز بالدوري الإنجليزي ٢٠١٦. كم كانت فرصته؟",
+      "answer": "١ من ٥٠٠٠",
+      "wrong": ["١ من ١٠", "١ من ١٠٠", "١ من ٥٠٠"],
+      "fact": "الموسم اللي قبله نجا من الهبوط بآخر الجولات.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Leicester_City_F.C."
+    },
+    {
+      "id": "fbt62",
+      "category": "football",
+      "level": 3,
+      "text": "قبل كريستيانو، مين كان أكثر لاعب سجّل مع منتخبه؟",
+      "answer": "علي دائي",
+      "wrong": ["بيليه", "ميسي", "مارادونا"],
+      "fact": "الإيراني سجّل ١٠٨ أهداف، ورقمه صمد لين ٢٠٢١.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ali_Daei"
+    },
+    {
+      "id": "fbt63",
+      "category": "football",
+      "level": 3,
+      "text": "ملعب دخل غينيس كأكبر ملعب كورة مسقوف. بأي مدينة؟",
+      "answer": "الرياض",
+      "wrong": ["لندن", "الدوحة", "ميونخ"],
+      "fact": "«المملكة أرينا»، ويساع حوالي ٣٠ ألف متفرّج.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Kingdom_Arena"
+    },
+    {
+      "id": "fbt64",
+      "category": "football",
+      "level": 2,
+      "text": "منتخبات أوروبا كيف راحت لأول كأس عالم سنة ١٩٣٠؟",
+      "answer": "بالسفينة",
+      "wrong": ["بالطيارة", "بالقطار", "ما راحت ولا وحدة"],
+      "fact": "البطولة كانت بالأوروغواي، ورا المحيط الأطلسي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/1930_FIFA_World_Cup"
+    },
+    {
+      "id": "fbt65",
+      "category": "football",
+      "level": 3,
+      "text": "بنهائي ١٩٣٠ الفريقين تهاوشوا: بكورة مين نلعب؟ وش الحل؟",
+      "answer": "شوط بكورة هذا وشوط بهذا",
+      "wrong": ["لعبوا بكورة سلة", "قرعة", "اشتروا كورة جديدة"],
+      "fact": "الأرجنتين فازت بشوط كورتها، والأوروغواي بشوط كورتها… وبالكأس!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/1930_FIFA_World_Cup_final"
+    },
+    {
+      "id": "fbt66",
+      "category": "football",
+      "level": 2,
+      "text": "أندية كثيرة ما تعطي رقم ١٢ لأي لاعب. ليش؟",
+      "answer": "محجوز للجمهور",
+      "wrong": ["رقم نحس", "للحارس الاحتياطي", "محجوز للمدرّب"],
+      "fact": "لأن الجمهور هو «اللاعب رقم ١٢».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/List_of_retired_numbers_in_association_football"
+    },
+    {
+      "id": "fbt67",
+      "category": "football",
+      "level": 3,
+      "text": "إيطاليا وصلت نهائي يورو ١٩٦٨ بعد تعادل، عن طريق…؟",
+      "answer": "رمي عملة",
+      "wrong": ["ضربات الترجيح", "مباراة ثانية", "تصويت الحكام"],
+      "fact": "ما كان فيه ضربات ترجيح، فوجه العملة قرّر!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/UEFA_Euro_1968"
+    },
+    {
+      "id": "fbt68",
+      "category": "football",
+      "level": 2,
+      "text": "مؤسس برشلونة، كيف لقى أول لاعبين للنادي؟",
+      "answer": "إعلان بجريدة",
+      "wrong": ["سأل بسوق السمك", "بطولة تنس", "من جيرانه"],
+      "fact": "سويسري اسمه غامبر، نزّل الإعلان سنة ١٨٩٩.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/FC_Barcelona"
+    },
+    {
+      "id": "fbt69",
+      "category": "football",
+      "level": 2,
+      "text": "هدف مارادونا اللي سمّوه «هدف القرن»، كان على مين؟",
+      "answer": "إنجلترا",
+      "wrong": ["البرازيل", "ألمانيا", "إيطاليا"],
+      "fact": "ركض من نص ملعبه وراوغهم واحد واحد، بـ١٠ ثواني.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Argentina_v_England_(1986_FIFA_World_Cup)"
+    },
+    {
+      "id": "fbt70",
+      "category": "football",
+      "level": 2,
+      "text": "محمد صلاح كم مرة أخذ هدّاف الدوري الإنجليزي؟",
+      "answer": "٤",
+      "wrong": ["١", "٢", "٧"],
+      "fact": "وهو أكثر لاعب أجنبي سجّل بتاريخ البريميرليغ.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mohamed_Salah"
+    },
+    {
+      "id": "fbt71",
+      "category": "football",
+      "level": 1,
+      "text": "أكثر نادي فاز بدوري أبطال أفريقيا؟",
+      "answer": "الأهلي المصري",
+      "wrong": ["الزمالك", "الترجي", "الوداد"],
+      "fact": "١٢ مرة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Al_Ahly_SC"
+    },
+    {
+      "id": "fbt72",
+      "category": "football",
+      "level": 2,
+      "text": "بنهائي كأس آسيا ٢٠٢٣، أهداف قطر الثلاثة كانت كلها…؟",
+      "answer": "ضربات جزاء",
+      "wrong": ["من ركنيات", "بالرأس", "من نص الملعب"],
+      "fact": "أكرم عفيف سجّل الثلاث، وطلع هدّاف البطولة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/2023_AFC_Asian_Cup_final"
+    },
+    {
+      "id": "fbt73",
+      "category": "football",
+      "level": 3,
+      "text": "بكأس العالم ١٩٨٢، لاعبين الكويت وقفوا فجأة لأنهم سمعوا…؟",
+      "answer": "صافرة من الجمهور",
+      "wrong": ["جرس", "طيارة", "إذاعة الملعب"],
+      "fact": "فرنسا سجّلت، والشيخ فهد نزل الملعب، والحكم لغى الهدف!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/1982_FIFA_World_Cup"
+    },
+    {
+      "id": "fbt74",
+      "category": "football",
+      "level": 2,
+      "text": "أول منتخب عربي لعب بكأس العالم؟",
+      "answer": "مصر",
+      "wrong": ["المغرب", "الكويت", "تونس"],
+      "fact": "سنة ١٩٣٤. وكان بيلعب ١٩٣٠ بس عاصفة منعته يسافر!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Egypt_national_football_team"
+    },
+    {
+      "id": "fbt75",
+      "category": "football",
+      "level": 3,
+      "text": "أول منتخب عربي فاز بمباراة بكأس العالم؟",
+      "answer": "تونس",
+      "wrong": ["المغرب", "السعودية", "الجزائر"],
+      "fact": "غلبت المكسيك ٣-١ سنة ١٩٧٨.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tunisia_national_football_team"
+    },
+    {
+      "id": "fbt76",
+      "category": "football",
+      "level": 2,
+      "text": "مين سجّل هدف الفوز للسعودية على الأرجنتين ٢٠٢٢؟",
+      "answer": "سالم الدوسري",
+      "wrong": ["صالح الشهري", "فراس البريكان", "سلمان الفرج"],
+      "fact": "والأرجنتين كان لها ٣٦ مباراة ما خسرت!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_Group_C"
+    },
+    {
+      "id": "fbt77",
+      "category": "football",
+      "level": 3,
+      "text": "حكم بكأس العالم ٢٠٠٦ غلط، وعطى نفس اللاعب كم بطاقة صفرا؟",
+      "answer": "٣",
+      "wrong": ["٢", "٤", "٥"],
+      "fact": "الإنجليزي غراهام بول، وبعدها ترك بطولات المنتخبات.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Graham_Poll"
+    },
+    {
+      "id": "fbt78",
+      "category": "football",
+      "level": 2,
+      "text": "زيدان بآخر مباراة بحياته انطرد لأنه…؟",
+      "answer": "نطح لاعب",
+      "wrong": ["رمى الكورة عالجمهور", "ضحك على الحكم", "بدّل قميصه"],
+      "fact": "بنهائي كأس العالم ٢٠٠٦، والكأس راح لإيطاليا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Zinedine_Zidane"
+    },
+    {
+      "id": "fbt79",
+      "category": "football",
+      "level": 2,
+      "text": "أغلى صفقة بتاريخ الكورة، مين اللاعب؟",
+      "answer": "نيمار",
+      "wrong": ["مبابي", "كريستيانو", "ميسي"],
+      "fact": "٢٢٢ مليون يورو، من برشلونة لباريس سنة ٢٠١٧.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/List_of_most_expensive_association_football_transfers"
+    },
+    {
+      "id": "fbt80",
+      "category": "football",
+      "level": 3,
+      "text": "أول واحد فاز بكأس العالم لاعب، وبعدين مدرّب؟",
+      "answer": "ماريو زاغالو",
+      "wrong": ["بيليه", "بيكنباور", "مارادونا"],
+      "fact": "لاعب ١٩٥٨ و١٩٦٢، ومدرّب ١٩٧٠، وكلها مع البرازيل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/M%C3%A1rio_Zagallo"
+    },
+    {
+      "id": "fbt81",
+      "category": "football",
+      "level": 3,
+      "text": "أقدم نادي كورة لسا يلعب، من أي مدينة؟",
+      "answer": "شيفيلد",
+      "wrong": ["لندن", "مانشستر", "ليفربول"],
+      "fact": "تأسس سنة ١٨٥٧، واليوم يلعب بالدرجة التاسعة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sheffield_F.C."
+    },
+    {
+      "id": "fbt82",
+      "category": "football",
+      "level": 3,
+      "text": "أكثر منتخب فاز بكأس العالم للسيدات؟",
+      "answer": "أمريكا",
+      "wrong": ["ألمانيا", "اليابان", "إسبانيا"],
+      "fact": "٤ مرات، آخرها سنة ٢٠١٩.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/FIFA_Women's_World_Cup"
+    },
+    {
+      "id": "fbt83",
+      "category": "football",
+      "level": 3,
+      "text": "البرازيل والأوروغواي ١٩٥٠، تقريباً كم واحد حضر بالملعب؟",
+      "answer": "٢٠٠ ألف",
+      "wrong": ["٦٠ ألف", "١٠٠ ألف", "٥٠٠ ألف"],
+      "fact": "والبرازيل خسرت على أرضها، وصار حداد بالبلد كله.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Uruguay_v_Brazil_(1950_FIFA_World_Cup)"
+    },
+    {
+      "id": "fbt84",
+      "category": "football",
+      "level": 2,
+      "text": "مين يركض أكثر واحد بالفريق عادة؟",
+      "answer": "لاعب الوسط",
+      "wrong": ["المهاجم", "المدافع", "الحكم"],
+      "fact": "لأنه يهجم ويدافع بنفس الوقت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Midfielder"
+    },
+    {
+      "id": "fbt85",
+      "category": "football",
+      "level": 3,
+      "text": "«هاتريك» يعني ٣ أهداف. ووش قصة كلمة «هات» فيها؟",
+      "answer": "قبّعة هدية للاعب",
+      "wrong": ["اسم حكم قديم", "صرخة الجمهور", "اسم ملعب"],
+      "fact": "سنة ١٨٥٨ جمهور الكريكت جمع فلوس، واشترى للاعب قبّعة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Hat-trick"
+    },
+    {
+      "id": "fbt86",
+      "category": "football",
+      "level": 2,
+      "text": "أكثر نادي فاز بدوري أبطال آسيا؟",
+      "answer": "الهلال السعودي",
+      "wrong": ["السد القطري", "أوراوا الياباني", "الاتحاد السعودي"],
+      "fact": "٤ مرات: ١٩٩١ و٢٠٠٠ و٢٠١٩ و٢٠٢١.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/AFC_Champions_League_Elite"
+    },
+    {
+      "id": "fbt87",
+      "category": "football",
+      "level": 1,
+      "text": "أي نادي عربي طلّع مانشستر سيتي من كأس العالم للأندية ٢٠٢٥؟",
+      "answer": "الهلال",
+      "wrong": ["الأهلي المصري", "الوداد", "العين"],
+      "fact": "من دور الـ١٦، والعالم كله نزّل الجوال وتفرّج.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/2025_FIFA_Club_World_Cup"
+    },
+    {
+      "id": "fbt88",
+      "category": "football",
+      "level": 3,
+      "text": "نادي الهلال السعودي وش كان اسمه أول؟",
+      "answer": "الأولمبي",
+      "wrong": ["النجمة", "الفتح", "العاصمة"],
+      "fact": "الملك سعود سمّاه الهلال بنهاية ١٩٥٨.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Al_Hilal_SFC"
+    },
+    {
+      "id": "fbt89",
+      "category": "football",
+      "level": 2,
+      "text": "«الأفيال» لقب أي منتخب أفريقي؟",
+      "answer": "ساحل العاج",
+      "wrong": ["الكاميرون", "السنغال", "نيجيريا"],
+      "fact": "والبلد كله اسمه من ناب الفيل: العاج!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ivory_Coast_national_football_team"
+    },
+    {
+      "id": "fbt90",
+      "category": "football",
+      "level": 2,
+      "text": "نهائي كأس العرب ٢٠٢٥ كان بين المغرب ومين؟",
+      "answer": "الأردن",
+      "wrong": ["السعودية", "مصر", "الجزائر"],
+      "fact": "المغرب فازت ٣-٢ بعد الوقت الإضافي. نهائي يوقّف القلب!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/2025_FIFA_Arab_Cup"
     }
   ]
 }

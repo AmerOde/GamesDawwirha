@@ -31,6 +31,7 @@ class ContentPack {
     this.opens = true,
     this.has = const {},
     this.line = '',
+    this.says = const {},
   });
 
   factory ContentPack.fromJson(Map<String, dynamic> j) {
@@ -63,7 +64,17 @@ class ContentPack {
       opens: opens,
       has: opens ? j.texts('has').toSet() : const {},
       line: opens ? j.text('line') : '',
+      says: opens ? _sayings(j) : const {},
     );
+  }
+
+  static Map<String, List<String>> _sayings(Map<String, dynamic> j) {
+    final says = <String, List<String>>{};
+    if (j['says'] == null) return says;
+    for (final s in j.objects('says')) {
+      (says[s.text('round')] ??= []).add(s.text('text'));
+    }
+    return says;
   }
 
   /// The pack every سهرة plays from: the chosen one's own items come on top of
@@ -72,7 +83,7 @@ class ContentPack {
 
   /// All that a card may say. The [limits] are not for the base pack.
   static const limits = {'from', 'to', 'countries', 'share', 'app', 'access'};
-  static const fields = {'id', 'name', 'emoji', 'art', 'state', 'has', 'line', ...limits};
+  static const fields = {'id', 'name', 'emoji', 'art', 'state', 'has', 'line', 'says', ...limits};
 
   /// In the names of its files, and saved with every group: it never changes.
   final String id;
@@ -107,6 +118,10 @@ class ContentPack {
 
   /// What سلّوم says when it is picked.
   final String line;
+
+  /// What he says when he presents a round of it, by the kind of content that
+  /// the round deals (`ContentKind.file`). Without any, he says the usual.
+  final Map<String, List<String>> says;
 
   /// It can be played right now.
   bool get on => opens && isNowIn(from, to);

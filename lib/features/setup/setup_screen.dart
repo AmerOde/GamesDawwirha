@@ -41,7 +41,8 @@ import '../../widgets/slab.dart';
 import 'round_tiles.dart';
 import 'setup_pieces.dart';
 
-/// "إعداد السهرة": solo or teams, length, which rounds, the wheel, pack.
+/// "إعداد السهرة": solo or teams, length, the pack and which of its rounds,
+/// and what comes between them.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
 
@@ -99,22 +100,29 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   /// An iPhone follows five fingers at once; an iPad and Android phones ten.
   int? get _touches => defaultTargetPlatform == TargetPlatform.iOS && MediaQuery.sizeOf(context).shortestSide < 600 ? 5 : null;
 
+  /// The card of the pack that [s] is played with, once the cards are there.
+  ContentPack? _themeOf(GameSettings s) => switch (ref.read(packsProvider).value) {
+    null => null,
+    final packs => packToPlay(packs, s.pack),
+  };
+
   /// [s] with only what this group can play on this phone now.
-  GameSettings _fit(GameSettings s) => s.fitTo(ref.read(rosterProvider).length, touches: _touches, remote: ref.read(remoteProvider));
+  GameSettings _fit(GameSettings s) => s.fitTo(ref.read(rosterProvider).length, touches: _touches, remote: ref.read(remoteProvider), theme: _themeOf(s));
 
   Future<void> _start() async {
     if (_starting) return;
     setState(() => _starting = true);
-    final picked = _fit(ref.read(settingsProvider));
     // Questions that did not load early are asked for again. Without the packs
     // the group has not seen what there is: that is said below.
     if (ref.read(questionBankProvider).hasError && !ref.read(packCardsProvider).hasError) ref.invalidate(questionBankProvider);
     try {
       final packs = await ref.read(packsProvider.future);
-      final settings = picked.copyWith(pack: packToPlay(packs, picked.pack).id);
+      final picked = _fit(ref.read(settingsProvider)), theme = packToPlay(packs, picked.pack), settings = picked.copyWith(pack: theme.id);
       final bank = await ref.read(questionBankProvider.future);
       final seen = await ref.read(seenStoreProvider.future);
-      ref.read(gameProvider.notifier).start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, seen: seen);
+      ref
+          .read(gameProvider.notifier)
+          .start(roster: ref.read(rosterProvider), settings: settings, teams: ref.read(teamsProvider), bank: bank, theme: theme, seen: seen);
       // The wheel opens on the first poster, as on every one after it.
       if (mounted) WheelWipe.over(context, () => mounted ? swapScreen(context, const GameScreen()) : null);
     } catch (e, st) {
@@ -149,14 +157,14 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final roster = ref.watch(rosterProvider);
     final n = roster.length;
     final remote = ref.watch(remoteProvider);
+    final packs = ref.watch(packsProvider).value ?? const <ContentPack>[];
     // What this group can play; the stored settings keep the rest for later.
-    final s = _fit(ref.watch(settingsProvider));
-    final ok = GameSettings.roundsFor(n, touches: _touches, remote: remote);
+    final s = _fit(ref.watch(settingsProvider)), theme = _themeOf(s);
+    final able = GameSettings.roundsFor(n, touches: _touches, remote: remote), ok = GameSettings.roundsFor(n, touches: _touches, remote: remote, pack: theme);
     final group = n >= PartyNumbers.groupMinPlayers;
     final settings = ref.read(settingsProvider.notifier);
     final teams = ref.watch(teamsProvider);
     final teamsValid = s.mode == GameMode.solo || Team.values.every((t) => roster.any((p) => teams[p.id] == t));
-    final packs = ref.watch(packsProvider).value ?? const <ContentPack>[];
 
     return Scaffold(
       body: NightBackground(
@@ -259,6 +267,17 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         ],
                       ),
                       const SizedBox(height: 18),
+                      const SetupTitle('الباقة'),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 9,
+                        runSpacing: 9,
+                        children: [
+                          for (final p in packs)
+                            if (p.shown) PackChip(pack: p, selected: p == theme, featured: p.id == remote.featuredPack, onTap: () => _pickPack(p)),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
                       const SetupTitle('الفقرات'),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
@@ -310,14 +329,15 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           );
                         },
                       ),
-                      if (_touches case final t? when n > t && remote.isOn(RoundType.fingers))
+                      for (final note in [
+                        if (theme != null)
+                          for (final t in able.difference(ok)) '${t.emoji} «${t.label}» مو من باقة ${theme.name}',
+                        if (_touches case final t? when n > t && remote.isOn(RoundType.fingers))
+                          '${RoundType.fingers.emoji} «${RoundType.fingers.label}» على الآيفون لين $t لاعبين',
+                      ])
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            '${RoundType.fingers.emoji} «${RoundType.fingers.label}» على الآيفون لين $t لاعبين',
-                            style: AppText.small,
-                            textAlign: TextAlign.center,
-                          ),
+                          child: Text(note, style: AppText.small, textAlign: TextAlign.center),
                         ),
                       const SizedBox(height: 12),
                       if (remote.isOn(RoundType.wheel))
@@ -358,18 +378,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           },
                         ),
                       ],
-                      const SizedBox(height: 18),
-                      const SetupTitle('الباقة'),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 9,
-                        runSpacing: 9,
-                        children: [
-                          for (final p in packs)
-                            if (p.shown)
-                              PackChip(pack: p, selected: p == packToPlay(packs, s.pack), featured: p.id == remote.featuredPack, onTap: () => _pickPack(p)),
-                        ],
-                      ),
                     ],
                   ),
                 ),

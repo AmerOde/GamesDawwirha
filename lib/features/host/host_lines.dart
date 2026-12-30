@@ -10,12 +10,12 @@ abstract final class HostLines {
   static final _last = <List<String>, String>{};
 
   static String pick(List<String> lines, [String name = '']) {
-    var line = lines[_rnd.nextInt(lines.length)];
-    if (lines.length > 1) {
-      while (line == _last[lines]) {
-        line = lines[_rnd.nextInt(lines.length)];
-      }
-    }
+    // The packs bring lines of their own, which nobody has checked for doubles.
+    final others = [
+      for (final l in lines)
+        if (l != _last[lines]) l,
+    ];
+    final line = others.isEmpty ? lines.first : others[_rnd.nextInt(others.length)];
     _last[lines] = line;
     return line.replaceAll('{name}', name);
   }

@@ -56,10 +56,13 @@ enum SoloRound implements Switchable {
   final String switchName;
 
   /// Those that can be had now. One that [remote] switched off is out, unless
-  /// that would leave nothing to play.
-  static List<SoloRound> offered(Remote remote) {
-    final on = values.where(remote.isOn).toList();
-    return on.isEmpty ? values : on;
+  /// that would leave nothing to play. And the [theme], the card of the picked
+  /// pack, brings its own, as it does for a group (`GameSettings.roundsFor`).
+  static List<SoloRound> offered(Remote remote, {ContentPack? theme}) {
+    final on = values.where(remote.isOn).toList(), able = on.isEmpty ? values : on;
+    if (theme == null) return able;
+    final own = able.where((r) => r.deals == null || theme.has.contains(r.deals!.file)).toList();
+    return own.length < SoloNumbers.leastKinds ? able : own;
   }
 }
 
@@ -288,13 +291,16 @@ class SoloController extends Notifier<SoloState?> {
   /// Those that end in more than one word first: one word is no puzzle.
   List<ProverbItem> drawProverbs() => [for (var i = 0; i < SoloRound.proverb.steps; i++) _deck(ContentKind.proverbs).draw(prefer: (p) => p.end.contains(' '))];
 
-  /// Words from the ends of other proverbs, to put among those of [item].
+  /// Words from the ends of other proverbs, to put among those of [item]: from
+  /// its own kind first.
   List<String> strayWords(ProverbItem item, int count) {
     final own = item.end.split(' ').map(plain).toSet(), taken = <String>{};
     return [
-      for (final p in [..._bank.of(ContentKind.proverbs)]..shuffle(_rnd))
-        for (final w in p.end.split(' '))
-          if (w.length > 2 && !own.contains(plain(w)) && taken.add(plain(w))) w,
+      for (final same in const [true, false])
+        for (final p in [..._bank.of(ContentKind.proverbs)]..shuffle(_rnd))
+          if ((p.region == item.region) == same)
+            for (final w in p.end.split(' '))
+              if (w.length > 2 && !own.contains(plain(w)) && taken.add(plain(w))) w,
     ].take(count).toList();
   }
 

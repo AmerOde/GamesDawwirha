@@ -1,0 +1,32 @@
+{
+  "pack": "ramadan",
+  "type": "proverb",
+  "version": 1,
+  "_note": "The ramadan pack.",
+  "items": [
+    {"id": "rmp01", "region": "ramadan", "start": "رمضان كريم…", "end": "الله أكرم", "meaning": "الرد اللي يطلع لحاله من أول ليلة.", "family": true},
+    {"id": "rmp02", "region": "ramadan", "start": "كل عام…", "end": "وأنتم بخير", "meaning": "أرسلتها لمية واحد، ووصلتني من مية وعشرين.", "family": true},
+    {"id": "rmp03", "region": "ramadan", "start": "مبارك عليكم…", "end": "الشهر", "meaning": "تهنئة أهل الخليج أول رمضان، ومعها فنجان.", "family": true},
+    {"id": "rmp04", "region": "ramadan", "start": "قرقيعان وقرقيعان…", "end": "بين قصيّر ورمضان", "meaning": "قصيّر هو شعبان. والكيس لسا ما انترس!", "family": true},
+    {"id": "rmp05", "region": "ramadan", "start": "عطونا الله يعطيكم…", "end": "بيت مكة يودّيكم", "meaning": "أهزوجة الصغار على الأبواب، والحلاوة بالطريق.", "family": true},
+    {"id": "rmp06", "region": "ramadan", "start": "وحوي يا وحوي…", "end": "إيّاحة", "meaning": "أغنية الفانوس المصرية. ومعناها؟ اسألوا أكبر واحد.", "family": true},
+    {"id": "rmp07", "region": "ramadan", "start": "رمضان جانا…", "end": "وفرحنا به", "meaning": "أول ما تنسمع بالمحلات، نعرف إن السمبوسة قربت.", "family": true},
+    {"id": "rmp08", "region": "ramadan", "start": "اصحى يا نايم…", "end": "وحّد الدايم", "meaning": "نداء المسحراتي بالحارات من زمان، والطبل معه.", "family": true},
+    {"id": "rmp09", "region": "ramadan", "start": "أول عشرة من رمضان للمرق…", "end": "وآخرها لصرّ الورق", "meaning": "بالشام: أول الشهر طبخ، وآخره كعك ومعمول.", "family": true},
+    {"id": "rmp10", "region": "ramadan", "start": "بكرة العيد ونعيّد…", "end": "ونذبح بقرة السيّد", "meaning": "والسيّد ما عنده بقرة، يا حرام!", "family": true},
+    {"id": "rmp11", "region": "ramadan", "start": "العيد فرحة…", "end": "وأجمل فرحة", "meaning": "تشتغل بالتلفزيون، وإحنا ندوّر فردة الجزمة.", "family": true},
+    {"id": "rmp12", "region": "ramadan", "start": "يا ليلة العيد…", "end": "آنستينا", "meaning": "أم كلثوم تغنّي، والعيلة كلها بالسوق.", "family": true},
+    {"id": "rmp13", "region": "ramadan", "start": "عيدكم مبارك…", "end": "وعساكم من عوّاده", "meaning": "وترجمتها عند الصغار: وين العيدية؟", "family": true},
+    {"id": "rmp14", "region": "ramadan", "start": "من العايدين…", "end": "والفايزين", "meaning": "وأنا فايز أكيد، شفت صحن المعمول.", "family": true},
+    {"id": "rmp15", "region": "ramadan", "start": "باقي على الأذان…", "end": "خمس دقايق", "meaning": "أطول خمس دقايق بالسنة كلها.", "family": true},
+    {"id": "rmp16", "region": "ramadan", "start": "تابعونا…", "end": "بعد الفاصل", "meaning": "والفاصل أطول من المسلسل نفسه.", "family": true},
+    {"id": "rmp17", "region": "ramadan", "start": "يتبع…", "end": "في الحلقة القادمة", "meaning": "يوقفونها بأهم لحظة. كل ليلة. ثلاثين ليلة.", "family": true},
+    {"id": "rmp18", "region": "ramadan", "start": "الشوربة ناقصها…", "end": "ملح", "meaning": "محد قدر يذوقها قبل الأذان، واكتشفنا كلنا سوا.", "family": true},
+    {"id": "rmp19", "region": "ramadan", "start": "بس هاللقمة…", "end": "وأقوم", "meaning": "وقام… على الغبقة.", "family": true},
+    {"id": "rmp20", "region": "ramadan", "start": "صحّوني…", "end": "عالسحور", "meaning": "صحّيناه خمس مرات. وزعلان إن محد صحّاه!", "family": true},
+    {"id": "rmp21", "region": "ramadan", "start": "العيدية مو بقيمتها…", "end": "بمعناها", "meaning": "قالها عمّي وهو يطلّع ريال واحد.", "family": true},
+    {"id": "rmp22", "region": "ramadan", "start": "هات عيديتك…", "end": "أخبّيها لك", "meaning": "راحت من سنة التسعين، ولين الحين «مخبّاية».", "family": true},
+    {"id": "rmp23", "region": "ramadan", "start": "كبرت على…", "end": "العيدية", "meaning": "أقسى جملة سمعتها بحياتي.", "family": true},
+    {"id": "rmp24", "region": "ramadan", "start": "هذا لبس العيد…", "end": "لا تلبسه الحين", "meaning": "ولبسته قدّام المراية عشر مرات.", "family": true}
+  ]
+}

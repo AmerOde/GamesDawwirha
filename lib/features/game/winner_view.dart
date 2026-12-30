@@ -58,10 +58,10 @@ class _WinnerViewState extends ConsumerState<WinnerView> with SingleTickerProvid
     if (!mounted) return;
     final g = widget.game;
     final packs = await ref.read(packsProvider.future);
-    final settings = g.settings.copyWith(pack: packToPlay(packs, g.settings.pack).id);
+    final theme = packToPlay(packs, g.settings.pack), settings = g.settings.copyWith(pack: theme.id);
     final bank = await ref.read(questionBankProvider.future);
     final seen = await ref.read(seenStoreProvider.future);
-    ref.read(gameProvider.notifier).start(roster: g.roster, settings: settings, teams: g.teams, bank: bank, seen: seen);
+    ref.read(gameProvider.notifier).start(roster: g.roster, settings: settings, teams: g.teams, bank: bank, theme: theme, seen: seen);
   }
 
   Future<void> _home() async {

@@ -275,6 +275,17 @@ final _fields = <String, List<Field>>{
     Field('access', 'مجانية أو مدفوعة', optional: true, choices: {'free': 'مجانية', 'paid': 'مدفوعة (بتبيّن مقفولة)'}),
     Field('has', 'الفقرات اللي إلها أسئلة خاصة فيها', takes: Takes.texts, optional: true, choices: roundNames),
     Field('line', 'شو بيقول سلّوم لما يختاروها', optional: true),
+    Field(
+      'says',
+      'شو بيقول سلّوم أول كل فقرة',
+      takes: Takes.parts,
+      optional: true,
+      hint: 'فاضي = كلامه المعتاد',
+      parts: [
+        Field('round', 'أي فقرة', choices: roundNames),
+        Field('text', 'شو بيقول'),
+      ],
+    ),
   ],
   'trivia': const [
     _id,
@@ -331,6 +342,14 @@ final _fields = <String, List<Field>>{
     const Field('meaning', 'معناها'),
     const Field('audio', 'ملف الصوت', latin: true, shows: Shows.sound, hint: 'مثل audio/dialects/najdi_01.mp3'),
     const Field('female', 'صوت بنت', takes: Takes.yesNo),
+    Field(
+      'alike',
+      'لهجات بتقولها نفس الشي',
+      takes: Takes.texts,
+      optional: true,
+      choicesIn: (_, top) => _named(top['dialects']),
+      hint: 'ما بتطلع مع الأجوبة الغلط',
+    ),
   ],
   'cases': [
     _id,

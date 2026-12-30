@@ -325,6 +325,21 @@ void main() {
       }
     });
 
+    test('a clip that sounds like another dialect too never has that one as a wrong answer', () {
+      final file = contentFile('dialects_base.json');
+      final names = {for (final d in file.json.objects('dialects')) d.text('id'): d.text('name')};
+      final alike = {
+        for (final j in file.json.objects('items'))
+          if (j['alike'] != null) j.text('id'): {for (final id in j.texts('alike')) names[id]},
+      };
+      expect(alike, isNotEmpty);
+      for (var seed = 0; seed < 20; seed++) {
+        for (final q in ContentKind.dialects.read(file, 'base', Random(seed))) {
+          expect(q.wrong.where((w) => alike[q.id]?.contains(w) ?? false), isEmpty, reason: q.id);
+        }
+      }
+    });
+
     test('a sentence said in more dialects than leave three wrong answers can’t be asked', () {
       final ids = ['a', 'b', 'c', 'd', 'e'];
       final file = ContentFile('dialects_base.json', {
@@ -399,10 +414,49 @@ void main() {
       final first = deck.drawMany(10);
       expect(first.every((w) => !old.contains(w)), isTrue, reason: 'the 10 unseen come first');
       expect(items.every((w) => seen.seen(w.id)), isTrue);
-      // Everything seen: the next game starts a fresh cycle.
-      QuestionBank.deckFor(items, rnd: Random(4), seen: seen);
-      expect(items.any((w) => seen.seen(w.id)), isFalse);
+      // Everything played: the next game deals what was played the longest ago.
+      final again = QuestionBank.deckFor(items, rnd: Random(5), seen: seen).drawMany(10);
+      expect(old.take(items.length ~/ 3), containsAll(again));
+      expect(again, isNot(old.take(10)), reason: 'but not in the same order');
+      expect(seen.turnOf(again.last.id), greaterThan(seen.turnOf(first.last.id)!));
     });
+
+    test('what a pack has of its own is dealt before any base item, played or not', () {
+      final items = bank().of(ContentKind.who), own = items.where((w) => w.pack == 'youth').toList();
+      final seen = SeenStore.memory(own.map((w) => w.id));
+      final deck = QuestionBank.deckFor(items, pack: 'youth', rnd: Random(4), seen: seen);
+      expect(deck.drawMany(own.length), unorderedEquals(own));
+      expect(deck.draw().pack, 'base');
+    });
+
+    for (final pack in packCards.where((p) => p.opens && p.id != ContentPack.baseId)) {
+      test('${pack.id}: a whole long سهرة is about nothing else', () {
+        final c = ProviderContainer(), seen = SeenStore.memory(), all = bank();
+        addTearDown(c.dispose);
+        final game = c.read(gameProvider.notifier)
+          ..start(
+            roster: players(6),
+            settings: GameSettings(pack: pack.id, length: GameLength.long),
+            teams: const {},
+            bank: all,
+            theme: pack,
+            seen: seen,
+          );
+        final s = c.read(gameProvider)!;
+        expect(s.plan, isNot(contains(RoundType.dialect)));
+        for (final t in {...s.plan, RoundType.wheel}) {
+          if (t.deals != null) expect(s.saysOf(t), isNotEmpty, reason: '${pack.id}: ${t.name}');
+        }
+        playThrough(c, onWheel: (_) => game.drawDares(PartyNumbers.wheelDares));
+        final played = [
+          for (final kind in ContentKind.party)
+            for (final item in all.of(kind))
+              if (seen.seen(item.id)) item,
+        ];
+        expect(played.length, greaterThan(40));
+        expect({for (final item in played) item.pack}, {pack.id});
+      });
+    }
 
     test('exactly one golden question per trivia round, worth double', () {
       final c = ProviderContainer();

@@ -33,6 +33,10 @@ abstract final class PartyNumbers {
   static const normalRounds = 5;
   static const longRounds = 8;
 
+  /// A pack plays only what it has of its own when that is so many kinds of
+  /// rounds. With fewer the base one fills in.
+  static const leastKinds = 3;
+
   /// Turns each for two, in a round where the phone goes round.
   static const pairTurns = 2;
 

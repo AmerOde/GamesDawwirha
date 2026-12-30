@@ -186,6 +186,8 @@ class Phone {
     }
     final before = _texts();
     if (before.values.every((t) => t.size >= 8 && !t.cut)) return;
+    // Twice: what has only just come starts to grow a frame later.
+    await tester.pump(const Duration(milliseconds: 20));
     await tester.pump(const Duration(milliseconds: 50));
     for (final MapEntry(key: o, value: t) in _texts().entries) {
       if ((before[o]?.size ?? 0) != t.size) continue;

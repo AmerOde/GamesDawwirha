@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../content/packs.dart';
 import '../content/question_bank.dart';
 import '../content/seen_store.dart';
 import '../core/numbers.dart';
@@ -73,9 +74,13 @@ class GameState {
     this.bets = const {},
     this.betBase = const {},
     this.triviaSeconds = PartyNumbers.triviaSeconds,
+    this.theme,
   });
 
   final GameSettings settings;
+
+  /// The card of the pack that is played, with what سلّوم has to say in it.
+  final ContentPack? theme;
   final List<Player> roster;
 
   /// Team of each player id (empty in solo mode).
@@ -111,6 +116,9 @@ class GameState {
   /// The time for an answer. It stays what it was when the سهرة began, so that
   /// everyone gets the same.
   final int triviaSeconds;
+
+  /// What سلّوم says in this pack when he presents a [type], if that is not the usual.
+  List<String>? saysOf(RoundType type) => theme?.says[type.deals?.file];
 
   /// The last round counts double, so nobody is out of it until the end.
   int get multiplier => isLastRound && plan.length > 1 ? PartyNumbers.lastRoundTimes : 1;
@@ -187,6 +195,7 @@ class GameState {
     bets: bets ?? this.bets,
     betBase: betBase ?? this.betBase,
     triviaSeconds: triviaSeconds,
+    theme: theme,
   );
 
   static const _keep = Object();
@@ -206,11 +215,19 @@ class GameController extends Notifier<GameState?> {
   @override
   GameState? build() => null;
 
-  /// [seen] remembers played content across games, so fresh items come first.
-  void start({required List<Player> roster, required GameSettings settings, required Map<int, Team> teams, required QuestionBank bank, SeenStore? seen}) {
+  /// [theme] is the card of the pack in the [settings]. [seen] remembers played
+  /// content across games, so fresh items come first.
+  void start({
+    required List<Player> roster,
+    required GameSettings settings,
+    required Map<int, Team> teams,
+    required QuestionBank bank,
+    ContentPack? theme,
+    SeenStore? seen,
+  }) {
     assert(roster.length >= PartyNumbers.minPlayers && roster.length <= PartyNumbers.maxPlayers);
     final remote = ref.read(remoteProvider);
-    settings = settings.fitTo(roster.length, remote: remote);
+    settings = settings.fitTo(roster.length, remote: remote, theme: theme);
     _decks = {for (final kind in ContentKind.party) kind: kind.deckFrom(bank, pack: settings.pack, rnd: _rnd, seen: seen)};
     var available = [
       for (final t in RoundType.values)
@@ -235,6 +252,7 @@ class GameController extends Notifier<GameState?> {
       turnIndex: 0,
       phase: GamePhase.roundIntro,
       triviaSeconds: remote[Dial.triviaSeconds],
+      theme: theme,
     );
     _played = clock.stopwatch()..start();
     Telemetry.event('party_start', {

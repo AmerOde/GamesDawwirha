@@ -161,20 +161,25 @@ class GameSettings {
 
   /// The round types that work with [players] players. ✋ needs a finger from
   /// everyone on one screen, which may follow only so many [touches]. One that
-  /// [remote] switched off is out, unless that would leave nothing to play.
-  static Set<RoundType> roundsFor(int players, {int? touches, Remote remote = const Remote()}) {
+  /// [remote] switched off is out, unless that would leave nothing to play. And
+  /// a [pack] brings its own: what it has nothing of is left out, as long as
+  /// enough others are there.
+  static Set<RoundType> roundsFor(int players, {int? touches, Remote remote = const Remote(), ContentPack? pack}) {
     final can = {
       for (final t in allRounds)
         if (t.minPlayers <= players && (t != RoundType.fingers || touches == null || players <= touches)) t,
     };
-    final on = can.where(remote.isOn).toSet();
-    return on.isEmpty ? can : on;
+    final on = can.where(remote.isOn).toSet(), able = on.isEmpty ? can : on;
+    if (pack == null) return able;
+    final own = able.where((t) => t.deals == null || pack.has.contains(t.deals!.file)).toSet();
+    return own.length < PartyNumbers.leastKinds ? able : own;
   }
 
-  /// These settings with whatever [players] can't play now switched off. The
-  /// stored settings keep the group's choices for when more people join.
-  GameSettings fitTo(int players, {int? touches, Remote remote = const Remote()}) {
-    final ok = roundsFor(players, touches: touches, remote: remote);
+  /// These settings with whatever [players] can't play now, or what is not in
+  /// the [theme] they picked, switched off. The stored settings keep the group's
+  /// choices for when more people join, or for another pack.
+  GameSettings fitTo(int players, {int? touches, Remote remote = const Remote(), ContentPack? theme}) {
+    final ok = roundsFor(players, touches: touches, remote: remote, pack: theme);
     final picked = rounds.intersection(ok);
     final group = players >= PartyNumbers.groupMinPlayers;
     return copyWith(

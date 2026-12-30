@@ -1,0 +1,32 @@
+{
+  "pack": "youth",
+  "type": "proverb",
+  "version": 1,
+  "_note": "The youth pack.",
+  "items": [
+    {"id": "ytp01", "region": "phones", "start": "لا تنسون اللايك…", "end": "والاشتراك", "meaning": "جدّي صار يقولها بعد كل سالفة.", "family": true},
+    {"id": "ytp02", "region": "phones", "start": "وفعّلوا الجرس…", "end": "عشان يوصلكم كل جديد", "meaning": "أنا الجرس عندي: أمي.", "family": true},
+    {"id": "ytp03", "region": "phones", "start": "عزيزي العميل…", "end": "رصيدك لا يكفي", "meaning": "أسرع طريقة تخلّيك تحس إنك وحيد.", "family": true},
+    {"id": "ytp04", "region": "phones", "start": "الرقم المطلوب…", "end": "خارج نطاق التغطية", "meaning": "يعني بالبر… أو زعلان منك.", "family": true},
+    {"id": "ytp05", "region": "phones", "start": "الرجاء المحاولة…", "end": "في وقت لاحق", "meaning": "ولاحق هذا، متى بالضبط؟", "family": true},
+    {"id": "ytp06", "region": "phones", "start": "أوافق على…", "end": "الشروط والأحكام", "meaning": "قريتها كلها… ولا كلمة.", "family": true},
+    {"id": "ytp07", "region": "phones", "start": "أنا لست…", "end": "برنامج روبوت", "meaning": "وبعدها يسألك: وين الإشارات بالصورة؟", "family": true},
+    {"id": "ytp08", "region": "phones", "start": "تخطّي الإعلان…", "end": "بعد خمس ثواني", "meaning": "أطول خمس ثواني بحياتنا.", "family": true},
+    {"id": "ytp09", "region": "phones", "start": "مساحة التخزين…", "end": "ممتلئة تقريباً", "meaning": "ألف سيلفي، وكلها نفس الوجه.", "family": true},
+    {"id": "ytp10", "region": "phones", "start": "تحقّق من…", "end": "اتصالك بالإنترنت", "meaning": "تحقّقت… وزعلت.", "family": true},
+    {"id": "ytp11", "region": "phones", "start": "كلمة السر غلط…", "end": "حاول مرة ثانية", "meaning": "كتبتها صح! الجوال يكرهني.", "family": true},
+    {"id": "ytp12", "region": "phones", "start": "تحديث جديد…", "end": "ذكّرني بكرة", "meaning": "وبكرة هذا صار له سنتين.", "family": true},
+    {"id": "ytp13", "region": "phones", "start": "حلقة وحدة…", "end": "وأنام", "meaning": "وصحّاني المنبّه وأنا بالعاشرة.", "family": true},
+    {"id": "ytp14", "region": "phones", "start": "آخر قيم…", "end": "وبعدها ننام", "meaning": "قلناها سبع مرات الليلة.", "family": true},
+    {"id": "ytp15", "region": "phones", "start": "أنا بالطريق…", "end": "خمس دقايق وأوصل", "meaning": "وهو لسّا يدوّر المنشفة.", "family": true},
+    {"id": "ytp16", "region": "phones", "start": "هل تقبل…", "end": "ملفات الكوكيز؟", "meaning": "أقبل أي شي فيه بسكوت.", "family": true},
+    {"id": "ytp17", "region": "phones", "start": "تابعوني…", "end": "على السناب", "meaning": "ومن السناب لتيك توك… وضعنا.", "family": true},
+    {"id": "ytp18", "region": "phones", "start": "المندوب وصل…", "end": "انزل استلم الطلب", "meaning": "أحلى رسالة وصلتني بحياتي.", "family": true},
+    {"id": "ytp19", "region": "phones", "start": "أرسلها لعشرة…", "end": "وبيجيك خبر حلو", "meaning": "أرسلتها لعشرة، وعشرة حظروني.", "family": true},
+    {"id": "ytp20", "region": "phones", "start": "باقي واحد بالمية…", "end": "وين الشاحن؟", "meaning": "أسرع واحد بالمية بالدنيا.", "family": true},
+    {"id": "ytp21", "region": "phones", "start": "تم حذف…", "end": "هذه الرسالة", "meaning": "والفضول صار عمره سنة.", "family": true},
+    {"id": "ytp22", "region": "phones", "start": "متصل بالشبكة…", "end": "بدون إنترنت", "meaning": "مثل واحد قاعد معنا وهو مو معنا.", "family": true},
+    {"id": "ytp23", "region": "phones", "start": "هل نسيت…", "end": "كلمة المرور؟", "meaning": "السؤال الوحيد اللي أعرف جوابه: إيه.", "family": true},
+    {"id": "ytp24", "region": "phones", "start": "أول تعليق…", "end": "أنا الأول", "meaning": "وصل قبل الفيديو نفسه.", "family": true}
+  ]
+}

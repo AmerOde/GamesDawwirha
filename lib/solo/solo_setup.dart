@@ -179,7 +179,8 @@ class _SoloSetupScreenState extends ConsumerState<SoloSetupScreen> {
   Widget build(BuildContext context) {
     final record = ref.watch(soloRecordProvider), remote = ref.watch(remoteProvider), me = ref.watch(soloMeProvider);
     final packs = ref.watch(packsProvider).value ?? const <ContentPack>[];
-    final offered = SoloRound.offered(remote);
+    final theme = packs.isEmpty ? null : packToPlay(packs, record.pack);
+    final able = SoloRound.offered(remote), offered = SoloRound.offered(remote, theme: theme);
     return Scaffold(
       body: NightBackground(
         scene: GameScene.stage,
@@ -235,13 +236,7 @@ class _SoloSetupScreenState extends ConsumerState<SoloSetupScreen> {
                         runSpacing: 9,
                         children: [
                           for (final p in packs)
-                            if (p.shown)
-                              PackChip(
-                                pack: p,
-                                selected: p == packToPlay(packs, record.pack),
-                                featured: p.id == remote.featuredPack,
-                                onTap: () => _pickPack(p),
-                              ),
+                            if (p.shown) PackChip(pack: p, selected: p == theme, featured: p.id == remote.featuredPack, onTap: () => _pickPack(p)),
                         ],
                       ),
                       const SizedBox(height: 18),
@@ -259,6 +254,9 @@ class _SoloSetupScreenState extends ConsumerState<SoloSetupScreen> {
                             ],
                           ),
                         ),
+                      if (theme != null)
+                        for (final r in able)
+                          if (!offered.contains(r)) Text('${r.emoji} «${r.label}» مو من باقة ${theme.name}', style: AppText.small, textAlign: TextAlign.center),
                     ],
                   ),
                 ),

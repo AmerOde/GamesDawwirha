@@ -5,246 +5,246 @@ crowd  a122bdf1d198819b  end P1=1080 P4=940 P7=680 P6=640 P5=540 P2=510 P9=490 P
 plain  9127887960cef7ae  end P2=1050 P1=740 P3=300 P4=300
 runs-out  a7a3e461d1865a9a  end P3=1990 P2=1780 P1=1420 P4=1300
 p001-2-teams-normal-ramadan  7725a84977d03a4c  end P1=800 P2=750
-p002-3-teams-long-family  e2418f2c36e42341  end فريق القهوة=3120 فريق الشاي=1730
+p002-3-teams-long-family  6ef4a98df8ebfc93  end فريق القهوة=3120 فريق الشاي=1730
 p003-4-solo-long-jordan  229347f1dda91441  end P1=950 P4=700 P2=640 P3=630
 p004-5-teams-short-youth  6a5a9a84b678ff0c  end فريق الشاي=940 فريق القهوة=360
 p005-6-solo-normal-football  44e782983d475091  end P3=1900 P5=1400 P4=1250 P6=1050 P2=800 P1=650
-p006-7-teams-short-base  811e1ea8a16da02c  end فريق القهوة=2840 فريق الشاي=400
+p006-7-teams-short-base  e1ecef5642798e9e  end فريق القهوة=2840 فريق الشاي=400
 p007-8-solo-long-ramadan  4280d255b43ebeae  end P5=2390 P2=870 P8=570 P7=310 P3=300 P4=300 P6=190 P1=0
-p008-9-solo-normal-family  5f1cc929d2519b96  end P1=1190 P5=1100 P2=920 P8=820 P3=740 P9=740 P4=390 P7=290 P6=0
+p008-9-solo-normal-family  542364cb867035e6  end P1=1190 P5=1100 P2=920 P8=820 P3=740 P9=740 P4=390 P7=290 P6=0
 p009-10-solo-short-jordan  5e4849a0245ea2bd  end P2=600 P3=400 P6=320 P10=140 P9=130 P5=120 P7=80 P1=0 P4=0 P8=0
 p011-2-teams-short-football  0629b66a27cbee88  end P2=1900 P1=450
 p012-3-solo-short-base  b3dca97e63480e51  end P3=1000 P1=500 P2=500
 p013-4-teams-short-ramadan  730b8ed713624c95  end فريق الشاي=1340 فريق القهوة=800
-p014-5-solo-short-family  6885603c1fb4aa70  end P1=1400 P4=600 P3=500 P2=300 P5=70
+p014-5-solo-short-family  da4039be67ac5d66  end P1=1400 P4=600 P3=500 P2=300 P5=70
 p015-6-teams-short-jordan  c89ff56aeb83b9dd  end فريق الشاي=1870 فريق القهوة=1350
 p016-7-solo-long-youth  c820ce350322dd79  left
 p017-8-teams-long-football  4627d54b3fa0d57e  end فريق القهوة=7560 فريق الشاي=300
-p018-9-teams-normal-base  2fa2f2b216ab01d4  end فريق القهوة=3560 فريق الشاي=2860
+p018-9-teams-normal-base  f68115e88edf9fcc  end فريق القهوة=3560 فريق الشاي=2860
 p019-10-teams-long-ramadan  478aff012f2ad6a6  end فريق الشاي=8870 فريق القهوة=6860
 p021-2-teams-normal-jordan  9b10701123f383d9  end P1=2470 P2=1530
-p022-3-solo-short-youth  c4c7c0cc7cdba578  end P1=980 P3=720 P2=480
+p022-3-solo-short-youth  5e7af1980cc04e37  end P1=980 P3=720 P2=480
 p023-4-teams-normal-football  9f461559f2a1526e  end فريق القهوة=2250 فريق الشاي=900
 p024-5-solo-short-base  882fa3da126142cb  end P2=1330 P1=640 P3=390 P4=300 P5=0
 p025-6-teams-short-ramadan  b08ca0baadec7b1f  end فريق الشاي=800 فريق القهوة=540
-p026-7-solo-normal-family  a8aab872d79c04ca  end P2=2180 P6=1950 P1=1700 P4=1350 P5=1250 P3=750 P7=0
+p026-7-solo-normal-family  e55d9b6855bebbe0  end P2=2180 P6=1950 P1=1700 P4=1350 P5=1250 P3=750 P7=0
 p027-8-solo-short-jordan  4bdfe7d275bdd3a9  end P3=980 P7=890 P8=830 P1=800 P2=630 P4=540 P5=500 P6=280
-p028-9-teams-short-youth  fd3885845cae2c94  end فريق القهوة=1810 فريق الشاي=1720
+p028-9-teams-short-youth  7c9f35dcf29ae26a  end فريق القهوة=1810 فريق الشاي=1720
 p029-10-solo-long-football  a6bb34832208a36c  end P1=1340 P5=1310 P3=1160 P4=1080 P7=1000 P10=770 P9=760 P2=540 P6=320 P8=0
 p031-2-solo-normal-ramadan  1562a06d133ee57c  end P2=2200 P1=1050
-p032-3-teams-normal-family  7c05491138a24442  end فريق القهوة=2100 فريق الشاي=1950
+p032-3-teams-normal-family  62f499d7de41f2a8  end فريق القهوة=2100 فريق الشاي=1950
 p033-4-teams-long-jordan  f2cfb52335cb259a  left
-p034-5-solo-normal-youth  7398ed78640a4453  end P1=1100 P3=1090 P2=880 P5=750 P4=480
+p034-5-solo-normal-youth  8528c0e20597f869  end P1=1100 P3=1090 P2=880 P5=750 P4=480
 p035-6-teams-normal-football  b8a7f666caf46883  end فريق القهوة=4670 فريق الشاي=1200
-p036-7-solo-normal-base  2e6455531170e849  end P7=860 P1=800 P3=420 P4=340 P6=300 P5=240 P2=230
+p036-7-solo-normal-base  48e3b9ca9d875e37  end P7=860 P1=800 P3=420 P4=340 P6=300 P5=240 P2=230
 p037-8-teams-short-ramadan  5dc24abf479a4c21  end فريق القهوة=1420 فريق الشاي=620
-p038-9-solo-long-family  cfbde5d22c45450a  end P4=2960 P7=2930 P3=2300 P1=2250 P2=2090 P8=1300 P9=1200 P6=800 P5=300
+p038-9-solo-long-family  d80d107ae0baab2c  end P4=2960 P7=2930 P3=2300 P1=2250 P2=2090 P8=1300 P9=1200 P6=800 P5=300
 p039-10-teams-short-jordan  2b012c34b900379d  end فريق الشاي=3290 فريق القهوة=2560
 p041-2-teams-long-football  c4eba8f2702c8ab0  end P1=2820 P2=1280
-p042-3-teams-short-base  c986d20e5f6af99d  end فريق القهوة=1030 فريق الشاي=140
+p042-3-teams-short-base  50ce1757d9f7563b  end فريق القهوة=1030 فريق الشاي=140
 p043-4-teams-normal-ramadan  61ac2c0dd08107cb  end فريق القهوة=2190 فريق الشاي=930
-p044-5-solo-long-family  e8701ddd66616494  end P5=1350 P4=1340 P3=1290 P2=870 P1=750
+p044-5-solo-long-family  56bf799eeab8d3e4  end P5=1350 P4=1340 P3=1290 P2=870 P1=750
 p045-6-teams-normal-jordan  c0ef51953edbccce  end فريق الشاي=3220 فريق القهوة=2830
-p046-7-solo-short-youth  e6363292dae7e43d  end P1=860 P4=700 P5=450 P3=400 P7=400 P6=250 P2=170
+p046-7-solo-short-youth  a2841c7d51f8c303  end P1=860 P4=700 P5=450 P3=400 P7=400 P6=250 P2=170
 p047-8-teams-normal-football  6fd1264294e2633f  end فريق القهوة=3590 فريق الشاي=3000
 p048-9-teams-long-base  5617c6f2973221d2  end فريق القهوة=8660 فريق الشاي=2590
 p049-10-teams-short-ramadan  c312bf5cefb02ffa  end فريق القهوة=4240 فريق الشاي=2550
 p051-2-solo-normal-jordan  7ac206c65d40f965  end P2=1310 P1=1150
-p052-3-solo-normal-youth  8bb635f02aa77ae7  end P3=2700 P2=1150 P1=1010
+p052-3-solo-normal-youth  a7b557337441de00  end P3=2700 P2=1150 P1=1010
 p053-4-solo-long-football  54ea3b6ddd1117ec  end P2=1870 P1=1220 P4=880 P3=830
-p054-5-teams-short-base  0a5ad041a40d3bb4  end فريق القهوة=1450 فريق الشاي=1290
+p054-5-teams-short-base  c2dbb6f918813e95  end فريق القهوة=1450 فريق الشاي=1290
 p055-6-teams-long-ramadan  4bc2d9eebf943fa2  end فريق القهوة=4670 فريق الشاي=3500
-p056-7-solo-short-family  56fb75254999e223  end P6=900 P2=750 P4=600 P1=520 P3=500 P7=250 P5=100
+p056-7-solo-short-family  776692fd2c6d73f5  end P6=900 P2=750 P4=600 P1=520 P3=500 P7=250 P5=100
 p057-8-solo-short-jordan  40bbe5eba5e0d604  end P3=600 P5=600 P1=200 P8=150 P2=100 P4=100 P6=0 P7=0
-p058-9-teams-long-youth  4ec977ffceb70c84  end فريق القهوة=7980 فريق الشاي=6600
+p058-9-teams-long-youth  e9b79df1b575d6e2  end فريق القهوة=7980 فريق الشاي=6600
 p059-10-teams-short-football  77b65767dd1e1c09  end فريق القهوة=3590 فريق الشاي=3090
 p061-2-solo-long-ramadan  23644858e6ed2013  end P1=3700 P2=2350
-p062-3-solo-normal-family  14b9bb307995c218  end P2=1050 P1=940 P3=530
+p062-3-solo-normal-family  1b414dbfd6c54b10  end P2=1050 P1=940 P3=530
 p063-4-teams-normal-jordan  23474ff1b959db05  end فريق القهوة=1900 فريق الشاي=1260
-p064-5-solo-short-youth  2ee0ecdb41b8e39d  end P5=560 P3=550 P4=510 P2=350 P1=300
+p064-5-solo-short-youth  35149c49caccc044  end P5=560 P3=550 P4=510 P2=350 P1=300
 p065-6-teams-short-football  66ee94b927355d1e  end فريق القهوة=2810 فريق الشاي=1840
-p066-7-teams-normal-base  bde81559423a8353  end فريق القهوة=3030 فريق الشاي=2110
+p066-7-teams-normal-base  b51a141bfafd4e4e  end فريق القهوة=3030 فريق الشاي=2110
 p067-8-teams-short-ramadan  058affa0e8c3d5e1  left
-p068-9-teams-short-family  6de32bb696d853c4  end فريق القهوة=2260 فريق الشاي=1300
+p068-9-teams-short-family  0112c2d227a9d840  end فريق القهوة=2260 فريق الشاي=1300
 p069-10-solo-short-jordan  e965806a312f2042  end P10=1270 P1=920 P2=800 P7=800 P6=600 P9=600 P4=500 P3=400 P5=300 P8=0
 p071-2-teams-short-football  b34cccaeafabdcb7  end P2=2340 P1=1510
 p072-3-teams-long-base  6544b67a3df6e7f5  end فريق الشاي=1520 فريق القهوة=1350
 p073-4-solo-short-ramadan  b231d900a4eef74f  end P3=550 P2=510 P4=440 P1=220
-p074-5-solo-normal-family  2c65e8f3484d088d  end P4=1100 P1=900 P3=520 P5=300 P2=200
+p074-5-solo-normal-family  ba3a74893b3c7757  end P4=1100 P1=900 P3=520 P5=300 P2=200
 p075-6-teams-normal-jordan  9cf3d71a949b0391  end فريق الشاي=4500 فريق القهوة=1450
-p076-7-solo-short-youth  775166c89c563227  end P3=800 P1=780 P4=530 P5=520 P6=370 P2=300 P7=0
+p076-7-solo-short-youth  f3c9b06c2a14e001  end P3=800 P1=780 P4=530 P5=520 P6=370 P2=300 P7=0
 p077-8-solo-normal-football  3531e32ec7cfb16e  end P7=1490 P1=1400 P4=1290 P3=820 P8=820 P6=720 P5=710 P2=550
-p078-9-solo-short-base  dac365453044575b  end P6=870 P2=300 P5=300 P1=220 P8=200 P4=100 P9=50 P3=0 P7=0
+p078-9-solo-short-base  a035ed80440e7ac4  end P6=870 P2=300 P5=300 P1=220 P8=200 P4=100 P9=50 P3=0 P7=0
 p079-10-solo-short-ramadan  3adcdec4fc21a204  end P9=740 P5=580 P1=500 P7=490 P6=460 P4=390 P2=360 P10=260 P8=220 P3=0
 p081-2-teams-normal-jordan  040c8c518129ab86  end P1=1820 P2=1540
-p082-3-teams-long-youth  b5b952c864c6cbad  end فريق القهوة=970 فريق الشاي=880
+p082-3-teams-long-youth  244475cb39e30d27  end فريق القهوة=970 فريق الشاي=880
 p083-4-teams-normal-football  2527d163450818f0  end فريق القهوة=2650 فريق الشاي=1950
 p084-5-teams-long-base  ed68bb8ad4587b9e  left
 p085-6-solo-short-ramadan  0d1c7790b91cd73d  end P2=1080 P4=800 P6=650 P3=510 P1=400 P5=100
-p086-7-solo-short-family  fd6a3c10c18d0182  end P3=700 P5=440 P4=310 P2=300 P7=130 P1=0 P6=0
+p086-7-solo-short-family  93dc58ba25c384c7  end P3=700 P5=440 P4=310 P2=300 P7=130 P1=0 P6=0
 p087-8-solo-normal-jordan  76c346213f170765  end P7=1350 P6=1220 P5=1140 P1=1000 P3=880 P4=680 P2=650 P8=170
-p088-9-solo-normal-youth  b3365d0c4c3b3155  end P3=670 P8=500 P4=200 P9=190 P1=110 P6=110 P7=110 P5=100 P2=0
+p088-9-solo-normal-youth  bdbdd5cceef8f22b  end P3=670 P8=500 P4=200 P9=190 P1=110 P6=110 P7=110 P5=100 P2=0
 p089-10-teams-short-football  5616531289c8c6ce  end فريق القهوة=6700 فريق الشاي=1000
 p091-2-solo-long-ramadan  6983c8f9822ade37  end P2=3350 P1=2150
-p092-3-teams-normal-family  bc05fd5814d0c0fa  end فريق القهوة=1650 فريق الشاي=310
+p092-3-teams-normal-family  c9aadb97af47da67  end فريق القهوة=1650 فريق الشاي=310
 p093-4-teams-long-jordan  862ac3945edf1d43  end فريق القهوة=2800 فريق الشاي=2150
-p094-5-solo-short-youth  611ca491e79dfcf6  end P3=450 P2=340 P4=300 P5=240 P1=0
+p094-5-solo-short-youth  d87f61156d8601da  end P3=450 P2=340 P4=300 P5=240 P1=0
 p095-6-solo-short-football  3527fd66ab4ebaed  end P2=520 P6=480 P4=340 P1=110 P3=0 P5=0
-p096-7-teams-long-base  2cf634b02d671e2d  end فريق القهوة=4310 فريق الشاي=2090
+p096-7-teams-long-base  56089a4f1f83f3d5  end فريق القهوة=4310 فريق الشاي=2090
 p097-8-solo-normal-ramadan  72240452bfc8842e  end P7=850 P3=300 P4=300 P5=300 P6=300 P2=190 P1=70 P8=0
-p098-9-solo-short-family  a5fb7e2a61a9d087  end P2=740 P9=610 P3=580 P4=500 P5=470 P1=340 P8=220 P6=0 P7=0
+p098-9-solo-short-family  7e610616633699b5  end P2=740 P9=610 P3=580 P4=500 P5=470 P1=340 P8=220 P6=0 P7=0
 p099-10-teams-short-jordan  f8821573f27d4869  end فريق الشاي=2690 فريق القهوة=1570
 p101-2-solo-normal-football  34faf243bd4a2367  left
-p102-3-teams-long-base  da1a344af8c2ff20  end فريق القهوة=2680 فريق الشاي=1480
+p102-3-teams-long-base  4fc126414de5ad3a  end فريق القهوة=2680 فريق الشاي=1480
 p103-4-teams-long-ramadan  ec77e766831bb16d  end فريق الشاي=4980 فريق القهوة=3520
-p104-5-teams-long-family  48d2fe617c1babcb  end فريق القهوة=4490 فريق الشاي=3150
+p104-5-teams-long-family  8b199612f7cac01d  end فريق القهوة=4490 فريق الشاي=3150
 p105-6-solo-short-jordan  a32fa75ad53f4e4b  end P6=1510 P1=1000 P2=900 P5=750 P4=710 P3=300
-p106-7-solo-long-youth  2b6136d462d68739  end P3=1650 P5=1350 P4=1230 P6=970 P2=830 P7=750 P1=370
+p106-7-solo-long-youth  31a4b3ebac70551f  end P3=1650 P5=1350 P4=1230 P6=970 P2=830 P7=750 P1=370
 p107-8-solo-short-football  cb6c957f59b408c1  end P1=700 P4=700 P6=700 P7=700 P5=500 P2=400 P3=400 P8=0
-p108-9-solo-long-base  1311116832e23835  end P1=1290 P9=1270 P8=1220 P2=1190 P4=1100 P5=780 P3=730 P7=650 P6=610
+p108-9-solo-long-base  57ba858a87aa17b7  end P1=1290 P9=1270 P8=1220 P2=1190 P4=1100 P5=780 P3=730 P7=650 P6=610
 p109-10-teams-normal-ramadan  e33b79be5ec60f5c  end فريق الشاي=3480 فريق القهوة=1330
 p111-2-solo-short-jordan  e3e49fdfce88a81f  end P2=1230 P1=530
-p112-3-solo-short-youth  2c113aa2ff3a32a1  end P3=740 P2=530 P1=440
+p112-3-solo-short-youth  697b3b7d411adfde  end P3=740 P2=530 P1=440
 p113-4-solo-long-football  13c89da97af6bacd  end P3=1510 P1=1050 P4=990 P2=840
-p114-5-teams-short-base  c51e0b7cf09699ae  end فريق القهوة=2780 فريق الشاي=2710
+p114-5-teams-short-base  6e44683f7401efae  end فريق القهوة=2780 فريق الشاي=2710
 p115-6-teams-normal-ramadan  b8e08a98ce8e4d91  end فريق الشاي=3530 فريق القهوة=1610
-p116-7-solo-short-family  663c94119454ba04  end P5=950 P3=550 P1=490 P4=440 P6=400 P7=290 P2=250
+p116-7-solo-short-family  40fb8813bb4505c9  end P5=950 P3=550 P1=490 P4=440 P6=400 P7=290 P2=250
 p117-8-solo-short-jordan  3baa6ad13ac61d6e  end P2=1010 P1=530 P8=420 P7=190 P3=120 P4=100 P5=100 P6=50
-p118-9-teams-short-youth  2f36e4ec4de5fe85  left
+p118-9-teams-short-youth  cfbd198ed3d47f64  left
 p119-10-solo-short-football  b369710d0a37a0a4  end P5=1060 P2=810 P10=790 P3=720 P8=630 P6=540 P7=500 P4=400 P9=400 P1=210
 p121-2-teams-normal-ramadan  a3e299d8ca5b5c66  end P2=1600 P1=1000
-p122-3-teams-normal-family  622c54ad3bf78e80  end فريق القهوة=1300 فريق الشاي=1010
+p122-3-teams-normal-family  c2e41894917776e6  end فريق القهوة=1300 فريق الشاي=1010
 p123-4-solo-short-jordan  a13120486be7455c  end P4=700 P3=550 P1=300 P2=160
-p124-5-solo-normal-youth  cb1cfe81c55330be  end P5=1310 P1=1040 P3=690 P4=680 P2=600
+p124-5-solo-normal-youth  39db62cb615c40ab  end P5=1310 P1=1040 P3=690 P4=680 P2=600
 p125-6-solo-short-football  6058d92215a49b73  end P6=1000 P5=900 P4=850 P1=830 P2=580 P3=550
-p126-7-solo-short-base  c69b29804f38dc95  end P1=460 P5=360 P2=280 P4=250 P3=150 P6=150 P7=150
+p126-7-solo-short-base  dfc22e79ee6dfa64  end P1=460 P5=360 P2=280 P4=250 P3=150 P6=150 P7=150
 p127-8-teams-long-ramadan  44ddf116752f4d7c  end فريق الشاي=3780 فريق القهوة=2850
-p128-9-solo-short-family  cfb720f21280bc38  end P4=1100 P3=900 P9=900 P1=500 P2=330 P6=200 P7=200 P5=190 P8=150
+p128-9-solo-short-family  235d6103bd5b1f42  end P4=1100 P3=900 P9=900 P1=500 P2=330 P6=200 P7=200 P5=190 P8=150
 p129-10-teams-normal-jordan  a1dc5aeaecee04dc  end فريق الشاي=3630 فريق القهوة=2510
 p131-2-solo-short-football  afe149bbf2d229e6  end P2=930 P1=140
-p132-3-solo-normal-base  4295f109f65deea7  end P1=1260 P2=1200 P3=170
+p132-3-solo-normal-base  1cc0bb926e98e8fe  end P1=1260 P2=1200 P3=170
 p133-4-solo-normal-ramadan  ae39c9716570eedd  end P3=1470 P2=1120 P1=900 P4=400
-p134-5-teams-long-family  70d5e8ad95a9493a  end فريق القهوة=5760 فريق الشاي=110
+p134-5-teams-long-family  fb0556bc851e6003  end فريق القهوة=5760 فريق الشاي=110
 p135-6-solo-normal-jordan  06e6d8569f22887e  left
-p136-7-solo-normal-youth  f6fa10c45e30c6c7  end P3=800 P4=750 P7=650 P1=640 P2=600 P5=300 P6=300
+p136-7-solo-normal-youth  5b2ff23b39704030  end P3=800 P4=750 P7=650 P1=640 P2=600 P5=300 P6=300
 p137-8-solo-long-football  96e382f4a046d69b  end P3=1290 P8=730 P2=700 P6=640 P4=570 P1=460 P5=450 P7=300
-p138-9-solo-normal-base  8ef0b4abc1d6f689  end P8=520 P4=500 P7=500 P6=450 P1=440 P5=410 P9=410 P3=370 P2=300
+p138-9-solo-normal-base  5918148393d8dcd6  end P8=520 P4=500 P7=500 P6=450 P1=440 P5=410 P9=410 P3=370 P2=300
 p139-10-solo-short-ramadan  51068b6a1f0e51a2  end P10=720 P2=450 P7=450 P3=380 P5=150 P4=100 P8=100 P9=50 P1=0 P6=0
 p141-2-solo-normal-jordan  75fd388fe4cbe2c7  end P1=2320 P2=560
-p142-3-solo-short-youth  304ec1cd710a96bd  end P2=740 P3=650 P1=600
+p142-3-solo-short-youth  0018237904085ca0  end P2=740 P3=650 P1=600
 p143-4-teams-short-football  efd14b7f152225c7  end فريق القهوة=1990 فريق الشاي=0
 p144-5-solo-normal-base  7a317a99600254b9  end P3=910 P2=890 P5=440 P1=0 P4=0
 p145-6-solo-normal-ramadan  837cac0fd7e7bb4e  end P3=3080 P2=1770 P4=1030 P1=670 P6=580 P5=560
-p146-7-solo-normal-family  c62e1288e47afc68  end P1=980 P4=790 P5=600 P2=570 P3=460 P7=320 P6=100
+p146-7-solo-normal-family  fcda1a208f196fae  end P1=980 P4=790 P5=600 P2=570 P3=460 P7=320 P6=100
 p147-8-solo-short-jordan  a317029e84f585d2  end P8=1070 P5=260 P6=160 P1=0 P2=0 P3=0 P4=0 P7=0
-p148-9-teams-short-youth  d202c1ef2bd92926  end فريق الشاي=1650 فريق القهوة=800
+p148-9-teams-short-youth  2c418f69ea6809ec  end فريق الشاي=1650 فريق القهوة=800
 p149-10-teams-short-football  06df45c183f12f38  end فريق القهوة=1600 فريق الشاي=1050
 p151-2-teams-long-ramadan  eb8650a0a19fef90  end P2=3070 P1=1550
 p152-3-solo-normal-family  6cf43e7c271983c8  left
 p153-4-teams-long-jordan  1f63d5c2aa6b00e1  end فريق الشاي=2250 فريق القهوة=1760
-p154-5-teams-short-youth  f85b693e1fa8062e  end فريق القهوة=1380 فريق الشاي=710
+p154-5-teams-short-youth  22bddd501408d215  end فريق القهوة=1380 فريق الشاي=710
 p155-6-teams-long-football  333ea32d9c5530dd  end فريق الشاي=4350 فريق القهوة=3250
-p156-7-solo-short-base  98a357d4dec4da66  end P6=750 P4=550 P3=330 P7=200 P1=160 P2=150 P5=150
+p156-7-solo-short-base  86c0fd7852be6b67  end P6=750 P4=550 P3=330 P7=200 P1=160 P2=150 P5=150
 p157-8-teams-long-ramadan  ec08a3ee28fedfc2  end فريق القهوة=3550 فريق الشاي=2970
-p158-9-teams-normal-family  cfde002d2343f451  end فريق الشاي=3830 فريق القهوة=2230
+p158-9-teams-normal-family  fd83b188064613aa  end فريق الشاي=3830 فريق القهوة=2230
 p159-10-solo-long-jordan  1e8ddd2044de64c6  end P7=1940 P4=1840 P10=1460 P2=1240 P6=1060 P1=970 P8=960 P9=800 P5=370 P3=120
 p161-2-solo-long-football  8c36208d543c0192  end P2=3550 P1=2950
-p162-3-solo-short-base  43bde3316bd9f7a4  end P2=700 P1=300 P3=0
+p162-3-solo-short-base  f417bb2f84ddb981  end P2=700 P1=300 P3=0
 p163-4-solo-long-ramadan  7a4048b4d40bcb27  end P2=1230 P1=440 P3=360 P4=0
-p164-5-teams-normal-family  d53661ad814b532a  end فريق الشاي=3310 فريق القهوة=2040
+p164-5-teams-normal-family  9d19044e3b94b678  end فريق الشاي=3310 فريق القهوة=2040
 p165-6-teams-normal-jordan  6460843cdbda2a76  end فريق القهوة=2400 فريق الشاي=1610
-p166-7-teams-long-youth  1dcb79b6bcc5206a  end فريق القهوة=6800 فريق الشاي=1400
+p166-7-teams-long-youth  d1bdb20b64450a01  end فريق القهوة=6800 فريق الشاي=1400
 p167-8-solo-normal-football  fd86b6ab2f10e156  end P8=1600 P4=1450 P2=1350 P7=750 P3=520 P6=500 P1=340 P5=300
 p168-9-teams-short-base  26147b851d48570d  end فريق القهوة=2650 فريق الشاي=1820
 p169-10-teams-normal-ramadan  e9ea098d5723f23e  left
 p171-2-solo-short-jordan  558bf0e7d8ded08f  end P2=900 P1=540
-p172-3-solo-long-youth  2eae3d049e7aae76  end P3=580 P1=490 P2=240
+p172-3-solo-long-youth  b55c531ebea88ee6  end P3=580 P1=490 P2=240
 p173-4-solo-long-football  152e5f0026e38621  end P2=1250 P3=950 P4=750 P1=300
-p174-5-teams-normal-base  b902e54154424531  end فريق الشاي=3230 فريق القهوة=2380
+p174-5-teams-normal-base  e22a216380fda34f  end فريق الشاي=3230 فريق القهوة=2380
 p175-6-solo-normal-ramadan  a63b10f1b452c335  end P6=1210 P2=1010 P1=840 P4=820 P5=700 P3=200
-p176-7-solo-normal-family  f8975ebb3afda716  end P1=1000 P3=590 P7=470 P4=420 P2=0 P5=0 P6=0
+p176-7-solo-normal-family  89b191544e9a4fec  end P1=1000 P3=590 P7=470 P4=420 P2=0 P5=0 P6=0
 p177-8-solo-short-jordan  c2206774315e3c53  end P1=850 P2=630 P7=520 P3=390 P5=320 P4=160 P8=100 P6=90
-p178-9-solo-long-youth  7e7e222017033cc6  end P4=760 P3=680 P7=650 P6=460 P8=360 P9=260 P1=220 P2=220 P5=0
+p178-9-solo-long-youth  b4fa138edccc5002  end P4=760 P3=680 P7=650 P6=460 P8=360 P9=260 P1=220 P2=220 P5=0
 p179-10-solo-long-football  29fad5aa397dcc68  end P10=1790 P7=1570 P9=1450 P5=1380 P3=1080 P2=1050 P4=940 P6=940 P1=600 P8=370
 p181-2-solo-long-ramadan  8ac6cd55b6c50315  end P2=4850 P1=2550
-p182-3-solo-normal-family  fe52f1386a0ccefa  end P2=1660 P1=400 P3=200
+p182-3-solo-normal-family  67e7a6959a94024b  end P2=1660 P1=400 P3=200
 p183-4-teams-normal-jordan  5b3ec5ce692ce453  end فريق الشاي=2120 فريق القهوة=1280
-p184-5-solo-normal-youth  faf245be05c3dadc  end P5=950 P3=810 P2=470 P4=460 P1=210
+p184-5-solo-normal-youth  77f9607fccbf08e2  end P5=950 P3=810 P2=470 P4=460 P1=210
 p185-6-teams-normal-football  08798138f1f7b71c  end فريق القهوة=4720 فريق الشاي=2760
-p186-7-teams-long-base  a256028e93c71f44  left
+p186-7-teams-long-base  9bee55c51bbd1ead  left
 p187-8-teams-normal-ramadan  2e31e336cebcd30a  end فريق القهوة=1310 فريق الشاي=1230
-p188-9-teams-long-family  f6fd13d1424db32a  end فريق القهوة=9390 فريق الشاي=1040
+p188-9-teams-long-family  c35f699200fabd9a  end فريق القهوة=9390 فريق الشاي=1040
 p189-10-teams-normal-jordan  1ca0cbb5635cac77  end فريق القهوة=5180 فريق الشاي=3400
 p191-2-teams-normal-football  b023998089690642  end P2=1500 P1=1450
-p192-3-solo-normal-base  bde6a731568fe03f  end P3=2400 P2=300 P1=0
+p192-3-solo-normal-base  e926dea082fe5633  end P3=2400 P2=300 P1=0
 p193-4-teams-short-ramadan  69fd79a846981fba  end فريق الشاي=1780 فريق القهوة=660
-p194-5-teams-short-family  d362a6561ff46767  end فريق القهوة=1870 فريق الشاي=200
+p194-5-teams-short-family  f8731e8171afa60e  end فريق القهوة=1870 فريق الشاي=200
 p195-6-solo-short-jordan  6be736be12c37ac7  end P2=680 P4=610 P3=300 P6=300 P5=210 P1=170
-p196-7-teams-short-youth  0f09e6ce852d01f1  end فريق الشاي=1820 فريق القهوة=1810
+p196-7-teams-short-youth  ed198a9cad4e73c6  end فريق الشاي=1820 فريق القهوة=1810
 p197-8-teams-short-football  406e172f9dd3dfb0  end فريق القهوة=2670 فريق الشاي=770
-p198-9-solo-long-base  c616c4e0d7c3600e  end P4=2100 P3=1480 P1=1450 P8=1400 P7=1370 P6=850 P5=680 P9=640 P2=400
+p198-9-solo-long-base  3ed2980bd80eedb7  end P4=2100 P3=1480 P1=1450 P8=1400 P7=1370 P6=850 P5=680 P9=640 P2=400
 p199-10-teams-long-ramadan  5f842b8c3bd55076  end فريق القهوة=6600 فريق الشاي=5250
 p201-2-solo-short-jordan  c3e8c9a1cba00c35  end P1=1450 P2=740
 p202-3-teams-normal-youth  1c5b5a7c50f0211e  end فريق القهوة=530 فريق الشاي=500
 p203-4-solo-normal-football  3e06568ffc01c43c  left
-p204-5-solo-long-base  92736c0d08835e6f  end P3=1400 P2=1040 P1=300 P4=0 P5=0
+p204-5-solo-long-base  d1251c422ea727cb  end P3=1400 P2=1040 P1=300 P4=0 P5=0
 p205-6-solo-normal-ramadan  a5be1d74388b178c  end P4=1430 P6=1180 P5=900 P3=620 P2=600 P1=230
-p206-7-teams-normal-family  317b9e70de85bee8  end فريق القهوة=4260 فريق الشاي=940
+p206-7-teams-normal-family  def23d5da15bafa2  end فريق القهوة=4260 فريق الشاي=940
 p207-8-teams-short-jordan  86a1fa3290742a36  end فريق الشاي=2560 فريق القهوة=2280
-p208-9-teams-normal-youth  13b69f8f632ab30f  end فريق القهوة=4800 فريق الشاي=2310
+p208-9-teams-normal-youth  39f1a37a01c7aa6d  end فريق القهوة=4800 فريق الشاي=2310
 p209-10-solo-long-football  9e5052da9bee9965  end P8=2230 P10=1720 P2=1330 P6=1310 P1=1260 P3=1120 P9=1000 P5=910 P4=840 P7=200
 p211-2-teams-short-ramadan  96b97edc4f358694  end P1=950 P2=700
-p212-3-solo-normal-family  9a38c1c9d636d93a  end P3=1020 P2=450 P1=400
+p212-3-solo-normal-family  f7cc8a563e706a6d  end P3=1020 P2=450 P1=400
 p213-4-solo-normal-jordan  466d814eda1a9df7  end P4=2680 P1=710 P3=650 P2=0
-p214-5-teams-short-youth  bfce11a0ad190554  end فريق القهوة=1700 فريق الشاي=810
+p214-5-teams-short-youth  4ca810fdaba6e471  end فريق القهوة=1700 فريق الشاي=810
 p215-6-solo-long-football  d6ab033b73337712  end P2=1320 P4=1230 P3=1010 P5=860 P6=790 P1=420
-p216-7-solo-short-base  830a18296fa4d7b0  end P2=550 P7=530 P3=450 P4=300 P1=100 P5=0 P6=0
+p216-7-solo-short-base  9d49419887f47ae9  end P2=550 P7=530 P3=450 P4=300 P1=100 P5=0 P6=0
 p217-8-solo-short-ramadan  993b9be369256374  end P3=990 P4=600 P6=600 P7=600 P5=450 P8=300 P1=0 P2=0
-p218-9-solo-normal-family  8dd8f0f535de0b3c  end P8=790 P3=650 P9=560 P7=460 P4=450 P5=440 P1=330 P6=300 P2=150
+p218-9-solo-normal-family  2ded8c95d39a73b4  end P8=790 P3=650 P9=560 P7=460 P4=450 P5=440 P1=330 P6=300 P2=150
 p219-10-teams-short-jordan  c0cb52a7f96444c0  end فريق القهوة=1750 فريق الشاي=1750
 p221-2-teams-short-football  12617d87edb14db7  end P1=890 P2=510
-p222-3-teams-normal-base  4eec7c13f3f4a5be  end فريق القهوة=2420 فريق الشاي=1480
+p222-3-teams-normal-base  e60036f980052ee3  end فريق القهوة=2420 فريق الشاي=1480
 p223-4-teams-short-ramadan  b9b2f22012fdd7ee  end فريق القهوة=1620 فريق الشاي=640
-p224-5-solo-long-family  d37b845ce8ede62e  end P3=1450 P2=1420 P5=1050 P4=800 P1=700
+p224-5-solo-long-family  d8db30210e142a7e  end P3=1450 P2=1420 P5=1050 P4=800 P1=700
 p225-6-teams-normal-jordan  b5ebf11817c95e7f  end فريق الشاي=2320 فريق القهوة=1600
-p226-7-teams-normal-youth  476b33d1e4fda2c7  end فريق القهوة=3500 فريق الشاي=2580
+p226-7-teams-normal-youth  d33c518507e3a49e  end فريق القهوة=3500 فريق الشاي=2580
 p227-8-teams-long-football  d790c58249c1edca  end فريق الشاي=3830 فريق القهوة=2960
 p228-9-solo-short-base  d77d8bae522ee14d  end P5=880 P2=800 P9=550 P7=470 P3=400 P8=400 P4=260 P1=160 P6=100
 p229-10-solo-short-ramadan  5c63561f10308682  end P1=500 P3=480 P5=460 P8=430 P6=380 P4=200 P2=150 P9=150 P7=120 P10=0
 p231-2-solo-short-jordan  a139d637a85bbb49  end P1=1330 P2=890
-p232-3-solo-short-youth  1e0e14a98b03886e  end P1=680 P2=0 P3=0
+p232-3-solo-short-youth  f4483e862e993342  end P1=680 P2=0 P3=0
 p233-4-solo-normal-football  6fea37df141f1220  end P4=1480 P2=680 P3=680 P1=360
-p234-5-teams-short-base  a337c6291d411e68  end فريق القهوة=1620 فريق الشاي=850
+p234-5-teams-short-base  7daac81daa9a04a3  end فريق القهوة=1620 فريق الشاي=850
 p235-6-solo-normal-ramadan  bebbb5b68befe99c  end P4=1200 P3=940 P1=520 P5=220 P2=150 P6=0
-p236-7-teams-normal-family  4ba33f4ce506231b  end فريق القهوة=3890 فريق الشاي=2090
+p236-7-teams-normal-family  f527cf4f5b60da84  end فريق القهوة=3890 فريق الشاي=2090
 p237-8-teams-normal-jordan  544a245535e62e36  left
-p238-9-teams-short-youth  06824cd1f6cf2693  end فريق الشاي=2090 فريق القهوة=1330
+p238-9-teams-short-youth  910d98f7764b6de0  end فريق الشاي=2090 فريق القهوة=1330
 p239-10-teams-short-football  5f833def602f765d  end فريق الشاي=2400 فريق القهوة=1400
 p241-2-teams-normal-ramadan  a083be1a486e2a92  end P2=1420 P1=1340
-p242-3-teams-normal-family  5d2d1b832d64e5ef  end فريق الشاي=2500 فريق القهوة=1100
+p242-3-teams-normal-family  21ed70a1a9ad2559  end فريق الشاي=2500 فريق القهوة=1100
 p243-4-solo-short-jordan  ab267b2f452e1c37  end P3=860 P1=660 P4=600 P2=500
 p244-5-solo-normal-youth  64916b074831a3d0  end P2=1300 P3=600 P5=540 P1=250 P4=0
 p245-6-teams-normal-football  23a5626bf778602d  end فريق القهوة=2000 فريق الشاي=1240
-p246-7-teams-normal-base  d02a4cba1b88dd73  end فريق القهوة=2860 فريق الشاي=1670
+p246-7-teams-normal-base  c4ec9b23d2118084  end فريق القهوة=2860 فريق الشاي=1670
 p247-8-solo-short-ramadan  0f4e2840b262688a  end P2=600 P7=600 P5=300 P8=150 P6=120 P1=100 P3=80 P4=0
-p248-9-teams-long-family  c80f15e827fbbb8a  end فريق القهوة=6800 فريق الشاي=4720
+p248-9-teams-long-family  1c1fd87d988614aa  end فريق القهوة=6800 فريق الشاي=4720
 p249-10-solo-normal-jordan  27582b34fdd4475e  end P6=1370 P1=1270 P2=1110 P10=1040 P3=1000 P8=780 P4=650 P7=600 P9=600 P5=590
 p251-2-teams-short-football  3c745fd91229d20b  end P1=2050 P2=1360
-p252-3-teams-long-base  011c9e36c8edc5b3  end فريق القهوة=3930 فريق الشاي=1480
+p252-3-teams-long-base  90476086009d82dd  end فريق القهوة=3930 فريق الشاي=1480
 p253-4-teams-long-ramadan  7446c58d7d6e4169  end فريق القهوة=2150 فريق الشاي=1900
-p254-5-solo-long-family  17344a4e6219548b  left
+p254-5-solo-long-family  16f3701392df44df  left
 p255-6-teams-long-jordan  f92431c02adebf11  end فريق الشاي=3090 فريق القهوة=2500
-p256-7-solo-short-youth  9cac14816f9a2dea  end P4=900 P1=270 P6=250 P7=200 P2=0 P3=0 P5=0
+p256-7-solo-short-youth  84bebbb0b42c770f  end P4=900 P1=270 P6=250 P7=200 P2=0 P3=0 P5=0
 p257-8-solo-normal-football  8331bd04eb157a58  end P7=1450 P4=1150 P5=1000 P1=900 P2=670 P6=500 P8=460 P3=400
-p258-9-solo-long-base  678543e0d716b1e8  end P6=1330 P2=1060 P5=1040 P8=890 P1=820 P3=820 P7=810 P4=190 P9=0
+p258-9-solo-long-base  bf88b406a492f93d  end P6=1330 P2=1060 P5=1040 P8=890 P1=820 P3=820 P7=810 P4=190 P9=0
 p259-10-solo-normal-ramadan  bb00da308c85f4c1  end P10=900 P6=700 P1=680 P7=600 P3=550 P2=400 P4=400 P8=400 P5=300 P9=0
 nights-usual-1  7c4a803540a81d76  end P1=1130 P4=1010 P2=850 P3=670
-nights-usual-2  164b363e70bba4c8  end P4=2320 P3=1530 P1=970 P2=200
-nights-usual-3  e8662417f8561bcc  end P1=2880 P2=1350 P3=1010 P4=710
-nights-usual-4  bfd2b460d00ffa6c  end P3=1270 P4=970 P1=600 P2=400
-nights-usual-5  bb6e99225e4da8c2  end P4=3170 P1=1070 P3=1060 P2=750
+nights-usual-2  93cc610aeb4620a5  end P4=2320 P3=1530 P1=970 P2=200
+nights-usual-3  10a96089437d0ade  end P1=2880 P2=1350 P3=1010 P4=710
+nights-usual-4  9b94c06240e705d9  end P3=1270 P4=970 P1=600 P2=400
+nights-usual-5  f5d8954a6c01a24c  end P4=3170 P1=1070 P3=1060 P2=750
 nights-small-1  f09d91e82cef01a0  end P1=1110 P2=1000 P3=930
-nights-small-2  3b876851649cfda4  end P3=2290 P2=2050 P1=940
-nights-small-3  e7b6959bf71546ae  end P1=1660 P2=610 P3=200
-nights-small-4  8e8e751e48eaa563  end P2=2480 P1=1990 P3=880
-nights-small-5  a611ec032febc2a1  end P2=2000 P1=1500 P3=1280
+nights-small-2  30a26c8ef7b062a7  end P3=2290 P2=2050 P1=940
+nights-small-3  860131b70bd4b770  end P1=1660 P2=610 P3=200
+nights-small-4  94ec298dfc3168c9  end P2=2480 P1=1990 P3=880
+nights-small-5  0c4501c7b56a6bdf  end P2=2000 P1=1500 P3=1280

@@ -80,7 +80,7 @@ class TriviaItem implements ContentItem {
   String get categoryLabel => categories[category] ?? categories['general']!;
 }
 
-/// A "مين فينا أكثر واحد…؟" question.
+/// A "مين فينا؟" question.
 @immutable
 class WhoItem implements ContentItem {
   const WhoItem({required this.id, required this.text, required this.pack});
@@ -139,8 +139,19 @@ class ProverbItem implements ContentItem {
   @override
   final String pack;
 
-  /// How each region is shown.
-  static const regions = {'gulf': '🏜️ مثل خليجي', 'levant': '🌿 مثل شامي', 'common': '📜 مثل عربي'};
+  /// How each region is shown. The packs have sayings of their own: what
+  /// everybody has heard from a mother, a commentator or a phone goes for a
+  /// proverb with سلّوم.
+  static const regions = {
+    'gulf': '🏜️ مثل خليجي',
+    'levant': '🌿 مثل شامي',
+    'common': '📜 مثل عربي',
+    'ramadan': '🌙 أمثال رمضان',
+    'mothers': '🍲 كلام الأمهات',
+    'phones': '📱 كلام الجوالات',
+    'pitch': '⚽ كلام الملاعب',
+    'jordan': '☕ كلام أردني',
+  };
   String get regionLabel => regions[region] ?? regions['common']!;
 }
 

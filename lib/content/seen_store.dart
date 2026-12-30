@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/saves.dart';
 
 /// Remembers which content ids this phone has already played, across
-/// سهرات, so the next game deals what the group has not seen yet.
-///
-/// Once every item of a deck has been seen, that deck's ids are forgotten
-/// and the cycle starts over (see QuestionBank.deckFor).
+/// سهرات, and in what order: the next game deals what the group has not seen
+/// yet, and then what it saw the longest ago (see QuestionBank.deckFor).
 class SeenStore {
-  SeenStore._(this._saves, this._ids);
+  SeenStore._(this._saves, Iterable<String> ids) {
+    for (final id in ids) {
+      _turns[id] = _count++;
+    }
+  }
 
   /// Not persisted: for tests, or when storage is unavailable.
   SeenStore.memory([Iterable<String> ids = const []]) : this._(const Saves.nowhere(), ids.toSet());
@@ -23,20 +25,21 @@ class SeenStore {
   }
 
   final Saves _saves;
-  final Set<String> _ids;
 
-  bool seen(String id) => _ids.contains(id);
+  /// The one played last comes last.
+  final _turns = <String, int>{};
+  int _count = 0;
+
+  bool seen(String id) => _turns.containsKey(id);
+
+  /// When it was played last: the later, the higher. Null for never.
+  int? turnOf(String id) => _turns[id];
 
   void mark(String id) {
-    if (_ids.add(id)) _save();
+    _turns.remove(id);
+    _turns[id] = _count++;
+    _saves.keepWords(Save.seen, _turns.keys);
   }
-
-  void forget(Iterable<String> ids) {
-    _ids.removeAll(ids);
-    _save();
-  }
-
-  void _save() => _saves.keepWords(Save.seen, _ids);
 }
 
 final seenStoreProvider = FutureProvider<SeenStore>((ref) => SeenStore.load());

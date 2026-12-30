@@ -27,7 +27,7 @@ class RoundIntroView extends ConsumerStatefulWidget {
 
 class _RoundIntroViewState extends ConsumerState<RoundIntroView> {
   late final _spec = widget.game.round.spec;
-  late final _line = HostLines.pick(widget.game.multiplier > 1 ? HostLines.lastRound : _spec.intro);
+  late final _line = HostLines.pick(widget.game.multiplier > 1 ? HostLines.lastRound : widget.game.saysOf(widget.game.round) ?? _spec.intro);
 
   @override
   void initState() {

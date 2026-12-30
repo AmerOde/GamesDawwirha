@@ -19,7 +19,7 @@ import '../packs.dart';
 /// there. The tests play with texts this long on the smallest phones (see
 /// test/long_texts.dart): a longer one could come out too small to read.
 const textLimits = <String, Map<String, int>>{
-  'packs': {'name': 12, 'line': 80},
+  'packs': {'name': 12, 'line': 80, 'says.text': 80},
   'trivia': {'text': 90, 'answer': 30, 'wrong': 30, 'fact': 90},
   'who': {'text': 80},
   'act': {'text': 28},
@@ -36,7 +36,8 @@ const textLimits = <String, Map<String, int>>{
 };
 
 /// How many items of its own a pack needs in a file to feel like that pack.
-const enoughOf = {'trivia': 25, 'who': 30, 'act': 40, 'dares': 12, 'riddles': 12, 'pairs': 12};
+/// Three wheels of eight, in a long evening, turn 24 dares.
+const enoughOf = {'trivia': 25, 'who': 30, 'act': 40, 'dares': 24, 'proverbs': 15, 'riddles': 12, 'pairs': 12};
 
 /// Every text in [json] with the field it is in: `suspects.role` for a role
 /// inside a list of suspects.
@@ -71,6 +72,9 @@ String? sayingOf(Object item) => switch (item) {
   _ => null,
 };
 
+/// Whether [text] asks, also with the words of someone else: «أكلتوا؟».
+bool _asks(String text) => RegExp('؟»?\$').hasMatch(text);
+
 /// The words of [text], plain and without «ال», «وال», «بال» and «لل».
 Set<String> _words(String text) => {for (final w in plain(text).split(' ')) w.replaceFirst(RegExp('^(وال|بال|ال|لل)'), '')};
 
@@ -81,15 +85,18 @@ Iterable<String> mistakesIn(Object item, {required bool Function(String path) ha
     case ContentPack():
       if (item.needsUpdate) yield '"app" أحدث من هالنسخة، فما بقدر أفحص أسئلتها';
       if (item.art case final art? when !hasAsset(art)) yield 'الصورة مش موجودة: $art';
+      for (final round in item.says.keys) {
+        if (!item.has.contains(round)) yield 'سلّوم بيحكي عن "$round"، بس هالفقرة مش مكتوبة بـ"has"';
+      }
     case TriviaItem(category: 'dialect'):
       if (item.audio == null || !hasAsset('assets/${item.audio}')) yield 'ملف الصوت مش موجود: ${item.audio}';
     case TriviaItem():
-      if (!item.text.endsWith('؟')) yield 'السؤال ما بيخلص بـ«؟»';
+      if (!_asks(item.text)) yield 'السؤال ما بيخلص بـ«؟»';
       if (!TriviaItem.categories.containsKey(item.category)) yield 'ما في نوع أسئلة اسمه "${item.category}"';
       if (item.level < 1 || item.level > 3) yield 'المستوى ${item.level}، والمطلوب 1 أو 2 أو 3';
       if (!(item.source ?? '').startsWith('https://')) yield 'ما إله مصدر (رابط https)';
     case WhoItem():
-      if (!item.text.endsWith('؟')) yield 'السؤال ما بيخلص بـ«؟»';
+      if (!_asks(item.text)) yield 'السؤال ما بيخلص بـ«؟»';
     case ActWord():
       if (!ActWord.categories.containsKey(item.category)) yield 'ما في نوع كلمات اسمه "${item.category}"';
     case DareItem():

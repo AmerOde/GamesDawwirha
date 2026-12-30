@@ -1,7 +1,7 @@
 {
   "pack": "ramadan",
   "type": "wheel",
-  "version": 1,
+  "version": 2,
   "_note": "باقة رمضان: light, respectful dares.",
   "items": [
     {"id": "rmd01", "emoji": "🥁", "kind": "mimic", "text": "قلّد المسحراتي وهو يصحّي القعدة: نادِ كل واحد باسمه", "family": true},
@@ -23,6 +23,14 @@
     {"id": "rmd17", "emoji": "🤝", "kind": "praise", "text": "عايد كل واحد بالقعدة بجملة حلوة مختلفة", "family": true},
     {"id": "rmd18", "emoji": "🎶", "kind": "sing", "text": "غنّ مقطع من تتر مسلسل رمضاني قديم، والقعدة تخمّن", "family": true},
     {"id": "rmd19", "emoji": "🛒", "kind": "mimic", "text": "عدّد أغراض مقاضي رمضان بصوت بيّاع بالسوق", "family": true},
-    {"id": "rmd20", "emoji": "😋", "kind": "tell", "text": "اوصف طعم اللقيمات لواحد عمره ما ذاقها", "family": true}
+    {"id": "rmd20", "emoji": "😋", "kind": "tell", "text": "اوصف طعم اللقيمات لواحد عمره ما ذاقها", "family": true},
+    {"id": "rmd21", "emoji": "🎬", "kind": "act", "text": "مثّل آخر مشهد بمسلسل رمضاني… ووقّفه بأهم لحظة", "family": true},
+    {"id": "rmd22", "emoji": "🤫", "kind": "hush", "text": "خلّك ساكت لين دورك الجاي، كأنك نعسان بعد الفطور", "family": true},
+    {"id": "rmd23", "emoji": "🍵", "kind": "serve", "text": "صبّ لكل القعدة شاي أو ماي، كأنك صاحب الغبقة", "family": true},
+    {"id": "rmd24", "emoji": "👵", "kind": "mimic", "text": "قلّد خالتك وهي تعزم عليك بثالث صحن", "family": true},
+    {"id": "rmd25", "emoji": "🧩", "kind": "present", "text": "قدّم فزّورة رمضانية من عندك، والقعدة تحلّها", "family": true},
+    {"id": "rmd26", "emoji": "💸", "kind": "act", "text": "مثّل إنك صغير تستنى العيدية، وعمّك نسيها", "family": true},
+    {"id": "rmd27", "emoji": "🤳", "kind": "phone", "text": "صوّر السفرة (أو القهوة) كأنها إعلان بالتلفزيون", "family": true},
+    {"id": "rmd28", "emoji": "🥟", "kind": "race", "text": "لفّ منديل على شكل سمبوسة أسرع من اللي جنبك", "family": true}
   ]
 }

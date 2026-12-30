@@ -1,7 +1,7 @@
 {
   "pack": "family",
   "type": "proverb",
-  "version": 1,
+  "version": 2,
   "_note": "باقة العيلة: well-known proverbs about family only.",
   "items": [
     {"id": "fmp01", "region": "common", "start": "من شابه أباه…", "end": "فما ظلم", "meaning": "الولد اللي يطلع مثل أبوه ما يلومه أحد.", "family": true},
@@ -14,6 +14,29 @@
     {"id": "fmp08", "region": "levant", "start": "اللقمة الهنيّة…", "end": "تكفّي ميّة", "meaning": "الأكل مع المحبة يبارك فيه.", "family": true},
     {"id": "fmp09", "region": "common", "start": "الخال…", "end": "والد", "meaning": "الخال مثل الأب.", "family": true},
     {"id": "fmp10", "region": "common", "start": "اللي ما فيه خير لأهله…", "end": "ما فيه خير للناس", "meaning": "البر يبدأ من البيت.", "family": true},
-    {"id": "fmp11", "region": "levant", "start": "البيت بيت أبونا…", "end": "والغُرب يطردونا", "meaning": "لما الغريب يتحكم بحقك وأنت صاحبه.", "family": true}
+    {"id": "fmp12", "region": "mothers", "start": "البيت مو…", "end": "فندق", "meaning": "قالتها أمي، وأنا كنت بسأل عن الفطور.", "family": true},
+    {"id": "fmp13", "region": "mothers", "start": "لو ربعك نطّوا بالبحر…", "end": "تنطّ وراهم؟", "meaning": "سؤال من زمن جدّتي، وما لقيت له جواب.", "family": true},
+    {"id": "fmp14", "region": "mothers", "start": "لو قمت أنا ولقيته…", "end": "وش أسوّي فيك؟", "meaning": "وتلقاه! بنفس المكان اللي دوّرت فيه.", "family": true},
+    {"id": "fmp15", "region": "mothers", "start": "بعدّ…", "end": "لين ثلاثة", "meaning": "واحد… اثنين… اثنين ونص…", "family": true},
+    {"id": "fmp16", "region": "mothers", "start": "سكّر الباب…", "end": "المكيّف شغّال", "meaning": "وكأننا نبرّد الشارع كله.", "family": true},
+    {"id": "fmp17", "region": "mothers", "start": "طفّي النور…", "end": "إحنا مو شركة كهربا", "meaning": "أبوي يشوف اللمبة من آخر الشارع.", "family": true},
+    {"id": "fmp18", "region": "mothers", "start": "انتظر بس…", "end": "لين يجي أبوك", "meaning": "أطول ساعتين بحياتي.", "family": true},
+    {"id": "fmp19", "region": "mothers", "start": "كله من…", "end": "هالجوال", "meaning": "راسي؟ الجوال. رجلي؟ الجوال بعد.", "family": true},
+    {"id": "fmp20", "region": "mothers", "start": "شوف ولد خالتك…", "end": "كيف شاطر", "meaning": "ولد خالتي هذا تعّب جيل كامل.", "family": true},
+    {"id": "fmp21", "region": "mothers", "start": "جيب لي هذاك…", "end": "اللي جنب هذاك", "meaning": "والغريبة إني ألقاه!", "family": true},
+    {"id": "fmp22", "region": "mothers", "start": "هذا الكيس…", "end": "لا ترميه", "meaning": "كيس فيه أكياس، وكل كيس فيه أكياس.", "family": true},
+    {"id": "fmp23", "region": "mothers", "start": "أول ما توصل…", "end": "كلّمني", "meaning": "نسيت مرة… ووصل الخبر للسفارة.", "family": true},
+    {"id": "fmp24", "region": "mothers", "start": "لما يصير عندك عيال…", "end": "بتفهمني", "meaning": "صار عندي… وفهمت، واعتذرت.", "family": true},
+    {"id": "fmp25", "region": "mothers", "start": "البس جاكيتك…", "end": "الجو غدّار", "meaning": "والحرارة برّا ٣٥.", "family": true},
+    {"id": "fmp26", "region": "mothers", "start": "ادرس أول…", "end": "وبعدين العب", "meaning": "ولليوم أنتظر «بعدين».", "family": true},
+    {"id": "fmp27", "region": "mothers", "start": "عندي إيدين…", "end": "مو عشر", "meaning": "وأنا كنت أحسبها عشر!", "family": true},
+    {"id": "fmp28", "region": "mothers", "start": "عيب…", "end": "قدّام الضيوف", "meaning": "راحوا الضيوف… وبدا الحساب.", "family": true},
+    {"id": "fmp29", "region": "mothers", "start": "كاسة بابونج…", "end": "وما فيك إلا العافية", "meaning": "للصداع، وللبطن، وللواجب بعد.", "family": true},
+    {"id": "fmp30", "region": "mothers", "start": "خذ أخوك…", "end": "معك", "meaning": "طلعة ربع… ومعي أخوي عمره خمس.", "family": true},
+    {"id": "fmp31", "region": "mothers", "start": "قلت لك مية مرة…", "end": "وما تسمع", "meaning": "عدّيتها، كانت مية وعشرين.", "family": true},
+    {"id": "fmp32", "region": "mothers", "start": "كل لقمة ثانية…", "end": "عشان خاطري", "meaning": "ولخاطر جدّتك، ولخاطر الجيران…", "family": true},
+    {"id": "fmp33", "region": "mothers", "start": "الصحون ما تغسل…", "end": "نفسها بنفسها", "meaning": "انتظرتها يومين. طلع كلامها صح.", "family": true},
+    {"id": "fmp34", "region": "mothers", "start": "لا تقول «ما أدري»…", "end": "وأنت تدري", "meaning": "أمي تكشف أسرع من حربوق.", "family": true},
+    {"id": "fmp35", "region": "mothers", "start": "خمس دقايق…", "end": "وأكون جاهزة", "meaning": "وخمستها تساوي ساعة عندنا.", "family": true}
   ]
 }

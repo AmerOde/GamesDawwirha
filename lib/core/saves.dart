@@ -98,7 +98,7 @@ class Saves {
     _ => {},
   };
 
-  Future<void> keepWords(Save save, Set<String> words) => _try(save.key, (prefs) => prefs.setStringList(save.key, words.toList()));
+  Future<void> keepWords(Save save, Iterable<String> words) => _try(save.key, (prefs) => prefs.setStringList(save.key, words.toList()));
 
   Future<void> _try(String key, Future<bool> Function(SharedPreferences) write) async {
     final prefs = _prefs;

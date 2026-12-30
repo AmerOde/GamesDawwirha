@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/online/room_backend.dart';
 import 'package:majlis/online/room_engine.dart';
@@ -12,6 +13,7 @@ import 'package:majlis/online/room_state.dart';
 import 'package:majlis/widgets/code_tiles.dart';
 
 import 'online_helpers.dart';
+import 'party_helpers.dart' show wholeBank;
 
 void main() {
   group('lobby', () {
@@ -96,6 +98,22 @@ void main() {
     final p = e.state.prompt!;
     expect(p.options.toSet().length, 4);
     expect(p.answer, inInclusiveRange(0, 3));
+  });
+
+  test('the wrong endings are from sayings of the same kind, and then from the others', () {
+    final all = wholeBank.of(ContentKind.proverbs), content = RoomContent(bank: wholeBank, cases: cases, rnd: Random(1));
+    for (final region in ProverbItem.regions.keys) {
+      final same = all.where((p) => p.region == region).toList(), p = same.first;
+      final ends = content.otherEnds(p, OnlineNumbers.options - 1);
+      expect(ends.toSet(), hasLength(OnlineNumbers.options - 1), reason: region);
+      expect(ends, isNot(contains(p.end)), reason: region);
+      expect({for (final p in same) p.end}, containsAll(ends), reason: region);
+    }
+    ProverbItem said(int i, String region) => ProverbItem(id: '$i', region: region, start: 'أول $i', end: 'آخر $i', meaning: 'معنى', pack: 'base');
+    final few = [said(1, 'jordan'), said(2, 'jordan'), for (var i = 3; i < 9; i++) said(i, 'gulf')];
+    final bank = QuestionBank({for (final kind in ContentKind.values) kind: kind == ContentKind.proverbs ? few : wholeBank.of(kind)});
+    final ends = RoomContent(bank: bank, cases: cases, rnd: Random(1)).otherEnds(few.first, 3);
+    expect((ends.first, ends.toSet().length), ('آخر 2', 3));
   });
 
   group('مين فينا', () {

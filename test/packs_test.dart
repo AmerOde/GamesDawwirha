@@ -86,14 +86,14 @@ void main() {
       final bank = await QuestionBank.loadBundled(
         withCards([
           base,
-          card('ramadan', has: ['who', 'proverbs']),
+          card('ramadan', has: ['who', 'dialects']),
         ]),
       );
       Set<String> packs(ContentKind kind) => {for (final i in bank.of(kind)) i.pack};
       expect(packs(ContentKind.trivia), {'base'});
       expect(packs(ContentKind.who), {'base', 'ramadan'});
-      expect(packs(ContentKind.proverbs), {'base'});
-      expect(errors.where, ['proverbs_ramadan.json']);
+      expect(packs(ContentKind.dialects), {'base'});
+      expect(errors.where, ['dialects_ramadan.json']);
     });
 
     test('a سهرة starts without the dialects, but not without its questions', () async {
@@ -120,6 +120,58 @@ void main() {
         ],
         ['ramadan', 'base', 'base', 'base'],
       );
+    });
+  });
+
+  group('an evening with a pack', () {
+    ContentPack pack(List<String> has, {List<Object>? says}) => ContentPack.fromJson(card('eid', has: has, more: {'says': ?says}));
+    final eid = pack(['trivia', 'who', 'proverbs', 'dares']);
+
+    test('has the rounds that the pack brings, and ✋ that needs nothing', () {
+      expect(GameSettings.roundsFor(4, pack: eid), {RoundType.whoAmongUs, RoundType.proverb, RoundType.trivia, RoundType.fingers});
+      expect(GameSettings.roundsFor(2, pack: eid), {RoundType.proverb, RoundType.trivia, RoundType.fingers});
+      expect(GameSettings.roundsFor(4, pack: ContentPack.fromJson(base)), GameSettings.allRounds);
+      // Too little of its own for a whole evening: the base pack fills in.
+      expect(GameSettings.roundsFor(4, pack: pack(['trivia'])), GameSettings.allRounds);
+      expect(GameSettings.roundsFor(2, pack: pack(['trivia', 'who'])), GameSettings.roundsFor(2));
+    });
+
+    test('takes from what the group had picked, or else all of its own', () {
+      const picked = GameSettings(rounds: {RoundType.trivia, RoundType.dialect});
+      expect(picked.fitTo(4, theme: eid).rounds, {RoundType.trivia});
+      expect(const GameSettings(rounds: {RoundType.dialect}).fitTo(4, theme: eid).rounds, GameSettings.roundsFor(4, pack: eid));
+    });
+
+    test('has words of سلّوم for each round, as many as it likes', () async {
+      final said = pack(
+        ['who', 'trivia'],
+        says: [
+          {'round': 'who', 'text': 'أ'},
+          {'round': 'trivia', 'text': 'ب'},
+          {'round': 'who', 'text': 'ج'},
+        ],
+      );
+      expect(said.says, {
+        'who': ['أ', 'ج'],
+        'trivia': ['ب'],
+      });
+      expect(pack(['who']).says, isEmpty);
+      // One without its round is a mistake, not a pack that says it anywhere.
+      final packs = await loadPacks(
+        withCards([
+          base,
+          card(
+            'eid',
+            more: {
+              'says': [
+                {'text': 'أ'},
+              ],
+            },
+          ),
+        ]),
+      );
+      expect([for (final p in packs) p.id], ['base']);
+      expect(errors.where, ['packs.json item 2']);
     });
   });
 
@@ -394,6 +446,34 @@ void main() {
         await phone.tap(chip('family'));
         expect(box.read(settingsProvider).pack, 'family');
         await phone.see('setup, packs of all kinds');
+      });
+    });
+
+    testWidgets('the rounds are those of the picked pack, and what is left out is said', (tester) async {
+      final cards = [
+        base,
+        card('eid', has: ['trivia', 'who', 'proverbs']),
+      ];
+      await open(tester, const SetupScreen(), cards, const {}, (phone, box) async {
+        Set<RoundType> offered() => {
+          for (final t in GameSettings.allRounds)
+            if (find.text(t.label).evaluate().isNotEmpty) t,
+        };
+        Finder chip(String id) => find.byWidgetPredicate((w) => w is PackChip && w.pack.id == id);
+        expect(tester.getTopLeft(find.text('الباقة')).dy, lessThan(tester.getTopLeft(find.text('الفقرات')).dy), reason: 'the pack says which rounds there are');
+        expect(offered(), GameSettings.allRounds);
+        expect(find.textContaining('مو من باقة'), findsNothing);
+
+        await phone.tap(chip('eid'));
+        expect(offered(), {RoundType.whoAmongUs, RoundType.proverb, RoundType.trivia, RoundType.fingers});
+        for (final t in [RoundType.actIt, RoundType.dialect]) {
+          expect(find.text('${t.emoji} «${t.label}» مو من باقة eid'), findsOneWidget);
+        }
+        await phone.see('setup, the rounds of a pack');
+        expect(box.read(settingsProvider).rounds, GameSettings.allRounds, reason: 'they come back with another pack');
+
+        await phone.tap(chip('base'));
+        expect(offered(), GameSettings.allRounds);
       });
     });
 

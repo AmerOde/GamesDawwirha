@@ -33,7 +33,11 @@ class CategoryLook {
     'gulf': CategoryLook(Color(0xFFC9591C), 'harbouq/eye/eye_dallah'),
     'levant': CategoryLook(Color(0xFF2E8B4A), 'harbouq/eye/eye_tree'),
     'common': CategoryLook(Color(0xFF7342CE), 'harbouq/eye/eye_books'),
-    // لغز اليوم
+    'mothers': CategoryLook(Color(0xFFD24A7C), 'harbouq/eye/eye_pot'),
+    'phones': CategoryLook(Color(0xFF1590A8), 'harbouq/eye/eye_camera'),
+    'pitch': CategoryLook(Color(0xFF2E9A44), 'harbouq/eye/eye_football'),
+    'jordan': CategoryLook(Color(0xFFB2324C), 'harbouq/eye/eye_dallah'),
+    // لغز اليوم, and رمضان also in كمّل المثل
     'place': CategoryLook(Color(0xFF2B78D6), 'harbouq/eye/eye_mall'),
     'thing': CategoryLook(Color(0xFF7342CE), 'harbouq/eye/eye_pot'),
     'animal': CategoryLook(Color(0xFFC07A1E), 'harbouq/eye/eye_camel'),

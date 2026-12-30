@@ -1,8 +1,8 @@
 {
   "pack": "ramadan",
   "type": "trivia",
-  "version": 2,
-  "_note": "باقة رمضان: religious questions (deen: Quran, prophets, seerah; only facts scholars agree on, no rulings, no sectarian topics, every one sourced) plus customs and food. level 1-3 = easy-hard; fact = shown after the answer.",
+  "version": 3,
+  "_note": "باقة رمضان: religious questions (deen: Quran, prophets, seerah; only facts scholars agree on, no rulings, no sectarian topics, every one sourced) plus the stories behind Ramadan's customs, food and television. level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
   "items": [
     {
       "id": "rmt01",
@@ -12,26 +12,6 @@
       "wrong": ["الثامن", "العاشر", "السابع"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/رمضان",
-      "level": 1
-    },
-    {
-      "id": "rmt03",
-      "category": "heritage",
-      "text": "وش الشهر اللي يجي بعد رمضان؟",
-      "answer": "شوال",
-      "wrong": ["ذو القعدة", "شعبان", "صفر"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/شوال",
-      "level": 1
-    },
-    {
-      "id": "rmt04",
-      "category": "heritage",
-      "text": "وش اسم الوجبة اللي تنآكل آخر الليل قبل الفجر؟",
-      "answer": "السحور",
-      "wrong": ["الغبقة", "الفطور", "العشاء"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/سحور",
       "level": 1
     },
     {
@@ -86,16 +66,6 @@
       "fact": "أيام النبي ﷺ، بلال بن رباح وابن أم مكتوم هم اللي كانوا يصحّون الناس للسحور."
     },
     {
-      "id": "rmt10",
-      "category": "heritage",
-      "text": "المسحراتي مشهور إنه يصحّي الناس بـ…؟",
-      "answer": "الطبل",
-      "wrong": ["الجرس", "الصفّارة", "البوق"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/مسحراتي",
-      "level": 1
-    },
-    {
       "id": "rmt11",
       "category": "heritage",
       "text": "فانوس رمضان مظهر شعبي مشهور أكثر شي بأي بلد؟",
@@ -104,16 +74,6 @@
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/فانوس_رمضان",
       "level": 2
-    },
-    {
-      "id": "rmt12",
-      "category": "heritage",
-      "text": "«مدفع رمضان» وش كان يعلن تقليدياً؟",
-      "answer": "وقت الإفطار",
-      "wrong": ["وصول الضيوف", "بداية المدارس", "نهاية المسلسل"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/مدفع_رمضان",
-      "level": 1
     },
     {
       "id": "rmt13",
@@ -125,47 +85,6 @@
       "source": "https://ar.wikipedia.org/wiki/قطايف",
       "level": 2,
       "fact": "أصلها غير مؤكد: يقال من أيام الأمويين أو العباسيين."
-    },
-    {
-      "id": "rmt14",
-      "category": "food",
-      "text": "اللقيمات وش شكلها؟",
-      "answer": "كرات عجين مقلية",
-      "wrong": ["رقائق بالفرن", "كيك مربّع", "بسكوت محشي"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/لقيمات",
-      "level": 1
-    },
-    {
-      "id": "rmt15",
-      "category": "food",
-      "text": "الهريس يتسوّى أساساً من…؟",
-      "answer": "قمح ولحم",
-      "wrong": ["رز ودجاج", "عدس وبصل", "ذرة وحليب"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/هريس",
-      "level": 2
-    },
-    {
-      "id": "rmt16",
-      "category": "food",
-      "text": "الثريد: خبز مقطّع يتغرّق بـ…؟",
-      "answer": "المرق",
-      "wrong": ["العسل", "الحليب", "الشاي"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ثريد",
-      "level": 2
-    },
-    {
-      "id": "rmt17",
-      "category": "food",
-      "text": "قمر الدين يتسوّى من أي فاكهة؟",
-      "answer": "المشمش",
-      "wrong": ["الخوخ", "البرتقال", "التين"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/قمر_الدين",
-      "level": 2,
-      "fact": "أول ما انصنع كان في غوطة دمشق، من نوع مشمش مناسب له."
     },
     {
       "id": "rmt18",
@@ -200,26 +119,6 @@
       "fact": "انطلق سنة 1908 في إنجلترا، واليوم صار رمز رمضاني بالخليج."
     },
     {
-      "id": "rmt23",
-      "category": "food",
-      "text": "المعمول حلا مرتبط أكثر شي بـ…؟",
-      "answer": "العيد",
-      "wrong": ["المدارس", "الشتاء", "العرس"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/معمول",
-      "level": 1
-    },
-    {
-      "id": "rmt25",
-      "category": "heritage",
-      "text": "عيد الفطر يكون بأي يوم؟",
-      "answer": "أول شوال",
-      "wrong": ["آخر رمضان", "١٠ ذو الحجة", "١٥ شوال"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/عيد_الفطر",
-      "level": 1
-    },
-    {
       "id": "rmt26",
       "category": "heritage",
       "text": "بين عيد الفطر وعيد الأضحى تقريباً كم؟",
@@ -230,26 +129,6 @@
       "level": 2
     },
     {
-      "id": "rmt31",
-      "category": "heritage",
-      "text": "الشهر الهجري كم يوم يكون؟",
-      "answer": "٢٩ أو ٣٠",
-      "wrong": ["٢٨ أو ٢٩", "٣٠ أو ٣١", "٣١ دايم"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/تقويم_هجري",
-      "level": 2
-    },
-    {
-      "id": "rmt32",
-      "category": "heritage",
-      "text": "وش يتراقبون بالسما عشان يعرفون بداية رمضان؟",
-      "answer": "الهلال",
-      "wrong": ["البدر", "نجم سهيل", "الشمس"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/هلال",
-      "level": 1
-    },
-    {
       "id": "rmt33",
       "category": "heritage",
       "text": "رمضان كل سنة ميلادية يتقدّم تقريباً كم؟",
@@ -258,26 +137,6 @@
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/تقويم_هجري",
       "level": 2
-    },
-    {
-      "id": "rmt37",
-      "category": "food",
-      "text": "البلاليط الإماراتية حلا من…؟",
-      "answer": "شعيرية حلوة",
-      "wrong": ["رز بالحليب", "عجين مقلي", "تمر مهروس"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/بلاليط",
-      "level": 3
-    },
-    {
-      "id": "rmt38",
-      "category": "food",
-      "text": "الكنافة النابلسية منسوبة لأي مدينة؟",
-      "answer": "نابلس",
-      "wrong": ["الخليل", "يافا", "غزة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كنافة",
-      "level": 3
     },
     {
       "id": "rmq01",
@@ -712,6 +571,347 @@
       "family": true,
       "level": 2,
       "source": "https://ar.wikipedia.org/wiki/محمد"
+    },
+    {
+      "id": "rmt39",
+      "category": "heritage",
+      "level": 2,
+      "text": "مدفع رمضان، كيف بدت قصته بالقاهرة؟",
+      "answer": "تجربة مدفع صادفت المغرب",
+      "wrong": ["عرس بنت السلطان", "حرب عند السور", "الساعة خربت"],
+      "fact": "السلطان كان يجرّب مدفع جديد، والناس فكّروه ينبّههم للفطور!",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D9%85%D8%AF%D9%81%D8%B9_%D8%B1%D9%85%D8%B6%D8%A7%D9%86"
+    },
+    {
+      "id": "rmt40",
+      "category": "heritage",
+      "level": 2,
+      "text": "كلمة «قرقيعان» على الأغلب جاية من…؟",
+      "answer": "دقّ الباب",
+      "wrong": ["نص الشهر", "كيس الحلاوة", "ليلة مقمرة"],
+      "fact": "من «القرع». يعني اللي يدقّ الباب، له حلاوة!",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D9%82%D8%B1%D9%82%D9%8A%D8%B9%D8%A7%D9%86"
+    },
+    {
+      "id": "rmt41",
+      "category": "heritage",
+      "level": 2,
+      "text": "المسحراتي بالمغرب وش يسمّونه؟",
+      "answer": "النفّار",
+      "wrong": ["الحكواتي", "الحلّاق", "السقّا"],
+      "fact": "وبدل الطبل، يصحّي الناس بمزمار طويل.",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D9%85%D8%B3%D8%AD%D8%B1%D8%A7%D8%AA%D9%8A"
+    },
+    {
+      "id": "rmt42",
+      "category": "heritage",
+      "level": 2,
+      "text": "الفانوس صار رمز رمضان، لأن أهل القاهرة زمان…؟",
+      "answer": "استقبلوا فيه خليفة",
+      "wrong": ["خافوا من الحرامية", "ضاعوا بالشوارع", "صادوا فيه سمك"],
+      "fact": "طلعوا كلهم بالفوانيس يرحّبون بالخليفة المعز برمضان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Fanous"
+    },
+    {
+      "id": "rmt43",
+      "category": "heritage",
+      "level": 2,
+      "text": "العيدية أول ما ظهرت، بأي بلد؟",
+      "answer": "مصر",
+      "wrong": ["تركيا", "العراق", "الهند"],
+      "fact": "أيام الفاطميين. ومن يومها وكل عمّ يسوّي نفسه مشغول!",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D8%B9%D9%8A%D8%AF%D9%8A%D8%A9"
+    },
+    {
+      "id": "rmt44",
+      "category": "heritage",
+      "level": 2,
+      "text": "فوازير رمضان قبل التلفزيون، وين كانت؟",
+      "answer": "بالراديو",
+      "wrong": ["بالجرايد", "بالسينما", "على جدران المدارس"],
+      "fact": "بدت بإذاعة مصر، والناس كانت ترسل الأجوبة بالبريد.",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D9%81%D9%88%D8%A7%D8%B2%D9%8A%D8%B1_%D8%B1%D9%85%D8%B6%D8%A7%D9%86"
+    },
+    {
+      "id": "rmt45",
+      "category": "general",
+      "level": 1,
+      "text": "أشهر نجمتين بفوازير رمضان؟",
+      "answer": "نيللي وشريهان",
+      "wrong": ["يسرا وليلى علوي", "فيروز وصباح", "سعاد حسني وشادية"],
+      "fact": "نيللي من ١٩٧٥، وشريهان دخلت سنة ١٩٨٥.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Fawazeer_Ramadan"
+    },
+    {
+      "id": "rmt46",
+      "category": "general",
+      "level": 1,
+      "text": "حارة «باب الحارة» بأي مدينة؟",
+      "answer": "دمشق",
+      "wrong": ["حلب", "القدس", "بيروت"],
+      "fact": "والسالفة بين الحربين العالميتين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Bab_Al-Hara"
+    },
+    {
+      "id": "rmt47",
+      "category": "general",
+      "level": 3,
+      "text": "كم واحد شاف آخر حلقة من «باب الحارة» الجزء الثاني؟",
+      "answer": "أكثر من ٥٠ مليون",
+      "wrong": ["٥٠٠ ألف", "٥ ملايين", "١٠ ملايين"],
+      "fact": "والعقيد لليوم ما يدري إنه كان بكل بيت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Bab_Al-Hara"
+    },
+    {
+      "id": "rmt48",
+      "category": "general",
+      "level": 2,
+      "text": "«طاش ما طاش» كان ينعرض برمضان، بأي وقت؟",
+      "answer": "بعد المغرب على طول",
+      "wrong": ["قبل السحور", "الظهر", "بعد نص الليل"],
+      "fact": "يعني واللقمة بعدها بالفم. ونزل منه ١٩ موسم!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tash_ma_Tash"
+    },
+    {
+      "id": "rmt49",
+      "category": "food",
+      "level": 2,
+      "text": "المهلبية بأقدم وصفاتها، كان ممكن تلقى فيها…؟",
+      "answer": "دجاج",
+      "wrong": ["سمك", "بصل", "ليمون أسود"],
+      "fact": "وصفات عمرها ألف سنة. الحمد لله إنهم غيّروا رأيهم!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Muhallebi"
+    },
+    {
+      "id": "rmt50",
+      "category": "food",
+      "level": 2,
+      "text": "«لقمة القاضي»، أخت اللقيمات، كم عمر وصفتها؟",
+      "answer": "أكثر من ٧٠٠ سنة",
+      "wrong": ["٥٠ سنة", "١٥٠ سنة", "٣٠٠٠ سنة"],
+      "fact": "انكتبت بكتاب طبخ بغدادي بالقرن الثالث عشر.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Lokma"
+    },
+    {
+      "id": "rmt51",
+      "category": "food",
+      "level": 2,
+      "text": "كلمة «سمبوسة» بأصلها الفارسي القديم، وش معناها؟",
+      "answer": "عجينة مثلّثة",
+      "wrong": ["لقمة حارّة", "ضيف مستعجل", "كيس صغير"],
+      "fact": "يعني اللي لفّها مربّعة… خرب الاسم كله.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Samosa"
+    },
+    {
+      "id": "rmt52",
+      "category": "food",
+      "level": 2,
+      "text": "«الحريرة» شوربة رمضان المشهورة بأي بلد؟",
+      "answer": "المغرب",
+      "wrong": ["الكويت", "الأردن", "اليمن"],
+      "fact": "والجزائر كمان. وأكثر وقت تنطبخ فيه رمضان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Harira"
+    },
+    {
+      "id": "rmt53",
+      "category": "food",
+      "level": 3,
+      "text": "القطايف، أقدم وصفة مكتوبة لها، كم عمرها تقريباً؟",
+      "answer": "ألف سنة",
+      "wrong": ["٦٠ سنة", "٢٠٠ سنة", "٥٠٠ سنة"],
+      "fact": "بكتاب طبخ من أيام العباسيين. والهوشة لليوم: جبن ولا جوز؟",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Qatayef"
+    },
+    {
+      "id": "rmt54",
+      "category": "food",
+      "level": 2,
+      "text": "حلى «أم علي» مسمّى على…؟",
+      "answer": "زوجة سلطان",
+      "wrong": ["طبّاخة بالسوق", "مغنّية", "أول وحدة ذاقته"],
+      "fact": "سلطان من مصر زمان. راح السلطان، وبقى الصحن!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Umm_Ali"
+    },
+    {
+      "id": "rmt55",
+      "category": "food",
+      "level": 2,
+      "text": "رسومات لناس يسوّون كعك العيد، عمرها ٣٥٠٠ سنة. وين لقوها؟",
+      "answer": "بمعابد ومقابر فرعونية",
+      "wrong": ["بقصر بغداد", "بسفينة غرقانة", "بكتاب تركي"],
+      "fact": "والوصفة قريبة: عسل وسمن وطحين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Kahk"
+    },
+    {
+      "id": "rmt56",
+      "category": "food",
+      "level": 2,
+      "text": "الكنافة، القصة تقول إنهم سوّوها عشان…؟",
+      "answer": "خليفة يجوع برمضان",
+      "wrong": ["عرس بنت الوزير", "طفل ما ياكل", "مسابقة طبّاخين"],
+      "fact": "أحلى علاج بالتاريخ: جبن وقطر.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Knafeh"
+    },
+    {
+      "id": "rmt57",
+      "category": "food",
+      "level": 2,
+      "text": "قمر الدين، يقولون إنه مسمّى على…؟",
+      "answer": "سوري وسيم مثل القمر",
+      "wrong": ["هلال رمضان", "أمير تركي", "لون المشمش"],
+      "fact": "هو اللي اخترعه حسب القصة. تخيّل وسامتك تصير عصير!",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D9%82%D9%85%D8%B1_%D8%A7%D9%84%D8%AF%D9%8A%D9%86"
+    },
+    {
+      "id": "rmt58",
+      "category": "food",
+      "level": 2,
+      "text": "فيمتو أول ما انباع سنة ١٩٠٨، على إنه…؟",
+      "answer": "مشروب صحّي مقوّي",
+      "wrong": ["صبغة قماش", "عصير للخيل", "حبر أقلام"],
+      "fact": "وخلطته سرّية: ما يعرفها إلا ٤ أشخاص.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Vimto"
+    },
+    {
+      "id": "rmt59",
+      "category": "food",
+      "level": 2,
+      "text": "شراب «تانج» ما كان ينباع زين، لين شربه…؟",
+      "answer": "رائد فضاء",
+      "wrong": ["لاعب كورة", "ملك", "ممثل"],
+      "fact": "سنة ١٩٦٢ مع ناسا. واليوم نص مبيعاته عندنا حول رمضان!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tang_(drink_mix)"
+    },
+    {
+      "id": "rmt60",
+      "category": "food",
+      "level": 2,
+      "text": "التمر الناشف، كم بالمية منه سكّر؟",
+      "answer": "أكثر من ٦٠",
+      "wrong": ["١٠", "٢٥", "٩٩"],
+      "fact": "عشان كذا أول تمرة تصحّيك من جديد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Date_palm"
+    },
+    {
+      "id": "rmt61",
+      "category": "science",
+      "level": 2,
+      "text": "بعالم النخل، مين اللي يعطي التمر؟",
+      "answer": "النخلة الأنثى",
+      "wrong": ["النخلة الذكر", "الاثنين", "يتبادلون كل سنة"],
+      "fact": "وذكر واحد يكفي لمية نخلة، والتلقيح غالباً باليد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Date_palm"
+    },
+    {
+      "id": "rmt62",
+      "category": "geo",
+      "level": 2,
+      "text": "أكبر واحة بالعالم، وفيها أكثر من مليونين نخلة. وينها؟",
+      "answer": "الأحساء",
+      "wrong": ["سيوة", "العين", "تيماء"],
+      "fact": "بشرق السعودية، وفيها أكثر من ٢٨٠ عين ماي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Al-Ahsa_Oasis"
+    },
+    {
+      "id": "rmt63",
+      "category": "heritage",
+      "level": 2,
+      "text": "عيد الفطر بتركيا، وش اسمه الثاني؟",
+      "answer": "عيد السكّر",
+      "wrong": ["عيد القهوة", "عيد الجدّات", "عيد الفوانيس"],
+      "fact": "الصغار يدقّون الأبواب، ولازم حلاوة بكل باب.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Eid_al-Fitr"
+    },
+    {
+      "id": "rmt64",
+      "category": "heritage",
+      "level": 3,
+      "text": "أي سنة جاية بيجي فيها عيد الفطر مرتين؟",
+      "answer": "٢٠٣٣",
+      "wrong": ["٢٠٢٨", "٢٠٤٥", "٢٠٥٠"],
+      "fact": "مرة بأول السنة ومرة بآخرها… يعني عيديتين!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Eid_al-Fitr"
+    },
+    {
+      "id": "rmt65",
+      "category": "geo",
+      "level": 2,
+      "text": "قبل عيد ٢٠٢٤، ١٩٣ مليون واحد سافروا لأهلهم بنفس البلد. وين؟",
+      "answer": "إندونيسيا",
+      "wrong": ["مصر", "تركيا", "باكستان"],
+      "fact": "سفرة العيد عندهم لها اسم: «موديك».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mudik"
+    },
+    {
+      "id": "rmt66",
+      "category": "heritage",
+      "level": 2,
+      "text": "السنة الهجرية كم يوم؟",
+      "answer": "٣٥٤ أو ٣٥٥",
+      "wrong": ["٣٦٥ أو ٣٦٦", "٣٤٠", "٣٧٠"],
+      "fact": "عشان كذا رمضان يمرّ على كل الفصول.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Islamic_calendar"
+    },
+    {
+      "id": "rmt67",
+      "category": "science",
+      "level": 2,
+      "text": "سلطان النيادي قضى رمضان ٢٠٢٣ وين؟",
+      "answer": "بمحطة الفضاء",
+      "wrong": ["بالقطب الجنوبي", "على جبل إيفرست", "بغوّاصة"],
+      "fact": "طلع بمارس ٢٠٢٣ برحلة ٦ شهور. والسحور يطير فوق!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sultan_Al_Neyadi"
+    },
+    {
+      "id": "rmt68",
+      "category": "heritage",
+      "level": 2,
+      "text": "أغنية «رمضان جانا»، متى انسمعت أول مرة بالراديو؟",
+      "answer": "سنة ١٩٤٣",
+      "wrong": ["سنة ١٩٧٠", "سنة ١٩٨٥", "سنة ٢٠٠٠"],
+      "fact": "محمد عبد المطلب غنّاها ثاني يوم رمضان. ولليوم أول وحدة تشتغل!",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D8%B1%D9%85%D8%B6%D8%A7%D9%86_%D8%AC%D8%A7%D9%86%D8%A7"
+    },
+    {
+      "id": "rmt69",
+      "category": "heritage",
+      "level": 3,
+      "text": "«وحوي يا وحوي إيّاحة»، يقولون «إيّاحة» معناها…؟",
+      "answer": "القمر أو الهلال",
+      "wrong": ["الحلاوة", "أول السهرة", "الفانوس"],
+      "fact": "كلمة من أيام الفراعنة، ولسا نغنّيها.",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D9%88%D8%AD%D9%88%D9%8A_%D9%8A%D8%A7_%D9%88%D8%AD%D9%88%D9%8A"
     }
   ]
 }

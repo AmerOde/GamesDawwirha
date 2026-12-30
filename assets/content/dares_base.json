@@ -1,7 +1,7 @@
 {
   "pack": "base",
   "type": "wheel",
-  "version": 1,
+  "version": 2,
   "_note": "Light, respectful dares only. Anyone can say أعفيني for -100 points. No pranks on people outside the room, no calls/messages to others.",
   "items": [
     {"id": "d001", "emoji": "🎤", "kind": "mimic", "text": "قلّد صوت واحد من القعدة لين يعرفونه", "family": true},
@@ -43,6 +43,24 @@
     {"id": "d037", "emoji": "🤐", "kind": "hush", "text": "جاوب على الأسئلة الجاية بإشارات بس لين يجي دورك", "family": true},
     {"id": "d038", "emoji": "🎤", "kind": "tell", "text": "قول بيت شعر عن سلّوم", "family": true},
     {"id": "d039", "emoji": "🙏", "kind": "praise", "text": "قول لكل واحد شي حلو تعلمته منه", "family": true},
-    {"id": "d040", "emoji": "🎁", "kind": "pardon", "text": "سلّوم يعفي عنك ويعطيك تصفيق من الكل 👏", "family": true}
+    {"id": "d040", "emoji": "🎁", "kind": "pardon", "text": "سلّوم يعفي عنك ويعطيك تصفيق من الكل 👏", "family": true},
+    {"id": "dr041", "emoji": "🪞", "kind": "mimic", "text": "اللي قدامك صار مرايتك: قلّد كل حركة يسوّيها نص دقيقة", "family": true},
+    {"id": "dr042", "emoji": "🦜", "kind": "mimic", "text": "صرت ببغاء: عيد آخر كلمتين من كل جملة تنقال لين دورك", "family": true},
+    {"id": "dr043", "emoji": "🐢", "kind": "move", "text": "عيش بالتصوير البطيء لين يجي دورك… حتى الشاي", "family": true},
+    {"id": "dr044", "emoji": "🎧", "kind": "sing", "text": "غنّ أغنية بـ«لا لا لا» بس، لين يعرفونها", "family": true},
+    {"id": "dr045", "emoji": "🥄", "kind": "sing", "text": "الملعقة صارت مايك: غنّ مقطع كأنك بحفلة والجمهور يصرخ", "family": true},
+    {"id": "dr046", "emoji": "💰", "kind": "present", "text": "اللي على يمينك يختار شي بالمجلس، وأنت تبيعه للقعدة بمليون", "family": true},
+    {"id": "dr047", "emoji": "🏺", "kind": "present", "text": "أقنع القعدة إن كاستك هذي عمرها ألف سنة", "family": true},
+    {"id": "dr048", "emoji": "🎩", "kind": "act", "text": "سوّ خدعة سحرية… وإذا فشلت، انحنِ كأنها ناجحة", "family": true},
+    {"id": "dr049", "emoji": "🚪", "kind": "act", "text": "اطلع وادخل المجلس كأنك ضيف ما يعرف أحد", "family": true},
+    {"id": "dr050", "emoji": "👀", "kind": "hush", "text": "طالع بعيون اللي قدامك 20 ثانية، واللي يضحك أول يخسر", "family": true},
+    {"id": "dr051", "emoji": "🔢", "kind": "race", "text": "عدّ لين 30، وصفّق بدل كل رقم فيه 3", "family": true},
+    {"id": "dr052", "emoji": "👂", "kind": "hush", "text": "غمّض عيونك، والقعدة تغيّر شي بالمجلس… وأنت تكتشفه", "family": true},
+    {"id": "dr053", "emoji": "📖", "kind": "tell", "text": "ابدأ سالفة بجملة، وكل واحد بالقعدة يزيد عليها جملة", "family": true},
+    {"id": "dr054", "emoji": "🕵️", "kind": "tell", "text": "قول سالفتين: وحدة صارت ووحدة من راسك، والقعدة تكشفك", "family": true},
+    {"id": "dr055", "emoji": "☝️", "kind": "act", "text": "اكتب كلمة بالهوا بخشمك لين يعرفونها", "family": true},
+    {"id": "dr056", "emoji": "🥤", "kind": "serve", "text": "أنت الجرسون: خذ طلبات القعدة كلها بدون ما تكتب", "family": true},
+    {"id": "dr057", "emoji": "🤳", "kind": "phone", "text": "صوّر اللي على يسارك صورة «غلاف مجلة»، وهو يختار الوقفة", "family": true},
+    {"id": "dr058", "emoji": "☕", "kind": "pardon", "text": "سلّوم رايق الحين… ارتاح، والقعدة تصفّق لك", "family": true}
   ]
 }

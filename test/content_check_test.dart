@@ -103,7 +103,7 @@ void main() {
         ('ما إله مصدر (رابط https)', (j) => j.remove('source')),
         ('ما إله مصدر (رابط https)', (j) => j['source'] = 'جوجل'),
         ('مش مكتوب إنه بيناسب العيلة ("family": true)', (j) => j.remove('family')),
-        ('الـid مستخدم كمان بـtrivia_base.json (t001)', (j) => j['id'] = 't001'),
+        ('الـid مستخدم كمان بـtrivia_base.json (t003)', (j) => j['id'] = 't003'),
         ('نفس النص مكتوب كمان بـtrivia_base.json (t003)', (j) => j['text'] = 'أطْوَل مبنى بالعالَم: برج خليفة… في أي مدينه؟'),
       ],
       'who_youth.json': [('السؤال ما بيخلص بـ«؟»', (j) => j['text'] = 'أكثر واحد ينام')],
@@ -148,7 +148,7 @@ void main() {
             slip(item);
           });
           // An id taken from another item is said at the one that took it.
-          expect(said, ['$file (${what.startsWith('الـid') ? 't001' : id}): $what']);
+          expect(said, ['$file (${what.startsWith('الـid') ? 't003' : id}): $what']);
         });
       }
     }
@@ -242,8 +242,19 @@ void main() {
       ('packs.json (youth)', '"access" لازم يكون free أو paid، مش "gold"', (f) => _card(f, 'youth')['access'] = 'gold'),
       ('packs.json (youth)', 'باقة مدفوعة: لا تكتب "has" ولا تحطّ أسئلتها هون، لأن أي حدا بيقدر يقرا هالملفات', (f) => _card(f, 'youth')['access'] = 'paid'),
       ('packs.json (youth)', 'الصورة مش موجودة: assets/images/x.webp', (f) => _card(f, 'youth')['art'] = 'assets/images/x.webp'),
+      (
+        'packs.json (youth)',
+        'سلّوم بيحكي عن "dialects"، بس هالفقرة مش مكتوبة بـ"has"',
+        (f) => (_card(f, 'youth')['says'] as List).add({'round': 'dialects', 'text': 'هلا'}),
+      ),
+      ('packs.json (youth)', '"says.text" طويل: 81 حرف، والحد 80', (f) => _card(f, 'youth').objects('says')[0]['text'] = 'ا' * 81),
+      (
+        'dialects_base.json (omani_01)',
+        'ما في لهجة اسمها "mars"',
+        (f) => f['dialects_base.json']!.objects('items').firstWhere((j) => j['id'] == 'omani_01')['alike'] = ['mars'],
+      ),
       ('packs.json (base)', 'الباقة الأساسية لازم تكون للكل ودايماً، فما بيزبط فيها "to"', (f) => _card(f, 'base')['to'] = '2027-02-08T00:00:00+03:00'),
-      ('proverbs_youth.json', 'الملف مش موجود', (f) => _card(f, 'youth')['has'] = [..._card(f, 'youth')['has'] as List, 'proverbs']),
+      ('proverbs_youth.json', 'الملف مش موجود', (f) => f.remove('proverbs_youth.json')),
       ('trivia_youth.json', 'مكتوب جوّاته "pack": "jordan"، وهذا مش اسمه', (f) => f['trivia_youth.json']!['pack'] = 'jordan'),
       ('trivia_eid.json', 'ما في شي باللعبة بيقرا هالملف. إذا كان لباقة، اكتبه بكرتها بـpacks.json', (f) => f['trivia_eid.json'] = {}),
       ('cases_base.json', 'الملف مش موجود', (f) => f.remove('cases_base.json')),

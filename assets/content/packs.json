@@ -1,5 +1,5 @@
 {
-  "about": "الباقات: a card for each pack, in the order the setup screen shows them. id: never changes (saved with every group, and in the names of the files). state: on = playable, soon = shown locked, hidden = not shown. has: the kinds it has items of its own for, each in <kind>_<id>.json next to this file; the base pack fills in the rest. line: what سلّوم says when it is picked. The rest may be left out, and is not for the base pack. from, to: when it can be played, like \"2027-02-08T00:00:00+03:00\"; until from, a pack that is on is not shown, and one that is soon is shown locked and then opens by itself. countries: only there, like [\"SA\", \"KW\"]. share: only so many phones in a hundred. app: the oldest version of the app that can play it, like \"1.2.0\"; older ones show it locked. access: free, or paid for a card that is shown locked; what is paid for never goes in these files. art: a picture in place of the emoji, like \"assets/images/rounds/round_trivia.webp\".",
+  "about": "الباقات: a card for each pack, in the order the setup screen shows them. id: never changes (saved with every group, and in the names of the files). state: on = playable, soon = shown locked, hidden = not shown. has: the kinds it has items of its own for, each in <kind>_<id>.json next to this file; its own items all come before the first one of the base pack, and with three kinds or more only its own rounds are played (with fewer, the base pack fills in the rest). line: what سلّوم says when it is picked. The rest may be left out, and is not for the base pack. from, to: when it can be played, like \"2027-02-08T00:00:00+03:00\"; until from, a pack that is on is not shown, and one that is soon is shown locked and then opens by itself. countries: only there, like [\"SA\", \"KW\"]. share: only so many phones in a hundred. app: the oldest version of the app that can play it, like \"1.2.0\"; older ones show it locked. access: free, or paid for a card that is shown locked; what is paid for never goes in these files. art: a picture in place of the emoji, like \"assets/images/rounds/round_trivia.webp\". says: what سلّوم says when he opens a round of it, like [{\"round\": \"trivia\", \"text\": \"…\"}]; round is one of has, and there can be several for each.",
   "items": [
     {
       "id": "base",
@@ -16,8 +16,25 @@
       "emoji": "🌙",
       "art": "assets/images/harbouq/eye/eye_lantern.webp",
       "state": "on",
-      "has": ["trivia", "who", "act", "dares"],
-      "line": "باقة رمضان 🌙 شغّالة… سحور وفطور وقرقيعان، وأسئلة على الريحة!"
+      "has": ["trivia", "who", "act", "proverbs", "dares", "riddles", "pairs"],
+      "line": "باقة رمضان 🌙 شغّالة… سحور وفطور وقرقيعان، وأسئلة على الريحة!",
+      "says": [
+        {"round": "who", "text": "سوالف رمضان تطلّع كل الأسرار… مين فينا؟"},
+        {"round": "who", "text": "أشّر بإصبعك، والزعل ممنوع لين العيد!"},
+        {"round": "who", "text": "اللي ينطبق عليه السؤال، يصبّ الفيمتو للقعدة!"},
+        {"round": "act", "text": "بدون كلام! كأن فمك مليان سمبوسة"},
+        {"round": "act", "text": "مثّلها، وخلّهم يعرفونها قبل المدفع!"},
+        {"round": "act", "text": "ولا كلمة… إيديك ووجهك يكفّون ويوفّون"},
+        {"round": "proverbs", "text": "أهازيج رمضان وكلام العيد… مين حافظها للآخر؟"},
+        {"round": "proverbs", "text": "أنا أبدأ، وأنتم كمّلوا قبل لا تبرد الشوربة!"},
+        {"round": "proverbs", "text": "كلام نسمعه كل رمضان ونبتسم. كمّلوه!"},
+        {"round": "trivia", "text": "مثل فوازير أول… بس الجائزة نقاط!"},
+        {"round": "trivia", "text": "المخ يشتغل أحلى بعد اللقيمات. نشوف!"},
+        {"round": "trivia", "text": "اللي يجاوب صح له آخر سمبوسة… نظرياً!"},
+        {"round": "dares", "text": "{name}، شبعت؟ قم لفّ العجلة وهضّم!"},
+        {"round": "dares", "text": "عجلة الحكم بعد الفطور… أحلى من الحلا!"},
+        {"round": "dares", "text": "يلا يا {name}، عيديتك اليوم حكم من العجلة!"}
+      ]
     },
     {
       "id": "family",
@@ -25,8 +42,25 @@
       "emoji": "👨‍👩‍👧",
       "art": "assets/images/harbouq/eye/eye_teddy.webp",
       "state": "on",
-      "has": ["trivia", "who", "act", "proverbs", "dares"],
-      "line": "باقة العيلة 👨‍👩‍👧… الكبير والصغير يلعبون، والجدّة حكَم!"
+      "has": ["trivia", "who", "act", "proverbs", "dares", "riddles", "pairs"],
+      "line": "باقة العيلة 👨‍👩‍👧… الكبير والصغير يلعبون، والجدّة حكَم!",
+      "says": [
+        {"round": "who", "text": "كل واحد يعرف أسرار الثاني… والليلة تطلع كلها!"},
+        {"round": "who", "text": "ممنوع الزعل، والجدّة هي الحكم!"},
+        {"round": "who", "text": "أشّر على قريبك… وبكرة تصالحوا على الغدا"},
+        {"round": "act", "text": "بدون كلام! مثل نظرة أمك قدّام الضيوف"},
+        {"round": "act", "text": "الكبير يمثّل والصغير يعرف… والعكس أحلى!"},
+        {"round": "act", "text": "وجهك وإيديك بس. أمي تفهم من نظرة، وأنتم؟"},
+        {"round": "proverbs", "text": "كلام الأمهات… حفظناه قبل جدول الضرب!"},
+        {"round": "proverbs", "text": "أنا أقول نصها، والنص الثاني بصوت أمك!"},
+        {"round": "proverbs", "text": "اللي ما يكمّلها… ما كان يسمع كلام أمه!"},
+        {"round": "trivia", "text": "الصغير ممكن يغلب أبوه هنا… انتبهوا يا كبار!"},
+        {"round": "trivia", "text": "معلومات تنحكى على السفرة أسبوع كامل"},
+        {"round": "trivia", "text": "لا تغشّون من الجدّة، هي تعرف كل شي!"},
+        {"round": "dares", "text": "{name}، حتى أمك ما تقدر تنقذك من العجلة!"},
+        {"round": "dares", "text": "عجلة الحكم… وعقابها أخفّ من الصحون!"},
+        {"round": "dares", "text": "دورك يا {name}، والعيلة كلها تتفرّج!"}
+      ]
     },
     {
       "id": "youth",
@@ -34,8 +68,25 @@
       "emoji": "🔥",
       "art": "assets/images/harbouq/eye/eye_campfire.webp",
       "state": "on",
-      "has": ["trivia", "who", "act", "dares"],
-      "line": "باقة الشباب 🔥… جوالات وقيمز وترندات، شدّوا حيلكم!"
+      "has": ["trivia", "who", "act", "proverbs", "dares", "riddles", "pairs"],
+      "line": "باقة الشباب 🔥… جوالات وقيمز وترندات، شدّوا حيلكم!",
+      "says": [
+        {"round": "who", "text": "صفّوا نفسكم للترند: مين فينا… مين؟"},
+        {"round": "who", "text": "السؤال بوست، والإصبع لايك. على مين؟"},
+        {"round": "who", "text": "لا سكرين شوت ولا منشن، أشّر بإصبعك وبس!"},
+        {"round": "act", "text": "بدون كلام! اعتبروا المايك مقفول"},
+        {"round": "act", "text": "بث مباشر بلا صوت… ورّنا شطارتك"},
+        {"round": "act", "text": "الكاميرا تشتغل، والقعدة هي الترجمة!"},
+        {"round": "proverbs", "text": "كلام تشوفونه كل يوم على الشاشة… بس هل حافظينه؟"},
+        {"round": "proverbs", "text": "عندي نص الرسالة، والنص الثاني «لم يصل»"},
+        {"round": "proverbs", "text": "كمّلها بسرعة قبل لا يفصل النت!"},
+        {"round": "trivia", "text": "معلومات من ورا الشاشة… وممنوع تسأل قوقل!"},
+        {"round": "trivia", "text": "خلّوا الجوالات تحت، والمخ شغّال فوق!"},
+        {"round": "trivia", "text": "أسئلة تخلّيك تقول «والله؟!»… والستوري بعدين"},
+        {"round": "dares", "text": "{name}، وصلك تحدّي جديد! لفّ العجلة"},
+        {"round": "dares", "text": "عجلة الحكم: تحديث إجباري، ما فيه «ذكّرني بكرة»!"},
+        {"round": "dares", "text": "{name}، اضغط «موافق»… بدون ما تقرا الشروط!"}
+      ]
     },
     {
       "id": "football",
@@ -43,8 +94,25 @@
       "emoji": "⚽",
       "art": "assets/images/harbouq/eye/eye_football.webp",
       "state": "on",
-      "has": ["trivia", "who", "act", "dares"],
-      "line": "باقة الكورة ⚽… المعلّقين جاهزين، والحكم أنا!"
+      "has": ["trivia", "who", "act", "proverbs", "dares", "riddles", "pairs"],
+      "line": "باقة الكورة ⚽… المعلّقين جاهزين، والحكم أنا!",
+      "says": [
+        {"round": "who", "text": "كل فريق فيه نجم، وفيه واحد يشيل الماي… والليلة نعرف مين!"},
+        {"round": "who", "text": "لا أحد يحتجّ على الحكم، والحكم هنا أصواتكم!"},
+        {"round": "who", "text": "تسلل ولا مو تسلل، الأصبع عليك!"},
+        {"round": "act", "text": "لاعبين يمثّلون إصابات عندنا كثير… الليلة نبي تمثيل يستاهل!"},
+        {"round": "act", "text": "بدون كلام! حتى المعلّق ساكت، وهذا نادر"},
+        {"round": "act", "text": "انزل الملعب وورّنا، والقعدة هي الـVAR!"},
+        {"round": "proverbs", "text": "كلام المعلّقين والمدرّبين، حافظينه أكثر من جدول الضرب!"},
+        {"round": "proverbs", "text": "عندي نص الجملة، والنص الثاني بحلق كل معلّق"},
+        {"round": "proverbs", "text": "كمّلها قبل ما يكمّلها المحلّل بالاستوديو!"},
+        {"round": "trivia", "text": "هنا يبان المشجّع من المتفرّج… صافرة البداية!"},
+        {"round": "trivia", "text": "اللي قال «أنا أفهم كورة» يتفضّل، هذا وقته"},
+        {"round": "trivia", "text": "أسئلة ما تلقاها بجدول الدوري. شدّوا حيلكم!"},
+        {"round": "dares", "text": "عجلة الحكم جاهزة، وما ينفع معها لا VAR ولا واسطة!"},
+        {"round": "dares", "text": "{name}، البطاقة لك! لفّ العجلة وشوف عقوبتك"},
+        {"round": "dares", "text": "هذي ركلة جزاء عليك يا {name}، والعجلة تسدّد"}
+      ]
     },
     {
       "id": "jordan",
@@ -52,8 +120,25 @@
       "emoji": "🇯🇴",
       "art": "assets/images/objects/obj_flag_jordan.webp",
       "state": "on",
-      "has": ["trivia", "who", "act", "dares"],
-      "line": "باقة الأردن 🇯🇴… يا هلا بالنشامى! منسف وبترا وأزمة الدوّار السابع"
+      "has": ["trivia", "who", "act", "proverbs", "dares", "riddles", "pairs"],
+      "line": "باقة الأردن 🇯🇴… يا هلا بالنشامى! منسف وبترا وأزمة الدوّار السابع",
+      "says": [
+        {"round": "who", "text": "يلا يا نشامى، مين فينا؟ وبدون زعل، كلنا أهل!"},
+        {"round": "who", "text": "أشّر بإيدك، وإذا زعل منك… عليك منسف!"},
+        {"round": "who", "text": "السؤال بيلفّ زي الدوّار، وبيوقف على واحد فيكم!"},
+        {"round": "act", "text": "بدون حكي! زي شرطي السير، بس بإيديك"},
+        {"round": "act", "text": "مثّلها، واللي بيعرفها إله كاسة شاي بميرمية"},
+        {"round": "act", "text": "ولا كلمة! حتى «يا زلمة» ممنوعة"},
+        {"round": "proverbs", "text": "حكي الختيارية ما بينزل عالأرض… كمّلوه!"},
+        {"round": "proverbs", "text": "كل حكية عنّا إلها ردّ. بتعرفه؟"},
+        {"round": "proverbs", "text": "ستّي بتكمّلها وهي نايمة. ورّوني شطارتكم!"},
+        {"round": "trivia", "text": "البلد بلدكم، بس هالأسئلة بتفاجئ ابن عمّان!"},
+        {"round": "trivia", "text": "من البتراء لأم قيس… شدّوا حيلكم يا نشامى!"},
+        {"round": "trivia", "text": "اللي بيجاوب صح، على راسي!"},
+        {"round": "dares", "text": "{name}، إجاك الدور! لفّ العجلة ولا تستحي"},
+        {"round": "dares", "text": "العجلة زي أزمة السابع: ما حدا بيهرب منها!"},
+        {"round": "dares", "text": "{name}، شد حيلك ولفّها، كلنا معك!"}
+      ]
     },
     {"id": "nostalgia", "name": "الطيبين", "emoji": "📼", "art": "assets/images/harbouq/eye/eye_radio.webp", "state": "soon"},
     {"id": "travel", "name": "السفر", "emoji": "✈️", "art": "assets/images/harbouq/eye/eye_airplane.webp", "state": "soon"},

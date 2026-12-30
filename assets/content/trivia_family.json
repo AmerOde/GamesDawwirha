@@ -1,109 +1,19 @@
 {
   "pack": "family",
   "type": "trivia",
-  "version": 2,
-  "_note": "باقة العيلة: easy questions that kids and grandparents can both answer. Every item sourced. level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
+  "version": 3,
+  "_note": "باقة العيلة: surprising things about home, animals, food and childhood that a child and a grandmother can argue about. Every item sourced and checked. level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
   "items": [
-    {
-      "id": "fmt02",
-      "category": "science",
-      "level": 1,
-      "text": "القمر يدور حول…؟",
-      "answer": "الأرض",
-      "wrong": ["المريخ", "الزهرة", "المشتري"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/قمر"
-    },
-    {
-      "id": "fmt04",
-      "category": "science",
-      "level": 1,
-      "text": "الماي يتجمّد ويصير ثلج عند كم درجة مئوية؟",
-      "answer": "صفر",
-      "wrong": ["١٠", "٤", "٥٠"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جليد"
-    },
-    {
-      "id": "fmt05",
-      "category": "science",
-      "level": 1,
-      "text": "الكوكب المشهور بالحلقات اللي حوله؟",
-      "answer": "زحل",
-      "wrong": ["المريخ", "عطارد", "الزهرة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/زحل"
-    },
-    {
-      "id": "fmt06",
-      "category": "science",
-      "level": 1,
-      "text": "الأرض تخلّص لفّتها حول الشمس بكم تقريباً؟",
-      "answer": "سنة",
-      "wrong": ["يوم", "شهر", "أسبوع"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أرض"
-    },
-    {
-      "id": "fmt07",
-      "category": "science",
-      "level": 1,
-      "text": "الأرض تلف حول نفسها لفّة كاملة بكم؟",
-      "answer": "يوم",
-      "wrong": ["ساعة", "أسبوع", "سنة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أرض"
-    },
-    {
-      "id": "fmt08",
-      "category": "science",
-      "level": 2,
-      "text": "النبات يسوّي أكله من ضوء الشمس بعملية اسمها؟",
-      "answer": "البناء الضوئي",
-      "wrong": ["الهضم", "التبخّر", "التنفّس"],
-      "fact": "وبهالعملية النبات يطلّع الأكسجين اللي نتنفسه.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/تمثيل_ضوئي"
-    },
-    {
-      "id": "fmt09",
-      "category": "science",
-      "level": 1,
-      "text": "العضو اللي يضخ الدم بالجسم؟",
-      "answer": "القلب",
-      "wrong": ["المعدة", "الكبد", "الكلية"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/قلب"
-    },
-    {
-      "id": "fmt10",
-      "category": "science",
-      "level": 1,
-      "text": "نتنفّس الهوا بأي عضو؟",
-      "answer": "الرئتين",
-      "wrong": ["القلب", "المعدة", "الكبد"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/رئة"
-    },
     {
       "id": "fmt11",
       "category": "science",
-      "level": 3,
-      "text": "الطفل الصغير كم سن لبني (حليبي) عنده؟",
+      "level": 2,
+      "text": "كم سن حليبي عند الطفل؟",
       "answer": "٢٠",
       "wrong": ["٣٢", "١٢", "٢٨"],
+      "fact": "يعني ٢٠ زيارة لجنّية الأسنان… لو كانت تجي عندنا!",
       "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أسنان_لبنية"
-    },
-    {
-      "id": "fmt14",
-      "category": "science",
-      "level": 2,
-      "text": "المربع كم زاوية قائمة فيه؟",
-      "answer": "٤",
-      "wrong": ["٢", "٣", "ولا وحدة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/مربع"
+      "source": "https://ar.wikipedia.org/wiki/%D8%A3%D8%B3%D9%86%D8%A7%D9%86_%D9%84%D8%A8%D9%86%D9%8A%D8%A9"
     },
     {
       "id": "fmt16",
@@ -117,36 +27,6 @@
       "source": "https://ar.wikipedia.org/wiki/شرغوف"
     },
     {
-      "id": "fmt17",
-      "category": "animals",
-      "level": 1,
-      "text": "صغير الكلب وش اسمه؟",
-      "answer": "الجرو",
-      "wrong": ["الحوار", "المهر", "الشبل"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جرو"
-    },
-    {
-      "id": "fmt18",
-      "category": "animals",
-      "level": 1,
-      "text": "صغير الدجاجة وش اسمه؟",
-      "answer": "الكتكوت",
-      "wrong": ["الجرو", "الحوار", "الجحش"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كتكوت"
-    },
-    {
-      "id": "fmt19",
-      "category": "animals",
-      "level": 1,
-      "text": "الحيوان المشهور إنه يغيّر لونه؟",
-      "answer": "الحرباء",
-      "wrong": ["الضب", "الورل", "السلحفاة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/حرباء"
-    },
-    {
       "id": "fmt20",
       "category": "animals",
       "level": 1,
@@ -157,26 +37,6 @@
       "source": "https://ar.wikipedia.org/wiki/كنغر"
     },
     {
-      "id": "fmt21",
-      "category": "animals",
-      "level": 1,
-      "text": "الفراشة قبل لا تصير فراشة كانت…؟",
-      "answer": "يرقة",
-      "wrong": ["نحلة", "نملة", "عنكبوت"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/فراشة"
-    },
-    {
-      "id": "fmt22",
-      "category": "animals",
-      "level": 1,
-      "text": "كم ذراع للأخطبوط؟",
-      "answer": "٨",
-      "wrong": ["٦", "١٠", "١٢"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أخطبوط"
-    },
-    {
       "id": "fmt24",
       "category": "animals",
       "level": 1,
@@ -185,26 +45,6 @@
       "wrong": ["السمك", "العسل", "الموز"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/باندا_عملاقة"
-    },
-    {
-      "id": "fmt25",
-      "category": "animals",
-      "level": 1,
-      "text": "سمك القرش يتنفّس بـ…؟",
-      "answer": "الخياشيم",
-      "wrong": ["الرئتين", "الجلد", "الأنف بس"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/قرش"
-    },
-    {
-      "id": "fmt26",
-      "category": "animals",
-      "level": 2,
-      "text": "أكبر حيوان يعيش على اليابسة؟",
-      "answer": "الفيل الأفريقي",
-      "wrong": ["الزرافة", "وحيد القرن", "الدب القطبي"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/فيل_أفريقي"
     },
     {
       "id": "fmt28",
@@ -227,56 +67,6 @@
       "source": "https://ar.wikipedia.org/wiki/حرير_العنكبوت"
     },
     {
-      "id": "fmt30",
-      "category": "animals",
-      "level": 1,
-      "text": "الشجرة اللي يجي منها التمر؟",
-      "answer": "النخلة",
-      "wrong": ["السدرة", "الزيتونة", "التينة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/نخيل"
-    },
-    {
-      "id": "fmt31",
-      "category": "animals",
-      "level": 1,
-      "text": "أي حيوان يسمّونه «ملك الغابة»؟",
-      "answer": "الأسد",
-      "wrong": ["النمر", "الفيل", "الدب"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أسد"
-    },
-    {
-      "id": "fmt32",
-      "category": "general",
-      "level": 1,
-      "text": "كم لون بإشارة المرور؟",
-      "answer": "٣",
-      "wrong": ["٢", "٤", "٥"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/إشارة_مرور"
-    },
-    {
-      "id": "fmt33",
-      "category": "science",
-      "level": 1,
-      "text": "الشمس تطلع كل يوم من أي جهة؟",
-      "answer": "الشرق",
-      "wrong": ["الغرب", "الشمال", "الجنوب"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/شروق"
-    },
-    {
-      "id": "fmt34",
-      "category": "animals",
-      "level": 1,
-      "text": "أي حيوان ناخذ منه الصوف؟",
-      "answer": "الخروف",
-      "wrong": ["الدجاجة", "البقرة", "الحصان"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/صوف"
-    },
-    {
       "id": "fmt35",
       "category": "animals",
       "level": 2,
@@ -285,46 +75,6 @@
       "wrong": ["يطير", "يحفر", "يتسلّق"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/بطريق"
-    },
-    {
-      "id": "fmt36",
-      "category": "animals",
-      "level": 2,
-      "text": "الدودة اللي تسوّي الحرير اسمها؟",
-      "answer": "دودة القز",
-      "wrong": ["دودة الأرض", "دودة الخشب", "الدودة الشريطية"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/دودة_القز"
-    },
-    {
-      "id": "fmt37",
-      "category": "animals",
-      "level": 1,
-      "text": "أي طير يقدر يقلّد كلام الإنسان؟",
-      "answer": "الببغاء",
-      "wrong": ["الحمامة", "العصفور", "البومة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ببغاء"
-    },
-    {
-      "id": "fmt38",
-      "category": "animals",
-      "level": 1,
-      "text": "البومة تصحى وتصيد أكثر شي وقت؟",
-      "answer": "الليل",
-      "wrong": ["الصبح", "الظهر", "العصر"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/بومة"
-    },
-    {
-      "id": "fmt39",
-      "category": "animals",
-      "level": 1,
-      "text": "وش اسم بيت النحل؟",
-      "answer": "الخلية",
-      "wrong": ["العش", "الجحر", "الوكر"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/خلية_نحل"
     },
     {
       "id": "fmt40",
@@ -337,24 +87,576 @@
       "source": "https://en.wikipedia.org/wiki/Horse"
     },
     {
-      "id": "fmt41",
-      "category": "general",
-      "level": 1,
-      "text": "كم ساعة باليوم؟",
-      "answer": "٢٤",
-      "wrong": ["١٢", "٢٠", "٣٦"],
+      "id": "fmt43",
+      "category": "science",
+      "level": 2,
+      "text": "مين عنده عظام أكثر: المولود ولا أبوه؟",
+      "answer": "المولود",
+      "wrong": ["أبوه", "نفس العدد", "الأطول فيهم"],
+      "fact": "المولود عنده حوالي ٢٧٠ عظمة، وتلتحم لين تصير ٢٠٦.",
       "family": true,
-      "source": "https://ar.wikipedia.org/wiki/يوم"
+      "source": "https://en.wikipedia.org/wiki/Human_skeleton"
     },
     {
-      "id": "fmt42",
+      "id": "fmt44",
+      "category": "animals",
+      "level": 2,
+      "text": "فرس البحر، مين اللي يحمل ويولد؟",
+      "answer": "الأب",
+      "wrong": ["الأم", "الاثنين", "ولا واحد"],
+      "fact": "الأم تعطيه البيض، وهو يولد مئات الصغار.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Seahorse"
+    },
+    {
+      "id": "fmt45",
+      "category": "animals",
+      "level": 2,
+      "text": "البطريق الإمبراطور، مين يقعد على البيضة شهرين بدون أكل؟",
+      "answer": "الأب",
+      "wrong": ["الأم", "الجدّة", "يتبادلون كل ساعة"],
+      "fact": "والأم بالبحر تاكل وترجع. تصبح على خير يا بابا!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Emperor_penguin"
+    },
+    {
+      "id": "fmt46",
+      "category": "general",
+      "level": 2,
+      "text": "اسم لعبة «ليغو» وش معناه بلغة أهله؟",
+      "answer": "العب زين",
+      "wrong": ["مكعّب صغير", "ابنِ بيتك", "لا تدوس عليّ"],
+      "fact": "من كلمتين دنماركية. و«لا تدوس عليّ» معناه الحقيقي!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Lego"
+    },
+    {
+      "id": "fmt47",
+      "category": "food",
+      "level": 1,
+      "text": "أي أكلة تقعد آلاف السنين وما تخرب؟",
+      "answer": "العسل",
+      "wrong": ["التمر", "الرز", "الجبن"],
+      "fact": "لقوا عسل بمواقع أثرية، وكان لسا ينآكل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Honey"
+    },
+    {
+      "id": "fmt48",
+      "category": "science",
+      "level": 2,
+      "text": "كم مرة ترمش بالدقيقة تقريباً؟",
+      "answer": "١٧",
+      "wrong": ["٣", "٦٠", "١٠٠"],
+      "fact": "والحين صرت تنتبه لكل رمشة… آسفين!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Blinking"
+    },
+    {
+      "id": "fmt49",
+      "category": "science",
+      "level": 2,
+      "text": "التوأم المتشابه بكل شي… وش اللي يختلف بينهم؟",
+      "answer": "بصمة الأصبع",
+      "wrong": ["لون العيون", "فصيلة الدم", "تاريخ الميلاد"],
+      "fact": "متشابهة كثير، بس مو نفسها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Fingerprint"
+    },
+    {
+      "id": "fmt50",
+      "category": "science",
+      "level": 2,
+      "text": "البيبي متى يضحك أول ضحكة بصوت؟",
+      "answer": "بعمر ٤ شهور تقريباً",
+      "wrong": ["أول يوم", "بعمر سنة", "أول فاتورة حفايظ"],
+      "fact": "والبيت كله يتهاوش: مين اللي ضحّكه؟",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Laughter"
+    },
+    {
+      "id": "fmt51",
+      "category": "general",
+      "level": 2,
+      "text": "«السلم والثعبان» لعبة قديمة، من أي بلد؟",
+      "answer": "الهند",
+      "wrong": ["إنجلترا", "مصر", "الصين"],
+      "fact": "كانوا يعلّمون فيها: الزين يطلّعك، والشين ينزّلك.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Snakes_and_ladders"
+    },
+    {
+      "id": "fmt52",
+      "category": "general",
+      "level": 3,
+      "text": "لعبة «لودو» اللي على جوالك، متى نزلت أول مرة؟",
+      "answer": "سنة ١٨٩٦",
+      "wrong": ["سنة ١٩٧٠", "سنة ٢٠٠٥", "سنة ١٩٩٩"],
+      "fact": "يعني جدّ جدّك ممكن طلّع حجر أحد فيها!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ludo"
+    },
+    {
+      "id": "fmt53",
+      "category": "general",
+      "level": 2,
+      "text": "باربي وكين مسمّيينهم على ناس حقيقيين. وش كانوا؟",
+      "answer": "أخت وأخوها",
+      "wrong": ["زوج وزوجته", "جيران", "ممثلين"],
+      "fact": "عيال صاحبة الفكرة: باربرا وكينيث.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ken_(doll)"
+    },
+    {
+      "id": "fmt54",
+      "category": "general",
+      "level": 3,
+      "text": "صلصال «بلاي دو» كان بالأول يستخدمونه لـ…؟",
+      "answer": "تنظيف ورق الجدران",
+      "wrong": ["تصليح الكفرات", "لصق الخشب", "إطعام السمك"],
+      "fact": "معلّمة روضة هي اللي اكتشفت إن الصغار يحبونه.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Play-Doh"
+    },
+    {
+      "id": "fmt55",
+      "category": "food",
+      "level": 2,
+      "text": "الآيس كريم على العود، مين صاحب الفكرة؟",
+      "answer": "ولد عمره ١١ سنة",
+      "wrong": ["طبّاخ ملك", "دكتور أسنان", "جدّة إيطالية"],
+      "fact": "نسي كاسة العصير برّا بليلة باردة. صحي ولقاها ثلج!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Popsicle_(brand)"
+    },
+    {
+      "id": "fmt56",
+      "category": "food",
+      "level": 3,
+      "text": "الكاتشب قبل الطماطم، كانوا يسوّونه من…؟",
+      "answer": "الفطر",
+      "wrong": ["الفراولة", "الجزر", "البطيخ"],
+      "fact": "والطماطم دخلت عليه بعدين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ketchup"
+    },
+    {
+      "id": "fmt57",
+      "category": "animals",
+      "level": 2,
+      "text": "بعيلة الأسد، مين يطلع يصيد عادة؟",
+      "answer": "الأمهات",
+      "wrong": ["الأسد الكبير", "الأشبال", "كلهم بالدور"],
+      "fact": "يصيدون جماعة، والأسد يوصل على الأكل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Lion"
+    },
+    {
+      "id": "fmt58",
+      "category": "animals",
+      "level": 2,
+      "text": "أي طير يحط بيضه بعش غيره… ويروح؟",
+      "answer": "الوقواق",
+      "wrong": ["الحمامة", "البومة", "النورس"],
+      "fact": "وصاحب العش يربّي الفرخ وما يدري إنه مو ولده!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Common_cuckoo"
+    },
+    {
+      "id": "fmt59",
+      "category": "animals",
+      "level": 3,
+      "text": "ملكة النمل كم ممكن تعيش؟",
+      "answer": "٣٠ سنة",
+      "wrong": ["شهر", "سنة وحدة", "٥ سنين"],
+      "fact": "والشغّالات من سنة لثلاث سنين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ant"
+    },
+    {
+      "id": "fmt60",
+      "category": "science",
+      "level": 2,
+      "text": "وش أصلب شي بجسمك؟",
+      "answer": "غطا الأسنان",
+      "wrong": ["الجمجمة", "الأظافر", "عظم الركبة"],
+      "fact": "اسمه المينا. وما يغلبه إلا الحلاوة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tooth_enamel"
+    },
+    {
+      "id": "fmt61",
+      "category": "science",
+      "level": 3,
+      "text": "أصغر عظمة بجسمك، وين هي؟",
+      "answer": "بالأذن",
+      "wrong": ["بالخشم", "بالأصبع الصغير", "بالرجل"],
+      "fact": "طولها حوالي ٣ ملّي، واسمها الركاب.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Stapes"
+    },
+    {
+      "id": "fmt62",
       "category": "animals",
       "level": 1,
-      "text": "أي حيوان عنده خرطوم طويل؟",
-      "answer": "الفيل",
-      "wrong": ["الزرافة", "الجمل", "وحيد القرن"],
+      "text": "مين بطل النوم: ٢٠ ساعة باليوم؟",
+      "answer": "الكوالا",
+      "wrong": ["الحصان", "النحلة", "الزرافة"],
+      "fact": "ومع هذا، بعض الناس تنافسه يوم الجمعة.",
       "family": true,
-      "source": "https://ar.wikipedia.org/wiki/فيل"
+      "source": "https://en.wikipedia.org/wiki/Koala"
+    },
+    {
+      "id": "fmt63",
+      "category": "animals",
+      "level": 2,
+      "text": "ليش الفلامنقو لونه وردي؟",
+      "answer": "من أكله",
+      "wrong": ["من الشمس", "يولد كذا", "من البرد"],
+      "fact": "صغاره رمادية، واللون يجي مع الأكل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Flamingo"
+    },
+    {
+      "id": "fmt64",
+      "category": "animals",
+      "level": 3,
+      "text": "الفراشة تذوق الأكل بـ…؟",
+      "answer": "رجليها",
+      "wrong": ["جناحها", "عيونها", "ذيلها"],
+      "fact": "تخيّل لو إحنا كذا: كان دسنا بالكبسة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Butterfly"
+    },
+    {
+      "id": "fmt65",
+      "category": "animals",
+      "level": 1,
+      "text": "القطة كم ساعة تنام باليوم؟",
+      "answer": "١٢ إلى ١٦",
+      "wrong": ["٤ إلى ٥", "٦ إلى ٨", "ما تنام"],
+      "fact": "والباقي تطالعك وكأنك أنت الضيف.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cat"
+    },
+    {
+      "id": "fmt66",
+      "category": "food",
+      "level": 2,
+      "text": "الطماطم والخيار والباذنجان، علمياً وش هم؟",
+      "answer": "فواكه",
+      "wrong": ["خضار", "بهارات", "جذور"],
+      "fact": "لأن جوّاتهم بذور. يعني سلطتنا سلطة فواكه!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Berry_(botany)"
+    },
+    {
+      "id": "fmt67",
+      "category": "food",
+      "level": 2,
+      "text": "حبّة الفشار ليش تفرقع؟",
+      "answer": "الماي اللي جوّاتها يصير بخار",
+      "wrong": ["فيها هوا مضغوط", "من الملح", "من الزيت"],
+      "fact": "وتكبر من ٢٠ لـ٥٠ مرة بثانية.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Popcorn"
+    },
+    {
+      "id": "fmt68",
+      "category": "heritage",
+      "level": 2,
+      "text": "عيد الأم ٢١ مارس، مين جاب الفكرة للعرب؟",
+      "answer": "صحفي مصري",
+      "wrong": ["مغنّية لبنانية", "معلّمة كويتية", "دكتور عراقي"],
+      "fact": "مصطفى أمين. وأول عيد أم كان سنة ١٩٥٦.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mother's_Day"
+    },
+    {
+      "id": "fmt69",
+      "category": "general",
+      "level": 2,
+      "text": "أكبر إنسان بالعالم تأكّدوا من عمره، كم عاش؟",
+      "answer": "١٢٢ سنة",
+      "wrong": ["١٠١ سنة", "١١١ سنة", "١٥٠ سنة"],
+      "fact": "جدّة فرنسية، ظلّت تركب السيكل لين صار عمرها مية!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jeanne_Calment"
+    },
+    {
+      "id": "fmt70",
+      "category": "general",
+      "level": 1,
+      "text": "«توم وجيري»… مين فيهم القط؟",
+      "answer": "توم",
+      "wrong": ["جيري", "الاثنين فيران", "الاثنين قطط"],
+      "fact": "وبأول حلقة كان اسمه جاسبر!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tom_and_Jerry"
+    },
+    {
+      "id": "fmt71",
+      "category": "general",
+      "level": 1,
+      "text": "«كابتن ماجد» كرتون من أي بلد؟",
+      "answer": "اليابان",
+      "wrong": ["الكويت", "إيطاليا", "البرازيل"],
+      "fact": "واسمه الأصلي تسوباسا، وصار ماجد عندنا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Captain_Tsubasa"
+    },
+    {
+      "id": "fmt72",
+      "category": "heritage",
+      "level": 2,
+      "text": "«افتح يا سمسم» القديم، بأي بلد طلع أول مرة؟",
+      "answer": "الكويت",
+      "wrong": ["مصر", "لبنان", "العراق"],
+      "fact": "سنة ١٩٧٩. اسأل أبوك وأمك عن نعمان!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Iftah_Ya_Simsim"
+    },
+    {
+      "id": "fmt73",
+      "category": "general",
+      "level": 2,
+      "text": "أول «بازل» (تركيب صور) بالعالم، وش كانت صورته؟",
+      "answer": "خريطة",
+      "wrong": ["قطة", "ملك", "سفينة"],
+      "fact": "سوّوه عشان الطلاب يتعلّمون الجغرافيا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jigsaw_puzzle"
+    },
+    {
+      "id": "fmt74",
+      "category": "general",
+      "level": 1,
+      "text": "المظلّة أول ما طلعت، كانت تحمي من…؟",
+      "answer": "الشمس",
+      "wrong": ["المطر", "الهوا", "الطيور"],
+      "fact": "عشان كذا بعضنا يسمّيها «شمسية»!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Umbrella"
+    },
+    {
+      "id": "fmt75",
+      "category": "general",
+      "level": 2,
+      "text": "قبل المحّاية، بإيش كانوا يمسحون الرصاص؟",
+      "answer": "خبز",
+      "wrong": ["ليمون", "تراب", "قماش مبلول"],
+      "fact": "وفيه طالب ياباني اعترف إنهم كانوا ياكلونها!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Eraser"
+    },
+    {
+      "id": "fmt76",
+      "category": "general",
+      "level": 3,
+      "text": "لاصق الجزم والشنط (فيلكرو)، من وين جت فكرته؟",
+      "answer": "شوك لصق بكلب",
+      "wrong": ["خيط عنكبوت", "ريش حمام", "لسان ضفدع"],
+      "fact": "رجع صاحبه من الصيد والشوك بكل مكان، وطلعت الفكرة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Hook-and-loop_fastener"
+    },
+    {
+      "id": "fmt77",
+      "category": "general",
+      "level": 3,
+      "text": "أطول «زغطة» (حازوقة) بالعالم، كم استمرت؟",
+      "answer": "٦٨ سنة",
+      "wrong": ["٣ أيام", "شهر", "سنة"],
+      "fact": "من ١٩٢٢ لين ١٩٩٠. أحد يخوّفه يا جماعة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Hiccup"
+    },
+    {
+      "id": "fmt78",
+      "category": "science",
+      "level": 1,
+      "text": "ليش البصل يبكّينا؟",
+      "answer": "يطلّع غاز يلسع العين",
+      "wrong": ["من لونه", "ماي ينقز علينا", "ريحته حزينة"],
+      "fact": "قطّعه تحت الماي، وتنحلّ القصة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Onion"
+    },
+    {
+      "id": "fmt79",
+      "category": "general",
+      "level": 2,
+      "text": "المايكروويف كيف طلعت فكرته؟",
+      "answer": "ذابت حلاوة بجيب مهندس",
+      "wrong": ["احترق مطبخ", "حلم فيه طبّاخ", "من شمس الصيف"],
+      "fact": "كان يشتغل على رادار. وأول شي طبخه فيه: فشار!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Microwave_oven"
+    },
+    {
+      "id": "fmt80",
+      "category": "science",
+      "level": 1,
+      "text": "التثاوب يعدي الناس… ومين بعد؟",
+      "answer": "الكلاب",
+      "wrong": ["السمك", "النمل", "الورد"],
+      "fact": "وأراهن إن واحد منكم تثاوب الحين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Yawn"
+    },
+    {
+      "id": "fmt81",
+      "category": "animals",
+      "level": 2,
+      "text": "الدلافين كيف تعرف بعضها؟",
+      "answer": "كل واحد له صفّارة خاصة",
+      "wrong": ["رقم على الظهر", "لون الذيل", "ريحة العطر"],
+      "fact": "يعني تقريباً… كل واحد له اسم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Bottlenose_dolphin"
+    },
+    {
+      "id": "fmt82",
+      "category": "animals",
+      "level": 2,
+      "text": "التمساح الأم كيف توصّل عيالها للماي؟",
+      "answer": "تشيلهم بفمها",
+      "wrong": ["يركبون ظهرها", "يمشون لحالهم", "تدفّهم بذيلها"],
+      "fact": "بنفس الأسنان اللي تخوّف الكل!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Crocodile"
+    },
+    {
+      "id": "fmt83",
+      "category": "animals",
+      "level": 2,
+      "text": "جلد الدب القطبي تحت الفرو، وش لونه؟",
+      "answer": "أسود",
+      "wrong": ["أبيض", "وردي", "أزرق"],
+      "fact": "أبيض من برّا بس.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Polar_bear"
+    },
+    {
+      "id": "fmt84",
+      "category": "animals",
+      "level": 2,
+      "text": "ذاكرة السمكة الذهبية كم توصل؟",
+      "answer": "٣ شهور وأكثر",
+      "wrong": ["٣ ثواني", "دقيقة", "ساعة"],
+      "fact": "يعني تتذكّر مين نسي يطعمها!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Goldfish"
+    },
+    {
+      "id": "fmt85",
+      "category": "animals",
+      "level": 3,
+      "text": "أي حيوان «حمّامه» مكعّبات؟",
+      "answer": "الومبت",
+      "wrong": ["الكنغر", "الماعز", "الراكون"],
+      "fact": "حيوان أسترالي، ومحد عارف كيف يسوّيها بالضبط!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Wombat"
+    },
+    {
+      "id": "fmt86",
+      "category": "animals",
+      "level": 2,
+      "text": "النحلة كيف تقول لصاحباتها وين الورد؟",
+      "answer": "ترقص",
+      "wrong": ["تكتب", "تطنّ ثلاث مرات", "تجيب معها وردة"],
+      "fact": "اتجاه الرقصة وطولها يدلّون على المكان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Waggle_dance"
+    },
+    {
+      "id": "fmt87",
+      "category": "animals",
+      "level": 1,
+      "text": "مين من البعوض اللي يقرص؟",
+      "answer": "الأنثى",
+      "wrong": ["الذكر", "الاثنين", "الصغار بس"],
+      "fact": "تحتاج الدم عشان بيضها. والذكر يشرب من الورد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mosquito"
+    },
+    {
+      "id": "fmt88",
+      "category": "animals",
+      "level": 2,
+      "text": "الغراب ذكي لدرجة إنه يتذكّر…؟",
+      "answer": "وجوه الناس",
+      "wrong": ["أسماءنا", "أغاني كاملة", "أيام الأسبوع"],
+      "fact": "يعني لا تزعّل غراب أبداً.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Crow"
+    },
+    {
+      "id": "fmt89",
+      "category": "animals",
+      "level": 2,
+      "text": "البومة تلفّ راسها وين توصل؟",
+      "answer": "ثلاث أرباع الدورة",
+      "wrong": ["نص الدورة", "ربع الدورة", "دورة كاملة"],
+      "fact": "٢٧٠ درجة. مثل أمي وأنا أدخل البيت متأخر.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Owl"
+    },
+    {
+      "id": "fmt90",
+      "category": "animals",
+      "level": 1,
+      "text": "الحمار الوحشي، خطوطه مثل…؟",
+      "answer": "البصمة، كل واحد غير",
+      "wrong": ["القميص، كلها نفسها", "الساعة", "الخريطة"],
+      "fact": "ما فيه اثنين متشابهين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Zebra"
+    },
+    {
+      "id": "fmt91",
+      "category": "animals",
+      "level": 2,
+      "text": "البطريق «الجنتو» إذا عجبته وحدة، وش يعطيها؟",
+      "answer": "حجر حلو",
+      "wrong": ["سمكة", "ريشة", "ثلجة"],
+      "fact": "وتبني فيه العش. مهر بدون تقسيط!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Gentoo_penguin"
+    },
+    {
+      "id": "fmt92",
+      "category": "animals",
+      "level": 2,
+      "text": "الجمل العطشان كم لتر يقدر يشرب بمرة وحدة؟",
+      "answer": "أكثر من ١٠٠",
+      "wrong": ["١٠", "٢٥", "٥٠"],
+      "fact": "وبعشر دقايق تقريباً.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Dromedary"
+    },
+    {
+      "id": "fmt93",
+      "category": "science",
+      "level": 2,
+      "text": "أظافر الإيد ولا أظافر الرجل، أيهم أسرع؟",
+      "answer": "الإيد، لين ٤ مرات",
+      "wrong": ["الرجل بالضعف", "نفس السرعة", "حسب الجزمة"],
+      "fact": "عشان كذا المقص دايماً ضايع.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Nail_(anatomy)"
+    },
+    {
+      "id": "fmt94",
+      "category": "food",
+      "level": 2,
+      "text": "الفول السوداني بالحقيقة قريب لـ…؟",
+      "answer": "الفول والعدس",
+      "wrong": ["اللوز والجوز", "التمر", "الذرة"],
+      "fact": "يعني مو مكسّرات أصلاً. لا تقولون للمحمصة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Peanut"
     }
   ]
 }

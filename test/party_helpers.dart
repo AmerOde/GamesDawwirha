@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/features/game/game_screen.dart';
 import 'package:majlis/game/game_controller.dart';
@@ -44,12 +45,13 @@ void noAnimations(WidgetTester tester) {
 
 /// A real سهرة on the game screen, with nothing in it but [round].
 class Party {
-  Party(this.tester, RoundType round, {int players = 3, Map<int, Team> teams = const {}, List<String>? names}) {
+  Party(this.tester, RoundType round, {int players = 3, Map<int, Team> teams = const {}, List<String>? names, ContentPack? theme}) {
     game.start(
       roster: [for (var i = 0; i < players; i++) Player(id: i + 1, name: names?[i] ?? 'لاعب ${i + 1}', emoji: playerEmojis[i], color: playerColors[i])],
       settings: GameSettings(mode: teams.isEmpty ? GameMode.solo : GameMode.teams, rounds: {round}, length: GameLength.short, bets: false),
       teams: teams,
       bank: wholeBank,
+      theme: theme,
     );
   }
 

@@ -67,7 +67,7 @@ class _WheelViewState extends ConsumerState<WheelView> with TickerProviderStateM
   late int _target;
   bool _skipped = false;
 
-  late String _line = HostLines.pick(WheelLines.intro, _player.name);
+  late String _line = HostLines.pick(widget.game.saysOf(RoundType.wheel) ?? WheelLines.intro, _player.name);
   HostMood _mood = HostMood.normal;
 
   DareItem get _dare => _dares[_target];

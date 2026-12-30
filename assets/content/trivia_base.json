@@ -1,30 +1,9 @@
 {
   "pack": "base",
   "type": "trivia",
-  "version": 2,
+  "version": 3,
   "_note": "Every item needs a source. Wrong trivia embarrasses the game (GAME_DESIGN.md §7). level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
   "items": [
-    {
-      "id": "t001",
-      "category": "geo",
-      "level": 1,
-      "text": "وين تقع مدينة البتراء الأثرية؟",
-      "answer": "الأردن",
-      "wrong": ["عُمان", "السعودية", "البحرين"],
-      "fact": "انختارت من عجايب الدنيا السبع الجديدة سنة 2007، ومنحوتة بالصخر الوردي.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/البتراء"
-    },
-    {
-      "id": "t002",
-      "category": "geo",
-      "level": 1,
-      "text": "وش عاصمة سلطنة عُمان؟",
-      "answer": "مسقط",
-      "wrong": ["صلالة", "نزوى", "صحار"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/مسقط"
-    },
     {
       "id": "t003",
       "category": "general",
@@ -35,119 +14,6 @@
       "fact": "طوله 828 متر، وانفتح سنة 2010.",
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/برج_خليفة"
-    },
-    {
-      "id": "t004",
-      "category": "geo",
-      "level": 2,
-      "text": "أكبر دولة خليجية بالمساحة؟",
-      "answer": "السعودية",
-      "wrong": ["عُمان", "الإمارات", "الكويت"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/السعودية"
-    },
-    {
-      "id": "t005",
-      "category": "geo",
-      "level": 1,
-      "text": "وش عاصمة البحرين؟",
-      "answer": "المنامة",
-      "wrong": ["المحرّق", "الرفاع", "مدينة عيسى"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/المنامة"
-    },
-    {
-      "id": "t006",
-      "category": "food",
-      "level": 1,
-      "text": "المنسف هو الأكلة الوطنية لأي بلد؟",
-      "answer": "الأردن",
-      "wrong": ["الكويت", "قطر", "عُمان"],
-      "fact": "يتطبخ لحم الخروف باللبن «الجميد»، وينحط فوق الرز وخبز الشراك.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/منسف"
-    },
-    {
-      "id": "t007",
-      "category": "geo",
-      "level": 1,
-      "text": "وش عاصمة قطر؟",
-      "answer": "الدوحة",
-      "wrong": ["الوكرة", "الخور", "الريان"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/الدوحة"
-    },
-    {
-      "id": "t008",
-      "category": "geo",
-      "level": 1,
-      "text": "وش عاصمة الكويت؟",
-      "answer": "مدينة الكويت",
-      "wrong": ["الجهراء", "الأحمدي", "حولي"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/مدينة_الكويت"
-    },
-    {
-      "id": "t009",
-      "category": "geo",
-      "level": 1,
-      "text": "وش عاصمة الإمارات؟",
-      "answer": "أبوظبي",
-      "wrong": ["دبي", "الشارقة", "العين"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أبوظبي"
-    },
-    {
-      "id": "t010",
-      "category": "geo",
-      "level": 1,
-      "text": "وش عاصمة الأردن؟",
-      "answer": "عمّان",
-      "wrong": ["إربد", "الزرقاء", "العقبة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/عمان_(الأردن)"
-    },
-    {
-      "id": "t011",
-      "category": "geo",
-      "level": 1,
-      "text": "وش عاصمة السعودية؟",
-      "answer": "الرياض",
-      "wrong": ["جدة", "الدمام", "أبها"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/الرياض"
-    },
-    {
-      "id": "t012",
-      "category": "geo",
-      "level": 2,
-      "text": "المدينة الساحلية الوحيدة في الأردن؟",
-      "answer": "العقبة",
-      "wrong": ["إربد", "معان", "الكرك"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/العقبة"
-    },
-    {
-      "id": "t013",
-      "category": "geo",
-      "level": 1,
-      "text": "كم عدد دول مجلس التعاون الخليجي؟",
-      "answer": "6",
-      "wrong": ["5", "7", "8"],
-      "fact": "تأسس المجلس سنة 1981 في أبوظبي.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/مجلس_التعاون_لدول_الخليج_العربية"
-    },
-    {
-      "id": "t014",
-      "category": "geo",
-      "level": 1,
-      "text": "كم عدد الإمارات في دولة الإمارات؟",
-      "answer": "7",
-      "wrong": ["5", "6", "9"],
-      "fact": "أبوظبي، دبي، الشارقة، عجمان، أم القيوين، رأس الخيمة، والفجيرة.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/الإمارات_العربية_المتحدة"
     },
     {
       "id": "t015",
@@ -172,69 +38,6 @@
       "source": "https://ar.wikipedia.org/wiki/الربع_الخالي"
     },
     {
-      "id": "t017",
-      "category": "geo",
-      "level": 3,
-      "text": "أعلى جبل في سلطنة عُمان؟",
-      "answer": "جبل شمس",
-      "wrong": ["جبل حفيت", "جبل طويق", "جبل رم"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جبل_شمس"
-    },
-    {
-      "id": "t018",
-      "category": "geo",
-      "level": 3,
-      "text": "جبل حفيت يطل على أي مدينة إماراتية؟",
-      "answer": "العين",
-      "wrong": ["دبي", "الفجيرة", "الشارقة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جبل_حفيت"
-    },
-    {
-      "id": "t019",
-      "category": "geo",
-      "level": 1,
-      "text": "وادي رم في أي دولة؟",
-      "answer": "الأردن",
-      "wrong": ["عُمان", "السعودية", "الإمارات"],
-      "fact": "يسمّونه «وادي القمر»، وتصوّرت فيه أفلام عالمية.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/وادي_رم"
-    },
-    {
-      "id": "t020",
-      "category": "heritage",
-      "level": 2,
-      "text": "مدينة جرش الأثرية الرومانية في أي دولة؟",
-      "answer": "الأردن",
-      "wrong": ["الكويت", "البحرين", "قطر"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جرش"
-    },
-    {
-      "id": "t021",
-      "category": "heritage",
-      "level": 2,
-      "text": "الدرعية التاريخية قريبة من أي مدينة؟",
-      "answer": "الرياض",
-      "wrong": ["جدة", "الدمام", "أبها"],
-      "fact": "منها انطلقت الدولة السعودية الأولى، وحي الطريف فيها مسجّل باليونسكو.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/الدرعية"
-    },
-    {
-      "id": "t022",
-      "category": "heritage",
-      "level": 2,
-      "text": "موقع الحِجر الأثري في العُلا، في أي دولة؟",
-      "answer": "السعودية",
-      "wrong": ["الأردن", "عُمان", "الإمارات"],
-      "fact": "انسجّل باليونسكو سنة 2008.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Hegra"
-    },
-    {
       "id": "t023",
       "category": "heritage",
       "level": 2,
@@ -244,66 +47,6 @@
       "fact": "اللؤلؤ الصناعي الياباني ضرب تجارة اللؤلؤ بالخليج بالثلاثينات.",
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/الغوص_على_اللؤلؤ"
-    },
-    {
-      "id": "t024",
-      "category": "heritage",
-      "level": 2,
-      "text": "الخنجر والسيفين المتقاطعين شعار أي دولة؟",
-      "answer": "عُمان",
-      "wrong": ["الكويت", "قطر", "البحرين"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/شعار_سلطنة_عمان"
-    },
-    {
-      "id": "t025",
-      "category": "heritage",
-      "level": 1,
-      "text": "الطير اللي تقوم عليه هواية القنص بالخليج؟",
-      "answer": "الصقر",
-      "wrong": ["النسر", "البومة", "الحمام"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/صقارة"
-    },
-    {
-      "id": "t026",
-      "category": "food",
-      "level": 2,
-      "text": "اللقيمات وش هي؟",
-      "answer": "حلى مقلي بالدبس أو العسل",
-      "wrong": ["نوع شوربة", "نوع خبز", "عصير تمر"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/لقيمات"
-    },
-    {
-      "id": "t027",
-      "category": "food",
-      "level": 2,
-      "text": "شاي الكرك وش هو؟",
-      "answer": "شاي بالحليب والهيل",
-      "wrong": ["قهوة بالزعفران", "عصير تمر", "حليب بالزنجبيل"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Karak_tea"
-    },
-    {
-      "id": "t028",
-      "category": "food",
-      "level": 1,
-      "text": "القهوة العربية تتقدّم عادة مع؟",
-      "answer": "التمر",
-      "wrong": ["الكيك", "الشيبس", "البسكويت"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/قهوة_عربية"
-    },
-    {
-      "id": "t029",
-      "category": "food",
-      "level": 2,
-      "text": "الهريس يتسوّى من؟",
-      "answer": "القمح واللحم",
-      "wrong": ["الرز والسمك", "العدس", "الذرة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/هريس"
     },
     {
       "id": "t030",
@@ -339,66 +82,6 @@
       "source": "https://ar.wikipedia.org/wiki/منتخب_الكويت_لكرة_القدم"
     },
     {
-      "id": "t033",
-      "category": "football",
-      "level": 1,
-      "text": "دوري روشن هو دوري أي دولة؟",
-      "answer": "السعودية",
-      "wrong": ["الإمارات", "قطر", "الكويت"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/دوري_روشن_السعودي"
-    },
-    {
-      "id": "t034",
-      "category": "football",
-      "level": 1,
-      "text": "كم لاعب لكل فريق داخل ملعب كرة القدم؟",
-      "answer": "11",
-      "wrong": ["9", "10", "12"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كرة_القدم"
-    },
-    {
-      "id": "t035",
-      "category": "general",
-      "level": 2,
-      "text": "وش عملة الكويت؟",
-      "answer": "الدينار",
-      "wrong": ["الريال", "الدرهم", "الليرة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/دينار_كويتي"
-    },
-    {
-      "id": "t036",
-      "category": "general",
-      "level": 1,
-      "text": "وش عملة الإمارات؟",
-      "answer": "الدرهم",
-      "wrong": ["الدينار", "الريال", "الجنيه"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/درهم_إماراتي"
-    },
-    {
-      "id": "t037",
-      "category": "general",
-      "level": 2,
-      "text": "وش عملة الأردن؟",
-      "answer": "الدينار",
-      "wrong": ["الريال", "الدرهم", "الليرة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/دينار_أردني"
-    },
-    {
-      "id": "t038",
-      "category": "general",
-      "level": 1,
-      "text": "وش عملة السعودية؟",
-      "answer": "الريال",
-      "wrong": ["الدينار", "الدرهم", "الليرة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ريال_سعودي"
-    },
-    {
       "id": "t039",
       "category": "general",
       "level": 1,
@@ -408,47 +91,6 @@
       "fact": "حجمه يساع أكثر من 1300 كرة بحجم الأرض.",
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/المشتري"
-    },
-    {
-      "id": "t040",
-      "category": "general",
-      "level": 1,
-      "text": "كم يوم في السنة الكبيسة؟",
-      "answer": "366",
-      "wrong": ["365", "364", "360"],
-      "fact": "بالسنة الكبيسة شهر فبراير يصير 29 يوم.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/سنة_كبيسة"
-    },
-    {
-      "id": "t041",
-      "category": "general",
-      "level": 1,
-      "text": "أسرع حيوان بري؟",
-      "answer": "الفهد",
-      "wrong": ["الأسد", "الحصان", "الغزال"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/فهد_صياد"
-    },
-    {
-      "id": "t042",
-      "category": "general",
-      "level": 2,
-      "text": "وش عملة قطر؟",
-      "answer": "الريال",
-      "wrong": ["الدينار", "الدرهم", "الروبية"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ريال_قطري"
-    },
-    {
-      "id": "t043",
-      "category": "geo",
-      "level": 1,
-      "text": "وش عاصمة مصر؟",
-      "answer": "القاهرة",
-      "wrong": ["الإسكندرية", "الجيزة", "الأقصر"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Cairo"
     },
     {
       "id": "t044",
@@ -462,36 +104,6 @@
       "source": "https://en.wikipedia.org/wiki/Rabat"
     },
     {
-      "id": "t050",
-      "category": "geo",
-      "level": 3,
-      "text": "وش عاصمة ليبيا؟",
-      "answer": "طرابلس",
-      "wrong": ["بنغازي", "مصراتة", "سبها"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Tripoli,_Libya"
-    },
-    {
-      "id": "t051",
-      "category": "geo",
-      "level": 3,
-      "text": "وش عاصمة موريتانيا؟",
-      "answer": "نواكشوط",
-      "wrong": ["نواذيبو", "أطار", "كيفة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Nouakchott"
-    },
-    {
-      "id": "t052",
-      "category": "geo",
-      "level": 2,
-      "text": "إسطنبول أكبر مدن تركيا… بس وش العاصمة؟",
-      "answer": "أنقرة",
-      "wrong": ["إزمير", "بورصة", "أنطاليا"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Ankara"
-    },
-    {
       "id": "t054",
       "category": "geo",
       "level": 2,
@@ -501,16 +113,6 @@
       "fact": "كانبرا انختارت كحلّ وسط بين سيدني وملبورن.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Canberra"
-    },
-    {
-      "id": "t055",
-      "category": "geo",
-      "level": 2,
-      "text": "تورونتو أكبر مدن كندا… بس وش العاصمة؟",
-      "answer": "أوتاوا",
-      "wrong": ["مونتريال", "فانكوفر", "كيبيك"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Ottawa"
     },
     {
       "id": "t056",
@@ -524,26 +126,6 @@
       "source": "https://en.wikipedia.org/wiki/Bras%C3%ADlia"
     },
     {
-      "id": "t057",
-      "category": "geo",
-      "level": 2,
-      "text": "كراتشي أكبر مدن باكستان… بس وش العاصمة؟",
-      "answer": "إسلام آباد",
-      "wrong": ["لاهور", "بيشاور", "فيصل آباد"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Islamabad"
-    },
-    {
-      "id": "t058",
-      "category": "geo",
-      "level": 2,
-      "text": "وش عاصمة الهند؟",
-      "answer": "نيودلهي",
-      "wrong": ["مومباي", "كولكاتا", "بنغالور"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/New_Delhi"
-    },
-    {
       "id": "t059",
       "category": "geo",
       "level": 1,
@@ -553,36 +135,6 @@
       "fact": "مساحته أكبر من كل اليابسة على الأرض مجتمعة.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Pacific_Ocean"
-    },
-    {
-      "id": "t060",
-      "category": "geo",
-      "level": 1,
-      "text": "أكبر قارة بالمساحة؟",
-      "answer": "آسيا",
-      "wrong": ["أفريقيا", "أوروبا", "أمريكا الشمالية"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Asia"
-    },
-    {
-      "id": "t061",
-      "category": "geo",
-      "level": 1,
-      "text": "البحر اللي على ساحل السعودية الغربي؟",
-      "answer": "البحر الأحمر",
-      "wrong": ["البحر المتوسط", "بحر العرب", "الخليج العربي"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Red_Sea"
-    },
-    {
-      "id": "t062",
-      "category": "geo",
-      "level": 3,
-      "text": "مضيق هرمز يربط الخليج العربي بأي خليج؟",
-      "answer": "خليج عُمان",
-      "wrong": ["خليج عدن", "خليج العقبة", "خليج السويس"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Strait_of_Hormuz"
     },
     {
       "id": "t063",
@@ -596,143 +148,6 @@
       "source": "https://en.wikipedia.org/wiki/Dead_Sea"
     },
     {
-      "id": "t064",
-      "category": "geo",
-      "level": 3,
-      "text": "جزيرة سقطرى تتبع أي دولة؟",
-      "answer": "اليمن",
-      "wrong": ["عُمان", "الصومال", "السعودية"],
-      "fact": "مشهورة بشجرة «دم الأخوين» الغريبة.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Socotra"
-    },
-    {
-      "id": "t065",
-      "category": "geo",
-      "level": 2,
-      "text": "مدينة صلالة في أي دولة؟",
-      "answer": "عُمان",
-      "wrong": ["اليمن", "الإمارات", "السعودية"],
-      "fact": "بموسم «الخريف» بالصيف ينزل عليها رذاذ وتصير خضراء.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Salalah"
-    },
-    {
-      "id": "t066",
-      "category": "geo",
-      "level": 3,
-      "text": "جزيرة فيلكا تتبع أي دولة؟",
-      "answer": "الكويت",
-      "wrong": ["البحرين", "قطر", "الإمارات"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Failaka_Island"
-    },
-    {
-      "id": "t067",
-      "category": "geo",
-      "level": 2,
-      "text": "مدينة العين الإماراتية تتبع أي إمارة؟",
-      "answer": "أبوظبي",
-      "wrong": ["دبي", "الشارقة", "رأس الخيمة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Al_Ain"
-    },
-    {
-      "id": "t068",
-      "category": "geo",
-      "level": 3,
-      "text": "مدينة أبها عاصمة أي منطقة سعودية؟",
-      "answer": "عسير",
-      "wrong": ["جازان", "نجران", "الباحة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Abha"
-    },
-    {
-      "id": "t069",
-      "category": "geo",
-      "level": 3,
-      "text": "مشروع نيوم في أي منطقة سعودية؟",
-      "answer": "تبوك",
-      "wrong": ["الجوف", "حائل", "المدينة المنورة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Neom"
-    },
-    {
-      "id": "t070",
-      "category": "geo",
-      "level": 1,
-      "text": "أعلى قمة جبل في العالم؟",
-      "answer": "إيفرست",
-      "wrong": ["كي 2", "كليمنجارو", "مون بلان"],
-      "fact": "ارتفاعه تقريباً 8849 متر.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Mount_Everest"
-    },
-    {
-      "id": "t071",
-      "category": "geo",
-      "level": 1,
-      "text": "برج إيفل في أي مدينة؟",
-      "answer": "باريس",
-      "wrong": ["لندن", "روما", "مدريد"],
-      "fact": "انبنى لمعرض باريس العالمي سنة 1889.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Eiffel_Tower"
-    },
-    {
-      "id": "t072",
-      "category": "geo",
-      "level": 1,
-      "text": "تمثال الحرية في أي مدينة؟",
-      "answer": "نيويورك",
-      "wrong": ["واشنطن", "شيكاغو", "لوس أنجلوس"],
-      "fact": "كان هدية من فرنسا لأمريكا.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Statue_of_Liberty"
-    },
-    {
-      "id": "t073",
-      "category": "geo",
-      "level": 1,
-      "text": "أهرامات خوفو الشهيرة في أي منطقة؟",
-      "answer": "الجيزة",
-      "wrong": ["الأقصر", "أسوان", "الإسكندرية"],
-      "fact": "الهرم الأكبر هو الوحيد الباقي من عجايب الدنيا السبع القديمة.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Giza_pyramid_complex"
-    },
-    {
-      "id": "t074",
-      "category": "geo",
-      "level": 2,
-      "text": "جامع الشيخ زايد الكبير في أي مدينة؟",
-      "answer": "أبوظبي",
-      "wrong": ["دبي", "الشارقة", "عجمان"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Sheikh_Zayed_Grand_Mosque"
-    },
-    {
-      "id": "t075",
-      "category": "geo",
-      "level": 3,
-      "text": "متحف اللوفر أبوظبي على أي جزيرة؟",
-      "answer": "السعديات",
-      "wrong": ["ياس", "الريم", "المارية"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Louvre_Abu_Dhabi"
-    },
-    {
-      "id": "t076",
-      "category": "geo",
-      "level": 2,
-      "text": "قناة السويس تربط البحر الأحمر بأي بحر؟",
-      "answer": "البحر المتوسط",
-      "wrong": ["بحر العرب", "البحر الأسود", "بحر قزوين"],
-      "fact": "انفتحت سنة 1869.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Suez_Canal"
-    },
-    {
       "id": "t077",
       "category": "geo",
       "level": 2,
@@ -742,47 +157,6 @@
       "fact": "أكبر صحراء بالعالم كلها هي القارة القطبية الجنوبية، لأنها جافة بس باردة.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Sahara"
-    },
-    {
-      "id": "t078",
-      "category": "geo",
-      "level": 2,
-      "text": "نهر الأردن يصب في؟",
-      "answer": "البحر الميت",
-      "wrong": ["البحر الأحمر", "بحيرة طبريا", "البحر المتوسط"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Jordan_River"
-    },
-    {
-      "id": "t079",
-      "category": "geo",
-      "level": 2,
-      "text": "مدينة الطائف مشهورة بأي ورد؟",
-      "answer": "الورد الطائفي",
-      "wrong": ["الياسمين", "الخزامى", "الفل"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Taif_rose"
-    },
-    {
-      "id": "t080",
-      "category": "geo",
-      "level": 2,
-      "text": "واحة الأحساء مشهورة بأكثر شي؟",
-      "answer": "النخيل",
-      "wrong": ["الزيتون", "البرتقال", "التفاح"],
-      "fact": "من أكبر واحات النخيل بالعالم، ومسجّلة باليونسكو.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Al-Ahsa_Oasis"
-    },
-    {
-      "id": "t081",
-      "category": "food",
-      "level": 1,
-      "text": "الكبسة أساسها؟",
-      "answer": "الرز",
-      "wrong": ["البرغل", "المعكرونة", "الخبز"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Kabsa"
     },
     {
       "id": "t082",
@@ -796,46 +170,6 @@
       "source": "https://en.wikipedia.org/wiki/Mandi_(food)"
     },
     {
-      "id": "t083",
-      "category": "food",
-      "level": 2,
-      "text": "المقلوبة سمّوها كذا لأن؟",
-      "answer": "القدر ينقلب",
-      "wrong": ["تنطبخ بالمقلوب", "أكلها بالمقلوب", "مكوّناتها مخلوطة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Maqluba"
-    },
-    {
-      "id": "t084",
-      "category": "food",
-      "level": 1,
-      "text": "الحمّص بطحينة أساسه؟",
-      "answer": "الحمّص",
-      "wrong": ["الفول", "العدس", "الفاصوليا"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Hummus"
-    },
-    {
-      "id": "t085",
-      "category": "food",
-      "level": 2,
-      "text": "الطحينة تتسوّى من؟",
-      "answer": "السمسم",
-      "wrong": ["الفستق", "اللوز", "دوّار الشمس"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Tahini"
-    },
-    {
-      "id": "t086",
-      "category": "food",
-      "level": 2,
-      "text": "التبّولة أكثر مكوّن فيها؟",
-      "answer": "البقدونس",
-      "wrong": ["الخس", "الملفوف", "السبانخ"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Tabbouleh"
-    },
-    {
       "id": "t087",
       "category": "food",
       "level": 3,
@@ -845,168 +179,6 @@
       "fact": "من الكلمة التركية «çevirme» يعني «تدوير»، لأنها تلفّ على السيخ.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Shawarma"
-    },
-    {
-      "id": "t088",
-      "category": "food",
-      "level": 3,
-      "text": "الزعفران يطلع من أي جزء بالزهرة؟",
-      "answer": "الخيوط الحمراء",
-      "wrong": ["البتلات", "الجذور", "الأوراق"],
-      "fact": "أغلى بهار بالعالم بالوزن.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Saffron"
-    },
-    {
-      "id": "t089",
-      "category": "food",
-      "level": 1,
-      "text": "البهار الأشهر بالقهوة العربية؟",
-      "answer": "الهيل",
-      "wrong": ["القرفة", "الكمّون", "الكركم"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Arabic_coffee"
-    },
-    {
-      "id": "t090",
-      "category": "food",
-      "level": 2,
-      "text": "تمر العجوة مشهور بأي مدينة؟",
-      "answer": "المدينة المنورة",
-      "wrong": ["الأحساء", "القصيم", "تبوك"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/عجوة"
-    },
-    {
-      "id": "t091",
-      "category": "food",
-      "level": 3,
-      "text": "البلاليط وش هي؟",
-      "answer": "شعيرية حلوة مع بيض",
-      "wrong": ["رز بالحليب", "خبز بالتمر", "لحم بالقمح"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Balaleet"
-    },
-    {
-      "id": "t092",
-      "category": "food",
-      "level": 2,
-      "text": "الجريش يتسوّى من؟",
-      "answer": "القمح المجروش",
-      "wrong": ["الرز", "الذرة", "الشوفان"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Jareesh"
-    },
-    {
-      "id": "t093",
-      "category": "food",
-      "level": 3,
-      "text": "المسخّن أكلة فيها خبز طابون وبصل و؟",
-      "answer": "دجاج وسمّاق",
-      "wrong": ["لحم ورز", "سمك وطحينة", "بيض وجبن"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Musakhan"
-    },
-    {
-      "id": "t094",
-      "category": "food",
-      "level": 2,
-      "text": "البرياني أصله من؟",
-      "answer": "شبه القارة الهندية",
-      "wrong": ["اليمن", "تركيا", "المغرب"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Biryani"
-    },
-    {
-      "id": "t095",
-      "category": "food",
-      "level": 2,
-      "text": "قمر الدين يتسوّى من؟",
-      "answer": "المشمش",
-      "wrong": ["الخوخ", "التمر", "البرتقال"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Qamar_al-Din"
-    },
-    {
-      "id": "t096",
-      "category": "food",
-      "level": 2,
-      "text": "اللبنة تتسوّى من؟",
-      "answer": "الزبادي المصفّى",
-      "wrong": ["الحليب المغلي", "القشطة", "الجبن المطبوخ"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Strained_yogurt"
-    },
-    {
-      "id": "t097",
-      "category": "food",
-      "level": 2,
-      "text": "المعمول يتحشى عادة بـ؟",
-      "answer": "التمر أو المكسرات",
-      "wrong": ["الرز", "الجبن الأصفر", "اللحم"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Maamoul"
-    },
-    {
-      "id": "t098",
-      "category": "food",
-      "level": 2,
-      "text": "الفول المدمّس أساسه؟",
-      "answer": "الفول",
-      "wrong": ["الحمص", "العدس", "الفاصوليا"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Ful_medames"
-    },
-    {
-      "id": "t099",
-      "category": "food",
-      "level": 2,
-      "text": "الكشري أكلة شعبية من أي بلد؟",
-      "answer": "مصر",
-      "wrong": ["لبنان", "العراق", "تونس"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Koshary"
-    },
-    {
-      "id": "t100",
-      "category": "food",
-      "level": 2,
-      "text": "الكسكس أكلة مشهورة في؟",
-      "answer": "المغرب العربي",
-      "wrong": ["الخليج", "الشام", "السودان"],
-      "fact": "انسجّل باليونسكو سنة 2020 كتراث مشترك لدول المغرب العربي.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Couscous"
-    },
-    {
-      "id": "t101",
-      "category": "food",
-      "level": 2,
-      "text": "عصير الكركديه يتسوّى من؟",
-      "answer": "زهرة الكركديه",
-      "wrong": ["ورق النعناع", "قشر الرمان", "بذور البطيخ"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Hibiscus_tea"
-    },
-    {
-      "id": "t102",
-      "category": "football",
-      "level": 1,
-      "text": "كم دقيقة وقت مباراة كرة القدم الأصلي؟",
-      "answer": "90",
-      "wrong": ["80", "100", "120"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Association_football"
-    },
-    {
-      "id": "t103",
-      "category": "football",
-      "level": 1,
-      "text": "كأس العالم تنقام كل كم سنة؟",
-      "answer": "4",
-      "wrong": ["2", "3", "5"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/FIFA_World_Cup"
     },
     {
       "id": "t104",
@@ -1033,10 +205,11 @@
     {
       "id": "t106",
       "category": "football",
-      "level": 2,
+      "level": 1,
       "text": "كأس العالم 2034 بينقام في؟",
       "answer": "السعودية",
       "wrong": ["قطر", "الإمارات", "المغرب"],
+      "fact": "أول مرة بلد واحد يستضيف 48 منتخب لحاله.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/2034_FIFA_World_Cup"
     },
@@ -1069,6 +242,7 @@
       "text": "أكثر منتخب فاز بكأس الخليج؟",
       "answer": "الكويت",
       "wrong": ["السعودية", "العراق", "قطر"],
+      "fact": "10 مرات من 27. والباقي يلحقون!",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Arabian_Gulf_Cup"
     },
@@ -1106,26 +280,6 @@
       "source": "https://en.wikipedia.org/wiki/AFC_Asian_Cup"
     },
     {
-      "id": "t113",
-      "category": "football",
-      "level": 1,
-      "text": "نادي الهلال من أي مدينة؟",
-      "answer": "الرياض",
-      "wrong": ["جدة", "الدمام", "مكة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Al_Hilal_SFC"
-    },
-    {
-      "id": "t114",
-      "category": "football",
-      "level": 2,
-      "text": "نادي الاتحاد السعودي من أي مدينة؟",
-      "answer": "جدة",
-      "wrong": ["الرياض", "الدمام", "المدينة المنورة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Al-Ittihad_Club_(Jeddah)"
-    },
-    {
       "id": "t115",
       "category": "football",
       "level": 1,
@@ -1135,66 +289,6 @@
       "fact": "انتقل للنصر نهاية 2022.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo"
-    },
-    {
-      "id": "t116",
-      "category": "football",
-      "level": 1,
-      "text": "مباراة ريال مدريد وبرشلونة وش يسمونها؟",
-      "answer": "الكلاسيكو",
-      "wrong": ["الديربي", "السوبر", "النهائي الكبير"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/El_Cl%C3%A1sico"
-    },
-    {
-      "id": "t117",
-      "category": "football",
-      "level": 2,
-      "text": "كم بطاقة صفراء تساوي حمراء بنفس المباراة؟",
-      "answer": "2",
-      "wrong": ["3", "4", "1"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Misconduct_(association_football)"
-    },
-    {
-      "id": "t118",
-      "category": "football",
-      "level": 2,
-      "text": "ضربة الجزاء تنلعب من كم متر؟",
-      "answer": "11",
-      "wrong": ["9", "12", "16"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Penalty_kick_(association_football)"
-    },
-    {
-      "id": "t119",
-      "category": "football",
-      "level": 1,
-      "text": "وش لقب المنتخب السعودي؟",
-      "answer": "الأخضر",
-      "wrong": ["الأزرق", "العنابي", "الأبيض"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Saudi_Arabia_national_football_team"
-    },
-    {
-      "id": "t120",
-      "category": "football",
-      "level": 1,
-      "text": "وش لقب المنتخب الأردني؟",
-      "answer": "النشامى",
-      "wrong": ["الصقور", "الفرسان", "الأسود"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Jordan_national_football_team"
-    },
-    {
-      "id": "t121",
-      "category": "football",
-      "level": 1,
-      "text": "وش لقب المنتخب القطري؟",
-      "answer": "العنابي",
-      "wrong": ["الأخضر", "الأزرق", "الأحمر"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Qatar_national_football_team"
     },
     {
       "id": "t122",
@@ -1208,37 +302,6 @@
       "source": "https://en.wikipedia.org/wiki/Ballon_d%27Or"
     },
     {
-      "id": "t123",
-      "category": "football",
-      "level": 2,
-      "text": "محمد صلاح اشتهر مع أي نادي إنجليزي؟",
-      "answer": "ليفربول",
-      "wrong": ["مانشستر يونايتد", "آرسنال", "تشيلسي"],
-      "fact": "فاز مع ليفربول بدوري أبطال أوروبا 2019.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Mohamed_Salah"
-    },
-    {
-      "id": "t124",
-      "category": "football",
-      "level": 2,
-      "text": "ملعب الملك فهد الدولي في أي مدينة؟",
-      "answer": "الرياض",
-      "wrong": ["جدة", "الدمام", "أبها"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/King_Fahd_International_Stadium"
-    },
-    {
-      "id": "t125",
-      "category": "football",
-      "level": 3,
-      "text": "أول كأس عالم انقامت سنة كم؟",
-      "answer": "1930",
-      "wrong": ["1950", "1920", "1934"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/1930_FIFA_World_Cup"
-    },
-    {
       "id": "t126",
       "category": "football",
       "level": 3,
@@ -1248,36 +311,6 @@
       "fact": "الأوروغواي استضافت أول كأس عالم وفازت فيها كمان.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/1930_FIFA_World_Cup"
-    },
-    {
-      "id": "t127",
-      "category": "football",
-      "level": 3,
-      "text": "ماجد عبدالله أسطورة أي نادي؟",
-      "answer": "النصر",
-      "wrong": ["الهلال", "الاتحاد", "الأهلي"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Majed_Abdullah"
-    },
-    {
-      "id": "t128",
-      "category": "football",
-      "level": 1,
-      "text": "كم لاعب في فريق كرة السلة داخل الملعب؟",
-      "answer": "5",
-      "wrong": ["6", "7", "4"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Basketball"
-    },
-    {
-      "id": "t129",
-      "category": "football",
-      "level": 2,
-      "text": "كم لاعب في فريق الكرة الطائرة داخل الملعب؟",
-      "answer": "6",
-      "wrong": ["5", "7", "9"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Volleyball"
     },
     {
       "id": "t130",
@@ -1291,58 +324,6 @@
       "source": "https://en.wikipedia.org/wiki/Al_Sadu"
     },
     {
-      "id": "t131",
-      "category": "heritage",
-      "level": 2,
-      "text": "العرضة السعودية تنأدّى مع؟",
-      "answer": "السيوف والطبول",
-      "wrong": ["العود والكمان", "المزمار بس", "التصفيق بس"],
-      "fact": "انسجّلت باليونسكو سنة 2015.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Ardah"
-    },
-    {
-      "id": "t132",
-      "category": "heritage",
-      "level": 1,
-      "text": "الدلّة وش تستخدم؟",
-      "answer": "لصب القهوة",
-      "wrong": ["للبخور", "للماي البارد", "لحفظ التمر"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Dallah_(coffee_pot)"
-    },
-    {
-      "id": "t133",
-      "category": "heritage",
-      "level": 2,
-      "text": "بخور العود يطلع من؟",
-      "answer": "خشب شجر العود",
-      "wrong": ["ورق النخل", "قشر البرتقال", "صمغ السدر"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Agarwood"
-    },
-    {
-      "id": "t134",
-      "category": "heritage",
-      "level": 2,
-      "text": "قصر المصمك التاريخي في أي مدينة؟",
-      "answer": "الرياض",
-      "wrong": ["جدة", "حائل", "الدرعية"],
-      "fact": "الملك عبدالعزيز استعاده سنة 1902، وكانت بداية توحيد السعودية.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Masmak_fort"
-    },
-    {
-      "id": "t135",
-      "category": "heritage",
-      "level": 3,
-      "text": "قلعة نزوى في أي دولة؟",
-      "answer": "عُمان",
-      "wrong": ["الإمارات", "اليمن", "البحرين"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Nizwa_Fort"
-    },
-    {
       "id": "t136",
       "category": "heritage",
       "level": 2,
@@ -1352,16 +333,6 @@
       "fact": "اسمه جاي من البيّاعين اللي كانوا يبيعون وهم واقفين.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Souq_Waqif"
-    },
-    {
-      "id": "t137",
-      "category": "heritage",
-      "level": 2,
-      "text": "سوق المباركية في أي دولة؟",
-      "answer": "الكويت",
-      "wrong": ["قطر", "البحرين", "عُمان"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Souq_Al-Mubarakiya"
     },
     {
       "id": "t138",
@@ -1375,240 +346,15 @@
       "source": "https://en.wikipedia.org/wiki/Kuwait_Towers"
     },
     {
-      "id": "t139",
-      "category": "heritage",
-      "level": 3,
-      "text": "حي الفهيدي التاريخي (البستكية) في أي مدينة؟",
-      "answer": "دبي",
-      "wrong": ["أبوظبي", "الشارقة", "مسقط"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Al_Fahidi_Historical_Neighbourhood"
-    },
-    {
-      "id": "t140",
-      "category": "heritage",
-      "level": 2,
-      "text": "جدة التاريخية مشهورة ببيوت فيها؟",
-      "answer": "رواشين خشبية",
-      "wrong": ["قباب ذهبية", "جدران زجاج", "أسطح خضراء"],
-      "fact": "مسجّلة باليونسكو سنة 2014.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Al-Balad,_Jeddah"
-    },
-    {
-      "id": "t141",
-      "category": "heritage",
-      "level": 2,
-      "text": "الدبكة رقصة مشهورة في؟",
-      "answer": "بلاد الشام",
-      "wrong": ["المغرب", "الخليج", "السودان"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Dabke"
-    },
-    {
-      "id": "t142",
-      "category": "heritage",
-      "level": 3,
-      "text": "فن العيّالة مشهور في؟",
-      "answer": "الإمارات وعُمان",
-      "wrong": ["الأردن ولبنان", "مصر والسودان", "العراق وسوريا"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Al-Ayyala"
-    },
-    {
-      "id": "t143",
-      "category": "heritage",
-      "level": 2,
-      "text": "الجنبية خنجر تقليدي مشهور في؟",
-      "answer": "اليمن",
-      "wrong": ["المغرب", "تركيا", "مصر"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Jambiya"
-    },
-    {
-      "id": "t144",
-      "category": "heritage",
-      "level": 1,
-      "text": "البشت ينلبس فوق؟",
-      "answer": "الثوب",
-      "wrong": ["الشماغ", "الجاكيت", "العقال"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Bisht_(clothing)"
-    },
-    {
-      "id": "t145",
-      "category": "heritage",
-      "level": 3,
-      "text": "قصير عمرة الأموي في أي دولة؟",
-      "answer": "الأردن",
-      "wrong": ["سوريا", "العراق", "السعودية"],
-      "fact": "مشهور برسومات جدارية نادرة من العصر الأموي، ومسجّل باليونسكو.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Qusayr_%27Amra"
-    },
-    {
-      "id": "t146",
-      "category": "heritage",
-      "level": 3,
-      "text": "مادبا الأردنية مشهورة بخريطة من؟",
-      "answer": "الفسيفساء",
-      "wrong": ["الذهب", "الخشب", "الجلد"],
-      "fact": "خريطة فسيفساء للأرض المقدسة، من أقدم الخرائط من نوعها.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Madaba_Map"
-    },
-    {
-      "id": "t147",
-      "category": "heritage",
-      "level": 3,
-      "text": "قلعة عجلون في أي دولة؟",
-      "answer": "الأردن",
-      "wrong": ["سوريا", "لبنان", "العراق"],
-      "fact": "بناها عز الدين أسامة، من قادة صلاح الدين.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Ajloun_Castle"
-    },
-    {
-      "id": "t148",
-      "category": "heritage",
-      "level": 2,
-      "text": "الهجن وش هي؟",
-      "answer": "إبل مخصصة للسباق",
-      "wrong": ["خيول عربية", "صقور صيد", "كلاب سلوقي"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Camel_racing"
-    },
-    {
-      "id": "t149",
-      "category": "heritage",
-      "level": 3,
-      "text": "مهرجان الملك عبدالعزيز للإبل مشهور بـ؟",
-      "answer": "مزاين الإبل",
-      "wrong": ["سباق السيارات", "صيد السمك", "معرض الكتب"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/King_Abdulaziz_Camel_Festival"
-    },
-    {
-      "id": "t150",
-      "category": "heritage",
-      "level": 3,
-      "text": "بيت الشعر البدوي يتسوّى غالباً من؟",
-      "answer": "شعر الماعز",
-      "wrong": ["صوف الغنم المصبوغ", "سعف النخل", "جلد البقر"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Black_tent"
-    },
-    {
       "id": "t151",
-      "category": "heritage",
+      "category": "animals",
       "level": 2,
       "text": "سنام الجمل وش يخزّن؟",
       "answer": "الدهون",
       "wrong": ["الماي", "الحليب", "الهوا"],
+      "fact": "والماي يشربه مرة وحدة: لين 140 لتر!",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Camel"
-    },
-    {
-      "id": "t152",
-      "category": "heritage",
-      "level": 3,
-      "text": "المجلس العربي مسجّل باليونسكو كتراث؟",
-      "answer": "غير مادي",
-      "wrong": ["مادي", "طبيعي", "رياضي"],
-      "fact": "انسجّل سنة 2015 لعدة دول خليجية.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Majlis"
-    },
-    {
-      "id": "t153",
-      "category": "heritage",
-      "level": 2,
-      "text": "الصقارة (القنص بالصقور) مسجّلة كتراث عالمي عند أي منظمة؟",
-      "answer": "اليونسكو",
-      "wrong": ["الفيفا", "غينيس", "الأولمبية"],
-      "fact": "انسجّلت سنة 2010، ومن أكبر الملفات المشتركة بين الدول.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Falconry"
-    },
-    {
-      "id": "t154",
-      "category": "general",
-      "level": 1,
-      "text": "كم لون في قوس قزح؟",
-      "answer": "7",
-      "wrong": ["5", "6", "8"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Rainbow"
-    },
-    {
-      "id": "t155",
-      "category": "general",
-      "level": 1,
-      "text": "كم ضلع للشكل السداسي؟",
-      "answer": "6",
-      "wrong": ["5", "7", "8"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Hexagon"
-    },
-    {
-      "id": "t156",
-      "category": "general",
-      "level": 2,
-      "text": "كم مربع في رقعة الشطرنج؟",
-      "answer": "64",
-      "wrong": ["48", "81", "100"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Chessboard"
-    },
-    {
-      "id": "t157",
-      "category": "general",
-      "level": 2,
-      "text": "كم ورقة في الشدّة بدون الجوكر؟",
-      "answer": "52",
-      "wrong": ["48", "54", "60"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Standard_52-card_deck"
-    },
-    {
-      "id": "t158",
-      "category": "general",
-      "level": 1,
-      "text": "كم حرف في الأبجدية العربية؟",
-      "answer": "28",
-      "wrong": ["26", "29", "30"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Arabic_alphabet"
-    },
-    {
-      "id": "t159",
-      "category": "general",
-      "level": 1,
-      "text": "«لغة الضاد» يقصدون فيها؟",
-      "answer": "العربية",
-      "wrong": ["الفارسية", "التركية", "العبرية"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/لغة_الضاد"
-    },
-    {
-      "id": "t160",
-      "category": "general",
-      "level": 1,
-      "text": "كم سورة في القرآن الكريم؟",
-      "answer": "114",
-      "wrong": ["110", "112", "120"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Quran"
-    },
-    {
-      "id": "t161",
-      "category": "general",
-      "level": 1,
-      "text": "عدد قارات العالم المشهور؟",
-      "answer": "7",
-      "wrong": ["5", "6", "8"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Continent"
     },
     {
       "id": "t162",
@@ -1622,64 +368,15 @@
       "source": "https://en.wikipedia.org/wiki/Brazil"
     },
     {
-      "id": "t163",
-      "category": "general",
-      "level": 2,
-      "text": "وش عملة اليابان؟",
-      "answer": "الين",
-      "wrong": ["اليوان", "الوون", "الروبية"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Japanese_yen"
-    },
-    {
-      "id": "t164",
-      "category": "general",
-      "level": 2,
-      "text": "وش عملة بريطانيا؟",
-      "answer": "الجنيه الإسترليني",
-      "wrong": ["اليورو", "الدولار", "الفرنك"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Pound_sterling"
-    },
-    {
-      "id": "t165",
-      "category": "general",
-      "level": 3,
-      "text": "وش عملة البحرين؟",
-      "answer": "الدينار البحريني",
-      "wrong": ["الريال البحريني", "الدرهم", "الليرة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Bahraini_dinar"
-    },
-    {
-      "id": "t166",
-      "category": "general",
-      "level": 3,
-      "text": "وش عملة عُمان؟",
-      "answer": "الريال العُماني",
-      "wrong": ["الدينار العُماني", "الدرهم", "الروبية"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Omani_rial"
-    },
-    {
       "id": "t167",
       "category": "general",
       "level": 2,
       "text": "أغلى عملة بالعالم قيمةً؟",
       "answer": "الدينار الكويتي",
       "wrong": ["الدولار الأمريكي", "اليورو", "الجنيه الإسترليني"],
+      "fact": "الدينار الواحد أكثر من 3 دولارات.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Kuwaiti_dinar"
-    },
-    {
-      "id": "t168",
-      "category": "general",
-      "level": 2,
-      "text": "شركة أبل أسّسها ستيف جوبز مع؟",
-      "answer": "ستيف وزنياك",
-      "wrong": ["بيل غيتس", "مارك زوكربيرغ", "إيلون ماسك"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Apple_Inc."
     },
     {
       "id": "t169",
@@ -1726,27 +423,6 @@
       "source": "https://en.wikipedia.org/wiki/Emirates_Mars_Mission"
     },
     {
-      "id": "t173",
-      "category": "general",
-      "level": 3,
-      "text": "رائد الفضاء الإماراتي اللي قضى 6 شهور بمحطة الفضاء الدولية؟",
-      "answer": "سلطان النيادي",
-      "wrong": ["هزاع المنصوري", "سلطان بن سلمان", "محمد الملا"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Sultan_Al_Neyadi"
-    },
-    {
-      "id": "t174",
-      "category": "general",
-      "level": 2,
-      "text": "ابن سينا اشتهر بأي علم؟",
-      "answer": "الطب",
-      "wrong": ["الفلك", "الشعر", "الهندسة"],
-      "fact": "كتابه «القانون في الطب» ظلّ يتدرّس بأوروبا قرون.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Avicenna"
-    },
-    {
       "id": "t175",
       "category": "general",
       "level": 2,
@@ -1758,53 +434,13 @@
       "source": "https://en.wikipedia.org/wiki/Muhammad_ibn_Musa_al-Khwarizmi"
     },
     {
-      "id": "t176",
-      "category": "general",
-      "level": 2,
-      "text": "ابن بطوطة اشتهر بإنه؟",
-      "answer": "رحّالة",
-      "wrong": ["طبيب", "شاعر", "مهندس"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Ibn_Battuta"
-    },
-    {
-      "id": "t177",
-      "category": "general",
-      "level": 2,
-      "text": "عباس بن فرناس اشتهر بمحاولة؟",
-      "answer": "الطيران",
-      "wrong": ["الغوص", "تسلق الجبال", "السباحة"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Abbas_ibn_Firnas"
-    },
-    {
-      "id": "t178",
-      "category": "general",
-      "level": 3,
-      "text": "ابن الهيثم اشتهر بعلم؟",
-      "answer": "البصريات",
-      "wrong": ["النبات", "الموسيقى", "النحو"],
-      "fact": "كتابه «المناظر» من أهم الكتب بعلم البصريات.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Ibn_al-Haytham"
-    },
-    {
-      "id": "t179",
-      "category": "general",
-      "level": 2,
-      "text": "قصة التفاحة والجاذبية مرتبطة بمين؟",
-      "answer": "إسحاق نيوتن",
-      "wrong": ["ألبرت أينشتاين", "غاليليو", "توماس إديسون"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Isaac_Newton"
-    },
-    {
       "id": "t180",
       "category": "general",
       "level": 2,
-      "text": "أكثر لغة لها متحدثين أصليين بالعالم؟",
+      "text": "أكثر لغة بالعالم، أهلها يحكونها من صغرهم؟",
       "answer": "الصينية",
       "wrong": ["الإنجليزية", "الإسبانية", "الهندية"],
+      "fact": "الإنجليزية الأولى، بس لما نحسب كل اللي تعلّموها.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/List_of_languages_by_number_of_native_speakers"
     },
@@ -1842,65 +478,15 @@
       "source": "https://en.wikipedia.org/wiki/Solar_System"
     },
     {
-      "id": "t184",
-      "category": "science",
-      "level": 1,
-      "text": "الشمس وش هي؟",
-      "answer": "نجم",
-      "wrong": ["كوكب", "قمر", "مذنّب"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Sun"
-    },
-    {
       "id": "t185",
       "category": "science",
       "level": 2,
       "text": "ضوء الشمس يوصلنا بعد تقريباً كم؟",
       "answer": "8 دقايق",
       "wrong": ["8 ثواني", "ساعة", "يوم كامل"],
+      "fact": "يعني لو طفت الشمس فجأة، بنضل 8 دقايق ما ندري!",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Sunlight"
-    },
-    {
-      "id": "t186",
-      "category": "science",
-      "level": 1,
-      "text": "الماي يغلي عند كم درجة مئوية على مستوى البحر؟",
-      "answer": "100",
-      "wrong": ["90", "80", "120"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Boiling_point"
-    },
-    {
-      "id": "t187",
-      "category": "science",
-      "level": 3,
-      "text": "الرمز الكيميائي للذهب؟",
-      "answer": "Au",
-      "wrong": ["Ag", "Go", "Gd"],
-      "fact": "من الكلمة اللاتينية «aurum».",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Gold"
-    },
-    {
-      "id": "t188",
-      "category": "science",
-      "level": 1,
-      "text": "الغاز اللي نتنفسه ونحتاجه نعيش؟",
-      "answer": "الأكسجين",
-      "wrong": ["النيتروجين", "الهيليوم", "ثاني أكسيد الكربون"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Oxygen"
-    },
-    {
-      "id": "t189",
-      "category": "science",
-      "level": 2,
-      "text": "النباتات تمتص أي غاز من الهوا؟",
-      "answer": "ثاني أكسيد الكربون",
-      "wrong": ["الأكسجين", "الهيليوم", "الهيدروجين"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Photosynthesis"
     },
     {
       "id": "t190",
@@ -1917,9 +503,10 @@
       "id": "t191",
       "category": "science",
       "level": 2,
-      "text": "المعدن اللي يكون سائل بحرارة الغرفة؟",
+      "text": "أي معدن تلقاه سايل لحاله، بدون ما تسخّنه؟",
       "answer": "الزئبق",
       "wrong": ["الرصاص", "النحاس", "الألمنيوم"],
+      "fact": "عشان كذا كانوا يحطّونه بمقياس الحرارة.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Mercury_(element)"
     },
@@ -1935,65 +522,15 @@
       "source": "https://en.wikipedia.org/wiki/Human_skeleton"
     },
     {
-      "id": "t193",
-      "category": "science",
-      "level": 3,
-      "text": "كم سن عند الإنسان البالغ (مع ضروس العقل)؟",
-      "answer": "32",
-      "wrong": ["28", "30", "36"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Human_tooth"
-    },
-    {
       "id": "t194",
       "category": "science",
       "level": 2,
       "text": "أكبر عضو بجسم الإنسان؟",
       "answer": "الجلد",
       "wrong": ["الكبد", "الرئة", "القلب"],
+      "fact": "إيه، الجلد عضو! وأكبر واحد فيهم كلهم.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Skin"
-    },
-    {
-      "id": "t195",
-      "category": "science",
-      "level": 3,
-      "text": "أطول عظمة بجسم الإنسان؟",
-      "answer": "عظمة الفخذ",
-      "wrong": ["عظمة الساق", "عظمة العضد", "العمود الفقري"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Femur"
-    },
-    {
-      "id": "t196",
-      "category": "science",
-      "level": 2,
-      "text": "كم حجرة بقلب الإنسان؟",
-      "answer": "4",
-      "wrong": ["2", "3", "6"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Heart"
-    },
-    {
-      "id": "t197",
-      "category": "science",
-      "level": 2,
-      "text": "فيتامين نحصل عليه من الشمس؟",
-      "answer": "فيتامين د",
-      "wrong": ["فيتامين ج", "فيتامين أ", "فيتامين ب"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Vitamin_D"
-    },
-    {
-      "id": "t198",
-      "category": "science",
-      "level": 3,
-      "text": "كم كروموسوم عند الإنسان؟",
-      "answer": "46",
-      "wrong": ["23", "44", "48"],
-      "fact": "يعني 23 زوج: نص من الأم ونص من الأب.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Karyotype"
     },
     {
       "id": "t199",
@@ -2029,46 +566,6 @@
       "source": "https://en.wikipedia.org/wiki/Blue_whale"
     },
     {
-      "id": "t202",
-      "category": "animals",
-      "level": 1,
-      "text": "طير ما يطير بس سريع بالجري؟",
-      "answer": "النعامة",
-      "wrong": ["البطريق", "الطاووس", "الديك الرومي"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Common_ostrich"
-    },
-    {
-      "id": "t203",
-      "category": "animals",
-      "level": 1,
-      "text": "كم رجل للعنكبوت؟",
-      "answer": "8",
-      "wrong": ["6", "10", "4"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Spider"
-    },
-    {
-      "id": "t204",
-      "category": "animals",
-      "level": 2,
-      "text": "كم رجل للحشرة؟",
-      "answer": "6",
-      "wrong": ["4", "8", "10"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Insect"
-    },
-    {
-      "id": "t205",
-      "category": "animals",
-      "level": 1,
-      "text": "الدلفين من؟",
-      "answer": "الثدييات",
-      "wrong": ["الأسماك", "الزواحف", "البرمائيات"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Dolphin"
-    },
-    {
       "id": "t206",
       "category": "animals",
       "level": 2,
@@ -2078,17 +575,6 @@
       "fact": "الخفاش الثدي الوحيد اللي يطير طيران حقيقي.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Bat"
-    },
-    {
-      "id": "t207",
-      "category": "animals",
-      "level": 3,
-      "text": "أسرع طير وهو ينقض؟",
-      "answer": "الشاهين",
-      "wrong": ["النسر", "الحبارى", "الحمام"],
-      "fact": "انسجّل شاهين ينقضّ بسرعة 389 كم بالساعة.",
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Peregrine_falcon"
     },
     {
       "id": "t208",
@@ -2108,78 +594,9 @@
       "text": "الحوت يتنفّس بـ؟",
       "answer": "رئتين",
       "wrong": ["خياشيم", "جلده", "زعانفه"],
+      "fact": "عشان كذا يطلع كل شوي ياخذ نفَس.",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Whale"
-    },
-    {
-      "id": "t210",
-      "category": "animals",
-      "level": 1,
-      "text": "صغير الجمل وش اسمه؟",
-      "answer": "حوار",
-      "wrong": ["مهر", "جدي", "عجل"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جمل"
-    },
-    {
-      "id": "t211",
-      "category": "animals",
-      "level": 1,
-      "text": "صغير الحصان وش اسمه؟",
-      "answer": "مهر",
-      "wrong": ["حوار", "جرو", "شبل"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Foal"
-    },
-    {
-      "id": "t212",
-      "category": "animals",
-      "level": 1,
-      "text": "صغير الأسد وش اسمه؟",
-      "answer": "شبل",
-      "wrong": ["جرو", "مهر", "حمل"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Lion"
-    },
-    {
-      "id": "t213",
-      "category": "animals",
-      "level": 2,
-      "text": "الطير الوطني لدولة الإمارات؟",
-      "answer": "الصقر",
-      "wrong": ["الحبارى", "النسر", "الحمام"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/National_symbols_of_the_United_Arab_Emirates"
-    },
-    {
-      "id": "t214",
-      "category": "animals",
-      "level": 1,
-      "text": "الحيوان اللي يسمّونه «سفينة الصحراء»؟",
-      "answer": "الجمل",
-      "wrong": ["الحصان", "الضب", "الغزال"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Camel"
-    },
-    {
-      "id": "t215",
-      "category": "animals",
-      "level": 1,
-      "text": "النحل يصنع العسل من؟",
-      "answer": "رحيق الزهور",
-      "wrong": ["ورق الشجر", "الماي", "حبوب القمح"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Honey"
-    },
-    {
-      "id": "t216",
-      "category": "animals",
-      "level": 2,
-      "text": "البطريق يعيش أغلبه في؟",
-      "answer": "نصف الكرة الجنوبي",
-      "wrong": ["القطب الشمالي", "صحاري أفريقيا", "غابات آسيا"],
-      "family": true,
-      "source": "https://en.wikipedia.org/wiki/Penguin"
     },
     {
       "id": "t217",
@@ -2232,8 +649,9 @@
       "text": "أي حيوان بصمات أصابعه قريبة من بصمات الإنسان؟",
       "answer": "الكوالا",
       "wrong": ["الشمبانزي", "الباندا", "الراكون"],
+      "fact": "حتى تحت المجهر صعب تفرّق بينهم. مسكين المحقق!",
       "family": true,
-      "source": "https://ar.wikipedia.org/wiki/كوالا"
+      "source": "https://en.wikipedia.org/wiki/Fingerprint"
     },
     {
       "id": "n05",
@@ -2258,24 +676,1764 @@
       "source": "https://ar.wikipedia.org/wiki/شطرنج"
     },
     {
-      "id": "n09",
-      "category": "general",
-      "level": 2,
-      "text": "اليوم العالمي للغة العربية في أي يوم؟",
-      "answer": "18 ديسمبر",
-      "wrong": ["21 فبراير", "1 يناير", "23 أبريل"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/اليوم_العالمي_للغة_العربية"
-    },
-    {
       "id": "n10",
       "category": "geo",
       "level": 1,
       "text": "أي مدينة يسمّونها «عروس البحر الأحمر»؟",
       "answer": "جدة",
       "wrong": ["العقبة", "ينبع", "شرم الشيخ"],
+      "fact": "وفيها أعلى نافورة ماي بالعالم.",
       "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جدة"
+      "source": "https://ar.wikipedia.org/wiki/%D8%AC%D8%AF%D8%A9"
+    },
+    {
+      "id": "t218",
+      "category": "general",
+      "level": 2,
+      "text": "كلمة «magazine» (مجلة) بالإنجليزي، من أي كلمة عربية جت؟",
+      "answer": "مخزن",
+      "wrong": ["مجلس", "مزاج", "مجد"],
+      "fact": "كانت لمخازن السلاح أول. واليوم مخزن سوالف!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Magazine"
+    },
+    {
+      "id": "t219",
+      "category": "general",
+      "level": 1,
+      "text": "كلمة «safari» بالإنجليزي، من أي كلمة عربية؟",
+      "answer": "سفر",
+      "wrong": ["صفر", "صحرا", "سفرة"],
+      "fact": "طلعت من العربي للسواحيلي، ومنه للعالم كله.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Safari"
+    },
+    {
+      "id": "t220",
+      "category": "general",
+      "level": 2,
+      "text": "«checkmate» بالشطرنج، من أي كلمتين جت؟",
+      "answer": "شاه مات",
+      "wrong": ["شاي وماي", "شيخ متين", "شاطر ماهر"],
+      "fact": "«الشاه» يعني الملك، و«مات» يعني انتهى أمره.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Checkmate"
+    },
+    {
+      "id": "t221",
+      "category": "general",
+      "level": 2,
+      "text": "كلمة «cipher» (شفرة) بالإنجليزي، أصلها من أي كلمة عربية؟",
+      "answer": "صفر",
+      "wrong": ["سفر", "سرّ", "صفّارة"],
+      "fact": "وصلت أوروبا مع أرقامنا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cipher"
+    },
+    {
+      "id": "t222",
+      "category": "general",
+      "level": 2,
+      "text": "لقب «admiral» (قائد الأسطول)، من أي كلمة عربية جاي؟",
+      "answer": "أمير",
+      "wrong": ["أمين", "عميل", "أميال"],
+      "fact": "يعني كل قائد أسطول بالعالم… أمير بالاسم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/List_of_English_words_of_Arabic_origin_(A%E2%80%93B)"
+    },
+    {
+      "id": "t223",
+      "category": "general",
+      "level": 2,
+      "text": "وحش «ghoul» بأفلام الرعب، اسمه بالأصل كلمة عربية. وش هي؟",
+      "answer": "غول",
+      "wrong": ["غلّ", "قول", "غيمة"],
+      "fact": "حتى وحوشهم… منّا!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/List_of_English_words_of_Arabic_origin_(G%E2%80%93J)"
+    },
+    {
+      "id": "t224",
+      "category": "general",
+      "level": 2,
+      "text": "«السحّاب» اسمه بالإنجليزي «zipper»، على اسم…؟",
+      "answer": "جزمة مطّاط",
+      "wrong": ["سيارة سباق", "فرقة غنائية", "قطوة المخترع"],
+      "fact": "جزمة سنة 1923 تتسكّر بسحبة وحدة، ومشى عليه الاسم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Zipper"
+    },
+    {
+      "id": "t225",
+      "category": "general",
+      "level": 2,
+      "text": "ورق الملاحظات اللاصق طلع من غرا كان…؟",
+      "answer": "فاشل، ما يلزق زين",
+      "wrong": ["مصنوع من بيض", "حلاوة ذايبة", "دهان أصفر"],
+      "fact": "كانوا يبون أقوى غرا بالدنيا… وطلع لهم أضعف واحد!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Post-it_note"
+    },
+    {
+      "id": "t226",
+      "category": "general",
+      "level": 2,
+      "text": "بلاستيك الفقاعات اللي كلنا نفقعه، كانوا يبونه يصير…؟",
+      "answer": "ورق جدران",
+      "wrong": ["فرشة نوم", "ستارة حمّام", "لعبة بحر"],
+      "fact": "طلع فاشل على الجدار… وأسطورة بالكراتين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Bubble_wrap"
+    },
+    {
+      "id": "t227",
+      "category": "general",
+      "level": 2,
+      "text": "عصاية السيلفي لما طلعت بالتسعينات، وش قالوا عنها؟",
+      "answer": "اختراع ما له فايدة",
+      "wrong": ["اختراع القرن", "سلاح خطير", "لعبة أطفال"],
+      "fact": "حتى نزلت بكتاب ياباني عن الاختراعات الغريبة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Selfie_stick"
+    },
+    {
+      "id": "t228",
+      "category": "general",
+      "level": 2,
+      "text": "«شازام» أول ما طلع سنة 2002، كيف كنت تعرف الأغنية؟",
+      "answer": "تتصل على رقم",
+      "wrong": ["ترسل بريد", "تغنّيها لموظف", "تدوّر بكتاب"],
+      "fact": "تخلّي الجوال يسمع، وترجع لك رسالة باسم الأغنية.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Shazam_(music_app)"
+    },
+    {
+      "id": "t229",
+      "category": "general",
+      "level": 1,
+      "text": "أكثر اسم للأولاد بالعالم؟",
+      "answer": "محمد",
+      "wrong": ["جون", "علي", "خوان"],
+      "fact": "أكثر من 150 مليون. نادِه بالسوق، والكل يلتفت!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Muhammad_(name)"
+    },
+    {
+      "id": "t230",
+      "category": "general",
+      "level": 1,
+      "text": "لو سألت الناس عن لونهم المفضّل، أكثر جواب وش بيكون؟",
+      "answer": "الأزرق",
+      "wrong": ["الأحمر", "الأسود", "الأخضر"],
+      "fact": "بأمريكا وأوروبا، وحتى بالصين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Blue"
+    },
+    {
+      "id": "t231",
+      "category": "general",
+      "level": 2,
+      "text": "طالب بالستينات قعد بدون نوم لتجربة علمية. كم يوم؟",
+      "answer": "11",
+      "wrong": ["3", "6", "30"],
+      "fact": "وغينيس وقّفت هالرقم خوف على الناس. يعني لا تجرّب!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Randy_Gardner_sleep_deprivation_experiment"
+    },
+    {
+      "id": "t232",
+      "category": "general",
+      "level": 1,
+      "text": "وش من هذول ما تقدر تسوّيه لنفسك؟",
+      "answer": "تدغدغ نفسك",
+      "wrong": ["تغمز لنفسك بالمراية", "تضحك على نفسك", "تحكّ ظهرك"],
+      "fact": "جرّب الحين… قلنا لك!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tickling"
+    },
+    {
+      "id": "t233",
+      "category": "general",
+      "level": 2,
+      "text": "قصة «علاء الدين» ما كانت بألف ليلة القديمة. مين اللي حكاها؟",
+      "answer": "حكواتي من حلب",
+      "wrong": ["ملك الهند", "بحّار صيني", "شهرزاد نفسها"],
+      "fact": "اسمه حنّا دياب، حكاها لمترجم فرنسي سنة 1709.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Aladdin"
+    },
+    {
+      "id": "t234",
+      "category": "general",
+      "level": 3,
+      "text": "بأقدم نسخة معروفة من «سندريلا»، البنت تزوّجت ملك أي بلد؟",
+      "answer": "مصر",
+      "wrong": ["فرنسا", "الصين", "الهند"],
+      "fact": "انكتبت قبل حوالي 2000 سنة. والجزمة نفسها بالسالفة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cinderella"
+    },
+    {
+      "id": "t235",
+      "category": "general",
+      "level": 1,
+      "text": "«فنان العرب» لقب مين؟",
+      "answer": "محمد عبده",
+      "wrong": ["طلال مداح", "كاظم الساهر", "راشد الماجد"],
+      "fact": "انولد بجازان سنة 1949، وصوته لليوم بكل سيارة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mohammed_Abdu"
+    },
+    {
+      "id": "t236",
+      "category": "general",
+      "level": 2,
+      "text": "أم كلثوم كانت حفلتها أي يوم من كل شهر؟",
+      "answer": "أول خميس",
+      "wrong": ["آخر جمعة", "أول سبت", "كل اثنين"],
+      "fact": "والشوارع تفضى، لأن الكل راح للراديو.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Umm_Kulthum"
+    },
+    {
+      "id": "t237",
+      "category": "general",
+      "level": 2,
+      "text": "فيروز اسمها الحقيقي؟",
+      "answer": "نهاد حداد",
+      "wrong": ["فيروز رحباني", "ليلى حداد", "سلمى فغالي"],
+      "fact": "و«فيروز» اسم حجر كريم اختاروه لها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Fairuz"
+    },
+    {
+      "id": "t238",
+      "category": "general",
+      "level": 2,
+      "text": "بـ«درب الزلق»، حسينوه وسعد استوردوا شحنة جزم، وطلعت كلها…؟",
+      "answer": "فردة يسار",
+      "wrong": ["مقاس أطفال", "كعب عالي", "بدون نعل"],
+      "fact": "وبعدها استوردوا أكل كلاب… والباقي تاريخ!",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D8%AF%D8%B1%D8%A8_%D8%A7%D9%84%D8%B2%D9%84%D9%82"
+    },
+    {
+      "id": "t239",
+      "category": "general",
+      "level": 1,
+      "text": "أسرع سيارة شرطة بالعالم حسب غينيس، عند شرطة أي مدينة؟",
+      "answer": "دبي",
+      "wrong": ["موناكو", "روما", "نيويورك"],
+      "fact": "بوقاتي فيرون، سرعتها فوق 400. ولا أحد يفكّر يهرب!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Dubai_Police_Force"
+    },
+    {
+      "id": "t240",
+      "category": "science",
+      "level": 2,
+      "text": "برج إيفل إذا ضربته الشمس، وش يصير فيه؟",
+      "answer": "راسه يميل بعيد عنها",
+      "wrong": ["يتغيّر لونه", "يصفّر", "يذوب طلاه"],
+      "fact": "لين 18 سنتي. الحديد يتمدّد من جهة الحرّ.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Eiffel_Tower"
+    },
+    {
+      "id": "t241",
+      "category": "science",
+      "level": 1,
+      "text": "سور الصين العظيم، من القمر تشوفه بعينك؟",
+      "answer": "لا، هذي خرافة",
+      "wrong": ["إيه، بوضوح", "بالليل بس", "بالصيف بس"],
+      "fact": "طويل إيه… بس نحيف مرة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Great_Wall_of_China"
+    },
+    {
+      "id": "t242",
+      "category": "science",
+      "level": 2,
+      "text": "رواد المحطة الدولية، كم مرة يلفّون حول الأرض باليوم؟",
+      "answer": "حوالي 16",
+      "wrong": ["مرة", "4", "100"],
+      "fact": "يعني كل ساعة ونص تشرق الشمس. متى الفطور؟",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/International_Space_Station"
+    },
+    {
+      "id": "t243",
+      "category": "science",
+      "level": 3,
+      "text": "رواد «أبولو 11» لما رجعوا من القمر، وين حطّوهم؟",
+      "answer": "حجر صحي 3 أسابيع",
+      "wrong": ["فندق فخم", "بيوتهم على طول", "متحف"],
+      "fact": "خافوا يجيبون معهم جراثيم من القمر!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Apollo_11"
+    },
+    {
+      "id": "t244",
+      "category": "science",
+      "level": 1,
+      "text": "أول كائن حي لفّ حول الأرض، اسمه «لايكا». وش هو؟",
+      "answer": "كلبة",
+      "wrong": ["قردة", "قطوة", "ضفدعة"],
+      "fact": "كانت تمشي بشوارع موسكو قبل لا تصير أشهر من الكل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Laika"
+    },
+    {
+      "id": "t245",
+      "category": "science",
+      "level": 2,
+      "text": "أول مكنسة كهربائية بسنة 1901، كيف كانت توصل بيتك؟",
+      "answer": "يجرّها حصان",
+      "wrong": ["بطيارة", "بسفينة", "بشنطة يد"],
+      "fact": "كانت بحجم عربية، واسمها «بيلي النفّاخ».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Vacuum_cleaner"
+    },
+    {
+      "id": "t246",
+      "category": "science",
+      "level": 1,
+      "text": "من كل 10 أشخاص، كم واحد يكتب باليمين تقريباً؟",
+      "answer": "9",
+      "wrong": ["5", "6", "7"],
+      "fact": "والعاشر دايماً يقول: «اليسراويين أذكى».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Handedness"
+    },
+    {
+      "id": "t247",
+      "category": "science",
+      "level": 1,
+      "text": "البنسلين انكتشف بالصدفة، لأن صحن المختبر كان…؟",
+      "answer": "معفّن",
+      "wrong": ["مكسور", "مليان سكّر", "بالفريزر"],
+      "fact": "العفن قتل البكتيريا. أهم عفن بالتاريخ!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Penicillin"
+    },
+    {
+      "id": "t248",
+      "category": "science",
+      "level": 2,
+      "text": "الصحرا الكبرى قبل آلاف السنين، كيف كانت؟",
+      "answer": "مراعي خضرا",
+      "wrong": ["بحر", "جبال ثلج", "مثل ما هي الحين"],
+      "fact": "ويتوقّعون ترجع خضرا بعد 15 ألف سنة. احجز من الحين!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sahara"
+    },
+    {
+      "id": "t249",
+      "category": "science",
+      "level": 1,
+      "text": "قلبك كم مرة يدقّ باليوم تقريباً؟",
+      "answer": "100 ألف",
+      "wrong": ["ألف", "5 آلاف", "مليون"],
+      "fact": "بدون إجازة، ولا حتى يوم الجمعة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Heart"
+    },
+    {
+      "id": "t250",
+      "category": "food",
+      "level": 1,
+      "text": "القصة تقول إن القهوة اكتشفها واحد لاحظ إن…؟",
+      "answer": "غنمه صارت تتنطّط",
+      "wrong": ["ضيوفه ما ينامون", "شجرة تحترق", "جاره ما يشخر"],
+      "fact": "راعي اسمه كالدي. يعني أول من سهر على القهوة… غنم!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Coffee"
+    },
+    {
+      "id": "t251",
+      "category": "food",
+      "level": 2,
+      "text": "قبل 400 سنة، أغلب قهوة العالم من وين كانت تجي؟",
+      "answer": "اليمن",
+      "wrong": ["البرازيل", "تركيا", "إيطاليا"],
+      "fact": "واليوم البرازيل لحالها ثلث قهوة العالم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Coffee"
+    },
+    {
+      "id": "t252",
+      "category": "food",
+      "level": 2,
+      "text": "«كابتشينو» مسمّى على لون…؟",
+      "answer": "لبس رهبان",
+      "wrong": ["تراب بركان", "حصان الملك", "خشب قديم"],
+      "fact": "لما ينزل الحليب على القهوة، يطلع نفس البنّي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cappuccino"
+    },
+    {
+      "id": "t253",
+      "category": "food",
+      "level": 2,
+      "text": "قمع الآيس كريم انشهر سنة 1904، مين اللي لفّه؟",
+      "answer": "بيّاع سوري",
+      "wrong": ["طبّاخ إيطالي", "طفل ياباني", "جندي فرنسي"],
+      "fact": "جاره خلصت كاساته، فلفّ له بسكوتة. اسمه إرنست حموي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ice_cream_cone"
+    },
+    {
+      "id": "t254",
+      "category": "food",
+      "level": 2,
+      "text": "بيتزا «مارغريتا»، حسب القصة، مسمّاة على…؟",
+      "answer": "ملكة إيطاليا",
+      "wrong": ["بنت الطبّاخ", "مدينة", "نوع جبن"],
+      "fact": "أعجبتها لأن ألوانها مثل علم بلادها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Pizza_Margherita"
+    },
+    {
+      "id": "t255",
+      "category": "food",
+      "level": 1,
+      "text": "البيتزا بالأناناس، بأي بلد اخترعوها؟",
+      "answer": "كندا",
+      "wrong": ["الفلبين", "إيطاليا", "البرازيل"],
+      "fact": "واللي سوّاها أصله يوناني. والطليان لليوم زعلانين!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Hawaiian_pizza"
+    },
+    {
+      "id": "t256",
+      "category": "food",
+      "level": 1,
+      "text": "كوكاكولا أول ما نزلت، على أساس إنها…؟",
+      "answer": "دوا",
+      "wrong": ["عصير عنب", "صابون", "قهوة باردة"],
+      "fact": "صاحبها قال إنها تعالج الصداع وأشياء كثيرة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Coca-Cola"
+    },
+    {
+      "id": "t257",
+      "category": "food",
+      "level": 2,
+      "text": "«نوتيلا» ليش مليانة بندق؟",
+      "answer": "الكاكاو كان قليل بعد الحرب",
+      "wrong": ["صاحبها عنده مزرعة بندق", "غلطة بالمصنع", "طلب ملكي"],
+      "fact": "الحاجة أم الاختراع… وأم ملعقة آخر الليل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Nutella"
+    },
+    {
+      "id": "t258",
+      "category": "food",
+      "level": 3,
+      "text": "الشوكة بإنجلترا زمان، كانوا يشوفونها عيب على…؟",
+      "answer": "الرجال",
+      "wrong": ["الأطفال", "الملوك", "الضيوف"],
+      "fact": "يقولون «دلع إيطالي». وكانوا ياكلون بإيديهم!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Fork"
+    },
+    {
+      "id": "t259",
+      "category": "food",
+      "level": 2,
+      "text": "«الساندويتش» مسمّى على…؟",
+      "answer": "لورد ما يبي يقوم عن الورق",
+      "wrong": ["مدينة ألمانية", "طبّاخ فقير", "سفينة تجارية"],
+      "fact": "طلب لحم بين خبزتين عشان يكمّل اللعبة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sandwich"
+    },
+    {
+      "id": "t260",
+      "category": "food",
+      "level": 2,
+      "text": "شاي الفقاعات (البوبا)، من أي بلد طلع؟",
+      "answer": "تايوان",
+      "wrong": ["كوريا", "تايلاند", "ماليزيا"],
+      "fact": "بالثمانينات. واللي يبلع الكرات بدون مضغ… خسران!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Bubble_tea"
+    },
+    {
+      "id": "t261",
+      "category": "food",
+      "level": 2,
+      "text": "الفانيلا وش هي بالأصل؟",
+      "answer": "ثمرة زهرة أوركيد",
+      "wrong": ["لب جوز هند", "سكّر محروق", "قشر شجر"],
+      "fact": "وولد عمره 12 سنة هو اللي عرف كيف تنزرع بكل مكان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Vanilla"
+    },
+    {
+      "id": "t262",
+      "category": "food",
+      "level": 2,
+      "text": "عود القرفة، وش هو؟",
+      "answer": "قشر شجرة",
+      "wrong": ["جذر", "ورقة ناشفة", "غصن صغير"],
+      "fact": "إذا نشف يلفّ على نفسه لحاله.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cinnamon"
+    },
+    {
+      "id": "t263",
+      "category": "food",
+      "level": 2,
+      "text": "الجزر مو بس برتقالي، فيه منه كمان…؟",
+      "answer": "بنفسجي وأسود",
+      "wrong": ["أزرق ووردي", "فضّي وذهبي", "لا، برتقالي بس"],
+      "fact": "وأبيض وأصفر وأحمر. صحن سلطة كامل بخضرة وحدة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Carrot"
+    },
+    {
+      "id": "t264",
+      "category": "food",
+      "level": 3,
+      "text": "بإنجلترا، إيجار «حبّة فلفل» بالسنة وش يعني؟",
+      "answer": "شبه ببلاش",
+      "wrong": ["غالي نار", "للمطاعم بس", "تدفع بالأكل"],
+      "fact": "عشان العقد يكون قانوني، لازم تدفع شي… ولو فلفلة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Peppercorn_(law)"
+    },
+    {
+      "id": "t265",
+      "category": "food",
+      "level": 2,
+      "text": "النودلز السريعة، بأي بلد طلعت أول مرة؟",
+      "answer": "اليابان",
+      "wrong": ["إندونيسيا", "الصين", "كوريا"],
+      "fact": "سنة 1958. ومن يومها والطلاب عايشين!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Instant_noodles"
+    },
+    {
+      "id": "t266",
+      "category": "heritage",
+      "level": 2,
+      "text": "أول بئر نفط بدول الخليج العربية، بأي بلد طلع؟",
+      "answer": "البحرين",
+      "wrong": ["الكويت", "السعودية", "قطر"],
+      "fact": "عند جبل الدخان، سنة 1932.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/First_Oil_Well,_Bahrain"
+    },
+    {
+      "id": "t267",
+      "category": "heritage",
+      "level": 2,
+      "text": "أول مترو بالبلاد العربية، بأي مدينة؟",
+      "answer": "القاهرة",
+      "wrong": ["دبي", "الجزائر", "الرياض"],
+      "fact": "مشى سنة 1987. وزحمته من يومها ما خفّت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cairo_Metro"
+    },
+    {
+      "id": "t268",
+      "category": "heritage",
+      "level": 3,
+      "text": "أقدم جامعة بالعالم لسا شغّالة، أسّستها امرأة. بأي مدينة؟",
+      "answer": "فاس",
+      "wrong": ["القاهرة", "بغداد", "روما"],
+      "fact": "فاطمة الفهري، وجامعة القرويين عمرها أكثر من 1100 سنة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin"
+    },
+    {
+      "id": "t269",
+      "category": "heritage",
+      "level": 2,
+      "text": "الهرم الأكبر، كم سنة ضلّ أطول بناء بالعالم؟",
+      "answer": "أكثر من 3700",
+      "wrong": ["100", "500", "1000"],
+      "fact": "وكان مغطّى بحجر أبيض ناعم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza"
+    },
+    {
+      "id": "t270",
+      "category": "heritage",
+      "level": 3,
+      "text": "كليوباترا أقرب بالزمن لـ…؟",
+      "answer": "طلوع الآيفون",
+      "wrong": ["بناء الهرم الأكبر", "اختراع النار", "زمن الديناصورات"],
+      "fact": "الهرم قبلها بحوالي 2500 سنة، والآيفون بعدها بـ2036.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cleopatra"
+    },
+    {
+      "id": "t271",
+      "category": "heritage",
+      "level": 2,
+      "text": "أقصر حرب بالتاريخ، كم استمرت؟",
+      "answer": "أقل من ساعة",
+      "wrong": ["يوم كامل", "أسبوع", "3 أيام"],
+      "fact": "بين بريطانيا وزنجبار سنة 1896. وبعض الأفلام أطول منها!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Anglo-Zanzibar_War"
+    },
+    {
+      "id": "t272",
+      "category": "heritage",
+      "level": 2,
+      "text": "ناطحات سحاب من الطين، يسمّونها «مانهاتن الصحرا». وين؟",
+      "answer": "شبام باليمن",
+      "wrong": ["مراكش", "الدرعية", "نزوى"],
+      "fact": "بعضها يوصل 11 دور.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Shibam"
+    },
+    {
+      "id": "t273",
+      "category": "heritage",
+      "level": 2,
+      "text": "غوّاصين اللؤلؤ زمان، بإيش كانوا يسكّرون خشمهم؟",
+      "answer": "ملقط من ظهر سلحفاة",
+      "wrong": ["عجينة", "صدفة محار", "خيط صوف"],
+      "fact": "وحجر برجولهم ينزّلهم بسرعة. والباقي نفَس!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Pearl_hunting"
+    },
+    {
+      "id": "t274",
+      "category": "heritage",
+      "level": 2,
+      "text": "بعض الخيل العربية عندها شي أقل من باقي الخيل. وش هو؟",
+      "answer": "الأضلاع",
+      "wrong": ["الأسنان", "الحوافر", "عظام الرقبة"],
+      "fact": "17 زوج بدل 18. ومع هذا ملوك المسافات الطويلة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Arabian_horse"
+    },
+    {
+      "id": "t275",
+      "category": "heritage",
+      "level": 2,
+      "text": "القهوة العربية انسجّلت باليونسكو كرمز لـ…؟",
+      "answer": "الكرم",
+      "wrong": ["السهر", "الشجاعة", "الصبر"],
+      "fact": "سنة 2015. وهزّ الفنجال ما يحتاج ترجمة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Arabic_coffee"
+    },
+    {
+      "id": "t276",
+      "category": "heritage",
+      "level": 2,
+      "text": "بسباقات الهجن اليوم، مين «الراكب» اللي على الجمل؟",
+      "answer": "روبوت صغير",
+      "wrong": ["قرد مدرّب", "دمية قماش", "ولا أحد"],
+      "fact": "يحرّكونه من بعيد بالريموت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Camel_racing"
+    },
+    {
+      "id": "t277",
+      "category": "animals",
+      "level": 1,
+      "text": "قلب الحوت الأزرق كم وزنه تقريباً؟",
+      "answer": "180 كيلو",
+      "wrong": ["5 كيلو", "20 كيلو", "60 كيلو"],
+      "fact": "قلب واحد أثقل من رجّالين مع عشاهم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Blue_whale"
+    },
+    {
+      "id": "t278",
+      "category": "animals",
+      "level": 2,
+      "text": "قنديل البحر وش اللي ما عنده؟",
+      "answer": "مخ",
+      "wrong": ["فم", "أعصاب", "عضلات"],
+      "fact": "و95 بالمية منه ماي. وعايش من 500 مليون سنة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jellyfish"
+    },
+    {
+      "id": "t279",
+      "category": "animals",
+      "level": 3,
+      "text": "الجمال قبل ملايين السنين، من وين طلعت أول؟",
+      "answer": "أمريكا الشمالية",
+      "wrong": ["الجزيرة العربية", "الهند", "مصر"],
+      "fact": "وأول واحد فيهم كان بحجم الأرنب!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Camel"
+    },
+    {
+      "id": "t280",
+      "category": "animals",
+      "level": 1,
+      "text": "وش الشي اللي يسوّيه أي طفل، والتمساح ما يقدر؟",
+      "answer": "يطلّع لسانه",
+      "wrong": ["يغمّض عيونه", "يفتح فمه", "يعضّ"],
+      "fact": "لسانه مربوط من تحت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Crocodile"
+    },
+    {
+      "id": "t281",
+      "category": "animals",
+      "level": 1,
+      "text": "وش الشي اللي الفيل ما يقدر يسوّيه أبداً؟",
+      "answer": "ينطّ",
+      "wrong": ["يسبح", "يرجع لورا", "يمشي بسرعة"],
+      "fact": "بس يسبح ساعات بدون ما يوقف.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Elephant"
+    },
+    {
+      "id": "t282",
+      "category": "animals",
+      "level": 1,
+      "text": "الحصان ممكن ينام وهو…؟",
+      "answer": "واقف",
+      "wrong": ["يمشي", "يسبح", "ياكل"],
+      "fact": "عشان يهرب بسرعة لو صار شي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Horse"
+    },
+    {
+      "id": "t283",
+      "category": "animals",
+      "level": 2,
+      "text": "مين من هذول سنونه ما توقف تكبر طول عمره؟",
+      "answer": "الأرنب",
+      "wrong": ["القطوة", "الأسد", "الكلب"],
+      "fact": "تخيّل فاتورة دكتور الأسنان!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Rabbit"
+    },
+    {
+      "id": "t284",
+      "category": "animals",
+      "level": 2,
+      "text": "عين المعزة، سوادها وش شكله؟",
+      "answer": "خط بالعرض",
+      "wrong": ["دايرة", "نجمة", "مثلّث"],
+      "fact": "عشان تشوف يمينها ويسارها بدون ما تلفّ راسها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Goat"
+    },
+    {
+      "id": "t285",
+      "category": "animals",
+      "level": 2,
+      "text": "حيوان الكسلان، كل كم ينزل من الشجرة؟",
+      "answer": "كل أسبوع تقريباً",
+      "wrong": ["كل ساعة", "كل ليلة", "كل سنة"],
+      "fact": "ينزل للحمّام… ويرجع ينام.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sloth"
+    },
+    {
+      "id": "t286",
+      "category": "animals",
+      "level": 2,
+      "text": "سمكة الأنقليس الكهربائي، كم فولت ممكن توصل صعقتها؟",
+      "answer": "860",
+      "wrong": ["12", "50", "220"],
+      "fact": "يعني قريب أربع أضعاف كهرباء البيت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Electric_eel"
+    },
+    {
+      "id": "t287",
+      "category": "animals",
+      "level": 2,
+      "text": "الضبّ من وين ياخذ أغلب مايه؟",
+      "answer": "من النبات اللي ياكله",
+      "wrong": ["من البحر", "من الآبار", "من الثلج"],
+      "fact": "عشان كذا ما تشوفه واقف على برّادة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Uromastyx"
+    },
+    {
+      "id": "t288",
+      "category": "animals",
+      "level": 2,
+      "text": "الدلفين كيف ينام بدون ما يغرق؟",
+      "answer": "نص مخه ينام بس",
+      "wrong": ["يكتم نفَسه للصبح", "يطلع على الشط", "ما ينام أبداً"],
+      "fact": "والنص الثاني يراقب. مثل واحد باجتماع الأحد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Unihemispheric_slow-wave_sleep"
+    },
+    {
+      "id": "t289",
+      "category": "animals",
+      "level": 3,
+      "text": "مين صاحب أكثف شعر بعالم الحيوان؟",
+      "answer": "ثعلب البحر",
+      "wrong": ["الدب القطبي", "الأسد", "الخروف"],
+      "fact": "والدب القطبي طالع الثاني وزعلان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sea_otter"
+    },
+    {
+      "id": "t290",
+      "category": "geo",
+      "level": 2,
+      "text": "أكبر بلد بالعالم ما فيه ولا نهر دائم؟",
+      "answer": "السعودية",
+      "wrong": ["مصر", "أستراليا", "إيران"],
+      "fact": "بس فيه أودية تمتلي مع المطر وتخوّف.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Saudi_Arabia"
+    },
+    {
+      "id": "t291",
+      "category": "geo",
+      "level": 2,
+      "text": "بين المغرب وإسبانيا، كم كيلو بحر بأقرب نقطة؟",
+      "answer": "حوالي 14",
+      "wrong": ["60", "150", "400"],
+      "fact": "العبّارة تقطعها بـ35 دقيقة. أقصر من زحمة الدوام!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Strait_of_Gibraltar"
+    },
+    {
+      "id": "t292",
+      "category": "geo",
+      "level": 2,
+      "text": "أعلى مكان طبيعي بهالبلد أقل من 3 متر. أي بلد؟",
+      "answer": "المالديف",
+      "wrong": ["هولندا", "البحرين", "قطر"],
+      "fact": "يعني جبلهم أقصر من سقف بيتك.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Maldives"
+    },
+    {
+      "id": "t293",
+      "category": "geo",
+      "level": 1,
+      "text": "أصغر دولة بالعالم، كم واحد ساكن فيها تقريباً؟",
+      "answer": "أقل من ألف",
+      "wrong": ["10 آلاف", "50 ألف", "مليون"],
+      "fact": "الفاتيكان. قروب واتساب واحد يكفي البلد كله.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Vatican_City"
+    },
+    {
+      "id": "t294",
+      "category": "geo",
+      "level": 2,
+      "text": "«بيغ بن» بلندن، بالأصل اسم وش؟",
+      "answer": "الجرس",
+      "wrong": ["الساعة", "المهندس", "الملك"],
+      "fact": "والبرج نفسه اسمه «برج إليزابيث».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Big_Ben"
+    },
+    {
+      "id": "t295",
+      "category": "geo",
+      "level": 2,
+      "text": "تمثال الحرية أول ما وصل نيويورك، وش كان لونه؟",
+      "answer": "بنّي محمرّ",
+      "wrong": ["أخضر", "أبيض", "رمادي"],
+      "fact": "نحاس، ومع السنين والبحر صار أخضر.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Statue_of_Liberty"
+    },
+    {
+      "id": "t296",
+      "category": "geo",
+      "level": 1,
+      "text": "مترو الرياض، مين يسوقه؟",
+      "answer": "ولا أحد",
+      "wrong": ["سوّاق وراه مساعد", "شرطي مرور", "موظف من البيت"],
+      "fact": "أطول مترو بالعالم يمشي لحاله بدون سوّاق.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Riyadh_Metro"
+    },
+    {
+      "id": "t297",
+      "category": "geo",
+      "level": 2,
+      "text": "أسرع وأعلى وأطول قطار ملاهي بالعالم، وين؟",
+      "answer": "القدية بالرياض",
+      "wrong": ["أبوظبي", "طوكيو", "أورلاندو"],
+      "fact": "اسمه «فالكونز فلايت»، انفتح بآخر يوم من سنة 2025.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Falcons_Flight"
+    },
+    {
+      "id": "t298",
+      "category": "general",
+      "level": 2,
+      "text": "عربة السوبرماركت أول ما نزلت، الناس استحوا منها. وش سوّى صاحبها؟",
+      "answer": "وظّف ناس يمثّلون فيها",
+      "wrong": ["وزّعها ببلاش", "صبغها ذهبي", "ركّب لها محرّك"],
+      "fact": "صاروا يتمشّون فيها قدام الكل… وصار هو مليونير.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Shopping_cart"
+    },
+    {
+      "id": "t299",
+      "category": "general",
+      "level": 2,
+      "text": "أول شي بالتاريخ انباع بمسح «الباركود»، وش كان؟",
+      "answer": "علكة",
+      "wrong": ["علبة بيبسي", "كيس رز", "جريدة"],
+      "fact": "سنة 1974، بسوبرماركت بأمريكا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Barcode"
+    },
+    {
+      "id": "t300",
+      "category": "general",
+      "level": 2,
+      "text": "سنة 1992 طاحت 28 ألف لعبة بط وضفادع من سفينة. وين راحت؟",
+      "answer": "لفّت بحار العالم",
+      "wrong": ["غرقت كلها", "أكلها حوت", "رجّعوها للمصنع"],
+      "fact": "بعد 15 سنة كانت لسا تطلع على الشواطئ!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Friendly_Floatees_spill"
+    },
+    {
+      "id": "t301",
+      "category": "general",
+      "level": 1,
+      "text": "وش الشي الناقص بوجه الموناليزا؟",
+      "answer": "الحواجب",
+      "wrong": ["الخشم", "الأذان", "الرقبة"],
+      "fact": "يقولون كانت مرسومة، وراحت من كثر التنظيف.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mona_Lisa"
+    },
+    {
+      "id": "t302",
+      "category": "general",
+      "level": 3,
+      "text": "لما انسرقت الموناليزا سنة 1911، أي رسّام مشهور حقّقوا معه؟",
+      "answer": "بيكاسو",
+      "wrong": ["فان جوخ", "دافنشي", "دالي"],
+      "fact": "وطلع بريء. السارق كان موظف بالمتحف!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mona_Lisa"
+    },
+    {
+      "id": "t303",
+      "category": "general",
+      "level": 2,
+      "text": "ساعة اليد أول ما طلعت، كانت بس لـ…؟",
+      "answer": "الحريم",
+      "wrong": ["الجنود", "الأطفال", "الملوك"],
+      "fact": "والرجال ساعتهم بالجيب لين أول القرن العشرين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Watch"
+    },
+    {
+      "id": "t304",
+      "category": "general",
+      "level": 2,
+      "text": "ربطة العنق، من جنود أي بلد أخذتها أوروبا؟",
+      "answer": "كرواتيا",
+      "wrong": ["إيطاليا", "بريطانيا", "روسيا"],
+      "fact": "عجبت أهل باريس، وحتى الملك لبسها وهو عمره 7.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Necktie"
+    },
+    {
+      "id": "t305",
+      "category": "general",
+      "level": 2,
+      "text": "كلمة «بيجاما» بأصلها الفارسي وش معناها؟",
+      "answer": "لبس الرجول",
+      "wrong": ["لبس النوم", "قماش ناعم", "ليلة هادية"],
+      "fact": "يعني اللي يلبس نصها بس بمكالمة الفيديو… لابسها صح!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Pajamas"
+    },
+    {
+      "id": "t306",
+      "category": "general",
+      "level": 3,
+      "text": "بالصين زمان، مين كان يلبس نظارات سودا بالشغل؟",
+      "answer": "القضاة",
+      "wrong": ["الصيّادين", "الحلّاقين", "الحرّاس"],
+      "fact": "عشان محد يعرف من عيونهم وش يفكّرون.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sunglasses"
+    },
+    {
+      "id": "t307",
+      "category": "food",
+      "level": 2,
+      "text": "الكرواسون الفرنسي، شكله مأخوذ من خبزة من أي بلد؟",
+      "answer": "النمسا",
+      "wrong": ["تركيا", "إيطاليا", "المغرب"],
+      "fact": "اسمها «كيبفرل»، وعمرها من القرن الثالث عشر.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Croissant"
+    },
+    {
+      "id": "t308",
+      "category": "food",
+      "level": 2,
+      "text": "«بسكوت الحظ» بالمطاعم الصينية، على الأغلب أصله من…؟",
+      "answer": "اليابان",
+      "wrong": ["الصين", "كوريا", "تايلاند"],
+      "fact": "مو صيني أبداً! آسفين إذا خربنا عليك العشا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Fortune_cookie"
+    },
+    {
+      "id": "t309",
+      "category": "food",
+      "level": 2,
+      "text": "خرق الدونات، مين يقول إنه هو اللي اخترعه؟",
+      "answer": "بحّار عمره 16 سنة",
+      "wrong": ["طبّاخ ملك", "جدّة ألمانية", "بيّاع كفرات"],
+      "fact": "ما عجبه إن نصّها ني، فشاله. وانحلّت المشكلة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Doughnut"
+    },
+    {
+      "id": "t310",
+      "category": "animals",
+      "level": 1,
+      "text": "الشاهين وهو نازل على فريسته، كم توصل سرعته؟",
+      "answer": "أكثر من 300",
+      "wrong": ["60", "120", "180"],
+      "fact": "أسرع حيوان بالعالم، ويسبق حتى قطار الحرمين!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Peregrine_falcon"
+    },
+    {
+      "id": "t311",
+      "category": "animals",
+      "level": 1,
+      "text": "الفنك، ثعلب الصحرا، أذانه الكبيرة تسمع و…؟",
+      "answer": "تبرّد جسمه",
+      "wrong": ["تخزّن ماي", "تخوّف الذيابة", "تساعده يسبح"],
+      "fact": "وهو أصغر ثعلب بالعالم. مكيّف متنقّل!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Fennec_fox"
+    },
+    {
+      "id": "t312",
+      "category": "animals",
+      "level": 3,
+      "text": "نقّار الخشب، عظمة لسانه الطويلة وين تلفّ؟",
+      "answer": "حول جمجمته",
+      "wrong": ["حول رقبته", "داخل منقاره", "تحت جناحه"],
+      "fact": "لفّة كاملة ورا راسه، كأنها حزام أمان لمخه.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Woodpecker"
+    },
+    {
+      "id": "t313",
+      "category": "geo",
+      "level": 2,
+      "text": "أقصر رحلة طيران بالعالم، كم تاخذ؟",
+      "answer": "دقيقتين",
+      "wrong": ["10 دقايق", "ربع ساعة", "نص ساعة"],
+      "fact": "بين جزيرتين باسكتلندا. ما تلحق تفتح كيس المكسّرات!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Westray"
+    },
+    {
+      "id": "t314",
+      "category": "geo",
+      "level": 2,
+      "text": "مدينة عربية بيوتها ودرجها وأبوابها أزرق. وش هي؟",
+      "answer": "شفشاون",
+      "wrong": ["نزوى", "سوسة", "العلا"],
+      "fact": "بالمغرب. وهناك الضياع بالحواري متعة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Chefchaouen"
+    },
+    {
+      "id": "t315",
+      "category": "geo",
+      "level": 2,
+      "text": "جبل إفرست وش يصير فيه كل سنة؟",
+      "answer": "يطول 2 ملم",
+      "wrong": ["يقصر متر", "يغيّر لونه", "يمشي كيلو"],
+      "fact": "عمره ملايين السنين، ولسا يكبر!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mount_Everest"
+    },
+    {
+      "id": "t316",
+      "category": "geo",
+      "level": 2,
+      "text": "برج بيزا متى بدا يميل؟",
+      "answer": "وهم لسا يبنونه",
+      "wrong": ["بعد زلزال كبير", "بالحرب العالمية", "لما صعدوه السيّاح"],
+      "fact": "وكمّلوا البنا عادي. نفس مقاول بيتنا!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa"
+    },
+    {
+      "id": "t317",
+      "category": "food",
+      "level": 2,
+      "text": "الزعفران، كم زهرة تحتاج عشان تطلّع جرام واحد؟",
+      "answer": "150",
+      "wrong": ["3", "15", "40"],
+      "fact": "وكلها تنقطف باليد. الحين عرفنا ليش غالي!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Saffron"
+    },
+    {
+      "id": "t318",
+      "category": "food",
+      "level": 1,
+      "text": "الفستق من نفس عايلة أي فاكهة؟",
+      "answer": "المانجو",
+      "wrong": ["التفاح", "الموز", "العنب"],
+      "fact": "والكاجو معهم. صحن المكسّرات طلع اجتماع عايلي!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Pistachio"
+    },
+    {
+      "id": "t319",
+      "category": "food",
+      "level": 2,
+      "text": "سنة 1957 التلفزيون البريطاني ورّى الناس شجر يطلع منه…؟",
+      "answer": "سباغيتي",
+      "wrong": ["برغر", "دونات", "بيض مقلي"],
+      "fact": "كذبة أبريل! والناس اتصلوا يسألون كيف يزرعونه.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Spaghetti-tree_hoax"
+    },
+    {
+      "id": "t320",
+      "category": "heritage",
+      "level": 1,
+      "text": "قماش «الدامسكو» الفخم مسمّى على أي مدينة؟",
+      "answer": "دمشق",
+      "wrong": ["بغداد", "القاهرة", "صنعاء"],
+      "fact": "و«الموسلين» على الموصل. خزانتك خريطة عرب!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Damask"
+    },
+    {
+      "id": "t321",
+      "category": "general",
+      "level": 2,
+      "text": "علب الأكل طلعت سنة 1810. وفتّاحة العلب؟",
+      "answer": "بعدها بـ45 سنة",
+      "wrong": ["معها بنفس اليوم", "قبلها بسنة", "بعدها بشهر"],
+      "fact": "كان مكتوب على العلبة: افتحها بشاكوش وإزميل!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Can_opener"
+    },
+    {
+      "id": "t322",
+      "category": "general",
+      "level": 2,
+      "text": "شنطة السفر أم عجلات، ليش رفضوها أول ما طلعت؟",
+      "answer": "قالوا مو رجولية",
+      "wrong": ["غالية", "صوتها مزعج", "تخرب الأرض"],
+      "fact": "سنة 1970. والحين دوّر أحد بالمطار شايل شنطته!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Suitcase"
+    },
+    {
+      "id": "t323",
+      "category": "general",
+      "level": 1,
+      "text": "الكعب العالي أول ما وصل أوروبا، مين كان يلبسه؟",
+      "answer": "الرجال",
+      "wrong": ["العجايز", "الأطفال", "الطبّاخات"],
+      "fact": "وأصله من خيّالة الفرس، يثبّت الرجل وهو راكب.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/High-heeled_shoe"
+    },
+    {
+      "id": "t324",
+      "category": "general",
+      "level": 1,
+      "text": "بسرعة، رقم من 1 لـ10! وش أكثر رقم يختارونه الناس؟",
+      "answer": "7",
+      "wrong": ["3", "5", "9"],
+      "fact": "وإذا سألتهم عن لون، أغلبهم يقولون أزرق.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Blue%E2%80%93seven_phenomenon"
+    },
+    {
+      "id": "t325",
+      "category": "general",
+      "level": 2,
+      "text": "أول إشارة مرور بالعالم كانت بلندن سنة 1868. وش صار فيها بعد شهر؟",
+      "answer": "انفجرت",
+      "wrong": ["انسرقت", "طاحت بالنهر", "نسوا يشغّلونها"],
+      "fact": "كانت تشتغل بالغاز، وشرطي يحرّكها بإيده.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Traffic_light"
+    },
+    {
+      "id": "t326",
+      "category": "general",
+      "level": 2,
+      "text": "قماش الجينز اسمه «دنيم»، على اسم مدينة بأي بلد؟",
+      "answer": "فرنسا",
+      "wrong": ["أمريكا", "المكسيك", "إيطاليا"],
+      "fact": "«دي نيم» يعني «من مدينة نيم».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Denim"
+    },
+    {
+      "id": "t327",
+      "category": "general",
+      "level": 2,
+      "text": "مخرج كرتون «عدنان ولينا» وش أخذ بعدين؟",
+      "answer": "الأوسكار",
+      "wrong": ["كاس العالم", "جائزة نوبل", "إجازة طويلة"],
+      "fact": "هاياو ميازاكي، وهذا كان أول مسلسل يخرجه لحاله.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Hayao_Miyazaki"
+    },
+    {
+      "id": "t328",
+      "category": "general",
+      "level": 2,
+      "text": "قبل المنبّه، كيف كانوا يصحّون للدوام بإنجلترا؟",
+      "answer": "واحد يدقّ شبابيكهم",
+      "wrong": ["ديك من البلدية", "جرس على المخدّة", "ما يصحّون"],
+      "fact": "بعصا طويلة، وياخذ فلوس! وكمّلت لين السبعينات.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Knocker-up"
+    },
+    {
+      "id": "t329",
+      "category": "general",
+      "level": 2,
+      "text": "بالصين واليابان، مباني كثيرة ما فيها الدور رقم…؟",
+      "answer": "4",
+      "wrong": ["6", "8", "10"],
+      "fact": "لأن نطقه قريب من كلمة «موت». تنطّ من 3 لـ5!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tetraphobia"
+    },
+    {
+      "id": "t330",
+      "category": "science",
+      "level": 1,
+      "text": "مين هذا أحرّ من سطح الشمس بخمس مرات؟",
+      "answer": "البرق",
+      "wrong": ["الحمم", "نار الغاز", "الحديد الذايب"],
+      "fact": "الهوا حوله يوصل 30 ألف درجة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Lightning"
+    },
+    {
+      "id": "t331",
+      "category": "science",
+      "level": 1,
+      "text": "رائد فضاء صرخ برّا المركبة بأعلى صوته. مين يسمعه؟",
+      "answer": "ولا أحد",
+      "wrong": ["اللي واقف جنبه", "الأرض كلها", "أهل المريخ"],
+      "fact": "الصوت يحتاج هوا يمشي فيه، والفضاء فاضي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sound"
+    },
+    {
+      "id": "t332",
+      "category": "geo",
+      "level": 2,
+      "text": "أعلى جبل بعُمان اسمه «جبل شمس». ليش؟",
+      "answer": "أول مكان تطلع عليه الشمس",
+      "wrong": ["لونه أصفر", "ما فيه ظل", "اسم اللي اكتشفه"],
+      "fact": "ومع اسمه، بالشتا ينزل تحت الصفر!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jebel_Shams"
+    },
+    {
+      "id": "t333",
+      "category": "geo",
+      "level": 1,
+      "text": "بعز الصيف، وين بالخليج تمشي بالضباب والرذاذ؟",
+      "answer": "صلالة",
+      "wrong": ["الدمام", "الدوحة", "دبي"],
+      "fact": "موسم «الخريف» هناك بنص الصيف!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Salalah"
+    },
+    {
+      "id": "t334",
+      "category": "geo",
+      "level": 2,
+      "text": "شجرة «دم الأخوين» بجزيرة سقطرى، ليش اسمها كذا؟",
+      "answer": "عصارتها حمرا مثل الدم",
+      "wrong": ["ثمرها أحمر", "تنزرع اثنين اثنين", "ورقها يجرح"],
+      "fact": "شكلها مثل مظلة مقلوبة، وما تطلع إلا هناك.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Dracaena_cinnabari"
+    },
+    {
+      "id": "t335",
+      "category": "geo",
+      "level": 2,
+      "text": "قبل قناة السويس، السفينة من الخليج لأوروبا كانت تلفّ حول…؟",
+      "answer": "أفريقيا كلها",
+      "wrong": ["الهند", "أستراليا", "أمريكا"],
+      "fact": "القناة وفّرت حوالي 8900 كيلو. أحسن اختصار بالتاريخ!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Suez_Canal"
+    },
+    {
+      "id": "t336",
+      "category": "geo",
+      "level": 2,
+      "text": "أي بلد عنده أهرامات أكثر من مصر؟",
+      "answer": "السودان",
+      "wrong": ["العراق", "اليونان", "الهند"],
+      "fact": "أكثر من 200 هرم! بس أصغر وأنحف.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Nubian_pyramids"
+    },
+    {
+      "id": "t337",
+      "category": "geo",
+      "level": 2,
+      "text": "أوطى مدينة بالعالم، تحت سطح البحر بـ258 متر. وش هي؟",
+      "answer": "أريحا",
+      "wrong": ["أمستردام", "البندقية", "الدوحة"],
+      "fact": "وعمرها حوالي 11 ألف سنة. من أقدم مدن الدنيا!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jericho"
+    },
+    {
+      "id": "t338",
+      "category": "geo",
+      "level": 2,
+      "text": "أكبر بلد عربي بالمساحة؟",
+      "answer": "الجزائر",
+      "wrong": ["السعودية", "السودان", "ليبيا"],
+      "fact": "وأكبر بلد بأفريقيا كلها كمان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Algeria"
+    },
+    {
+      "id": "t339",
+      "category": "geo",
+      "level": 3,
+      "text": "قطار الحديد بصحرا موريتانيا، كم ممكن يوصل طوله؟",
+      "answer": "3 كيلو",
+      "wrong": ["300 متر", "نص كيلو", "30 كيلو"],
+      "fact": "أكثر من 200 عربة ورا بعض. لا توقف تستنّاه يمرّ!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mauritania_Railway"
+    },
+    {
+      "id": "t340",
+      "category": "geo",
+      "level": 2,
+      "text": "بنص صحرا البحرين شجرة عايشة لحالها من 400 سنة. وش اسمها؟",
+      "answer": "شجرة الحياة",
+      "wrong": ["الشجرة العنيدة", "أم الظل", "شجرة الصبر"],
+      "fact": "وما حولها ماي! يقولون جذورها نازلة 50 متر.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tree_of_Life_(Bahrain)"
+    },
+    {
+      "id": "t341",
+      "category": "geo",
+      "level": 2,
+      "text": "دبي حولها صحرا، وجابت رمل لأبراجها من أستراليا. ليش؟",
+      "answer": "رمل الصحرا ناعم زيادة",
+      "wrong": ["رمل الصحرا غالي", "ما عجبهم لونه", "خلص عليهم الرمل"],
+      "fact": "الهوا خلّى حبّاته مدوّرة، فما تمسك بالإسمنت.",
+      "family": true,
+      "source": "https://theecologist.org/node/2988920"
+    },
+    {
+      "id": "t342",
+      "category": "heritage",
+      "level": 1,
+      "text": "حي الطريف التاريخي بالدرعية، من وش مبني؟",
+      "answer": "طين",
+      "wrong": ["رخام", "خشب", "زجاج"],
+      "fact": "ومنه انطلقت الدولة السعودية الأولى، ومسجّل باليونسكو.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Diriyah"
+    },
+    {
+      "id": "t343",
+      "category": "heritage",
+      "level": 2,
+      "text": "مدائن صالح والبتراء، نفس الناس نحتوهم بالصخر. مين؟",
+      "answer": "الأنباط",
+      "wrong": ["الرومان", "الفراعنة", "الفينيقيين"],
+      "fact": "وبالعلا لحالها أكثر من 110 قبر منحوت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Hegra_(Mada'in_Salih)"
+    },
+    {
+      "id": "t344",
+      "category": "heritage",
+      "level": 1,
+      "text": "أي بلد عربي على علمه خنجر وسيفين؟",
+      "answer": "عُمان",
+      "wrong": ["السعودية", "اليمن", "البحرين"],
+      "fact": "الخنجر العُماني يلبسونه لليوم بالأعراس.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Flag_of_Oman"
+    },
+    {
+      "id": "t345",
+      "category": "heritage",
+      "level": 2,
+      "text": "العود اللي نتبخّر فيه، وش لازم يصير لشجرته أول؟",
+      "answer": "تمرض بفطر",
+      "wrong": ["تعيش 1000 سنة", "تغرق بالبحر", "يضربها برق"],
+      "fact": "الشجرة تدافع عن نفسها بالريحة… وإحنا ندفع الفاتورة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Agarwood"
+    },
+    {
+      "id": "t346",
+      "category": "heritage",
+      "level": 2,
+      "text": "بباب قصر المصمك بالرياض، لليوم فيه أثر من سنة 1902. وش هو؟",
+      "answer": "راس رمح",
+      "wrong": ["يد سيف", "حدوة حصان", "رصاصة ذهب"],
+      "fact": "الباب الأصلي لسا مكانه، روح شوفه بعينك.",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D9%82%D8%B5%D8%B1_%D8%A7%D9%84%D9%85%D8%B5%D9%85%D9%83"
+    },
+    {
+      "id": "t347",
+      "category": "heritage",
+      "level": 2,
+      "text": "بيوت جدة القديمة، من وين جابوا حجرها؟",
+      "answer": "من البحر",
+      "wrong": ["من الجبال", "من مصر", "من البراكين"],
+      "fact": "حجر مرجاني من البحر الأحمر، ومسجّلة باليونسكو.",
+      "family": true,
+      "source": "https://whc.unesco.org/en/list/1361"
+    },
+    {
+      "id": "t348",
+      "category": "heritage",
+      "level": 2,
+      "text": "عباس بن فرناس طار بجناحين ونزل على ظهره. وش نسي؟",
+      "answer": "ذيل للهبوط",
+      "wrong": ["خوذة", "يتأكد من الهوا", "يشرب ماي"],
+      "fact": "الطيور تهبط على ذيلها. لو تذكّر، كان فتح شركة طيران!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Abbas_ibn_Firnas"
+    },
+    {
+      "id": "t349",
+      "category": "heritage",
+      "level": 3,
+      "text": "ابن الهيثم كتب أشهر كتاب عن البصر والضوء وهو…؟",
+      "answer": "محبوس ببيته",
+      "wrong": ["راكب جمل", "مغمّض عيونه", "بعمر 10 سنين"],
+      "fact": "القصة تقول إنه تظاهر بالجنون عشان يسلم من الحاكم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ibn_al-Haytham"
+    },
+    {
+      "id": "t350",
+      "category": "heritage",
+      "level": 2,
+      "text": "ابن بطوطة طلع من بيته عمره 21، ومتى رجع للمغرب؟",
+      "answer": "بعد 24 سنة",
+      "wrong": ["بعد شهرين", "بعد 3 سنين", "ما رجع"],
+      "fact": "وإحنا نحتار وش ناخذ بالشنطة ليومين!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ibn_Battuta"
+    },
+    {
+      "id": "t351",
+      "category": "heritage",
+      "level": 2,
+      "text": "أقدم شكوى زبون بالتاريخ من العراق، عمرها 3700 سنة. وش كان زعله؟",
+      "answer": "نحاس مغشوش",
+      "wrong": ["خبز محروق", "بيت ضيّق", "جمل كسلان"],
+      "fact": "كتبها على لوح طين. أول تقييم «نجمة وحدة» بالدنيا!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Complaint_tablet_to_Ea-n%C4%81%E1%B9%A3ir"
+    },
+    {
+      "id": "t352",
+      "category": "heritage",
+      "level": 2,
+      "text": "مضيف الأهوار بجنوب العراق، بيت ضيافة كامل مبني من…؟",
+      "answer": "القصب",
+      "wrong": ["الطين", "الملح", "جلد السمك"],
+      "fact": "نفس البنا من 5000 سنة، والقهوة جاهزة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mudhif"
+    },
+    {
+      "id": "t353",
+      "category": "heritage",
+      "level": 2,
+      "text": "المصريين القدماء إذا ماتت قطوة البيت، وش كانوا يحلقون؟",
+      "answer": "حواجبهم",
+      "wrong": ["لحاهم", "شعر الخروف", "ولا شي"],
+      "fact": "هذا كلام المؤرخ هيرودوت. لهالدرجة غالية!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cat"
+    },
+    {
+      "id": "t354",
+      "category": "heritage",
+      "level": 3,
+      "text": "بمدابغ فاس بالمغرب، وش يحطّون على الجلد عشان يطرى؟",
+      "answer": "ذرق حمام",
+      "wrong": ["عسل", "زبدة", "ماي ورد"],
+      "fact": "الشنطة الحلوة لها ماضي… لا تسألها عنه!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Chouara_Tannery"
+    },
+    {
+      "id": "t355",
+      "category": "heritage",
+      "level": 2,
+      "text": "متحف قطر الوطني شكله غريب. من وش ماخذينه؟",
+      "answer": "وردة الصحرا",
+      "wrong": ["صدفة لؤلؤ", "جناح صقر", "بيت شعر"],
+      "fact": "حجر ملحي يطلع بالصحرا على شكل وردة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/National_Museum_of_Qatar"
+    },
+    {
+      "id": "t356",
+      "category": "heritage",
+      "level": 2,
+      "text": "تولة وحدة من دهن الورد الطايفي، كم وردة تحتاج؟",
+      "answer": "حوالي 12 ألف",
+      "wrong": ["50", "300", "ألف ونص"],
+      "fact": "وكلها تنقطف باليد. خلاص، سامحنا السعر!",
+      "family": true,
+      "source": "https://www.trtworld.com/magazine/taif-saudi-arabias-city-of-roses-blooms-anew-17632304"
+    },
+    {
+      "id": "t357",
+      "category": "animals",
+      "level": 1,
+      "text": "الفهد أسرع حيوان بري. بس كم يقدر يكمّل وهو يركض؟",
+      "answer": "أقل من دقيقة",
+      "wrong": ["ربع ساعة", "ساعة", "طول النهار"],
+      "fact": "متوسط المطاردة 38 ثانية، وبعدها يبي له كرسي!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cheetah"
+    },
+    {
+      "id": "t358",
+      "category": "animals",
+      "level": 1,
+      "text": "سنة 2021 انطرد أكثر من 40 جمل من مسابقة جمال بالسعودية. ليش؟",
+      "answer": "سوّوا لهم بوتوكس",
+      "wrong": ["أكلوا الجايزة", "عضّوا الحكم", "ناموا بالمسابقة"],
+      "fact": "كشفوهم بأجهزة متطورة. الحكّام ما ينضحك عليهم!",
+      "family": true,
+      "source": "https://www.aljazeera.com/news/2021/12/8/dozens-of-camels-barred-from-saudi-beauty-contest-over-botox"
+    },
+    {
+      "id": "t359",
+      "category": "animals",
+      "level": 1,
+      "text": "أي طير بالإمارات له جواز سفر، ويركب الطيارة مع الركّاب؟",
+      "answer": "الصقر",
+      "wrong": ["النعامة", "الببغا", "الحمام"],
+      "fact": "جواز رسمي، ورقمه على حلقة برجله. ناقصه بس شنطة!",
+      "family": true,
+      "source": "https://www.smithsonianmag.com/smart-news/falcons-get-passports-stamp-out-smuggling-180956231/"
+    },
+    {
+      "id": "t360",
+      "category": "food",
+      "level": 1,
+      "text": "شاي الكرك، أصله من أي بلد؟",
+      "answer": "الهند",
+      "wrong": ["الكويت", "اليمن", "تركيا"],
+      "fact": "والخليج أخذه… وصار يوقف له بالسيارة!",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D8%B4%D8%A7%D9%8A_%D9%83%D8%B1%D9%83"
+    },
+    {
+      "id": "t361",
+      "category": "food",
+      "level": 1,
+      "text": "فطور خليجي: شعيرية حلوة وفوقها بيض. وش اسمه؟",
+      "answer": "بلاليط",
+      "wrong": ["خبيصة", "عصيدة", "قرص عقيلي"],
+      "fact": "حلو ومالح بنفس اللقمة. والضيف يتعوّد من ثالث ملعقة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Balaleet"
+    },
+    {
+      "id": "t362",
+      "category": "food",
+      "level": 2,
+      "text": "التبّولة الأصلية، وش أكثر شي فيها؟",
+      "answer": "البقدونس",
+      "wrong": ["البرغل", "الطماط", "الخس"],
+      "fact": "واللي يكثّر البرغل، حسابه مع أهل لبنان!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tabbouleh"
+    },
+    {
+      "id": "t363",
+      "category": "food",
+      "level": 2,
+      "text": "الكشري المصري، كثير يقولون إن أصل فكرته من…؟",
+      "answer": "الهند",
+      "wrong": ["إيطاليا", "اليونان", "الصين"],
+      "fact": "أكلة هندية اسمها «كيتشري»، والمصريين زادوا عليها كل شي بالمطبخ.",
+      "family": true,
+      "source": "https://egyptianstreets.com/2021/09/21/the-history-of-koshari/"
+    },
+    {
+      "id": "t364",
+      "category": "food",
+      "level": 2,
+      "text": "سنة 2020 أربع دول عربية سجّلوا أكلة وحدة مع بعض باليونسكو. وش هي؟",
+      "answer": "الكسكس",
+      "wrong": ["الكبسة", "الحمّص", "الفلافل"],
+      "fact": "الجزائر وتونس والمغرب وموريتانيا. شفتوا؟ الأكل يجمع!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Couscous"
+    },
+    {
+      "id": "t365",
+      "category": "food",
+      "level": 2,
+      "text": "لبن المنسف الأردني أول ما ينعمل، كيف شكله؟",
+      "answer": "كرات ناشفة مثل الحجر",
+      "wrong": ["عصير بالقزازة", "بودرة", "جبنة طرية"],
+      "fact": "اسمه «جميد»، ويذوب بالماي ويرجع لبن.",
+      "family": true,
+      "source": "https://ar.wikipedia.org/wiki/%D8%A3%D9%82%D8%B7"
+    },
+    {
+      "id": "t366",
+      "category": "food",
+      "level": 2,
+      "text": "رقائق «دوريتوس» أول مرة انعملت بمطعم داخل…؟",
+      "answer": "ديزني لاند",
+      "wrong": ["مطار", "سينما", "مدرسة"],
+      "fact": "خبز تورتيلا زايد، قلوه وبهّروه. شفتوا؟ لا ترمون النعمة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Doritos"
+    },
+    {
+      "id": "t367",
+      "category": "food",
+      "level": 1,
+      "text": "كم بالمية من الخيارة ماي؟",
+      "answer": "95",
+      "wrong": ["50", "70", "80"],
+      "fact": "يعني كاسة ماي… بس تقرمش!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Cucumber"
+    },
+    {
+      "id": "t368",
+      "category": "general",
+      "level": 2,
+      "text": "ورق الشدّة بدون الجوكر، عدده مثل عدد وش بالسنة؟",
+      "answer": "الأسابيع",
+      "wrong": ["الأيام", "الشهور", "الإجازات"],
+      "fact": "52 ورقة. وعندها أربع أشكال… مثل الفصول!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Playing_card"
+    },
+    {
+      "id": "t369",
+      "category": "general",
+      "level": 2,
+      "text": "تفاحة شركة أبل، ليش مقضومة؟",
+      "answer": "عشان ما تنحسب كرزة",
+      "wrong": ["المصمم كان جوعان", "غلطة طباعة", "عشان تخفّ"],
+      "fact": "من سنة 1977 وهي على حالها. والقضمة لليوم ما كملت!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Rob_Janoff"
+    },
+    {
+      "id": "t370",
+      "category": "general",
+      "level": 1,
+      "text": "الفستان اللي قسم العالم سنة 2015، وش لونه بالحقيقة؟",
+      "answer": "أزرق وأسود",
+      "wrong": ["أبيض وذهبي", "أخضر وبنّي", "وردي ورمادي"],
+      "fact": "10 ملايين تغريدة بأسبوع، وبيوت لليوم ما تصالحت!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/The_dress"
+    },
+    {
+      "id": "t371",
+      "category": "general",
+      "level": 2,
+      "text": "شركة تويوتا، وش كانت العايلة تصنع قبل السيارات؟",
+      "answer": "مكاين نسيج",
+      "wrong": ["ساعات جيب", "طيارات ورق", "أواني مطبخ"],
+      "fact": "باعوا اختراع النسيج، وبفلوسه بدوا بالسيارات.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Toyota"
+    },
+    {
+      "id": "t372",
+      "category": "general",
+      "level": 2,
+      "text": "بيجو، قبل ما تصنع سيارات كانت تبيع…؟",
+      "answer": "مطاحن قهوة",
+      "wrong": ["كراسي أسنان", "آلات عود", "دمى"],
+      "fact": "ولليوم فيه مطاحن فلفل اسمها بيجو!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Peugeot"
+    },
+    {
+      "id": "t373",
+      "category": "general",
+      "level": 2,
+      "text": "إشارة @ بالإيميل، وش يسمّونها بهولندا؟",
+      "answer": "ذيل القرد",
+      "wrong": ["أذن الأرنب", "عين السمكة", "دولاب سيارة"],
+      "fact": "وبإيطاليا اسمها «حلزونة»!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/At_sign"
+    },
+    {
+      "id": "t374",
+      "category": "general",
+      "level": 2,
+      "text": "مخترع مكعّب روبيك، كم أخذ وقت لين حلّه أول مرة؟",
+      "answer": "حوالي شهر",
+      "wrong": ["10 دقايق", "يوم كامل", "5 سنين"],
+      "fact": "واليوم فيه من يحلّه بأقل من 3 ثواني!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Rubik's_Cube"
+    },
+    {
+      "id": "t375",
+      "category": "general",
+      "level": 1,
+      "text": "برج المملكة بالرياض، وش لقبه عند الناس عشان شكله؟",
+      "answer": "فتّاحة القناني",
+      "wrong": ["الإبرة", "المقصّ", "باب السما"],
+      "fact": "وفوق الفتحة جسر تمشي عليه. لا تطلّ تحت!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Kingdom_Centre"
+    },
+    {
+      "id": "t376",
+      "category": "general",
+      "level": 3,
+      "text": "كوكب «تاتوين» بفيلم «حرب النجوم»، اسمه من مدينة بأي بلد؟",
+      "answer": "تونس",
+      "wrong": ["المغرب", "الأردن", "مصر"],
+      "fact": "مدينة «تطاوين» بالجنوب. تصوّر الفيلم بتونس، وعجبهم الاسم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tataouine"
     }
   ]
 }

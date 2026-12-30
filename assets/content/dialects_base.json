@@ -304,7 +304,7 @@
       "id": "omani_01",
       "dialect": "omani",
       "text": "كيف حالك؟ إن شاء الله بخير.",
-      "meaning": "كيف حالك؟ إن شاء الله بخير.",
+      "meaning": "كيف حالك؟ أرجو أن تكون بخير.",
       "audio": "audio/dialects/omani_01.mp3",
       "female": false
     },
@@ -394,6 +394,7 @@
       "dialect": "jordanian",
       "text": "شو بدّك؟ هسّا بجيك.",
       "meaning": "ماذا تريد؟ سآتيك الآن.",
+      "alike": ["palestinian"],
       "audio": "audio/dialects/jordanian_01.mp3",
       "female": false
     },
@@ -426,6 +427,7 @@
       "dialect": "jordanian",
       "text": "قدّيش حقّه هاد؟",
       "meaning": "بكم هذا؟",
+      "alike": ["palestinian"],
       "audio": "audio/dialects/jordanian_05.mp3",
       "female": false
     },
@@ -442,6 +444,7 @@
       "dialect": "jordanian",
       "text": "ما في إشي، كلّه تمام.",
       "meaning": "لا يوجد شيء، كل شيء بخير.",
+      "alike": ["palestinian"],
       "audio": "audio/dialects/jordanian_07.mp3",
       "female": false
     },
@@ -450,6 +453,7 @@
       "dialect": "jordanian",
       "text": "بكفّي حكي، يلا نطلع.",
       "meaning": "يكفي كلاماً، هيا نخرج.",
+      "alike": ["palestinian"],
       "audio": "audio/dialects/jordanian_08.mp3",
       "female": true
     },
@@ -458,6 +462,7 @@
       "dialect": "jordanian",
       "text": "هاي الأكلة كثير طيّبة.",
       "meaning": "هذه الأكلة لذيذة جداً.",
+      "alike": ["palestinian"],
       "audio": "audio/dialects/jordanian_09.mp3",
       "female": false
     },
@@ -466,6 +471,7 @@
       "dialect": "jordanian",
       "text": "خلص ولا يهمّك، بدبّرها.",
       "meaning": "لا تهتم، سأتدبّرها.",
+      "alike": ["palestinian"],
       "audio": "audio/dialects/jordanian_10.mp3",
       "female": true
     },
@@ -474,6 +480,7 @@
       "dialect": "jordanian",
       "text": "طب ليش ما حكيتلي من أوّل؟",
       "meaning": "لماذا لم تخبرني من البداية؟",
+      "alike": ["palestinian"],
       "audio": "audio/dialects/jordanian_11.mp3",
       "female": false
     },
@@ -482,6 +489,7 @@
       "dialect": "jordanian",
       "text": "الدنيا برد كثير، البس جاكيت.",
       "meaning": "الجو بارد جداً، البس سترة.",
+      "alike": ["palestinian"],
       "audio": "audio/dialects/jordanian_12.mp3",
       "female": true
     },
@@ -682,6 +690,7 @@
       "dialect": "palestinian",
       "text": "كيفك يا زلمة؟ وينك مختفي؟ صارلي زمان ما شفتك.",
       "meaning": "كيف حالك يا رجل؟ أين اختفيت؟ لم أرك منذ زمن.",
+      "alike": ["jordanian"],
       "audio": "audio/dialects/palestinian_01.mp3",
       "female": false
     },
@@ -714,6 +723,7 @@
       "dialect": "palestinian",
       "text": "خلص ولا يهمّك، أنا بدبّرها.",
       "meaning": "انتهى الأمر، لا تقلق، سأتدبّره.",
+      "alike": ["jordanian"],
       "audio": "audio/dialects/palestinian_05.mp3",
       "female": false
     },
@@ -730,6 +740,7 @@
       "dialect": "palestinian",
       "text": "قدّيش حقّ هالكندرة؟",
       "meaning": "كم ثمن هذا الحذاء؟",
+      "alike": ["jordanian"],
       "audio": "audio/dialects/palestinian_07.mp3",
       "female": false
     },
@@ -738,6 +749,7 @@
       "dialect": "palestinian",
       "text": "والله إنك زلمة منيح يا عمّي.",
       "meaning": "والله إنك رجل طيب.",
+      "alike": ["jordanian"],
       "audio": "audio/dialects/palestinian_08.mp3",
       "female": false
     },
@@ -746,6 +758,7 @@
       "dialect": "palestinian",
       "text": "مش هيك الحكي يا خوي.",
       "meaning": "ليس هكذا الكلام يا أخي.",
+      "alike": ["jordanian"],
       "audio": "audio/dialects/palestinian_09.mp3",
       "female": false
     },
@@ -754,6 +767,7 @@
       "dialect": "palestinian",
       "text": "تعال نشرب شاي بالميرمية.",
       "meaning": "تعال نشرب شاياً بالمريمية.",
+      "alike": ["jordanian"],
       "audio": "audio/dialects/palestinian_10.mp3",
       "female": false
     },
@@ -762,6 +776,7 @@
       "dialect": "palestinian",
       "text": "شو مالك؟ إشي صار معك؟",
       "meaning": "ما بك؟ هل حدث معك شيء؟",
+      "alike": ["jordanian"],
       "audio": "audio/dialects/palestinian_11.mp3",
       "female": false
     },
@@ -770,6 +785,7 @@
       "dialect": "palestinian",
       "text": "ما تحكيش هيك، عيب!",
       "meaning": "لا تقل هكذا، عيب!",
+      "alike": ["jordanian"],
       "audio": "audio/dialects/palestinian_12.mp3",
       "female": false
     },

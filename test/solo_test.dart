@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/packs.dart';
 import 'package:majlis/content/question_bank.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/core/remote.dart';
@@ -273,6 +274,14 @@ void main() {
     expect(SoloController.roundsFor(little, 'food', const Remote()), SoloRound.values);
   });
 
+  test('the set-up offers the rounds that the card of the pack names', () {
+    ContentPack pack(Set<String> has) => ContentPack(id: 'eid', name: 'العيد', emoji: '🎊', has: has);
+    List<SoloRound> offered(Set<String> has) => SoloRound.offered(const Remote(), theme: pack(has));
+    expect(offered({'trivia', 'riddles', 'pairs', 'dares'}).toSet(), {SoloRound.quiz, SoloRound.riddle, SoloRound.mind, SoloRound.finger});
+    expect(offered({'trivia'}), SoloRound.values, reason: 'too little of its own');
+    expect(SoloRound.offered(const Remote()), SoloRound.values);
+  });
+
   test('rounds can be left out, but not all of them', () {
     expect(evening(1, off: {...SoloRound.values}..remove(SoloRound.mind)).now().plan.toSet(), {SoloRound.mind});
     expect(evening(1, off: SoloRound.values.toSet(), length: SoloLength.long).now().plan.toSet(), SoloRound.values.toSet());
@@ -286,6 +295,16 @@ void main() {
       expect(stray.toSet(), hasLength(5));
       expect(stray.toSet().intersection(p.end.split(' ').toSet()), isEmpty);
     }
+  });
+
+  test('and they come from sayings of the same kind, as long as there are enough', () {
+    final mothers = [
+      for (var i = 0; i < 4; i++) ProverbItem(id: 'm$i', region: 'mothers', start: 'قالت الأم $i', end: 'سالفة$i طويلة$i', meaning: 'معنى', pack: 'base'),
+    ];
+    final said = {for (final p in mothers.skip(1)) ...p.end.split(' ')};
+    final t = evening(2, of: bank({ContentKind.proverbs: mothers}));
+    expect(said, containsAll(t.game.strayWords(mothers.first, 5)));
+    expect(t.game.strayWords(mothers.first, 8).take(6), unorderedEquals(said), reason: 'then those of the others');
   });
 
   group('the record', () {

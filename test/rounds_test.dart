@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:majlis/content/packs.dart';
 import 'package:majlis/core/numbers.dart';
 import 'package:majlis/features/host/salloum.dart';
 import 'package:majlis/features/rounds/registry.dart';
@@ -93,4 +94,15 @@ void main() {
       await p.close();
     });
   }
+
+  testWidgets('in a pack سلّوم presents a round with words from its world', (tester) async {
+    const lines = ['مين فينا ياخذ العيدية ويختفي؟', 'مين فينا أول من يلبس الجديد؟'];
+    const eid = ContentPack(id: 'eid', name: 'العيد', emoji: '🎊', has: {'who', 'act'}, says: {'who': lines});
+    for (final (round, says) in [(RoundType.whoAmongUs, lines), (RoundType.actIt, RoundType.actIt.spec.intro)]) {
+      final p = Party(tester, round, theme: eid);
+      await p.open();
+      expect(says, contains(tester.widget<SpeechBubble>(find.byType(SpeechBubble)).text));
+      await p.close();
+    }
+  });
 }

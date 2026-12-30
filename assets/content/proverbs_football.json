@@ -1,0 +1,30 @@
+{
+  "pack": "football",
+  "type": "proverb",
+  "version": 1,
+  "_note": "The football pack.",
+  "items": [
+    {"id": "fbp01", "region": "pitch", "start": "اللي ما يسجّل…", "end": "يستقبل", "meaning": "قالها كل معلّق بالدنيا، وكل مرة تصير.", "family": true},
+    {"id": "fbp02", "region": "pitch", "start": "الكورة…", "end": "مدوّرة", "meaning": "يعني كل شي ممكن… إلا فريقي يفوز.", "family": true},
+    {"id": "fbp03", "region": "pitch", "start": "الهجوم…", "end": "أحسن وسيلة للدفاع", "meaning": "وأنا أحسن وسيلة للدفاع عندي: أروّح.", "family": true},
+    {"id": "fbp04", "region": "pitch", "start": "الأرض…", "end": "تلعب مع أصحابها", "meaning": "والمجلس بعد يلعب مع صاحبه، جرّبوا!", "family": true},
+    {"id": "fbp05", "region": "pitch", "start": "النهائيات…", "end": "تنربح ما تنلعب", "meaning": "يعني لا تتفلسف، جيب الكاس وتعال.", "family": true},
+    {"id": "fbp06", "region": "pitch", "start": "من برّا الملعب…", "end": "الكل مدرّب", "meaning": "وأنا أولهم، ومن الكنبة بعد.", "family": true},
+    {"id": "fbp07", "region": "pitch", "start": "الهدف المبكّر…", "end": "يفتح المباراة", "meaning": "والعشا المبكّر يسكّرها.", "family": true},
+    {"id": "fbp08", "region": "pitch", "start": "الحكم جزء…", "end": "من اللعبة", "meaning": "بس لما يصفّر لنا، مو علينا.", "family": true},
+    {"id": "fbp09", "region": "pitch", "start": "نطوي الصفحة…", "end": "ونفكّر بالمباراة الجاية", "meaning": "سمعتها بعد كل خسارة. الدفتر خلص!", "family": true},
+    {"id": "fbp10", "region": "pitch", "start": "ضربات الترجيح…", "end": "حظ وأعصاب", "meaning": "وأنا ما عندي لا هذا ولا هذي.", "family": true},
+    {"id": "fbp11", "region": "pitch", "start": "الفرصة اللي تضيع…", "end": "ما ترجع", "meaning": "مثل آخر حبة سمبوسة.", "family": true},
+    {"id": "fbp12", "region": "pitch", "start": "الدوري…", "end": "نَفَسه طويل", "meaning": "وأنا نَفَسي قصير، شوفوني بالدرج.", "family": true},
+    {"id": "fbp13", "region": "pitch", "start": "ركّز على الكورة…", "end": "مو على اللاعب", "meaning": "والحكم يقول: كلنا سمعنا هالكلام.", "family": true},
+    {"id": "fbp14", "region": "pitch", "start": "المباراة ما تخلص…", "end": "إلا مع الصافرة", "meaning": "عشان كذا لا تطلع بدري من الزحمة.", "family": true},
+    {"id": "fbp15", "region": "pitch", "start": "ثلاث نقاط…", "end": "ونروّح", "meaning": "الأداء الحلو نتركه للمحلّلين.", "family": true},
+    {"id": "fbp16", "region": "pitch", "start": "اللي يضيّع كثير…", "end": "يندم آخر المباراة", "meaning": "اسألوا أي مهاجم شفتوه يبكي.", "family": true},
+    {"id": "fbp17", "region": "pitch", "start": "نلعب على الفوز…", "end": "والتعادل ما يزعّل", "meaning": "كلام المدرّب قبل ما يخسر ثلاثة.", "family": true},
+    {"id": "fbp18", "region": "pitch", "start": "الاسم الكبير…", "end": "ما يلعب لحاله", "meaning": "الفريق ١١، والباقي على أمه.", "family": true},
+    {"id": "fbp19", "region": "pitch", "start": "الدربي…", "end": "ما له كبير", "meaning": "لا ترتيب ينفع ولا تاريخ يشفع.", "family": true},
+    {"id": "fbp20", "region": "pitch", "start": "الجمهور هو…", "end": "اللاعب رقم ١٢", "meaning": "والوحيد اللي ما ياخذ راتب.", "family": true},
+    {"id": "fbp21", "region": "pitch", "start": "لعبنا حلو…", "end": "بس الحظ ما ساعدنا", "meaning": "أقولها كل ما خسرت بالبلوت.", "family": true},
+    {"id": "fbp22", "region": "pitch", "start": "الهدف جا…", "end": "بوقت قاتل", "meaning": "قتلني أنا، مو الفريق الثاني.", "family": true}
+  ]
+}

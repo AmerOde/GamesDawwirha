@@ -1,7 +1,7 @@
 {
   "pack": "family",
   "type": "wheel",
-  "version": 1,
+  "version": 2,
   "_note": "باقة العيلة: warm dares that kids and elders can do.",
   "items": [
     {"id": "fmd01", "emoji": "👵", "kind": "mimic", "text": "قلّد جدّتك أو جدّك وهو ينصحك", "family": true},
@@ -23,6 +23,18 @@
     {"id": "fmd17", "emoji": "🐱", "kind": "mimic", "text": "قلّد صوت حيوان والصغار يخمّنون", "family": true},
     {"id": "fmd18", "emoji": "💌", "kind": "tell", "text": "ألّف بيت شعر قصير لأمك أو أبوك", "family": true},
     {"id": "fmd19", "emoji": "🎲", "kind": "race", "text": "اختار اثنين بالقعدة يتحدّون بحجرة ورقة مقص", "family": true},
-    {"id": "fmd20", "emoji": "🙏", "kind": "praise", "text": "اشكر واحد من القعدة على شي سوّاه لك", "family": true}
+    {"id": "fmd20", "emoji": "🙏", "kind": "praise", "text": "اشكر واحد من القعدة على شي سوّاه لك", "family": true},
+    {"id": "fmd21", "emoji": "🖼️", "kind": "phone", "text": "صوّر القعدة، وسمّ الصورة باسم مسلسل عائلي", "family": true},
+    {"id": "fmd22", "emoji": "🍼", "kind": "act", "text": "مثّل بيبي ما يبي ينام، واللي جنبك يحاول ينوّمك", "family": true},
+    {"id": "fmd23", "emoji": "👓", "kind": "mimic", "text": "البس شي من واحد بالقعدة (نظارة، شماغ، ساعة) وقلّده", "family": true},
+    {"id": "fmd24", "emoji": "🐘", "kind": "move", "text": "امشِ مشية حيوان يختاره أصغر واحد بالقعدة", "family": true},
+    {"id": "fmd25", "emoji": "🍋", "kind": "move", "text": "شيل ليمونة بملعقة لين الباب وارجع، وبدون ما تطيح", "family": true},
+    {"id": "fmd26", "emoji": "📺", "kind": "present", "text": "قدّم نشرة أخبار العيلة: خبرين والطقس", "family": true},
+    {"id": "fmd27", "emoji": "🗿", "kind": "hush", "text": "خلّك تمثال لين يجي دورك، والصغار يحاولون يضحّكونك", "family": true},
+    {"id": "fmd28", "emoji": "👏", "kind": "praise", "text": "القعدة توقف وتصفّق لأكثر واحد تعب على هالجمعة، وأنت تختاره", "family": true},
+    {"id": "fmd29", "emoji": "⏰", "kind": "act", "text": "مثّل كيف كنت تصحى للمدرسة: أول محاولة، والخامسة", "family": true},
+    {"id": "fmd30", "emoji": "👴", "kind": "tell", "text": "اسأل أكبر واحد بالقعدة سؤال عمرك ما سألته إياه", "family": true},
+    {"id": "fmd31", "emoji": "🎈", "kind": "move", "text": "خلّ بالونة (أو كيس) بالهوا لين يعدّون عشرة", "family": true},
+    {"id": "fmd32", "emoji": "🧣", "kind": "race", "text": "طبّق شماغ أو بطانية أسرع من اللي على يمينك", "family": true}
   ]
 }

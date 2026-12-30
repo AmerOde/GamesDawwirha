@@ -73,7 +73,8 @@ class _Plain<T extends ContentItem> extends ContentKind<T> {
 
 /// تحدي اللهجات: each clip becomes a four-choice question, its own dialect and
 /// three others from the list in the same file. A sentence that has a clip in
-/// two dialects never gets one of them as a wrong answer for the other.
+/// two dialects never gets one of them as a wrong answer for the other, and
+/// neither does a clip whose `alike` names a dialect that says it just so.
 class DialectClips extends ContentKind<TriviaItem> {
   const DialectClips() : super('dialects', needed: false);
 
@@ -91,7 +92,11 @@ class DialectClips extends ContentKind<TriviaItem> {
     return (j) {
       final text = j.text('text');
       final answer = names[j['dialect']] ?? (throw FormatException('ما في لهجة اسمها "${j['dialect']}"'));
-      final others = names.values.where((n) => !saidIn[plain(text)]!.contains(n)).toList()..shuffle(r);
+      final alike = {
+        if (j['alike'] != null)
+          for (final id in j.texts('alike')) names[id] ?? (throw FormatException('ما في لهجة اسمها "$id"')),
+      };
+      final others = names.values.where((n) => !saidIn[plain(text)]!.contains(n) && !alike.contains(n)).toList()..shuffle(r);
       must(others.length >= PartyNumbers.triviaOptions - 1, 'ما ضل لهجات تكفي للأجوبة الغلط');
       return TriviaItem(
         id: j.text('id'),
@@ -145,20 +150,39 @@ class QuestionBank {
     return QuestionBank(Map.fromIterables(ContentKind.values, await Future.wait(ContentKind.values.map(all))));
   }
 
-  /// A shuffled deck for one game. The chosen [pack]'s own items are dealt
-  /// before the base ones that fill in. With [seen], items this phone has not
-  /// played yet come first, and every item dealt is remembered. When everything
-  /// was seen, the cycle starts over.
+  /// A shuffled deck for one game. All of the chosen [pack]'s own items are
+  /// dealt before the first of the base ones, which only fill in. With [seen],
+  /// those that this phone has not played yet come before the others, those
+  /// from long ago before the ones from lately, and every item dealt is
+  /// remembered.
   static QuestionDeck<T> deckFor<T extends ContentItem>(List<T> items, {String pack = ContentPack.baseId, Random? rnd, SeenStore? seen}) {
     Iterable<T> from(String id) => items.where((q) => q.pack == id);
     final themed = pack != ContentPack.baseId;
     // The base items first, wherever their card is: what is dealt must not
     // depend on the order of the cards.
     final pool = [...from(ContentPack.baseId), if (themed) ...from(pack)];
-    int packRank(T q) => themed && q.pack == pack ? 1 : 0;
-    if (seen == null) return QuestionDeck(pool, rnd, rank: themed ? packRank : null);
-    if (pool.isNotEmpty && pool.every((q) => seen.seen(q.id))) seen.forget(pool.map((q) => q.id));
-    return QuestionDeck(pool, rnd, rank: (q) => (seen.seen(q.id) ? 0 : 2) + packRank(q), onDraw: (q) => seen.mark(q.id));
+    if (seen == null) return QuestionDeck(pool, rnd, rank: themed ? (q) => q.pack == pack ? 1 : 0 : null);
+    final fresh = {
+      for (final id in {ContentPack.baseId, pack}) id: _freshness(from(id), seen),
+    };
+    return QuestionDeck(pool, rnd, rank: (q) => (themed && q.pack == pack ? _fresh + 1 : 0) + fresh[q.pack]!(q), onDraw: (q) => seen.mark(q.id));
+  }
+
+  /// Not played yet.
+  static const _fresh = 3;
+
+  /// How long ago each of [items] was played: [_fresh] for never, and else 2, 1
+  /// or 0 for the first, the middle and the last third of those that were. A
+  /// third at a time, or a group would get the same questions in the same order.
+  static int Function(ContentItem) _freshness(Iterable<ContentItem> items, SeenStore seen) {
+    final played = [for (final q in items) ?seen.turnOf(q.id)]..sort();
+    final third = played.length ~/ 3;
+    return (q) => switch (seen.turnOf(q.id)) {
+      null => _fresh,
+      final turn when third > 0 && turn < played[third] => 2,
+      final turn when third > 0 && turn < played[2 * third] => 1,
+      _ => 0,
+    };
   }
 }
 

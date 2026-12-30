@@ -1,7 +1,7 @@
 {
   "pack": "youth",
   "type": "trivia",
-  "version": 2,
+  "version": 3,
   "_note": "باقة الشباب: phones, games, uni and friends. Respectful fun; trivia sourced. level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
   "items": [
     {
@@ -16,28 +16,6 @@
       "source": "https://ar.wikipedia.org/wiki/آيفون"
     },
     {
-      "id": "ytt02",
-      "category": "science",
-      "level": 2,
-      "text": "يوتيوب انطلق سنة كم؟",
-      "answer": "٢٠٠٥",
-      "wrong": ["٢٠٠٠", "٢٠٠٩", "٢٠١٢"],
-      "fact": "أول فيديو انرفع عليه كان بحديقة حيوانات: «Me at the zoo».",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/يوتيوب"
-    },
-    {
-      "id": "ytt03",
-      "category": "science",
-      "level": 1,
-      "text": "يوتيوب اليوم تملكه أي شركة؟",
-      "answer": "قوقل",
-      "wrong": ["مايكروسوفت", "أبل", "أمازون"],
-      "fact": "قوقل اشترته سنة ٢٠٠٦.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/يوتيوب"
-    },
-    {
       "id": "ytt04",
       "category": "science",
       "level": 3,
@@ -49,26 +27,6 @@
       "source": "https://ar.wikipedia.org/wiki/إيموجي"
     },
     {
-      "id": "ytt05",
-      "category": "science",
-      "level": 1,
-      "text": "ماينكرافت لعبة تبني فيها بـ…؟",
-      "answer": "مكعبات",
-      "wrong": ["كرات", "مثلثات", "رمل"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ماينكرافت"
-    },
-    {
-      "id": "ytt06",
-      "category": "science",
-      "level": 1,
-      "text": "بلايستيشن من صنع أي شركة؟",
-      "answer": "سوني",
-      "wrong": ["مايكروسوفت", "نينتندو", "سامسونج"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/بلاي_ستيشن"
-    },
-    {
       "id": "ytt07",
       "category": "science",
       "level": 2,
@@ -78,66 +36,6 @@
       "fact": "بدت سنة ١٨٨٩ تبيع ورق لعب!",
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/نينتندو"
-    },
-    {
-      "id": "ytt08",
-      "category": "science",
-      "level": 3,
-      "text": "البايت الواحد كم بت؟",
-      "answer": "٨",
-      "wrong": ["٢", "٤", "١٦"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/بايت"
-    },
-    {
-      "id": "ytt09",
-      "category": "science",
-      "level": 1,
-      "text": "مين مؤسس فيسبوك؟",
-      "answer": "مارك زوكربيرغ",
-      "wrong": ["إيلون ماسك", "بيل غيتس", "ستيف جوبز"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/مارك_زوكربيرغ"
-    },
-    {
-      "id": "ytt10",
-      "category": "science",
-      "level": 1,
-      "text": "بيل غيتس أسس أي شركة؟",
-      "answer": "مايكروسوفت",
-      "wrong": ["أبل", "قوقل", "أمازون"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/بيل_غيتس"
-    },
-    {
-      "id": "ytt11",
-      "category": "science",
-      "level": 2,
-      "text": "ستيف جوبز أسس أبل مع مين؟",
-      "answer": "ستيف وزنياك",
-      "wrong": ["بيل غيتس", "لاري بيج", "مارك زوكربيرغ"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/ستيف_وزنياك"
-    },
-    {
-      "id": "ytt12",
-      "category": "science",
-      "level": 1,
-      "text": "سناب شات مشهور إن الرسائل فيه…؟",
-      "answer": "تختفي",
-      "wrong": ["تنطبع", "تنترجم", "تتأخر يوم"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/سناب_شات"
-    },
-    {
-      "id": "ytt13",
-      "category": "science",
-      "level": 3,
-      "text": "تيك توك تملكه أي شركة؟",
-      "answer": "بايت دانس",
-      "wrong": ["ميتا", "قوقل", "تينسنت"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/تيك_توك"
     },
     {
       "id": "ytt14",
@@ -159,46 +57,6 @@
       "wrong": ["طبّاخ", "نجّار", "شرطي"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/ماريو"
-    },
-    {
-      "id": "ytt16",
-      "category": "science",
-      "level": 2,
-      "text": "فورتنايت أشهر طور فيها اسمه…؟",
-      "answer": "باتل رويال",
-      "wrong": ["سباق", "ألغاز", "مزرعة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/فورتنايت"
-    },
-    {
-      "id": "ytt17",
-      "category": "science",
-      "level": 1,
-      "text": "بيكاتشو من أي سلسلة؟",
-      "answer": "بوكيمون",
-      "wrong": ["ديجيمون", "سوبر ماريو", "زيلدا"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/بيكاتشو"
-    },
-    {
-      "id": "ytt18",
-      "category": "science",
-      "level": 1,
-      "text": "سونيك القنفذ وش لونه؟",
-      "answer": "أزرق",
-      "wrong": ["أحمر", "أخضر", "أصفر"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/سونيك_القنفذ"
-    },
-    {
-      "id": "ytt19",
-      "category": "science",
-      "level": 1,
-      "text": "إنستغرام اليوم تملكه أي شركة؟",
-      "answer": "ميتا",
-      "wrong": ["قوقل", "أبل", "مايكروسوفت"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/إنستغرام"
     },
     {
       "id": "ytt20",
@@ -223,94 +81,37 @@
       "source": "https://ar.wikipedia.org/wiki/رمز_الاستجابة_السريعة"
     },
     {
-      "id": "ytt22",
-      "category": "science",
-      "level": 1,
-      "text": "شركة سامسونج من أي دولة؟",
-      "answer": "كوريا الجنوبية",
-      "wrong": ["اليابان", "الصين", "تايوان"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/سامسونج"
-    },
-    {
-      "id": "ytt23",
-      "category": "science",
-      "level": 3,
-      "text": "لعبة «تتريس» أصلها من؟",
-      "answer": "الاتحاد السوفيتي",
-      "wrong": ["اليابان", "أمريكا", "ألمانيا"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/تتريس"
-    },
-    {
       "id": "ytt24",
       "category": "science",
-      "level": 3,
-      "text": "شكل «باك مان» مستوحى من؟",
+      "level": 2,
+      "text": "شكل «باك مان» من وين جت فكرته؟",
       "answer": "بيتزا ناقصها قطعة",
-      "wrong": ["كعكة دونات", "كرة تنس", "قمر"],
+      "wrong": ["قمر", "كورة تنس", "دونات"],
+      "fact": "واسمه الأصلي باليابان كان «بَك مان».",
       "family": true,
       "source": "https://en.wikipedia.org/wiki/Pac-Man"
-    },
-    {
-      "id": "ytt25",
-      "category": "science",
-      "level": 3,
-      "text": "لعبة «بونغ»، من أوائل ألعاب الفيديو، تشبه أي رياضة؟",
-      "answer": "تنس الطاولة",
-      "wrong": ["كرة القدم", "البولينغ", "الغولف"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/بونغ"
     },
     {
       "id": "ytt26",
       "category": "science",
       "level": 3,
-      "text": "كلمة «روبوت» أصلها من أي لغة؟",
+      "text": "كلمة «روبوت» جاية من أي لغة؟",
       "answer": "التشيكية",
       "wrong": ["الإنجليزية", "اليابانية", "الألمانية"],
+      "fact": "أول مرة انقالت بمسرحية سنة ١٩٢٠!",
       "family": true,
-      "source": "https://ar.wikipedia.org/wiki/روبوت"
-    },
-    {
-      "id": "ytt27",
-      "category": "science",
-      "level": 1,
-      "text": "نظام أندرويد تملكه أي شركة؟",
-      "answer": "قوقل",
-      "wrong": ["أبل", "سامسونج", "مايكروسوفت"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أندرويد"
-    },
-    {
-      "id": "ytt28",
-      "category": "science",
-      "level": 2,
-      "text": "«WWW» اختصار لـ؟",
-      "answer": "الشبكة العنكبوتية العالمية",
-      "wrong": ["البريد الإلكتروني العالمي", "شبكة الألعاب", "الإنترنت اللاسلكي"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/شبكة_الويب_العالمية"
-    },
-    {
-      "id": "ytt29",
-      "category": "science",
-      "level": 1,
-      "text": "شات جي بي تي من أي شركة؟",
-      "answer": "OpenAI",
-      "wrong": ["قوقل", "ميتا", "أبل"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/شات_جي_بي_تي"
+      "source": "https://en.wikipedia.org/wiki/Robot"
     },
     {
       "id": "ytt30",
       "category": "science",
-      "level": 3,
-      "text": "نتفليكس بدت كشركة…؟",
-      "answer": "تأجير أفلام DVD بالبريد",
-      "wrong": ["قناة تلفزيون", "سينما", "متجر ألعاب"],
+      "level": 2,
+      "text": "نتفليكس قبل المسلسلات، وش كانت تسوّي؟",
+      "answer": "تأجّر أفلام بالبريد",
+      "wrong": ["قناة أخبار", "سينما سيارات", "محل ألعاب"],
+      "fact": "كان الفيلم يوصلك بظرف… وترجّعه!",
       "family": true,
-      "source": "https://ar.wikipedia.org/wiki/نتفليكس"
+      "source": "https://en.wikipedia.org/wiki/Netflix"
     },
     {
       "id": "ytt31",
@@ -321,6 +122,578 @@
       "wrong": ["قطوة", "نجمة", "كاميرا"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/سناب_شات"
+    },
+    {
+      "id": "ytt32",
+      "category": "science",
+      "level": 2,
+      "text": "اسم «قوقل» جاي من كلمة معناها…؟",
+      "answer": "واحد وقدّامه ١٠٠ صفر",
+      "wrong": ["كلب المؤسس", "بحث باللاتيني", "عين كبيرة"],
+      "fact": "الكلمة «googol»، وكتبوها غلط… والغلط صار أشهر من الصح!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Google"
+    },
+    {
+      "id": "ytt33",
+      "category": "science",
+      "level": 2,
+      "text": "أول فيديو بتاريخ يوتيوب، وين انصوّر؟",
+      "answer": "بحديقة حيوان",
+      "wrong": ["بشقة", "بمطعم", "على البحر"],
+      "fact": "١٩ ثانية، ومؤسس الموقع يحكي عن خراطيم الفيلة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Me_at_the_zoo"
+    },
+    {
+      "id": "ytt34",
+      "category": "science",
+      "level": 1,
+      "text": "أول فيديو بيوتيوب وصل مليار مشاهدة؟",
+      "answer": "غانغام ستايل",
+      "wrong": ["ديسباسيتو", "بيبي شارك", "لو تحبني"],
+      "fact": "سنة ٢٠١٢، والعالم كله كان يرقص رقصة الحصان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Gangnam_Style"
+    },
+    {
+      "id": "ytt35",
+      "category": "science",
+      "level": 3,
+      "text": "أول تغريدة بالتاريخ انباعت سنة ٢٠٢١ بكم تقريباً؟",
+      "answer": "٣ مليون دولار",
+      "wrong": ["١٠٠ دولار", "٥ آلاف دولار", "١٠٠ مليون دولار"],
+      "fact": "بعد سنة حاول صاحبها يبيعها، وأعلى عرض جاه: ٢٨٠ دولار!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Non-fungible_token"
+    },
+    {
+      "id": "ytt36",
+      "category": "science",
+      "level": 3,
+      "text": "ماريو انولد لأن نينتندو ما قدرت تاخذ شخصية…؟",
+      "answer": "بوباي",
+      "wrong": ["ميكي ماوس", "سوبرمان", "توم وجيري"],
+      "fact": "رفضوا يعطونهم بوباي، فاخترعوا واحد من عندهم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mario"
+    },
+    {
+      "id": "ytt37",
+      "category": "science",
+      "level": 3,
+      "text": "«ماريو» انسمّى على مين؟",
+      "answer": "صاحب المستودع المستأجر",
+      "wrong": ["جدّ المصمّم", "طبّاخ إيطالي", "لاعب كورة"],
+      "fact": "ماريو سيغالي، صاحب العقار اللي كانت نينتندو مستأجرته بأمريكا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mario"
+    },
+    {
+      "id": "ytt38",
+      "category": "science",
+      "level": 3,
+      "text": "البلايستيشن بدا كمشروع بين سوني ومين؟",
+      "answer": "نينتندو",
+      "wrong": ["سيجا", "أبل", "مايكروسوفت"],
+      "fact": "المشروع فشل، فسوني كمّلت لحالها… وصاروا أكبر منافسين.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/PlayStation_(console)"
+    },
+    {
+      "id": "ytt39",
+      "category": "science",
+      "level": 2,
+      "text": "تفاحة أبل، ليش مقضومة؟",
+      "answer": "عشان ما تنحسب كرزة",
+      "wrong": ["لأن نيوتن أكل منها", "غلطة بالطباعة", "المصمّم كان جوعان"],
+      "fact": "هذا كلام المصمّم نفسه، روب جانوف.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Rob_Janoff"
+    },
+    {
+      "id": "ytt40",
+      "category": "science",
+      "level": 3,
+      "text": "لما كنت تكتب كلمات «أنا مو روبوت» القديمة، كنت تساعد بـ…؟",
+      "answer": "تحويل كتب قديمة لنص",
+      "wrong": ["تسريع النت", "صيد الهكرز", "ترجمة الأفلام"],
+      "fact": "كلمة كانوا يعرفونها، والثانية ما قدر الكمبيوتر يقراها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/ReCAPTCHA"
+    },
+    {
+      "id": "ytt41",
+      "category": "science",
+      "level": 3,
+      "text": "زر «اللايك» بفيسبوك، وش كان اسمه أول؟",
+      "answer": "زر «رهيب»",
+      "wrong": ["زر «شفتك»", "زر «شكراً»", "زر «قلب»"],
+      "fact": "زوكربيرغ هو اللي غيّر الاسم لـ«لايك».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Like_button"
+    },
+    {
+      "id": "ytt42",
+      "category": "science",
+      "level": 3,
+      "text": "إنستغرام قبل لا يصير للصور، كان تطبيق…؟",
+      "answer": "تقول فيه وين أنت",
+      "wrong": ["طبخ", "ألعاب", "بيع سيارات"],
+      "fact": "كان اسمه «بيربن»، ولقوا الناس ما يستخدمون إلا الصور.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Instagram"
+    },
+    {
+      "id": "ytt43",
+      "category": "science",
+      "level": 3,
+      "text": "واتساب أول ما نزل، كان بس عشان…؟",
+      "answer": "تكتب حالتك",
+      "wrong": ["ترسل صور", "تتصل فيديو", "تلعب مع ربعك"],
+      "fact": "والناس صاروا يكتبون بالحالة: «أنا بالطريق»… فصار مراسلة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/WhatsApp"
+    },
+    {
+      "id": "ytt44",
+      "category": "science",
+      "level": 3,
+      "text": "كلمة «سيلفي» أول مرة انكتبت على النت من أي بلد؟",
+      "answer": "أستراليا",
+      "wrong": ["أمريكا", "اليابان", "كوريا"],
+      "fact": "سنة ٢٠٠٢، وبـ٢٠١٣ صارت كلمة السنة بقاموس أكسفورد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Selfie"
+    },
+    {
+      "id": "ytt45",
+      "category": "science",
+      "level": 3,
+      "text": "أول ماوس كمبيوتر، من وش كان معمول؟",
+      "answer": "خشب",
+      "wrong": ["حديد", "زجاج", "جلد"],
+      "fact": "صنعوه بالستينات، وكان مكعّب بعجلتين وزر واحد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Douglas_Engelbart"
+    },
+    {
+      "id": "ytt46",
+      "category": "science",
+      "level": 3,
+      "text": "كمبيوتر ضخم خرب سنة ١٩٤٧، ولقوا جوّاه…؟",
+      "answer": "عثّة",
+      "wrong": ["ساندويش", "مفتاح", "فار"],
+      "fact": "لصقوها بالدفتر. ولليوم خلل البرامج اسمه «بق»، يعني حشرة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Software_bug"
+    },
+    {
+      "id": "ytt47",
+      "category": "science",
+      "level": 3,
+      "text": "أول كاميرا ويب بالتاريخ كانت تصوّر…؟",
+      "answer": "إبريق قهوة",
+      "wrong": ["باب البنك", "قطو المدير", "موقف السيارات"],
+      "fact": "بجامعة كامبردج، عشان ما يتعنّون ويلقونه فاضي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Trojan_Room_coffee_pot"
+    },
+    {
+      "id": "ytt48",
+      "category": "science",
+      "level": 2,
+      "text": "أول جوال انباع بالأسواق، كم كان يتحمّل مكالمة؟",
+      "answer": "نص ساعة",
+      "wrong": ["٥ دقايق", "٥ ساعات", "يوم كامل"],
+      "fact": "ويحتاج ١٠ ساعات شحن، وسعره حوالي ٤ آلاف دولار!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/DynaTAC"
+    },
+    {
+      "id": "ytt49",
+      "category": "science",
+      "level": 3,
+      "text": "أول مكالمة من جوال سنة ١٩٧٣، المهندس اتصل على مين؟",
+      "answer": "منافسه",
+      "wrong": ["أمه", "مديره", "مطعم بيتزا"],
+      "fact": "وقف بالشارع بنيويورك وقال لمنافسه: أكلّمك من جوال!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Martin_Cooper_(inventor)"
+    },
+    {
+      "id": "ytt50",
+      "category": "science",
+      "level": 2,
+      "text": "شركة نوكيا قبل الجوالات، وش كانت تسوّي؟",
+      "answer": "ورق",
+      "wrong": ["ساعات", "شوكولاتة", "سيارات"],
+      "fact": "بدت مصنع ورق سنة ١٨٦٥، وبعدها دخلت بالمطاط والكيابل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Nokia"
+    },
+    {
+      "id": "ytt51",
+      "category": "science",
+      "level": 2,
+      "text": "سامسونج أول ما فتحت سنة ١٩٣٨، وش كانت تبيع؟",
+      "answer": "سمك مجفّف ونودلز",
+      "wrong": ["تلفزيونات", "دراجات", "ثلاجات"],
+      "fact": "بقالة كبيرة تقريباً، وفيها ٤٠ موظف.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Samsung"
+    },
+    {
+      "id": "ytt52",
+      "category": "science",
+      "level": 2,
+      "text": "أول شي معروف انشرى بالبتكوين كان…؟",
+      "answer": "بيتزا",
+      "wrong": ["سيارة", "لابتوب", "تذكرة طيارة"],
+      "fact": "١٠ آلاف بتكوين على بيتزتين سنة ٢٠١٠. أغلى بيتزا بالتاريخ!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Bitcoin"
+    },
+    {
+      "id": "ytt53",
+      "category": "science",
+      "level": 1,
+      "text": "أكثر كلمة سر الناس تستخدمها بالعالم؟",
+      "answer": "123456",
+      "wrong": ["password", "qwerty", "iloveyou"],
+      "fact": "لو هذي كلمة سرّك… غيّرها الحين!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/List_of_the_most_common_passwords"
+    },
+    {
+      "id": "ytt54",
+      "category": "general",
+      "level": 2,
+      "text": "«كلمة السنة» بقاموس أكسفورد ٢٠١٥ ما كانت كلمة. وش كانت؟",
+      "answer": "إيموجي يضحك بدموع",
+      "wrong": ["هاشتاق", "رقم", "علامة تعجّب"],
+      "fact": "الإيموجي 😂 صار كلمة السنة رسمياً!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Face_with_Tears_of_Joy_emoji"
+    },
+    {
+      "id": "ytt55",
+      "category": "science",
+      "level": 3,
+      "text": "كلمة «بودكاست»، نصها الأول جاي من جهاز…؟",
+      "answer": "آيبود",
+      "wrong": ["آيباد", "بلايستيشن", "راديو قديم"],
+      "fact": "«آيبود» + «برودكاست» يعني بث. طلعت سنة ٢٠٠٤.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Podcast"
+    },
+    {
+      "id": "ytt56",
+      "category": "science",
+      "level": 2,
+      "text": "شركة أتاري خسرت، فدفنت آلاف نسخ الألعاب وين؟",
+      "answer": "بمكبّ بالصحرا",
+      "wrong": ["بالبحر", "تحت الشركة", "بملعب كورة"],
+      "fact": "الناس كانوا يحسبونها إشاعة، لين حفروا سنة ٢٠١٤ ولقوها!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Atari_video_game_burial"
+    },
+    {
+      "id": "ytt57",
+      "category": "science",
+      "level": 3,
+      "text": "أول كاميرا رقمية اخترعوها بشركة…؟",
+      "answer": "كوداك",
+      "wrong": ["سوني", "كانون", "أبل"],
+      "fact": "شركة الأفلام نفسها! وبعدين الكاميرات الرقمية خسّرتها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Steven_Sasson"
+    },
+    {
+      "id": "ytt58",
+      "category": "science",
+      "level": 3,
+      "text": "مخترع الويب اعتذر عن شي زايد بعناوين المواقع. وش هو؟",
+      "answer": "الشرطتين //",
+      "wrong": ["حروف www", "النقطة", "كلمة com"],
+      "fact": "قال: ما كان لها داعي، بس كانت فكرة حلوة وقتها!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Tim_Berners-Lee"
+    },
+    {
+      "id": "ytt59",
+      "category": "science",
+      "level": 2,
+      "text": "الابتسامة :-) أول مرة انكتبت سنة ١٩٨٢ عشان…؟",
+      "answer": "يعرفون إنه مزح",
+      "wrong": ["ينهون الرسالة", "يخفون كلمة السر", "يعلّمون الأطفال"],
+      "fact": "دكتور جامعة اقترحها، لأن الناس تاخذ المزح جد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Scott_Fahlman"
+    },
+    {
+      "id": "ytt60",
+      "category": "science",
+      "level": 3,
+      "text": "سونيك القنفذ، ليش أزرق؟",
+      "answer": "لون شعار شركة سيجا",
+      "wrong": ["يعيش بالبحر", "لون السرعة", "غلطة بالبرمجة"],
+      "fact": "والمصمّم استوحى أشياء منه من مايكل جاكسون!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sonic_the_Hedgehog_(character)"
+    },
+    {
+      "id": "ytt61",
+      "category": "science",
+      "level": 2,
+      "text": "مكعّب روبيك، اللي اخترعه كان شغله…؟",
+      "answer": "معلّم عمارة",
+      "wrong": ["ساحر", "صانع ألعاب", "لاعب شطرنج"],
+      "fact": "الهنغاري إرنو روبيك، سنة ١٩٧٤.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Rubik's_Cube"
+    },
+    {
+      "id": "ytt62",
+      "category": "science",
+      "level": 2,
+      "text": "رسالة الـSMS القديمة كانت تساع كم حرف؟",
+      "answer": "١٦٠",
+      "wrong": ["٥٠", "٣٠٠", "١٠٠٠"],
+      "fact": "وأول رسالة بالتاريخ انرسلت سنة ١٩٩٢.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/SMS"
+    },
+    {
+      "id": "ytt63",
+      "category": "science",
+      "level": 2,
+      "text": "عصفور تويتر القديم كان له اسم. وش هو؟",
+      "answer": "لاري",
+      "wrong": ["تويتي", "جاك", "بلو"],
+      "fact": "مسمّى على لاعب السلة لاري بيرد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Larry_Bird"
+    },
+    {
+      "id": "ytt64",
+      "category": "science",
+      "level": 3,
+      "text": "«أندرويد» أول ما بدا، كان لـ…؟",
+      "answer": "الكاميرات",
+      "wrong": ["الثلاجات", "الروبوتات", "الساعات"],
+      "fact": "وبعدين غيّروا الخطة للجوالات. وزين سوّوا!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Android_(operating_system)"
+    },
+    {
+      "id": "ytt65",
+      "category": "general",
+      "level": 2,
+      "text": "«فلابي بيرد» كانت تربح ٥٠ ألف دولار باليوم. ليش انحذفت؟",
+      "answer": "صاحبها حسّ بالذنب",
+      "wrong": ["خسرت قضية", "انسرق الكود", "محد لعبها"],
+      "fact": "قال إن الناس أدمنوها، فشالها بإيده.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Flappy_Bird"
+    },
+    {
+      "id": "ytt66",
+      "category": "general",
+      "level": 2,
+      "text": "فكرة «بوكيمون» جت من هواية…؟",
+      "answer": "جمع الحشرات",
+      "wrong": ["صيد السمك", "جمع الطوابع", "تربية القطط"],
+      "fact": "صاحبها كان يصيد حشرات وهو صغير.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Pok%C3%A9mon"
+    },
+    {
+      "id": "ytt67",
+      "category": "science",
+      "level": 3,
+      "text": "أول لعبة فيديو انلعبت بالفضاء؟",
+      "answer": "تتريس",
+      "wrong": ["ماريو", "باك مان", "سنيك"],
+      "fact": "رائد فضاء روسي طلّع معه «قيم بوي».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Aleksandr_Serebrov"
+    },
+    {
+      "id": "ytt68",
+      "category": "science",
+      "level": 3,
+      "text": "سناب شات أول ما نزل كان اسمه…؟",
+      "answer": "بيكابو",
+      "wrong": ["فلاش", "شبح", "ثواني"],
+      "fact": "سنة ٢٠١١، وكان الشبح لسا بيبي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Snapchat"
+    },
+    {
+      "id": "ytt69",
+      "category": "general",
+      "level": 2,
+      "text": "بيبسي أول ما طلع وش كان اسمه؟",
+      "answer": "مشروب براد",
+      "wrong": ["كوكا زيرو", "ماي الفرح", "ببسينو"],
+      "fact": "صاحبه براد كان يبيعه بصيدليته!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Pepsi"
+    },
+    {
+      "id": "ytt70",
+      "category": "general",
+      "level": 1,
+      "text": "سنيكرز مسمّى على…؟",
+      "answer": "حصان",
+      "wrong": ["كلب", "مدينة", "بنت صاحب المصنع"],
+      "fact": "حصان عيلة مارس المفضّل.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Snickers"
+    },
+    {
+      "id": "ytt71",
+      "category": "general",
+      "level": 2,
+      "text": "أصحاب أديداس وبوما، وش القرابة بينهم؟",
+      "answer": "إخوان",
+      "wrong": ["أعمام", "أب وولده", "جيران"],
+      "fact": "تهاوشوا، وكل واحد فتح مصنعه بنفس المدينة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Dassler_brothers_feud"
+    },
+    {
+      "id": "ytt72",
+      "category": "general",
+      "level": 3,
+      "text": "بمدينة أديداس وبوما، وش كانوا الناس يناظرون قبل السلام؟",
+      "answer": "جزمتك",
+      "wrong": ["سيارتك", "ساعتك", "قميصك"],
+      "fact": "عشان يعرفون أنت مع مين! وسمّوها «مدينة الرقاب المايلة».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Dassler_brothers_feud"
+    },
+    {
+      "id": "ytt73",
+      "category": "general",
+      "level": 2,
+      "text": "شعار نايكي المشهور، كم دفعوا للي رسمته؟",
+      "answer": "٣٥ دولار",
+      "wrong": ["مليون دولار", "٥ آلاف دولار", "ولا شي"],
+      "fact": "كانت طالبة تصميم بالجامعة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Swoosh"
+    },
+    {
+      "id": "ytt74",
+      "category": "general",
+      "level": 2,
+      "text": "لامبورغيني قبل السيارات الخارقة كان يصنع…؟",
+      "answer": "تركترات مزارع",
+      "wrong": ["سياكل", "مكيّفات طيارات", "ألعاب أطفال"],
+      "fact": "ولين اليوم فيه تركترات اسمها لامبورغيني!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Lamborghini"
+    },
+    {
+      "id": "ytt75",
+      "category": "general",
+      "level": 2,
+      "text": "ماكدونالدز أول ما فتح، وش كان يبيع؟",
+      "answer": "لحم مشوي",
+      "wrong": ["بيتزا", "سمك", "آيس كريم"],
+      "fact": "سنة ١٩٤٠. بس الناس حبّوا البرغر أكثر.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/History_of_McDonald's"
+    },
+    {
+      "id": "ytt76",
+      "category": "general",
+      "level": 3,
+      "text": "«ستاربكس» اسم جاي من…؟",
+      "answer": "بحّار برواية قديمة",
+      "wrong": ["جبل بأمريكا", "بنت المؤسس", "نوع قهوة"],
+      "fact": "من رواية «موبي ديك» عن صيد الحوت.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Starbucks"
+    },
+    {
+      "id": "ytt77",
+      "category": "general",
+      "level": 1,
+      "text": "لعبة «فيفا» من بعد ٢٠٢٣ صار اسمها…؟",
+      "answer": "إف سي",
+      "wrong": ["بي إي إس", "جول", "كورة ٢٤"],
+      "fact": "انتهى العقد بين الشركة والفيفا، وراح الاسم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/EA_Sports_FC_24"
+    },
+    {
+      "id": "ytt78",
+      "category": "general",
+      "level": 1,
+      "text": "مين صاحب أكبر قناة يوتيوب بالعالم؟",
+      "answer": "مستر بيست",
+      "wrong": ["كريستيانو رونالدو", "أبو فلة", "بيوديباي"],
+      "fact": "تعدّى ٥٠٠ مليون مشترك سنة ٢٠٢٦!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/MrBeast"
+    },
+    {
+      "id": "ytt79",
+      "category": "general",
+      "level": 2,
+      "text": "شعار مصّاصة «تشوبا تشوبس» مين رسمه؟",
+      "answer": "سلفادور دالي",
+      "wrong": ["بيكاسو", "والت ديزني", "دافنشي"],
+      "fact": "رسّام الساعات الذايبة. ومصّاصته ما ذابت من ١٩٦٩!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Chupa_Chups"
+    },
+    {
+      "id": "ytt80",
+      "category": "general",
+      "level": 2,
+      "text": "سيارة «مرسيدس» مسمّاة على…؟",
+      "answer": "بنت",
+      "wrong": ["نهر", "حصان", "مدينة"],
+      "fact": "بنت تاجر سيارات نمساوي. وأبوها غيّر اسمه على اسمها!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Merc%C3%A9d%C3%A8s_Jellinek"
+    },
+    {
+      "id": "ytt81",
+      "category": "general",
+      "level": 2,
+      "text": "شركة LG قبل الشاشات، وش كان أول منتج لها؟",
+      "answer": "كريم مكياج",
+      "wrong": ["معكرونة", "ساعة", "دراجة"],
+      "fact": "سنة ١٩٤٧، وكان اسمه «كريم لاكي».",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/LG"
+    },
+    {
+      "id": "ytt82",
+      "category": "general",
+      "level": 3,
+      "text": "شركة «مازدا» قبل السيارات كانت تصنع من…؟",
+      "answer": "الفلّين",
+      "wrong": ["الحديد", "الزجاج", "الورق"],
+      "fact": "فلّين مثل اللي يسكّرون فيه القوارير، سنة ١٩٢٠.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mazda"
+    },
+    {
+      "id": "ytt83",
+      "category": "general",
+      "level": 3,
+      "text": "حروف «IKEA» وش تعني؟",
+      "answer": "اسم المؤسس ومزرعته وقريته",
+      "wrong": ["رخيص وحلو بالسويدي", "ركّبها بنفسك", "خشب الشمال"],
+      "fact": "والمفتاح الصغير؟ هذا علينا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/IKEA"
     }
   ]
 }

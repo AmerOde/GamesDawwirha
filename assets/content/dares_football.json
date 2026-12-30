@@ -1,7 +1,7 @@
 {
   "pack": "football",
   "type": "wheel",
-  "version": 1,
+  "version": 2,
   "_note": "باقة الكورة: world, Gulf and Arab football. Trivia sourced.",
   "items": [
     {"id": "fbd01", "emoji": "🎙️", "kind": "present", "text": "علّق على آخر ٣٠ ثانية من مباراة وهمية بحماس", "family": true},
@@ -15,6 +15,20 @@
     {"id": "fbd09", "emoji": "🗣️", "kind": "mimic", "text": "قلّد مدرّب معصّب بين الشوطين", "family": true},
     {"id": "fbd10", "emoji": "🎶", "kind": "sing", "text": "غنّ أنشودة المنتخب أو هتاف مشهور", "family": true},
     {"id": "fbd11", "emoji": "🔄", "kind": "move", "text": "سوّ «تبديل» بين اثنين بالقعدة بأماكنهم", "family": true},
-    {"id": "fbd12", "emoji": "📺", "kind": "present", "text": "قدّم الأستوديو التحليلي لمباراة القعدة", "family": true}
+    {"id": "fbd12", "emoji": "📺", "kind": "present", "text": "قدّم الأستوديو التحليلي لمباراة القعدة", "family": true},
+    {"id": "fbd13", "emoji": "🧤", "kind": "act", "text": "خلّك حارس: القعدة تسدّد عليك ثلاث مخدّات، وأنت تصدّ", "family": true},
+    {"id": "fbd14", "emoji": "🤫", "kind": "act", "text": "احتفل بهدف النهائي… بدون ولا صوت", "family": true},
+    {"id": "fbd15", "emoji": "🥤", "kind": "present", "text": "علّق على واحد يشرب ماي كأنها هجمة خطيرة", "family": true},
+    {"id": "fbd16", "emoji": "🖥️", "kind": "act", "text": "ارسم شاشة الفيديو بيدك، واحكم على آخر سالفة: صح ولا تمثيل؟", "family": true},
+    {"id": "fbd17", "emoji": "🎤", "kind": "present", "text": "سوّ مؤتمر صحفي: ليش خسرت الجولة اللي راحت؟", "family": true},
+    {"id": "fbd18", "emoji": "🔁", "kind": "act", "text": "اطلع «تبديل» وأنت زعلان من المدرّب، واقعد بمكان ثاني", "family": true},
+    {"id": "fbd19", "emoji": "🍵", "kind": "present", "text": "اشرح التسلل باستخدام الكاسات اللي قدامك", "family": true},
+    {"id": "fbd20", "emoji": "🐌", "kind": "move", "text": "سجّل هدف بالتصوير البطيء، واحتفل فيه بعد", "family": true},
+    {"id": "fbd21", "emoji": "🧾", "kind": "race", "text": "سمِّ ٥ أندية بـ١٠ ثواني", "family": true},
+    {"id": "fbd22", "emoji": "✍️", "kind": "present", "text": "وقّع «عقد احتراف» مع واحد من القعدة، واقرا عليه الشروط", "family": true},
+    {"id": "fbd23", "emoji": "🤝", "kind": "serve", "text": "سلّم على القعدة واحد واحد مثل قبل المباراة", "family": true},
+    {"id": "fbd24", "emoji": "🩹", "kind": "act", "text": "امشِ لين الباب كأن رجلك انصابت، وارجع كأن ما صار شي", "family": true},
+    {"id": "fbd25", "emoji": "📸", "kind": "act", "text": "اعملوا صورة الفريق قبل المباراة: نص واقف ونص قاعد، والكل جدّي", "family": true},
+    {"id": "fbd26", "emoji": "🌊", "kind": "move", "text": "خلّ القعدة كلها تسوّي «موجة الجمهور» ثلاث مرات ورا بعض", "family": true}
   ]
 }

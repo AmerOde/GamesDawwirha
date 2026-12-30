@@ -1,7 +1,7 @@
 {
   "pack": "youth",
   "type": "wheel",
-  "version": 1,
+  "version": 2,
   "_note": "باقة الشباب: phones, games, uni and friends. Respectful fun; trivia sourced.",
   "items": [
     {"id": "ytd01", "emoji": "📱", "kind": "phone", "text": "افتح آخر صورة بجوالك وورّها للقعدة (لو تقدر 😅)", "family": true},
@@ -14,10 +14,21 @@
     {"id": "ytd08", "emoji": "🎧", "kind": "sing", "text": "غنّ آخر أغنية سمعتها", "family": true},
     {"id": "ytd09", "emoji": "💬", "kind": "phone", "text": "اقرأ آخر رسالة أرسلتها (إذا مو سرية)", "family": true},
     {"id": "ytd10", "emoji": "🧠", "kind": "present", "text": "اشرح لعبة تحبها لأكبر واحد بالقعدة بدقيقة", "family": true},
-    {"id": "ytd11", "emoji": "🤳", "kind": "phone", "text": "خذ سيلفي جماعي بأغرب وجه", "family": true},
     {"id": "ytd12", "emoji": "☕", "kind": "serve", "text": "اطلب «قهوتك المفضلة» من القعدة كأنك بكافيه فخم", "family": true},
     {"id": "ytd13", "emoji": "🏋️", "kind": "move", "text": "سوّ ١٠ سكوات والقعدة تعدّ", "family": true},
     {"id": "ytd14", "emoji": "🎬", "kind": "act", "text": "مثّل مشهد من فلم مشهور والقعدة تخمّن", "family": true},
-    {"id": "ytd15", "emoji": "🎯", "kind": "tell", "text": "قول ٣ أشياء نفسك تسويها هالسنة", "family": true}
+    {"id": "ytd15", "emoji": "🎯", "kind": "tell", "text": "قول ٣ أشياء نفسك تسويها هالسنة", "family": true},
+    {"id": "ytd16", "emoji": "🙂", "kind": "mimic", "text": "القعدة تختار إيموجي، وأنت تقلّده بوجهك لين يعرفونه", "family": true},
+    {"id": "ytd17", "emoji": "📢", "kind": "phone", "text": "اقرا آخر إشعار بجوالك بصوت مذيع أخبار (إذا مو سري)", "family": true},
+    {"id": "ytd18", "emoji": "📦", "kind": "present", "text": "سوّ فيديو «فتح صندوق» لأي شي قدامك كأنه بمليون", "family": true},
+    {"id": "ytd19", "emoji": "🧊", "kind": "act", "text": "النت علّق عليك! جمّد مكانك لين يضحك أحد", "family": true},
+    {"id": "ytd20", "emoji": "🔔", "kind": "mimic", "text": "قلّد رنة جوال قديمة، والقعدة تعرف جوال مين", "family": true},
+    {"id": "ytd21", "emoji": "🙊", "kind": "hush", "text": "احكِ عن يومك دقيقة بدون ما تقول «يعني» ولا «عادي»", "family": true},
+    {"id": "ytd22", "emoji": "👵", "kind": "present", "text": "اشرح لجدّتك وش يعني «ترند» كأنها قاعدة قدامك", "family": true},
+    {"id": "ytd23", "emoji": "💔", "kind": "tell", "text": "اعتذر من جوالك على كل اللي شافه منك", "family": true},
+    {"id": "ytd24", "emoji": "📐", "kind": "move", "text": "اللي على يمينك يختار لك وقفة صورة، واثبت عليها ١٠ ثواني", "family": true},
+    {"id": "ytd25", "emoji": "⚡", "kind": "race", "text": "سمِّ ٧ تطبيقات بـ١٠ ثواني بدون ما تشوف جوالك", "family": true},
+    {"id": "ytd26", "emoji": "😂", "kind": "phone", "text": "اقرا آخر خمس إيموجي استخدمتها، واحكِ منها قصة", "family": true},
+    {"id": "ytd27", "emoji": "🎙️", "kind": "present", "text": "قدّم بودكاست دقيقة، وضيفك اللي على يسارك", "family": true}
   ]
 }

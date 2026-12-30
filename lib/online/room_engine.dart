@@ -12,7 +12,7 @@ import 'room_state.dart';
 class RoomContent {
   RoomContent({required QuestionBank bank, required this.cases, GameSettings settings = const GameSettings(), Random? rnd})
     : _rnd = rnd ?? Random(),
-      proverbEnds = bank.of(ContentKind.proverbs).map((p) => p.end).toSet().toList() {
+      _proverbs = bank.of(ContentKind.proverbs) {
     QuestionDeck<T> deck<T extends ContentItem>(ContentKind<T> kind) => kind.deckFrom(bank, pack: settings.pack, rnd: _rnd);
     trivia = deck(ContentKind.trivia);
     who = deck(ContentKind.who);
@@ -22,13 +22,24 @@ class RoomContent {
 
   final Random _rnd;
   final List<CaseFile> cases;
-  final List<String> proverbEnds;
+  final List<ProverbItem> _proverbs;
   late final QuestionDeck<TriviaItem> trivia;
   late final QuestionDeck<WhoItem> who;
   late final QuestionDeck<ProverbItem> proverbs;
   late final QuestionDeck<ActWord> words;
 
   CaseFile pickCase() => cases[_rnd.nextInt(cases.length)];
+
+  /// How other proverbs end, for the wrong answers to [p]: those of its own
+  /// kind first. What a mother says would give itself away among old proverbs.
+  List<String> otherEnds(ProverbItem p, int count) {
+    final all = [..._proverbs]..shuffle(_rnd);
+    return {
+      for (final own in const [true, false])
+        for (final o in all)
+          if ((o.region == p.region) == own && o.end != p.end) o.end,
+    }.take(count).toList();
+  }
 }
 
 /// Runs an online game on the host's phone. Pure logic with an explicit
@@ -234,8 +245,7 @@ class RoomEngine {
 
   Prompt _proverbPrompt() {
     final p = content.proverbs.draw();
-    final others = content.proverbEnds.where((e) => e != p.end).toList()..shuffle(_rnd);
-    final options = [p.end, ...others.take(OnlineNumbers.options - 1)]..shuffle(_rnd);
+    final options = [p.end, ...content.otherEnds(p, OnlineNumbers.options - 1)]..shuffle(_rnd);
     return Prompt(kind: 'choice', text: p.start, label: p.regionLabel, options: options, answer: options.indexOf(p.end));
   }
 

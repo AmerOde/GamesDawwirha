@@ -1,7 +1,7 @@
 {
   "pack": "jordan",
   "type": "trivia",
-  "version": 2,
+  "version": 3,
   "_note": "باقة الأردن: places, history, food and life in Jordan. Trivia sourced. level 1-3 = easy-hard; fact = «تعرف؟» line, checked against the source page.",
   "items": [
     {
@@ -16,16 +16,6 @@
       "source": "https://ar.wikipedia.org/wiki/جبل_أم_الدامي"
     },
     {
-      "id": "jot02",
-      "category": "geo",
-      "level": 3,
-      "text": "جبل أم الدامي موجود داخل أي منطقة؟",
-      "answer": "وادي رم",
-      "wrong": ["البتراء", "عجلون", "البحر الميت"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جبل_أم_الدامي"
-    },
-    {
       "id": "jot03",
       "category": "geo",
       "level": 2,
@@ -35,17 +25,6 @@
       "fact": "ملوحته تقريباً ٩ أضعاف ملوحة البحر المتوسط.",
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/البحر_الميت"
-    },
-    {
-      "id": "jot04",
-      "category": "heritage",
-      "level": 1,
-      "text": "البتراء يلقّبونها المدينة…؟",
-      "answer": "الوردية",
-      "wrong": ["البيضاء", "الزرقاء", "الذهبية"],
-      "fact": "لأنها منحوتة بصخر لونه وردي.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/البتراء"
     },
     {
       "id": "jot05",
@@ -66,26 +45,6 @@
       "wrong": ["عروس البحر", "مدينة التلال", "بوابة الجنوب"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/إربد"
-    },
-    {
-      "id": "jot07",
-      "category": "heritage",
-      "level": 1,
-      "text": "المدرج الروماني الكبير وين موجود؟",
-      "answer": "وسط البلد بعمّان",
-      "wrong": ["العقبة", "الكرك", "معان"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/المدرج_الروماني_(عمان)"
-    },
-    {
-      "id": "jot08",
-      "category": "geo",
-      "level": 2,
-      "text": "جبل نيبو قريب من أي مدينة؟",
-      "answer": "مادبا",
-      "wrong": ["إربد", "المفرق", "العقبة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/جبل_نيبو"
     },
     {
       "id": "jot09",
@@ -120,26 +79,6 @@
       "source": "https://ar.wikipedia.org/wiki/جميد"
     },
     {
-      "id": "jot12",
-      "category": "food",
-      "level": 1,
-      "text": "المقلوبة ليش سمّوها مقلوبة؟",
-      "answer": "تنقلب بالصينية وقت التقديم",
-      "wrong": ["تنطبخ بالمقلوب", "أكلها بالليل", "حاطّين الرز فوق"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/مقلوبة"
-    },
-    {
-      "id": "jot13",
-      "category": "geo",
-      "level": 3,
-      "text": "أم قيس الأثرية بأي محافظة؟",
-      "answer": "إربد",
-      "wrong": ["البلقاء", "معان", "الطفيلة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أم_قيس"
-    },
-    {
       "id": "jot14",
       "category": "heritage",
       "level": 3,
@@ -147,16 +86,6 @@
       "answer": "فيلادلفيا",
       "wrong": ["جراسا", "أيلة", "بترا"],
       "fact": "سمّاها بطليموس الثاني «فيلادلفيا».",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/عمان_(مدينة)"
-    },
-    {
-      "id": "jot15",
-      "category": "heritage",
-      "level": 2,
-      "text": "عمّان يلقّبونها مدينة…؟",
-      "answer": "التلال السبع",
-      "wrong": ["الأبواب السبعة", "البحرين", "الجسور"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/عمان_(مدينة)"
     },
@@ -171,117 +100,6 @@
       "source": "https://ar.wikipedia.org/wiki/جرش"
     },
     {
-      "id": "jot17",
-      "category": "heritage",
-      "level": 3,
-      "text": "العقبة اسمها القديم أيام الخلافة…؟",
-      "answer": "أيلة",
-      "wrong": ["جراسا", "فيلادلفيا", "مؤاب"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/العقبة"
-    },
-    {
-      "id": "jot19",
-      "category": "geo",
-      "level": 2,
-      "text": "البحر الميت يطلّ على الأردن ومين كمان؟",
-      "answer": "فلسطين",
-      "wrong": ["السعودية", "مصر", "العراق"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/البحر_الميت"
-    },
-    {
-      "id": "jot20",
-      "category": "heritage",
-      "level": 2,
-      "text": "الأنباط كانت عاصمتهم…؟",
-      "answer": "البتراء",
-      "wrong": ["جرش", "عمّان", "العقبة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أنباط"
-    },
-    {
-      "id": "jot21",
-      "category": "geo",
-      "level": 3,
-      "text": "محمية ضانا بأي محافظة؟",
-      "answer": "الطفيلة",
-      "wrong": ["الكرك", "معان", "العقبة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/محمية_ضانا"
-    },
-    {
-      "id": "jot22",
-      "category": "heritage",
-      "level": 3,
-      "text": "مدينة أم الجمال الأثرية بأي محافظة؟",
-      "answer": "المفرق",
-      "wrong": ["إربد", "جرش", "الزرقاء"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/أم_الجمال"
-    },
-    {
-      "id": "jot23",
-      "category": "geo",
-      "level": 2,
-      "text": "وادي الموجب يصب في؟",
-      "answer": "البحر الميت",
-      "wrong": ["البحر الأحمر", "نهر الأردن", "سد الملك طلال"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/وادي_الموجب"
-    },
-    {
-      "id": "jot24",
-      "category": "heritage",
-      "level": 1,
-      "text": "الشماغ الأردني لونه؟",
-      "answer": "أحمر وأبيض",
-      "wrong": ["أسود وأبيض", "أبيض بس", "أخضر وأبيض"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/شماغ"
-    },
-    {
-      "id": "jot25",
-      "category": "geo",
-      "level": 2,
-      "text": "شارع الرينبو بعمّان بأي جبل؟",
-      "answer": "جبل عمّان",
-      "wrong": ["جبل اللويبدة", "جبل الحسين", "جبل القلعة"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/شارع_الرينبو"
-    },
-    {
-      "id": "jot26",
-      "category": "geo",
-      "level": 2,
-      "text": "نهر اليرموك يفصل الأردن عن؟",
-      "answer": "سوريا",
-      "wrong": ["العراق", "السعودية", "لبنان"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/نهر_اليرموك"
-    },
-    {
-      "id": "jot27",
-      "category": "geo",
-      "level": 3,
-      "text": "أكبر محافظة أردنية بالمساحة؟",
-      "answer": "معان",
-      "wrong": ["المفرق", "العقبة", "الكرك"],
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/محافظة_معان"
-    },
-    {
-      "id": "jot28",
-      "category": "general",
-      "level": 2,
-      "text": "أقدم جامعة بالأردن؟",
-      "answer": "الجامعة الأردنية",
-      "wrong": ["جامعة اليرموك", "جامعة مؤتة", "جامعة العلوم والتكنولوجيا"],
-      "fact": "تأسست سنة ١٩٦٢.",
-      "family": true,
-      "source": "https://ar.wikipedia.org/wiki/الجامعة_الأردنية"
-    },
-    {
       "id": "jot30",
       "category": "heritage",
       "level": 2,
@@ -290,6 +108,512 @@
       "wrong": ["١٩٤٨", "١٩٥٦", "١٩٢١"],
       "family": true,
       "source": "https://ar.wikipedia.org/wiki/الأردن"
+    },
+    {
+      "id": "jot31",
+      "category": "heritage",
+      "level": 3,
+      "text": "أقدم خبز لقوه بالعالم… وين كان؟",
+      "answer": "بالأردن",
+      "wrong": ["بمصر", "بإيطاليا", "بالصين"],
+      "fact": "بالبادية، وعمره فوق ١٤ ألف سنة. والحمص لسّا ما وصل!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Bread"
+    },
+    {
+      "id": "jot32",
+      "category": "heritage",
+      "level": 2,
+      "text": "ليش كانوا يطخّوا عالجرّة اللي فوق خزنة البتراء؟",
+      "answer": "مفكرين جوّاتها كنز",
+      "wrong": ["مسابقة رماية", "عشان الصدى", "يخوّفوا السيّاح"],
+      "fact": "طلعت صخر كلها، وآثار الرصاص لسّا عليها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Al-Khazneh"
+    },
+    {
+      "id": "jot33",
+      "category": "heritage",
+      "level": 1,
+      "text": "مين المغامر المشهور اللي خلّص فيلمه بالبتراء؟",
+      "answer": "إنديانا جونز",
+      "wrong": ["جيمس بوند", "سبايدرمان", "شرلوك هولمز"],
+      "fact": "سنة ١٩٨٩، ومن يومها الخزنة نجمة سينما.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Al-Khazneh"
+    },
+    {
+      "id": "jot34",
+      "category": "heritage",
+      "level": 3,
+      "text": "الرحّالة السويسري اللي وصل البتراء سنة ١٨١٢، شو سمّى حاله؟",
+      "answer": "الشيخ إبراهيم",
+      "wrong": ["الحاج سالم", "الأمير فارس", "أبو البتراء"],
+      "fact": "اسمه بركهارت، ولبس وحكى زي أهل البلد.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Johann_Ludwig_Burckhardt"
+    },
+    {
+      "id": "jot35",
+      "category": "geo",
+      "level": 1,
+      "text": "فيلم عن واحد علق لحاله عالمريخ… وين تصوّر؟",
+      "answer": "وادي رم",
+      "wrong": ["الربع الخالي", "سيناء", "عالمريخ جدّ"],
+      "fact": "«ذا مارشن» سنة ٢٠١٥، وقبله أفلام مريخ كمان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/The_Martian_(film)"
+    },
+    {
+      "id": "jot36",
+      "category": "general",
+      "level": 2,
+      "text": "أي فيلم من هدول تصوّر بوادي رم كمان؟",
+      "answer": "علاء الدين",
+      "wrong": ["تيتانيك", "فروزن", "هاري بوتر"],
+      "fact": "نسخة ٢٠١٩. ووادي رم مش محتاج بساط ريح!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Aladdin_(2019_film)"
+    },
+    {
+      "id": "jot37",
+      "category": "food",
+      "level": 2,
+      "text": "المنسف دخل قائمة اليونسكو سنة كم؟",
+      "answer": "٢٠٢٢",
+      "wrong": ["١٩٩٥", "٢٠١٠", "لسّا بيستنّى"],
+      "fact": "وستّي مسجّلته عندها من زمان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mansaf"
+    },
+    {
+      "id": "jot38",
+      "category": "food",
+      "level": 3,
+      "text": "قبل ما يصير الرز أساس المنسف، شو كان تحت اللحمة؟",
+      "answer": "خبز",
+      "wrong": ["بطاطا", "معكرونة", "عدس"],
+      "fact": "الرز دخل عليه بالعشرينات، ومعه برغل بالأول.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mansaf"
+    },
+    {
+      "id": "jot39",
+      "category": "geo",
+      "level": 2,
+      "text": "الزهرة الوطنية للأردن، شو لونها؟",
+      "answer": "غامق، قريب للأسود",
+      "wrong": ["أحمر", "أبيض", "أصفر"],
+      "fact": "السوسنة السوداء، وما بتطلع إلا بالأردن.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Iris_nigricans"
+    },
+    {
+      "id": "jot40",
+      "category": "football",
+      "level": 2,
+      "text": "أول ذهبية أولمبية للأردن كانت بأي لعبة؟",
+      "answer": "التايكواندو",
+      "wrong": ["الملاكمة", "السباحة", "رفع الأثقال"],
+      "fact": "أحمد أبو غوش، بريو ٢٠١٦. بطل!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Ahmad_Abughaush"
+    },
+    {
+      "id": "jot41",
+      "category": "football",
+      "level": 2,
+      "text": "موسى التعمري أول أردني يلعب بالدوري…؟",
+      "answer": "الفرنسي",
+      "wrong": ["الإنجليزي", "الإسباني", "الإيطالي"],
+      "fact": "وثاني مباراة إله حطّ جولين بليون!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Musa_Al-Taamari"
+    },
+    {
+      "id": "jot42",
+      "category": "football",
+      "level": 1,
+      "text": "أول كأس عالم بتاريخ النشامى، سنة كم؟",
+      "answer": "٢٠٢٦",
+      "wrong": ["١٩٩٤", "٢٠١٤", "٢٠٢٢"],
+      "fact": "واللي سهر على هديك المباريات ما بينساها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jordan_national_football_team"
+    },
+    {
+      "id": "jot43",
+      "category": "football",
+      "level": 2,
+      "text": "نهائي كأس العرب ٢٠٢٥، النشامى لعبوه مع مين؟",
+      "answer": "المغرب",
+      "wrong": ["قطر", "مصر", "السعودية"],
+      "fact": "خسروا ٣-٢ بعد الوقت الإضافي، ورفعوا راسنا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/2025_FIFA_Arab_Cup"
+    },
+    {
+      "id": "jot44",
+      "category": "heritage",
+      "level": 2,
+      "text": "مدينة أم الجمال بالمفرق مبنية كلها بحجر لونه…؟",
+      "answer": "أسود",
+      "wrong": ["وردي", "أبيض", "أخضر"],
+      "fact": "حجر بازلت، ودخلت اليونسكو سنة ٢٠٢٤.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Umm_el-Jimal"
+    },
+    {
+      "id": "jot45",
+      "category": "animals",
+      "level": 3,
+      "text": "ليش اختاروا العصفور الوردي السينائي طير وطني؟",
+      "answer": "لونه زي صخر البتراء",
+      "wrong": ["صوته زي المهباش", "بيعيش بعمّان بس", "بيحبّ الزعتر"],
+      "fact": "عصفور صغير، ولون البتراء كله على ريشه.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Sinai_rosefinch"
+    },
+    {
+      "id": "jot46",
+      "category": "animals",
+      "level": 1,
+      "text": "محمية الشومري بالأزرق مشهورة بـ…؟",
+      "answer": "المها العربي",
+      "wrong": ["الباندا", "الكنغر", "التمساح"],
+      "fact": "بيربّوه هناك، وبيرجّعوه عالبرّية.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Shaumari_Wildlife_Reserve"
+    },
+    {
+      "id": "jot47",
+      "category": "heritage",
+      "level": 3,
+      "text": "أقدم سدّ معروف بالعالم، وين موجود؟",
+      "answer": "بالبادية الأردنية",
+      "wrong": ["بمصر", "بالصين", "بإيطاليا"],
+      "fact": "سدّ جاوا، عمره حوالي خمس آلاف سنة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jawa,_Jordan"
+    },
+    {
+      "id": "jot48",
+      "category": "geo",
+      "level": 2,
+      "text": "درب الأردن من أم قيس للعقبة، كم كيلو مشي؟",
+      "answer": "٦٥٠",
+      "wrong": ["٦٥", "٢٠٠", "٢٠٠٠"],
+      "fact": "حوالي ٤٠ يوم مشي. خذ معك حذا زيادة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jordan_Trail"
+    },
+    {
+      "id": "jot49",
+      "category": "general",
+      "level": 2,
+      "text": "أول خدمة إيميل بالعربي طلعت من وين؟",
+      "answer": "عمّان",
+      "wrong": ["دبي", "القاهرة", "بيروت"],
+      "fact": "«مكتوب»، واشترتها ياهو سنة ٢٠٠٩.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Maktoob"
+    },
+    {
+      "id": "jot50",
+      "category": "general",
+      "level": 2,
+      "text": "أول فيلم أردني ترشّح للأوسكار؟",
+      "answer": "ذيب",
+      "wrong": ["كابتن أبو رائد", "علاء الدين", "المريخي"],
+      "fact": "تصوّر بوادي رم، وأبطاله من بدو الجنوب.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Theeb"
+    },
+    {
+      "id": "jot51",
+      "category": "heritage",
+      "level": 2,
+      "text": "عمّان بلّشت على سبع جبال… واليوم على كم؟",
+      "answer": "١٩",
+      "wrong": ["٩", "١٢", "٤٠"],
+      "fact": "وركب أهلها بتشهد على كل واحد فيهم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Amman"
+    },
+    {
+      "id": "jot52",
+      "category": "heritage",
+      "level": 3,
+      "text": "تماثيل عين غزال بعمّان… شو الغريب ببعضها؟",
+      "answer": "إلها راسين",
+      "wrong": ["إلها ذيل", "بتضحك", "لابسة شماغ"],
+      "fact": "من أقدم تماثيل البشر بالعالم، ولقوها سنة ١٩٨٣.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Amman"
+    },
+    {
+      "id": "jot53",
+      "category": "heritage",
+      "level": 2,
+      "text": "شارع الرينبو بعمّان، ليش اسمه هيك؟",
+      "answer": "على اسم سينما فيه",
+      "wrong": ["لون بيوته", "قوس قزح طلع فوقه", "على اسم مطعم"],
+      "fact": "واسمه بالأصل شارع أبو بكر الصديق.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Rainbow_Street"
+    },
+    {
+      "id": "jot54",
+      "category": "heritage",
+      "level": 2,
+      "text": "تمثال جبل القلعة كان ١٣ متر… شو ضلّ منه؟",
+      "answer": "٣ أصابع وكوع",
+      "wrong": ["الراس بس", "رجل وحدة", "السيف"],
+      "fact": "على الأغلب زلزال وقّعه. والأصابع لسّا هناك!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Amman_Citadel"
+    },
+    {
+      "id": "jot55",
+      "category": "heritage",
+      "level": 3,
+      "text": "واجهة قصر المشتّى الأردني، وين بتلاقيها اليوم؟",
+      "answer": "بمتحف ببرلين",
+      "wrong": ["بمكانها", "بمتحف بلندن", "بإسطنبول"],
+      "fact": "السلطان عبدالحميد أهداها لإمبراطور ألمانيا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mshatta_Facade"
+    },
+    {
+      "id": "jot56",
+      "category": "heritage",
+      "level": 3,
+      "text": "حجر ميشع اللي لقوه بذيبان، وين هسّا؟",
+      "answer": "باللوفر بباريس",
+      "wrong": ["بمتحف الأردن", "بلندن", "ضاع"],
+      "fact": "عمره حوالي ٢٨٠٠ سنة، والأردن بيطالب يرجع.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Mesha_Stele"
+    },
+    {
+      "id": "jot57",
+      "category": "heritage",
+      "level": 2,
+      "text": "الحروف العربية على الأغلب إجت من خط مين؟",
+      "answer": "الأنباط",
+      "wrong": ["الفراعنة", "الرومان", "الفرس"],
+      "fact": "أهل البتراء! يعني كل واتساب بيمرّ من عندهم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Arabic_script"
+    },
+    {
+      "id": "jot58",
+      "category": "geo",
+      "level": 1,
+      "text": "شط البحر الميت كم متر تحت سطح البحر؟",
+      "answer": "حوالي ٤٤٠",
+      "wrong": ["٤٠", "١٠٠", "٢٠٠٠"],
+      "fact": "أخفض يابسة بالدنيا كلها.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Dead_Sea"
+    },
+    {
+      "id": "jot59",
+      "category": "geo",
+      "level": 2,
+      "text": "كل شط الأردن على البحر الأحمر كم طوله؟",
+      "answer": "٢٦ كيلو",
+      "wrong": ["٣ كيلو", "١٥٠ كيلو", "٤٠٠ كيلو"],
+      "fact": "قصير، بس فيه العقبة. وبيكفّي!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jordan"
+    },
+    {
+      "id": "jot60",
+      "category": "heritage",
+      "level": 2,
+      "text": "مين بلّش يبني قلعة الكرك؟",
+      "answer": "الصليبيين",
+      "wrong": ["صلاح الدين", "الأنباط", "العثمانيين"],
+      "fact": "بالأربعينات من القرن الـ١٢، ومن أكبر قلاع الشام.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Kerak_Castle"
+    },
+    {
+      "id": "jot61",
+      "category": "heritage",
+      "level": 3,
+      "text": "«لورنس العرب» وين عمل مقرّه شتوية ١٩١٧؟",
+      "answer": "قلعة الأزرق",
+      "wrong": ["قلعة عجلون", "البتراء", "المدرج الروماني"],
+      "fact": "قلعة حجارها سودا، بنص الصحرا.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Qasr_al-Azraq"
+    },
+    {
+      "id": "jot62",
+      "category": "geo",
+      "level": 2,
+      "text": "أكبر محمية طبيعية بالأردن؟",
+      "answer": "ضانا",
+      "wrong": ["الشومري", "الأزرق", "دبّين"],
+      "fact": "فيها ماعز جبلي قرونه أطول من صبرك.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Dana_Biosphere_Reserve"
+    },
+    {
+      "id": "jot63",
+      "category": "geo",
+      "level": 2,
+      "text": "سارية علم العقبة، كم طولها؟",
+      "answer": "١٣٠ متر",
+      "wrong": ["٣٠ متر", "٦٠ متر", "٣٠٠ متر"],
+      "fact": "لما رفعوها سنة ٢٠٠٤ كانت أطول سارية حرّة بالعالم.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Raghadan_Flagpole"
+    },
+    {
+      "id": "jot64",
+      "category": "geo",
+      "level": 1,
+      "text": "جامع أبو درويش بالأشرفية، شو ألوانه؟",
+      "answer": "أبيض وأسود",
+      "wrong": ["أزرق وذهبي", "أخضر وأبيض", "وردي"],
+      "fact": "مربّعات زي الشطرنج، على أعلى جبل بعمّان.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Amman"
+    },
+    {
+      "id": "jot65",
+      "category": "heritage",
+      "level": 2,
+      "text": "أي مدينة أردنية بيسمّوها «بومبي الشرق الأوسط»؟",
+      "answer": "جرش",
+      "wrong": ["السلط", "الكرك", "مادبا"],
+      "fact": "من أحسن المدن الرومانية اللي ضلّت واقفة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jerash"
+    },
+    {
+      "id": "jot66",
+      "category": "heritage",
+      "level": 2,
+      "text": "قطارات سكة الحجاز بالأردن، سبعة منها لسّا بتشتغل على…؟",
+      "answer": "البخار",
+      "wrong": ["الكهربا", "الشمس", "البطارية"],
+      "fact": "توت توت… وعمرها أكبر من ستّي.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Hejaz_railway"
+    },
+    {
+      "id": "jot67",
+      "category": "food",
+      "level": 1,
+      "text": "الكنافة النابلسية، من أي مدينة أصلها؟",
+      "answer": "نابلس",
+      "wrong": ["عمّان", "دمشق", "إسطنبول"],
+      "fact": "بس مين بياكل منها أكثر؟ هون بتبلّش الهوشة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Knafeh"
+    },
+    {
+      "id": "jot68",
+      "category": "food",
+      "level": 2,
+      "text": "الفلافل على الأغلب أصلها من وين؟",
+      "answer": "مصر",
+      "wrong": ["لبنان", "تركيا", "الهند"],
+      "fact": "وهناك بيعملوها من الفول. والهوشة مسموحة!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Falafel"
+    },
+    {
+      "id": "jot69",
+      "category": "geo",
+      "level": 2,
+      "text": "من أم قيس، أي بحيرة بتشوفها بعينك؟",
+      "answer": "طبريا",
+      "wrong": ["بحيرة وان", "بحيرة ناصر", "بحيرة الأسد"],
+      "fact": "والصبحية هناك مع شاي… إشي ثاني.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Umm_Qais"
+    },
+    {
+      "id": "jot70",
+      "category": "heritage",
+      "level": 3,
+      "text": "خارطة مادبا، من كم حجر صغير كانت تقريباً؟",
+      "answer": "مليونين",
+      "wrong": ["ألفين", "٢٠ ألف", "١٠٠ ألف"],
+      "fact": "تخيّل الواحد اللي نسي حجر وقعد يعيد!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Madaba_Map"
+    },
+    {
+      "id": "jot71",
+      "category": "general",
+      "level": 1,
+      "text": "الدينار الأردني كم قرش؟",
+      "answer": "١٠٠",
+      "wrong": ["١٠", "٥٠", "١٠٠٠"],
+      "fact": "وألف فلس كمان، بس وين شفت فلس آخر مرة؟",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jordanian_dinar"
+    },
+    {
+      "id": "jot72",
+      "category": "heritage",
+      "level": 3,
+      "text": "قبّة قصر عمرة مرسوم عليها إشي ما حدا سبقهم عليه. شو هو؟",
+      "answer": "السما وأبراجها",
+      "wrong": ["خارطة العالم", "سباق خيل", "مدينة البتراء"],
+      "fact": "أقدم رسمة معروفة للسما على قبّة. وعلى سقف حمّام!",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Qasr_Amra"
+    },
+    {
+      "id": "jot73",
+      "category": "general",
+      "level": 2,
+      "text": "شركة «أرامكس» للتوصيل، وين بلّشت؟",
+      "answer": "عمّان",
+      "wrong": ["دبي", "جدة", "لندن"],
+      "fact": "سنة ١٩٨٢، وأول شركة عربية تدخل بورصة ناسداك.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Aramex"
+    },
+    {
+      "id": "jot74",
+      "category": "football",
+      "level": 1,
+      "text": "بكأس العالم ٢٠٢٦، النشامى لعبوا مع مين من هدول؟",
+      "answer": "الأرجنتين",
+      "wrong": ["البرازيل", "فرنسا", "إسبانيا"],
+      "fact": "ومعهم الجزائر والنمسا بنفس المجموعة.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_Group_J"
+    },
+    {
+      "id": "jot75",
+      "category": "football",
+      "level": 2,
+      "text": "بنصف نهائي كأس آسيا ٢٠٢٣، النشامى طلّعوا مين؟",
+      "answer": "كوريا الجنوبية",
+      "wrong": ["اليابان", "إيران", "السعودية"],
+      "fact": "وأول مرة بالتاريخ بيفوزوا عليها. وين كنت ليلتها؟",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/2023_AFC_Asian_Cup_knockout_stage"
+    },
+    {
+      "id": "jot76",
+      "category": "general",
+      "level": 2,
+      "text": "مهرجان جرش، بأي سنة بلّش؟",
+      "answer": "١٩٨١",
+      "wrong": ["١٩٥٠", "١٩٩٩", "٢٠١٠"],
+      "fact": "اسألوا الكبار مين شافوا على المدرّج.",
+      "family": true,
+      "source": "https://en.wikipedia.org/wiki/Jerash_Festival"
     }
   ]
 }
