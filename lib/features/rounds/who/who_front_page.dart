@@ -268,9 +268,9 @@ class _Page extends StatelessWidget {
   /// «مين …؟» is no question any more once somebody was chosen. What asks in
   /// another way stays as it was: the photo is the answer.
   String get _news {
-    if (!question.endsWith('؟')) return question;
-    final said = question.substring(0, question.length - 1);
-    if (question.startsWith('مين ') && chosen.isNotEmpty) return 'عرفنا $said!';
+    // What somebody asks in it, «…؟», keeps its mark.
+    final said = question.endsWith('؟') ? question.substring(0, question.length - 1) : question;
+    if (question.startsWith('مين ') && chosen.isNotEmpty) return said == question ? 'عرفنا $said' : 'عرفنا $said!';
     if (question.startsWith('أكثر ')) return 'رسمياً: $said';
     return question;
   }
