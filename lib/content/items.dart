@@ -39,7 +39,7 @@ class TriviaItem implements ContentItem {
       pack: pack,
       source: j['source'] as String?,
       level: j['level'] as int? ?? 2,
-      fact: j['fact'] as String?,
+      fact: j['fact'] == null ? null : ourDigits(j['fact'] as String),
     );
   }
 

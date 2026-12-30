@@ -45,6 +45,26 @@ void main() {
     expect(files.most, contentFiles().where((name) => ContentKind.values.any((kind) => name.startsWith('${kind.file}_'))).length);
   });
 
+  test('a number is written 1 2 3, whichever keyboard it comes from', () async {
+    final files = Files({
+      '$dir/trivia_base.json': spoiled(
+        'trivia_base.json',
+        (j) => j
+          ..['text'] = 'كم صار عمره سنة ١٩٨٥؟'
+          ..['answer'] = '٢٠'
+          ..['wrong'] = ['٥٪', '٢٫٥', '١٬٠٠٠']
+          ..['fact'] = 'غلبوهم ٣-١.',
+      ),
+    });
+    final q = (await QuestionBank.loadBundled(files)).of(ContentKind.trivia)[3];
+    expect((q.text, q.answer, q.wrong.join(' '), q.fact), ('كم صار عمره سنة 1985؟', '20', '5% 2.5 1,000', 'غلبوهم 3-1.'));
+    expect(plain('سنة ١٩٨٥'), plain('سنة 1985'));
+    expect([
+      for (final MapEntry(key: name, value: json) in allContent().entries)
+        if (jsonEncode(json) case final all when ourDigits(all) != all) name,
+    ], isEmpty);
+  });
+
   // What a slip of the pen can do to an item so that it can't be played.
   final slips = <(String, String, void Function(Map<String, dynamic>))>[
     ('trivia_base.json', 'no question', (j) => j.remove('text')),

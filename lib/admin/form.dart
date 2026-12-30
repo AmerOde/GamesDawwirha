@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../content/content_file.dart';
 import '../core/times.dart';
 import 'content.dart';
 import 'fields.dart';
@@ -271,15 +272,8 @@ class _TextBox extends StatelessWidget {
 
 /// The number that is written, in any digits.
 num? numberIn(String text) {
-  final latin = String.fromCharCodes([
-    for (final c in text.trim().runes)
-      switch (c) {
-        >= 0x660 && <= 0x669 => c - 0x660 + 0x30,
-        0x66B => 0x2E,
-        _ => c,
-      },
-  ]);
-  return int.tryParse(latin) ?? double.tryParse(latin);
+  final ours = ourDigits(text.trim());
+  return int.tryParse(ours) ?? double.tryParse(ours);
 }
 
 class _Choice extends StatelessWidget {

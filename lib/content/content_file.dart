@@ -53,9 +53,18 @@ void must(bool ok, String otherwise) {
   if (!ok) throw FormatException(otherwise);
 }
 
+/// [text] with its numbers written 1 2 3, as in the rest of the game. An Arabic
+/// keyboard writes ١ ٢ ٣, and «1985» in one question next to «١٩٧٥» in the next
+/// one looks like two games.
+String ourDigits(String text) => text.replaceAllMapped(_theirDigits, (m) => '0123456789%.,'[m[0]!.codeUnitAt(0) - 0x660]);
+
+/// The digits and, right after them, the signs for percent, decimals and
+/// thousands.
+final _theirDigits = RegExp('[\u0660-\u066C]');
+
 /// [text] without what may change between two spellings of it, to tell whether
 /// two texts say the same.
-String plain(String text) => text
+String plain(String text) => ourDigits(text)
     .replaceAll(RegExp('[\u064B-\u0652\u0640]'), '')
     .replaceAll(RegExp('[أإآ]'), 'ا')
     .replaceAll('ة', 'ه')
@@ -71,12 +80,12 @@ extension ItemJson on Map<String, dynamic> {
   String text(String key) {
     final v = this[key];
     must(v is String && v.trim().isNotEmpty, '"$key" ناقص أو فاضي');
-    return v as String;
+    return ourDigits(v as String);
   }
 
   /// Texts that all say something, and no two of them the same.
   List<String> texts(String key) {
-    final all = _listOf<String>(key);
+    final all = _listOf<String>(key).map(ourDigits).toList();
     must(all.every((t) => t.trim().isNotEmpty), 'في نص فاضي بـ"$key"');
     must(all.toSet().length == all.length, 'نفس النص مكتوب مرتين بـ"$key"');
     return all;

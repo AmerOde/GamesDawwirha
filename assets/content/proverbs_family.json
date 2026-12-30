@@ -27,7 +27,7 @@
     {"id": "fmp22", "region": "mothers", "start": "هذا الكيس…", "end": "لا ترميه", "meaning": "كيس فيه أكياس، وكل كيس فيه أكياس.", "family": true},
     {"id": "fmp23", "region": "mothers", "start": "أول ما توصل…", "end": "كلّمني", "meaning": "نسيت مرة… ووصل الخبر للسفارة.", "family": true},
     {"id": "fmp24", "region": "mothers", "start": "لما يصير عندك عيال…", "end": "بتفهمني", "meaning": "صار عندي… وفهمت، واعتذرت.", "family": true},
-    {"id": "fmp25", "region": "mothers", "start": "البس جاكيتك…", "end": "الجو غدّار", "meaning": "والحرارة برّا ٣٥.", "family": true},
+    {"id": "fmp25", "region": "mothers", "start": "البس جاكيتك…", "end": "الجو غدّار", "meaning": "والحرارة برّا 35.", "family": true},
     {"id": "fmp26", "region": "mothers", "start": "ادرس أول…", "end": "وبعدين العب", "meaning": "ولليوم أنتظر «بعدين».", "family": true},
     {"id": "fmp27", "region": "mothers", "start": "عندي إيدين…", "end": "مو عشر", "meaning": "وأنا كنت أحسبها عشر!", "family": true},
     {"id": "fmp28", "region": "mothers", "start": "عيب…", "end": "قدّام الضيوف", "meaning": "راحوا الضيوف… وبدا الحساب.", "family": true},

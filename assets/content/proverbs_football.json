@@ -21,9 +21,9 @@
     {"id": "fbp15", "region": "pitch", "start": "ثلاث نقاط…", "end": "ونروّح", "meaning": "الأداء الحلو نتركه للمحلّلين.", "family": true},
     {"id": "fbp16", "region": "pitch", "start": "اللي يضيّع كثير…", "end": "يندم آخر المباراة", "meaning": "اسألوا أي مهاجم شفتوه يبكي.", "family": true},
     {"id": "fbp17", "region": "pitch", "start": "نلعب على الفوز…", "end": "والتعادل ما يزعّل", "meaning": "كلام المدرّب قبل ما يخسر ثلاثة.", "family": true},
-    {"id": "fbp18", "region": "pitch", "start": "الاسم الكبير…", "end": "ما يلعب لحاله", "meaning": "الفريق ١١، والباقي على أمه.", "family": true},
+    {"id": "fbp18", "region": "pitch", "start": "الاسم الكبير…", "end": "ما يلعب لحاله", "meaning": "الفريق 11، والباقي على أمه.", "family": true},
     {"id": "fbp19", "region": "pitch", "start": "الدربي…", "end": "ما له كبير", "meaning": "لا ترتيب ينفع ولا تاريخ يشفع.", "family": true},
-    {"id": "fbp20", "region": "pitch", "start": "الجمهور هو…", "end": "اللاعب رقم ١٢", "meaning": "والوحيد اللي ما ياخذ راتب.", "family": true},
+    {"id": "fbp20", "region": "pitch", "start": "الجمهور هو…", "end": "اللاعب رقم 12", "meaning": "والوحيد اللي ما ياخذ راتب.", "family": true},
     {"id": "fbp21", "region": "pitch", "start": "لعبنا حلو…", "end": "بس الحظ ما ساعدنا", "meaning": "أقولها كل ما خسرت بالبلوت.", "family": true},
     {"id": "fbp22", "region": "pitch", "start": "الهدف جا…", "end": "بوقت قاتل", "meaning": "قتلني أنا، مو الفريق الثاني.", "family": true}
   ]

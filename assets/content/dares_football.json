@@ -4,7 +4,7 @@
   "version": 2,
   "_note": "باقة الكورة: world, Gulf and Arab football. Trivia sourced.",
   "items": [
-    {"id": "fbd01", "emoji": "🎙️", "kind": "present", "text": "علّق على آخر ٣٠ ثانية من مباراة وهمية بحماس", "family": true},
+    {"id": "fbd01", "emoji": "🎙️", "kind": "present", "text": "علّق على آخر 30 ثانية من مباراة وهمية بحماس", "family": true},
     {"id": "fbd02", "emoji": "⚽", "kind": "mimic", "text": "قلّد احتفال لاعب مشهور والقعدة تخمّن مين", "family": true},
     {"id": "fbd03", "emoji": "🟨", "kind": "act", "text": "اعطِ «بطاقة صفراء» لواحد بالقعدة واشرح السبب", "family": true},
     {"id": "fbd04", "emoji": "🧤", "kind": "act", "text": "مثّل حارس يصدّ ضربة جزاء بالسلو موشن", "family": true},
@@ -24,7 +24,7 @@
     {"id": "fbd18", "emoji": "🔁", "kind": "act", "text": "اطلع «تبديل» وأنت زعلان من المدرّب، واقعد بمكان ثاني", "family": true},
     {"id": "fbd19", "emoji": "🍵", "kind": "present", "text": "اشرح التسلل باستخدام الكاسات اللي قدامك", "family": true},
     {"id": "fbd20", "emoji": "🐌", "kind": "move", "text": "سجّل هدف بالتصوير البطيء، واحتفل فيه بعد", "family": true},
-    {"id": "fbd21", "emoji": "🧾", "kind": "race", "text": "سمِّ ٥ أندية بـ١٠ ثواني", "family": true},
+    {"id": "fbd21", "emoji": "🧾", "kind": "race", "text": "سمِّ 5 أندية بـ10 ثواني", "family": true},
     {"id": "fbd22", "emoji": "✍️", "kind": "present", "text": "وقّع «عقد احتراف» مع واحد من القعدة، واقرا عليه الشروط", "family": true},
     {"id": "fbd23", "emoji": "🤝", "kind": "serve", "text": "سلّم على القعدة واحد واحد مثل قبل المباراة", "family": true},
     {"id": "fbd24", "emoji": "🩹", "kind": "act", "text": "امشِ لين الباب كأن رجلك انصابت، وارجع كأن ما صار شي", "family": true},
