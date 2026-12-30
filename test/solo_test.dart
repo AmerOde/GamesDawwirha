@@ -307,6 +307,22 @@ void main() {
     expect(t.game.strayWords(mothers.first, 8).take(6), unorderedEquals(said), reason: 'then those of the others');
   });
 
+  test('سلّوم finishes a proverb with the end of one that is not asked: he gives none away', () {
+    for (var seed = 0; seed < 40; seed++) {
+      final t = evening(seed), asked = t.game.drawProverbs();
+      for (final p in asked) {
+        final end = t.game.wrongEnd(p, asked);
+        expect(end, contains(' '));
+        expect([for (final a in asked) a.end], isNot(contains(end)));
+      }
+    }
+    // Football goes with football.
+    final pitch = [for (var i = 0; i < 6; i++) ProverbItem(id: 'k$i', region: 'pitch', start: 'الكورة $i', end: 'ملعب$i هدف$i', meaning: 'معنى', pack: 'base')];
+    final t = evening(3, of: bank({ContentKind.proverbs: pitch}));
+    expect(t.game.wrongEnd(pitch.first, pitch.take(5).toList()), pitch.last.end);
+    expect(t.game.wrongEnd(pitch.first, pitch), startsWith('كلمة'), reason: 'none of its kind is left');
+  });
+
   group('the record', () {
     test('two evenings won bring the next of him, and the next evening is against that one', () {
       var r = const SoloRecord();

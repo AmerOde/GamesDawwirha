@@ -144,8 +144,7 @@ class _SoloProverbViewState extends ConsumerState<SoloProverbView> with SoloTabl
         shake.shake();
       }
       if (!_his.right) {
-        final other = _items.firstWhere((p) => p != _p).end;
-        tell('أنا كمّلته: «${_p.start.replaceAll('…', '')} $other» 🙈', HostMood.puzzled);
+        tell('أنا كمّلته: «${_p.start.replaceAll('…', '')} ${solo.wrongEnd(_p, _items)}» 🙈', HostMood.puzzled);
       } else {
         say(_whole ? SoloLines.both : SoloLines.onlyMe, _whole ? HostMood.thumbsUp : HostMood.celebrating);
       }

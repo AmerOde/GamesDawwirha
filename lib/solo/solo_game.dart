@@ -304,6 +304,22 @@ class SoloController extends Notifier<SoloState?> {
     ].take(count).toList();
   }
 
+  /// The end of another proverb, for سلّوم to finish [item] with: one of its own
+  /// kind, if there is any. Never one of [these]: some of them are still to
+  /// come, and he would give the end away.
+  String wrongEnd(ProverbItem item, List<ProverbItem> these) {
+    final others = [
+      for (final p in _bank.of(ContentKind.proverbs))
+        if (!these.contains(p) && p.end.contains(' ')) p,
+    ];
+    final alike = [
+      for (final p in others)
+        if (p.region == item.region) p,
+    ];
+    final from = alike.isEmpty ? others : alike;
+    return (from.isEmpty ? item : from[_rnd.nextInt(from.length)]).end;
+  }
+
   // Flow ----------------------------------------------------------------
 
   void beginRound() {
