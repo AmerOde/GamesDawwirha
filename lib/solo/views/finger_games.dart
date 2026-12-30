@@ -540,39 +540,44 @@ class _RingHatsState extends State<RingHats> with SingleTickerProviderStateMixin
   Widget _hat(int hat) {
     final up = _up.contains(hat);
     final picture = ArtImage(GameArt.topHat, height: _wide);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _pick(hat),
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          // Its shadow stays on the board.
-          Positioned(
-            bottom: 12,
-            child: Container(
-              width: _wide * .92,
-              height: 20,
-              decoration: const BoxDecoration(color: Color(0x47000000), borderRadius: BorderRadius.all(Radius.elliptical(60, 14))),
+    return Semantics(
+      button: true,
+      enabled: _at == _Hats.asked,
+      label: const ['القبعة اليسار', 'القبعة الوسطى', 'القبعة اليمين'][_place[hat]],
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _pick(hat),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            // Its shadow stays on the board.
+            Positioned(
+              bottom: 12,
+              child: Container(
+                width: _wide * .92,
+                height: 20,
+                decoration: const BoxDecoration(color: Color(0x47000000), borderRadius: BorderRadius.all(Radius.elliptical(60, 14))),
+              ),
             ),
-          ),
-          if (hat == _ring && (up || _at == _Hats.shown || _at == _Hats.done)) const Positioned(bottom: 14, child: _Ring()),
-          AnimatedSlide(
-            offset: Offset(0, up ? -.62 : 0),
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutBack,
-            child: AnimatedRotation(
-              turns: up ? -.06 : 0,
+            if (hat == _ring && (up || _at == _Hats.shown || _at == _Hats.done)) const Positioned(bottom: 14, child: _Ring()),
+            AnimatedSlide(
+              offset: Offset(0, up ? -.62 : 0),
               duration: const Duration(milliseconds: 300),
-              child: _at == _Hats.asked
-                  ? picture.restless(
-                      (a) => a.scaleXY(begin: 1, end: 1.06, duration: 420.ms, curve: Curves.easeInOut),
-                      delay: (120 * hat).ms,
-                    )
-                  : picture,
+              curve: Curves.easeOutBack,
+              child: AnimatedRotation(
+                turns: up ? -.06 : 0,
+                duration: const Duration(milliseconds: 300),
+                child: _at == _Hats.asked
+                    ? picture.restless(
+                        (a) => a.scaleXY(begin: 1, end: 1.06, duration: 420.ms, curve: Curves.easeInOut),
+                        delay: (120 * hat).ms,
+                      )
+                    : picture,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

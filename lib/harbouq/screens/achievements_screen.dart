@@ -246,7 +246,7 @@ class _Stats extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = progress;
     final answered = p.stat(Stat.correct) + p.stat(Stat.wrong);
-    final accuracy = answered == 0 ? '—' : '${(100 * p.stat(Stat.correct) / answered).round()}٪';
+    final accuracy = answered == 0 ? '—' : '${(100 * p.stat(Stat.correct) / answered).round()}%';
     Widget art(String file) => ArtImage(file, height: _Stat.high);
     final tiles = [
       _Stat(Medal.icon(Icons.check_rounded, size: 34, look: SlabLook.right), 'أجوبة صح', '${p.stat(Stat.correct)}'),

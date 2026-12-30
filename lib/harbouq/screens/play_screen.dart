@@ -529,7 +529,7 @@ class _HarbouqPlayScreenState extends ConsumerState<HarbouqPlayScreen> {
     return _Briefing(
       game: widget.game,
       facts: [
-        _Fact(head: const TokenRow.heart(size: 22), text: level.lives == 3 ? '3 قلوب' : '${level.lives} قلوب'),
+        _Fact(head: const TokenRow.heart(size: 22), text: '${level.lives} قلوب'),
         _Fact(art: GameArt.bigTrophy, text: run.most == 0 ? 'أول مرة' : 'رقمك ${run.most}'),
       ],
     );

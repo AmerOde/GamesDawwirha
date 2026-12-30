@@ -448,7 +448,8 @@ void main() {
       (p, _) = p.finishDaily(20261214, 20261213, r);
       expect(p.dailyStreak, 1);
       expect(p.stat(Stat.bestDaily), 2);
-      expect(dailyShareText(day: 20261210, marks: '✅✅❌', score: 300, streak: 2), contains('✅✅❌'));
+      final shared = dailyShareText(day: 20261210, marks: '✅✅❌', score: 300, streak: 2);
+      expect(shared, allOf(contains('✅✅❌'), contains('🔥 يومين ورا بعض')));
     });
   });
 

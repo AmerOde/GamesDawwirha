@@ -34,6 +34,9 @@ String count(int n, String one, String two, String few) => switch (n) {
   _ => '$n $one',
 };
 
+/// "يومين ورا بعض"، "3 أيام ورا بعض".
+String daysInARow(int n) => '${count(n, 'يوم', 'يومين', 'أيام')} ورا بعض';
+
 String _times(int n) => count(n, 'مرة', 'مرتين', 'مرات');
 
 /// Titles in priority order: the first ones are the funniest, so they get

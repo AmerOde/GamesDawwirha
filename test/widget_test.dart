@@ -636,6 +636,15 @@ void main() {
         ['كلمة', 'كلمتين', '5 كلمات', '11 كلمة'],
       );
     });
+
+    test('days in a row are counted the way people say it', () {
+      expect(
+        [
+          for (final n in [2, 3, 10, 11]) daysInARow(n),
+        ],
+        ['يومين ورا بعض', '3 أيام ورا بعض', '10 أيام ورا بعض', '11 يوم ورا بعض'],
+      );
+    });
   });
 
   group('✋ ⚔️ 💰', () {

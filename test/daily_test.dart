@@ -95,7 +95,7 @@ void main() {
       final a = DailyAttempt(p)..hint();
       expect(a.guess(p.letters), isTrue);
       expect(a.squares, '🟥🟩⬜⬜⬜');
-      expect(shareText(a, 9, 3), contains('#10'));
+      expect(shareText(a, 9, 3), allOf(contains('#10'), contains('🔥 3 أيام ورا بعض')));
       expect(shareText(a, 9, 3), isNot(contains(p.answer)), reason: 'no spoilers');
     });
 

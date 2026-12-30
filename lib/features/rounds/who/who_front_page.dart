@@ -476,7 +476,7 @@ class _Votes extends StatelessWidget {
                 children: [
                   Text('${r.top}', style: AppText.logo.copyWith(fontSize: 50, height: 1, color: const Color(0xFFD8323E))),
                   const SizedBox(width: 7),
-                  Text(chosen.length > 1 ? 'لكل واحد\nمن ${r.total} أصوات' : 'أصوات\nمن ${r.total}', style: small),
+                  Text(chosen.length > 1 ? 'لكل واحد\nمن ${_count(r.total)}' : 'أصوات\nمن ${r.total}', style: small),
                 ],
               ),
             ),

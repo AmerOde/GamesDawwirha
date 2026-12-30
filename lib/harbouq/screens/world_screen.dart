@@ -10,6 +10,7 @@ import '../../core/remote_control.dart';
 import '../../core/sfx.dart';
 import '../../core/theme.dart';
 import '../../features/host/salloum.dart' show Talk;
+import '../../game/titles.dart' show count, daysInARow;
 import '../../widgets/art_image.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
@@ -212,7 +213,7 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                         child: _Shortcut(
                           art: GameArt.daily,
                           title: 'تحدي اليوم',
-                          sub: played ? (p.dailyStreak > 1 ? '${p.dailyStreak} أيام ورا بعض' : 'خلصته اليوم') : 'خمس ألغاز',
+                          sub: played ? (p.dailyStreak > 1 ? daysInARow(p.dailyStreak) : 'خلصته اليوم') : 'خمس ألغاز',
                           color: const Color(0xFFE0701C),
                           hot: !played,
                           done: played,
@@ -236,9 +237,7 @@ class _HarbouqWorldScreenState extends ConsumerState<HarbouqWorldScreen> {
                             ? 'تحدّاهم'
                             : p.friends.length == 1
                             ? 'صاحب واحد'
-                            : p.friends.length == 2
-                            ? 'صاحبين'
-                            : '${p.friends.length} أصحاب',
+                            : count(p.friends.length, 'صاحب', 'صاحبين', 'أصحاب'),
                         color: const Color(0xFFC4314F),
                         onTap: () => _go(const HarbouqFriendsScreen()),
                       ),

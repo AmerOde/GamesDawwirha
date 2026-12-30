@@ -481,7 +481,8 @@ class _HarbouqResultScreenState extends ConsumerState<HarbouqResultScreen> {
       if (reward.times > 1) Loot(art: GameArt.gift, text: 'الخبرة ×${reward.times}'),
       if (reward.newStars > 0) Loot(head: const TokenRow.star(size: 25), text: '\u2066+${reward.newStars}\u2069'),
       if (reward.chest > 0) Loot(look: SlabLook.gold, art: GameArt.chest, text: '${reward.chest} عدسات من الصندوق'),
-      if (reward.lenses - reward.chest - _ofGifts(reward) case final more when more > 0) Loot(art: GameArt.magnifier, text: '\u2066+$more\u2069 عدسة'),
+      if (reward.lenses - reward.chest - _ofGifts(reward) case final more when more > 0)
+        Loot(art: GameArt.magnifier, text: '\u2066+$more\u2069 ${more >= 3 && more <= 10 ? 'عدسات' : 'عدسة'}'),
       if (_plain && reward.newBest && !reward.firstClear && widget.result.passed) Loot(art: GameArt.medal(1), text: 'أفضل نتيجة'),
       if (_reached case final level?)
         Loot(
@@ -543,7 +544,7 @@ class _Facts extends StatelessWidget {
       children: [
         Row(
           children: [
-            run ? fact(GameArt.brain, 'ألغاز محلولة', '${result.correct}') : fact(GameArt.magnifier, 'الدقة', '${(result.accuracy * 100).round()}٪'),
+            run ? fact(GameArt.brain, 'ألغاز محلولة', '${result.correct}') : fact(GameArt.magnifier, 'الدقة', '${(result.accuracy * 100).round()}%'),
             line,
             fact(GameArt.hourglass, 'الوقت', _time),
             line,

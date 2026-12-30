@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/numbers.dart';
 import '../../core/remote.dart';
 import '../../core/remote_control.dart';
+import '../../game/titles.dart' show daysInARow;
 import '../engine/content.dart';
 import '../engine/progress.dart';
 import '../engine/scoring.dart';
@@ -60,7 +61,7 @@ String dailyShareText({required int day, required String marks, required int sco
   return [
     '🕵️ تحدي حربوق اليومي • $d',
     marks,
-    '🏆 $score نقطة${streak > 1 ? ' • 🔥 $streak أيام ورا بعض' : ''}',
+    '🏆 $score نقطة${streak > 1 ? ' • 🔥 ${daysInARow(streak)}' : ''}',
     'تقدر تغلبني؟ العبها في دوّرها ← عالم حربوق',
   ].join('\n');
 }

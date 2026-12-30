@@ -8,6 +8,7 @@ import '../content/content_file.dart';
 import '../content/release/content_control.dart';
 import '../core/numbers.dart';
 import '../core/saves.dart';
+import '../game/titles.dart' show daysInARow;
 
 /// 🔍 لغز اليوم: one puzzle a day, the same for everyone. سلّوم gives up to
 /// five clues, hardest first; the answer is spelled from letter tiles.
@@ -250,7 +251,7 @@ class DailyStore {
 /// The text shared after playing: no spoilers, just the squares.
 String shareText(DailyAttempt a, int day, int streak) {
   final head = a.outcome == DailyOutcome.won ? '🔍 لغز اليوم #${day + 1}: حلّيته من التلميح ${a.revealed}' : '🔍 لغز اليوم #${day + 1}: غلبني 😅';
-  return [head, a.squares, if (streak > 1) '🔥 $streak أيام ورا بعض', 'دوّرها 🎉'].join('\n');
+  return [head, a.squares, if (streak > 1) '🔥 ${daysInARow(streak)}', 'دوّرها 🎉'].join('\n');
 }
 
 /// A puzzle's place in the file is its day. One that can't be played keeps its

@@ -13,6 +13,7 @@ import '../../features/host/host_lines.dart';
 import '../../features/host/salloum.dart';
 import '../../features/rounds/round_widgets.dart';
 import '../../game/game_controller.dart' show Standing;
+import '../../game/titles.dart' show count;
 import '../../harbouq/engine/progress.dart';
 import '../../harbouq/widgets/level_up.dart';
 import '../../harbouq/widgets/rank_plate.dart';
@@ -261,14 +262,18 @@ class _SoloWinnerViewState extends ConsumerState<SoloWinnerView> with SingleTick
       else if (next != null && left > 0)
         come(_note('🔒 ${next.full} ينتظرك: ${left == 1 ? 'فوز واحد وتوصله' : 'فوزين وتوصله'}'))
       else if (next == null && _won)
-        come(_note('👑 غلبت الأسطورة ${_record.tally(game.form).won == 1 ? 'لأول مرة! اسمك صار بالتاريخ' : '${_record.tally(game.form).won} مرات!'}')),
+        come(
+          _note(
+            '👑 غلبت الأسطورة ${_record.tally(game.form).won == 1 ? 'لأول مرة! اسمك صار بالتاريخ' : '${count(_record.tally(game.form).won, 'مرة', 'مرتين', 'مرات')}!'}',
+          ),
+        ),
       if ((_reward, _store) case (final reward?, final store?)) come(_Worth(reward: reward, progress: store.progress)),
       come(
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 10,
           children: [
-            _tile('${game.right}', 'مرة نجحت', AppColors.turquoise),
+            _tile('${game.right}', game.right >= 3 && game.right <= 10 ? 'مرات نجحت' : 'مرة نجحت', AppColors.turquoise),
             _tile('${game.bestStreak}', 'ورا بعض', AppColors.orange),
             _tile('${_record.best}', game.mine >= _record.best && game.mine > 0 ? 'رقم جديد!' : 'أعلى نقاطك', AppColors.gold),
           ],
