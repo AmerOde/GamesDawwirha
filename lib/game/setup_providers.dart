@@ -7,6 +7,7 @@ import '../core/numbers.dart';
 import '../widgets/portrait_frame.dart';
 import 'game_controller.dart';
 import 'models.dart';
+import 'names.dart';
 import 'party_store.dart';
 
 /// The players around the phone, remembered from one سهرة to the next.
@@ -38,19 +39,25 @@ class RosterController extends Notifier<List<Player>> {
 
   bool get isFull => state.length >= PartyNumbers.maxPlayers;
 
-  /// The look the next player gets unless they pick one.
-  ({String emoji, String? avatar, Color color}) get nextLook {
+  /// The look that the next player gets unless they pick one. Their portrait
+  /// goes with their [name]; when none of those is left, they get an emoji.
+  ({String emoji, String? avatar, Color color}) lookFor(String name) {
     final usedEmoji = state.map((p) => p.emoji).toSet();
     final usedColor = state.map((p) => p.color).toSet();
-    final usedAvatar = state.map((p) => p.portrait).toSet();
+    final face = Face.of(name);
     return (
       emoji: playerEmojis.firstWhere((e) => !usedEmoji.contains(e), orElse: () => playerEmojis.first),
-      avatar: playerAvatars.where((a) => !usedAvatar.contains(a)).firstOrNull,
+      avatar: _freePortraits.where((a) => face == null || Face.on(a) == face).firstOrNull,
       color: playerColors.firstWhere((c) => !usedColor.contains(c), orElse: () => playerColors.first),
     );
   }
 
-  /// Adds a player with the picked look, or the first free one. A picked
+  Iterable<String> get _freePortraits => playerAvatars.where((a) => state.every((p) => p.portrait != a));
+
+  /// The portraits that the next player may start with, whatever their name.
+  Set<String> get nextPortraits => {for (final face in Face.values) ..._freePortraits.where((a) => Face.on(a) == face).take(1)};
+
+  /// Adds a player with the picked look, or with [lookFor] them. A picked
   /// [emoji] means no portrait. Returns an error message for the UI, or
   /// null when added.
   String? add(String rawName, {String? avatar, String? emoji}) {
@@ -59,7 +66,7 @@ class RosterController extends Notifier<List<Player>> {
     if (name.length > NameNumbers.player) return 'الاسم طويل شوي، اختصره';
     if (isFull) return 'الحد ${PartyNumbers.maxPlayers} لاعبين';
     if (state.any((p) => p.name == name)) return 'الاسم موجود، ميّزه بحرف';
-    final look = nextLook;
+    final look = lookFor(name);
     final portrait = avatar == null ? null : PortraitFrame.split(avatar).$1;
     final taken = state.any((p) => (portrait != null && p.portrait == portrait) || (emoji != null && p.emoji == emoji));
     state = [

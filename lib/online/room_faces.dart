@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../game/models.dart';
+import '../game/names.dart';
 import '../widgets/medal.dart';
 import '../widgets/player_avatar.dart';
 import '../widgets/slab.dart';
@@ -17,9 +18,18 @@ abstract final class RoomFaces {
   /// All there is to pick from, the portraits first.
   static const all = [..._signs, ...playerEmojis];
 
-  /// For somebody who hasn't picked one yet. Friends who all leave it at that
-  /// still don't look alike.
-  static String any() => _signs[Random().nextInt(_signs.length)];
+  /// A portrait for somebody called [name] who hasn't picked one yet. Friends
+  /// who all leave it at that still don't look alike.
+  static String any([String name = '']) {
+    final fitting = _signs.where((sign) => fits(sign, name)).toList();
+    return fitting[Random().nextInt(fitting.length)];
+  }
+
+  /// Whether [sign] goes with somebody called [name]. An emoji always does.
+  static bool fits(String sign, String name) {
+    final face = Face.of(name), art = portrait(sign);
+    return face == null || art == null || Face.on(art) == face;
+  }
 
   /// The portrait that [sign] stands for; null when it is just an emoji.
   static String? portrait(String sign) => switch (_signs.indexOf(sign)) {

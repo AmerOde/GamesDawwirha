@@ -15,6 +15,7 @@ import '../../game/setup_providers.dart';
 import '../../harbouq/engine/progress.dart';
 import '../../harbouq/engine/ranks.dart';
 import '../../solo/solo_setup.dart';
+import '../../widgets/ahead.dart';
 import '../../widgets/background_theme.dart';
 import '../../widgets/big_button.dart';
 import '../../widgets/game_icon.dart';
@@ -69,10 +70,30 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
   /// The group before «امسح الكل», until someone new is added.
   List<Player>? _cleared;
 
-  /// The look picked for the next player before adding them (null: the
-  /// first free one).
+  /// The look picked for the next player before adding them (null: the one
+  /// that goes with their name).
   String? _newAvatar;
   String? _newEmoji;
+
+  /// The look of whoever is called [name], if they are added now.
+  ({String emoji, String? avatar, Color color}) _lookOf(String name) {
+    final free = ref.read(rosterProvider.notifier).lookFor(name);
+    return (emoji: _newEmoji ?? free.emoji, avatar: _newEmoji != null ? null : _newAvatar ?? free.avatar, color: free.color);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _ahead();
+  }
+
+  /// The pictures that the next name may bring.
+  void _ahead() => Ahead.read(context, [
+    for (final face in ref.read(rosterProvider.notifier).nextPortraits) ...[
+      PlayerAvatar.picture(context, face, _NameField.portrait),
+      if (widget.against != null) AssetImage(face),
+    ],
+  ]);
 
   @override
   void dispose() {
@@ -165,14 +186,14 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
     }
   }
 
-  /// The next player's look, picked before typing their name.
+  /// The next player's look, picked before adding them.
   Future<void> _pickNew() async {
     final roster = ref.read(rosterProvider);
-    final look = ref.read(rosterProvider.notifier).nextLook;
+    final look = _lookOf(_name.text);
     final picked = await _chooseLook(
       title: 'اختار صورتك',
-      emoji: _newEmoji ?? look.emoji,
-      avatar: _newEmoji != null ? null : _newAvatar ?? look.avatar,
+      emoji: look.emoji,
+      avatar: look.avatar,
       color: look.color,
       taken: roster.map((x) => x.emoji).toSet(),
       takenArt: roster.map((x) => x.portrait).toSet(),
@@ -206,14 +227,13 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(rosterProvider, (_, _) => _ahead());
     final roster = ref.watch(rosterProvider), against = widget.against;
     final solo = roster.isNotEmpty && (against != null || roster.length == 1 && ref.watch(remoteProvider).isOn(Part.solo));
     final ready = solo || roster.length >= PartyNumbers.minPlayers;
     // The very first name, for an evening against him.
     final first = against != null && roster.isEmpty;
     final full = roster.length >= PartyNumbers.maxPlayers;
-    final free = ref.read(rosterProvider.notifier).nextLook;
-    final next = (emoji: _newEmoji ?? free.emoji, avatar: _newEmoji != null ? null : _newAvatar ?? free.avatar, color: free.color);
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: NightBackground(
@@ -248,7 +268,21 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                   enabled: !full,
                   onSubmit: _add,
                   onLook: _pickNew,
-                  look: PlayerAvatar(emoji: next.emoji, avatar: next.avatar, color: next.color, size: _NameField.portrait),
+                  look: ValueListenableBuilder(
+                    valueListenable: _name,
+                    builder: (_, typed, _) {
+                      final look = _lookOf(typed.text);
+                      return _Turning(
+                        child: PlayerAvatar(
+                          key: ValueKey(look.avatar ?? look.emoji),
+                          emoji: look.emoji,
+                          avatar: look.avatar,
+                          color: look.color,
+                          size: _NameField.portrait,
+                        ),
+                      );
+                    },
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Expanded(
@@ -270,7 +304,10 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                           if (first)
                             ValueListenableBuilder(
                               valueListenable: _name,
-                              builder: (_, typed, _) => _Against(name: typed.text.trim(), emoji: next.emoji, avatar: next.avatar),
+                              builder: (_, typed, _) {
+                                final look = _lookOf(typed.text);
+                                return _Against(name: typed.text.trim(), emoji: look.emoji, avatar: look.avatar);
+                              },
                             ),
                           if (roster.isEmpty && _cleared != null) ...[
                             PressSlab(
@@ -384,13 +421,8 @@ class _Against extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 260),
-                    transitionBuilder: (child, a) => ScaleTransition(
-                      scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
-                      alignment: Alignment.bottomCenter,
-                      child: FadeTransition(opacity: a, child: child),
-                    ),
+                  child: _Turning(
+                    from: Alignment.bottomCenter,
                     child: PlayerBust(key: ValueKey(avatar ?? emoji), emoji: emoji, avatar: avatar, high: _high, flip: true),
                   ),
                 ),
@@ -416,6 +448,27 @@ class _Against extends StatelessWidget {
         ],
       ),
     ],
+  );
+}
+
+/// The picture of whoever is being written down: another name, and another one
+/// pops up in its place.
+class _Turning extends StatelessWidget {
+  const _Turning({this.from = Alignment.center, required this.child});
+  final Alignment from;
+
+  /// Its key says which one it is.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 260),
+    transitionBuilder: (child, a) => ScaleTransition(
+      scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+      alignment: from,
+      child: FadeTransition(opacity: a, child: child),
+    ),
+    child: child,
   );
 }
 

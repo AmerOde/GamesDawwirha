@@ -54,6 +54,10 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   late final Player? _first = ref.read(rosterProvider).firstOrNull;
   late final _name = TextEditingController(text: _first?.name ?? '');
   late String _face = _first == null ? RoomFaces.any() : RoomFaces.signOf(_first.portrait) ?? _first.emoji;
+
+  /// The face was picked by hand. One that does not go with the name it came
+  /// with must have been, so it stays too.
+  bool _picked = false;
   final _faces = ScrollController();
   final _code = TextEditingController();
   final _codeFocus = FocusNode();
@@ -69,12 +73,14 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
   @override
   void initState() {
     super.initState();
+    _picked = !RoomFaces.fits(_face, _name.text);
     _showFace();
     OnlineMe.load().then((me) {
       if (me == null || !mounted || _touched) return;
       setState(() {
         _name.text = me.name;
         if (RoomFaces.all.contains(me.emoji)) _face = me.emoji;
+        _picked = !RoomFaces.fits(_face, me.name);
       });
       _showFace();
     });
@@ -92,6 +98,17 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
     _code.dispose();
     _codeFocus.dispose();
     super.dispose();
+  }
+
+  /// Another name is being typed: a face that nobody picked goes with it.
+  void _onName() {
+    final other = !_picked && !RoomFaces.fits(_face, _name.text);
+    setState(() {
+      _touched = true;
+      _error = null;
+      if (other) _face = RoomFaces.any(_name.text);
+    });
+    if (other) _showFace();
   }
 
   bool _checkName() {
@@ -195,14 +212,11 @@ class _OnlineScreenState extends ConsumerState<OnlineScreen> {
                       name: _name,
                       face: _face,
                       faces: _faces,
-                      onName: () => setState(() {
-                        _touched = true;
-                        _error = null;
-                      }),
+                      onName: _onName,
                       onFace: (f) {
                         Sfx.instance.play(Sound.pop);
                         setState(() {
-                          _touched = true;
+                          _touched = _picked = true;
                           _face = f;
                         });
                       },

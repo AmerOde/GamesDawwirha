@@ -85,9 +85,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with TickerProviderStat
 
   /// The faces that the next screen opens with.
   void _ahead() {
-    final players = ref.read(rosterProvider), next = ref.read(rosterProvider.notifier).nextLook;
+    final players = ref.read(rosterProvider), next = ref.read(rosterProvider.notifier).nextPortraits;
     Ahead.read(context, [
-      for (final asset in [HostMood.normal.asset, next.avatar, for (final p in players) p.avatar])
+      for (final asset in [HostMood.normal.asset, ...next, for (final p in players) p.avatar])
         if (asset != null) smallArtOf(asset),
     ]);
   }

@@ -8,10 +8,11 @@ import '../core/numbers.dart';
 import '../core/remote.dart';
 import '../core/theme.dart';
 
-/// Emojis a player can pick to stand out on the shared phone.
-/// The painted player portraits, one per file in assets/images/avatars/.
+/// The painted player portraits, one per file in assets/images/avatars/: a man
+/// and a woman in turn.
 final playerAvatars = [for (var i = 1; i <= 12; i++) 'assets/images/avatars/avatar_${i.toString().padLeft(2, '0')}.webp'];
 
+/// Emojis a player can pick to stand out on the shared phone.
 const playerEmojis = ['😎', '🌸', '🦅', '🐪', '☕', '⚽', '🌙', '🔥', '👑', '🐎', '🦁', '🌴', '🎯', '🍉', '🎮', '⭐'];
 
 /// Player colors: distinct enough to tell apart at a glance on a dark night sky.
